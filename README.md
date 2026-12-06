@@ -1,15 +1,114 @@
-# 🏋️ GymCore
+<p align="center"><b>English</b> · <a href="README.fa.md">فارسی</a></p>
 
-**GymCore** is a **bot-first management system** for a personal fitness coach.
-The entire experience — for clients *and* for the coach — runs inside **Telegram**
-and **Bale** bots that share one backend, one database, and one business-logic
-layer. There is **no web dashboard, no client panel, and no `/admin` site.**
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="GymCore — run the whole gym from the chat your students already use. Telegram, Bale and a web panel, with the session grid drawn beside the title.">
+</p>
 
-Brand — Mahdi Sarmad · primary green `#B2F828` · black `#000000` · white `#FFFFFF`.
+<p align="center">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11+-B2F828?style=flat-square&labelColor=000000&logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-backend-B2F828?style=flat-square&labelColor=000000&logo=fastapi&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-B2F828?style=flat-square&labelColor=000000&logo=react&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-or%20SQLite-B2F828?style=flat-square&labelColor=000000&logo=postgresql&logoColor=white">
+  <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-B2F828?style=flat-square&labelColor=000000">
+</p>
 
----
+<p align="center">
+  <img src="./assets/readme/showcase-coach.png" width="100%" alt="The GymCore coach panel: dashboard with income, expenses, debtors and today's classes; the student roster; and the finance page.">
+</p>
 
-## What it does
+**GymCore** is a gym-management system for **one personal coach**. Students and the coach work in the
+places they already are — a **Telegram bot**, a **Bale bot** and a **web panel** — and all three sit on
+one backend, one database and one set of business rules. A student who moves from Telegram to Bale
+keeps their courses, programs and attendance, because the same phone number is the same person.
+
+> Brand — Mahdi Sarmad · primary green `#B2F828` · black `#000000` · white `#FFFFFF`.
+> The panel is Persian, right-to-left, light and dark, and installs as an app (PWA).
+
+## Three ways in
+
+| | Who | What it does |
+|---|---|---|
+| **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
+| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, programs and packages. |
+| **Student panel** (web) | Students | Their next session, attendance rate, course grid, programs and packages, a request for a new course. A student never sees money. |
+
+Production panel (sign-in required): [gym.nyxon.tech](https://gym.nyxon.tech/). All screenshots below come
+from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
+
+## The coach panel
+
+<p align="center">
+  <img src="./assets/screenshots/coach-dashboard.png" width="100%" alt="Coach dashboard: income this month, expenses, net profit, debtors, today's classes with one-tap attendance, things needing action, 30-day attendance, and a year chart of income and expenses.">
+</p>
+
+Income, expenses and net profit for the month, who still owes, today's classes with one-tap attendance
+(present · excused · absent · cancelled · holiday), and what needs action — follow-ups due, courses to
+renew, open leads, courses about to end.
+
+<p align="center">
+  <img src="./assets/screenshots/coach-students.png" width="100%" alt="The student roster as cards with sessions left, course progress and debt, filtered by active, ending, finished, online and debtors.">
+</p>
+
+The roster, with search and filters: active, ending soon, finished, online, debtors. Each card shows
+sessions left, progress and what the student owes.
+
+<p align="center">
+  <img src="./assets/screenshots/coach-student.png" width="100%" alt="A student's profile: sessions left, attendance rate, paid amount, member since, contact details, current course and an activity timeline of payments, notes, programs and attendance.">
+</p>
+
+Everything about one student in one place — course, money, programs, notes — and one tap into the session grid.
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-timetable.png" alt="Weekly timetable: every class of the week, by day and hour, colour-coded by class type."><br><sub><b>Weekly timetable</b> — built from the active courses' weekly patterns, so it always matches the grids.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-course.png" alt="A course's session grid: one tile per session with its date and outcome, plus course terms and status actions."><br><sub><b>Session grid</b> — the coach's paper attendance table, one tile per session.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-attendance.png" alt="Attendance page: the day's classes with outcome buttons."><br><sub><b>Attendance</b> — record a whole day without opening a single course.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-finance.png" alt="Finance page: income, expenses, net, debtors and the period's expenses, with month, year and custom-range filters."><br><sub><b>Finance</b> — who owes, the month's expenses, any period you choose.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-reports.png" alt="Reports page: year totals, a chart of income and expenses by month, per-class results and attendance."><br><sub><b>Reports</b> — the year at a glance: income, costs, per-class results.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-followups.png" alt="Follow-ups page: leads by status — new, contacted, trial, became a student, lost."><br><sub><b>Follow-ups</b> — leads by status through to «became a student».</sub></td>
+  </tr>
+</table>
+
+## The student panel
+
+<p align="center">
+  <img src="./assets/readme/showcase-student.png" width="100%" alt="The student panel: home with the next session and progress, a course session grid, and the programs and packages page.">
+</p>
+
+<p align="center">
+  <img src="./assets/screenshots/student-home.png" width="100%" alt="Student home: sessions left, next session, attendance rate, excused absences, course progress, upcoming and recent sessions and the latest programs.">
+</p>
+
+A student opens one page and sees the next session, how many sessions are left, their attendance rate,
+upcoming and recent sessions, and the newest programs — and is nudged to renew when the course is nearly done.
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/student-course.png" alt="The student's read-only session grid."><br><sub><b>My classes</b> — the same grid as the coach's, read-only.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/student-programs.png" alt="Programs and packages the coach sent, with type filters and new marks."><br><sub><b>Programs &amp; packages</b> — diet, training, videos; the bot sends files to the student's Telegram.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="./assets/screenshots/student-request.png" alt="Course request: class cards, preferred days and time, and the steps."><br><sub><b>Request a course</b> — pick a class, preferred days and time; the coach is told.</sub></td>
+  </tr>
+</table>
+
+### On a phone, and in light
+
+<p align="center">
+  <img src="./assets/readme/showcase-mobile.png" width="100%" alt="Four phone screens: coach dashboard, coach roster, student home and a student's session grid.">
+</p>
+
+<p align="center">
+  <img src="./assets/screenshots/coach-dashboard-light.png" width="100%" alt="The coach dashboard in the light theme.">
+</p>
+
+The panel is responsive (phone, tablet, desktop), follows the system theme, and installs as a PWA.
+
+## The bot
 
 **Clients** (inline "glass" menu):
 
@@ -23,16 +122,13 @@ Brand — Mahdi Sarmad · primary green `#B2F828` · black `#000000` · white `#
 
 The **⚙️ ورود به پنل مدیریت** row appears **only** for configured owners.
 
-**One deliberate prompt.** On a client's *very first* `/start`, the bot asks once
-for their mobile number (shared via a contact button or typed). That is the only
-question the bot ever asks a client, and it is not part of class registration —
-it is what makes the **same phone resolve to the same `Person` on Telegram and
-Bale**, so a client who switches platforms keeps their courses, programs and
-attendance. Owners skip it entirely. Every other client screen is pure inline
-navigation: no forms, no requests, no phone prompt.
+**One deliberate prompt.** On a client's *very first* `/start`, the bot asks once for their mobile number
+(shared via a contact button or typed). That is the only question the bot ever asks a client, and it is
+not part of class registration — it is what makes the **same phone resolve to the same `Person` on
+Telegram and Bale**. Owners skip it entirely.
 
-**Coach / admin** (in-bot panel, same on both platforms). The menu leads with
-the two catalogs, then شاگردان — the hub every per-student action hangs off:
+**Coach / admin** (in-bot panel, same on both platforms). The menu leads with the two catalogs, then
+شاگردان — the hub every per-student action hangs off:
 
 ```
 🏋️ مدیریت کلاس‌ها      📄 مدیریت برنامه‌ها
@@ -44,48 +140,25 @@ the two catalogs, then شاگردان — the hub every per-student action hangs
         🏠 خروج از پنل مدیریت
 ```
 
-Students are split into two tabs — **🏋️ حضوری** (in-person: courses, the session
-grid, attendance) and **🌐 غیرحضوری** (online: programs only). In-person students
-are sorted by remaining sessions, fewest first; an online student's profile leads
-with sending a program. A search covers both tabs, and a student moves between
-them from their edit menu.
-
-Opening a student shows **that student's own menu**: their active course, its
-weekly pattern, session progress, and one tap into the session grid. Courses,
-programs, attendance and payments for one student are all reached from there —
-there is no separate top-level courses section.
-
-**🗓 برنامهٔ هفتگی** lays out the whole week — each day with its classes in time
-order (time · student · class) — built from the active courses' weekly patterns,
-so it always matches the session grids. Tap a day to see it as a table; tap a row
-to open that student.
-
-**📄 مدیریت برنامه‌ها** sends a program — pick a student (online ones first),
-its type («تغذیه», «برنامه تمرینی», or one made on the spot), then a PDF, photo
-or video — and holds **📦 پکیج‌ها**: bundles built once (a diet plan, training
-videos, text) and sent to one or many students. A package's content is live: an
-item added later reaches everyone who has it. A file only plays on the messenger
-it was uploaded to, so each item can carry a Telegram and a Bale copy.
-
-**📇 پیگیری‌ها** is the coach's follow-up list: students whose course ended and
-haven't renewed (🔔 until someone follows up), leads — people who asked but never
-registered — by status through to «✅ تبدیل به شاگرد», dated follow-ups with
-«فردا / ۳ روز / یک هفته» shortcuts, and a notes timeline on every student. The
-first worker run after 08:00 Tehran sends the coach a one-line digest when
-something is due.
-
-**💳 مدیریت پرداخت‌ها** opens on who still owes, largest first, then
-**📊 گزارش ماه** (income by kind, expenses by category, net profit, month by
-month and a year summary) and **➖ ثبت هزینه** for the gym's own costs. Expenses
-are append-only like payments: a mistake is corrected with a negative entry.
-
-When a course's last session is recorded, the student gets the coach's
-course-end message («⚙️ تنظیمات → پیام پایان دوره»), once per course.
+- **Students** are split into **🏋️ حضوری** (in-person: courses, the session grid, attendance) and
+  **🌐 غیرحضوری** (online: programs only). In-person students are sorted by remaining sessions, fewest
+  first. A search covers both tabs.
+- **🗓 برنامهٔ هفتگی** lays out the whole week — each day with its classes in time order — from the
+  active courses' weekly patterns.
+- **📄 مدیریت برنامه‌ها** sends a program (PDF, photo, video, text) and holds **📦 پکیج‌ها**: bundles built
+  once and sent to one or many students. A package is live — an item added later reaches everyone who
+  has it. A file only plays on the messenger it was uploaded to, so an item can carry a Telegram and a Bale copy.
+- **📇 پیگیری‌ها** is the follow-up list: students whose course ended and haven't renewed, leads by
+  status through to «✅ تبدیل به شاگرد», dated follow-ups, and a notes timeline on every student. The
+  first worker run after 08:00 Tehran sends the coach a one-line digest when something is due.
+- **💳 مدیریت پرداخت‌ها** opens on who still owes, then **📊 گزارش ماه** (income by kind, expenses by
+  category, net profit, month by month and a year summary) and **➖ ثبت هزینه**. Expenses are
+  append-only like payments: a mistake is corrected with a negative entry.
+- When a course's last session is recorded, the student gets the coach's course-end message, once per course.
 
 ### 📋 The session grid
 
-The coach's paper attendance table, rendered as inline buttons — three cells per
-row, one row per session:
+The coach's paper attendance table, rendered as inline buttons — three cells per row, one row per session:
 
 ```
 شنبه     │ 25 تیر  │ ✅ جلسه 1
@@ -94,51 +167,42 @@ row, one row per session:
 شنبه     │ 1 مرداد │ ⏳ در انتظار
 ```
 
-Tapping anywhere on a row opens that session's outcome picker — ✅ حاضر /
-🔴 غیبت / 🟡 مجاز, plus 🔵 لغو مربی and ⚪ تعطیلی — with an optional note that
-can be typed before choosing. The client sees the same grid, read-only.
-
-Dates come from the course's weekly pattern (`Course.weekdays`, e.g.
-شنبه/دوشنبه/چهارشنبه) walking forward from the start date; off-schedule make-up
-sessions are merged in by date.
-
-Active courses page eight rows at a time and open on the next session to record.
-A **finished** course is a closed record, so it opens on **one screen** — no page
-buttons, tap hint or balance — ready to screenshot for a student who isn't on the
-bot. One screen holds up to 33 rows (100 buttons, the widely reported keyboard
-ceiling); longer courses page at that size.
+Tapping a row opens that session's outcome picker — ✅ present / 🔴 absent / 🟡 excused, plus
+🔵 coach-cancelled and ⚪ holiday — with an optional note. The client sees the same grid, read-only.
+Dates come from the course's weekly pattern (`Course.weekdays`) walking forward from the start date;
+off-schedule make-up sessions are merged in by date. A **finished** course opens on one screen, ready to
+screenshot for a student who isn't on the bot.
 
 ## Business rules baked in
 
-- **Remaining sessions are never stored** — always derived from attendance
-  history; only `PRESENT` and `ABSENT_UNAUTHORIZED` consume a session.
-- **The grid is derived too** — it always holds exactly `sessions_total`
-  consuming slots, so every 🟡 غیبت مجاز / 🔵 لغو مربی / ⚪ تعطیلی pushes one
-  extra row onto the end and the client gets that session back.
-- **Session numbers count consuming slots only**, in date order (جلسه ۱، جلسه ۲…).
-- **Attendance is append-only** — corrections are appended (latest event per
-  session date wins); nothing is ever overwritten, so re-tapping a recorded row
-  is a correction, not an edit.
+- **Remaining sessions are never stored** — always derived from attendance history; only `PRESENT` and
+  `ABSENT_UNAUTHORIZED` consume a session.
+- **The grid is derived too** — it always holds exactly `sessions_total` consuming slots, so every
+  🟡 excused / 🔵 coach-cancelled / ⚪ holiday pushes one extra row onto the end and the client gets that session back.
+- **Session numbers count consuming slots only**, in date order.
+- **Attendance is append-only** — corrections are appended (latest event per session date wins).
 - **Payments are immutable** — corrections are new rows with negative amounts.
 - **Money is integer Toman**; catalog changes never rewrite historical course terms.
-- **Admin auth is a numeric owner-ID whitelist** — usernames are never trusted.
+- **Admin auth is a numeric owner-ID whitelist** — usernames are never trusted. The web panel uses the
+  same whitelist.
 
 ## Architecture
 
 ```
  Telegram bot ┐                       ┌ services/ (all business logic)
- Bale bot     ┤─ bots/common (router, ┤  courses · attendance · schedule · payments
- (long poll)  │   inline keyboards,   │  plans · persons · identities · classes
-              │   grid, BotContext)   │  settings · contact_links · auth (whitelist)
- admin/ (11 shared sections) ─────────┤
+ Bale bot     ┤─ bots/common (router, ┤  courses · attendance · schedule · payments · finance · reports
+ (long poll)  │   inline keyboards,   │  plans · packages · crm · persons · identities · classes
+              │   grid, BotContext)   │  settings · contact_links · auth (whitelist) · web_auth
+ admin/ (shared in-bot panel) ────────┤
  notifications/ (queue + worker) ─────┤─ models/ (SQLAlchemy 2.0) ─ Alembic ─ PostgreSQL
- api/ (health + optional webhook) ────┘                                      (SQLite for dev)
+ api/ (health · webhook · /api for the web panel) ┘                          (SQLite for dev)
+ web/ (React 19 panel, served as static files by nginx) ── calls /api
 ```
 
-Platform-specific code is thin: `BotContext` knows each platform's capabilities
-(Telegram edits messages + Mini App; Bale sends fresh messages + URL buttons).
-See [docs/PLATFORM_DIFFERENCES.md](docs/PLATFORM_DIFFERENCES.md). The original product
-brief that GymCore was built from is kept as [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md).
+Platform-specific code is thin: `BotContext` knows each platform's capabilities (Telegram edits messages +
+Mini App; Bale sends fresh messages + URL buttons). See
+[docs/PLATFORM_DIFFERENCES.md](docs/PLATFORM_DIFFERENCES.md). The original product brief is kept as
+[docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md).
 
 | Layer | Path |
 |---|---|
@@ -148,19 +212,20 @@ brief that GymCore was built from is kept as [docs/PRODUCT_SPEC.md](docs/PRODUCT
 | Platform entrypoints | `app/bots/telegram/`, `app/bots/bale/` |
 | In-bot admin panel | `app/admin/` |
 | Notifications + worker | `app/notifications/` |
-| Internal API (health/webhook) | `app/api/` |
+| API (health, webhook, web panel) | `app/api/` |
+| Web panel | `web/` |
 | Persian copy (single source) | `app/copy/` |
 
 ## Local development
 
 ```bash
-python -m venv .venv
+python -m venv .venv                               # Python 3.11+
 .venv/bin/pip install -r requirements-dev.txt      # Windows: .venv\Scripts\pip
 cp .env.example .env                               # SQLite works out of the box
 .venv/bin/python -m app.bots.telegram.main         # Telegram bot (polling)
 .venv/bin/python -m app.bots.bale.main             # Bale bot (polling)
 .venv/bin/python -m app.notifications.worker       # reminders/notifications worker
-.venv/bin/uvicorn app.api.main:app --reload        # optional health/webhook API
+.venv/bin/uvicorn app.api.main:app --reload        # API for the web panel
 ```
 
 On SQLite the schema is auto-created from the models. Lint and test:
@@ -170,11 +235,42 @@ On SQLite the schema is auto-created from the models. Lint and test:
 .venv/bin/pytest -q
 ```
 
+### The web panel
+
+Stack: Vite · React 19 · TanStack Router/Query · Tailwind 4 · HeroUI 3 behind the vendored **Nasim**
+component library. Try it with a demo database and a test login — nothing touches a real database:
+
+```bash
+./scripts/dev_web.sh        # demo database + API on :8815 + panel on :5173
+```
+
+Open <http://localhost:5173> and press **«ورود آزمایشی به‌عنوان مربی»** (or **شاگرد**). The test login
+exists only while `WEB_DEV_LOGIN=true`; a server never has it. Sign-in on a real domain is Telegram's
+login button or a username and password; admin rights are the bot's own owner whitelist. More in
+[web/README.md](web/README.md).
+
+`web/dist` is committed — the server has no build tools and serves it as it is (nginx,
+`deploy/nginx/gym.nyxon.tech.conf`). After a change to `web/src`, rebuild before committing:
+
+```bash
+cd web && bun run build
+```
+
+### Retaking the screenshots
+
+The pictures in this README come from a throwaway demo gym (`scripts/readme_shots/seed.py`, invented data).
+After a screen changes, retake them:
+
+```bash
+PYTHON=.venv/bin/python ./scripts/readme_shots/run.sh
+```
+
+It needs Python 3.11+ with the requirements installed, bun, node and Google Chrome.
+
 ### Code graph (optional)
 
-The repo is wired for [graft](https://github.com/trailhq/Graft), which gives
-coding agents a symbol graph instead of grepping the tree. The wiring is
-committed; the graph itself is a local cache, so generate your own:
+The repo is wired for [graft](https://github.com/trailhq/Graft), which gives coding agents a symbol graph
+instead of grepping the tree. The wiring is committed; the graph itself is a local cache:
 
 ```bash
 npm install -g @nanonets/graft
@@ -185,18 +281,18 @@ Nothing depends on it — the hooks no-op when graft is not installed.
 
 ## Server installation (Debian/Ubuntu)
 
-**Management menu** (install, edit tokens, update, start/stop/restart, logs,
-uninstall) — download then run (robust under `sudo`):
+**Management menu** (install, edit tokens, update, start/stop/restart, logs, uninstall) — download then
+run (robust under `sudo`):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Emadhabibnia1385/GymCore/main/gymcore.sh -o gymcore.sh && sudo bash gymcore.sh
 ```
 
-Pick **1) Install** the first time. Afterwards the `gymcore` command is installed,
-so you can just run `sudo gymcore` to reopen the menu.
+Pick **1) Install** the first time. Afterwards the `gymcore` command is installed, so you can just run
+`sudo gymcore` to reopen the menu.
 
-> Avoid `sudo bash <(curl …)` — `sudo` closes the process-substitution file
-> descriptor and it fails with `/dev/fd/63: No such file or directory`.
+> Avoid `sudo bash <(curl …)` — `sudo` closes the process-substitution file descriptor and it fails with
+> `/dev/fd/63: No such file or directory`.
 
 Or install directly:
 
@@ -205,12 +301,11 @@ git clone https://github.com/Emadhabibnia1385/GymCore.git
 cd GymCore && sudo bash install.sh
 ```
 
-The installer is **safe for a shared server**: it creates a dedicated `gymcore`
-user and `/opt/gymcore`, a virtualenv with pinned deps, a `600`-permission `.env`
-(auto-generated `SECRET_KEY`), runs migrations, and installs **only** the
-`gymcore-*` systemd services. It **never** touches nginx, firewall rules, ports
-80/443, Docker, or any other app. It checks that `APP_PORT` is free and **stops
-(without killing anything) if it is taken** so you can pick another port.
+The installer is **safe for a shared server**: it creates a dedicated `gymcore` user and `/opt/gymcore`, a
+virtualenv with pinned deps, a `600`-permission `.env` (auto-generated `SECRET_KEY`), runs migrations, and
+installs **only** the `gymcore-*` systemd services. It **never** touches nginx, firewall rules, ports
+80/443, Docker, or any other app. It checks that `APP_PORT` is free and **stops (without killing
+anything) if it is taken**.
 
 ```bash
 systemctl status gymcore-api
@@ -219,32 +314,37 @@ journalctl -u gymcore-bale -f
 journalctl -u gymcore-worker -f
 ```
 
-Services: `gymcore-api`, `gymcore-telegram`, `gymcore-bale`, `gymcore-worker`.
+Services: `gymcore-api`, `gymcore-telegram`, `gymcore-bale`, `gymcore-worker`, and the
+`gymcore-update` timer that applies updates.
+
+### The web panel on a server
+
+The panel is static files plus `/api`. Add a vhost to your **existing** nginx that serves `web/dist` and
+proxies `/api` to `127.0.0.1:${APP_PORT}` — [deploy/nginx/gym.nyxon.tech.conf](deploy/nginx/gym.nyxon.tech.conf)
+is a worked example. GymCore never edits your web server for you. Set `TELEGRAM_BOT_USERNAME` and
+register the domain with BotFather (`/setdomain`) for Telegram's login button.
 
 ## Configuration
 
-Everything comes from `.env` — see [.env.example](.env.example). No token,
-password or secret is ever hardcoded or logged.
+Everything comes from `.env` — see [.env.example](.env.example). No token, password or secret is ever
+hardcoded or logged.
 
 | Variable | Purpose |
 |---|---|
 | `APP_HOST` / `APP_PORT` | API bind — default **`127.0.0.1:8815`** (loopback, non-privileged) |
-| `APP_DOMAIN` / `APP_BASE_URL` | Only needed for optional webhook mode |
+| `APP_DOMAIN` / `APP_BASE_URL` | Webhook mode, and the web panel's public address |
 | `DATABASE_URL` | `postgresql+psycopg://…` (prod) or `sqlite:///./gymcore.db` (dev) |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_OWNER_IDS` | Telegram bot + **comma-separated** numeric admin IDs |
+| `TELEGRAM_BOT_USERNAME` | The bot the web panel's Telegram login talks to |
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
 | `TELEGRAM_BOT_MODE` / `BALE_BOT_MODE` | `polling` (default, safe) or `webhook` |
 | `SIGNUP_URL` | Plan-order form opened by «سفارش برنامه» |
 | `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`) |
+| `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
-
-### Running beside other services
-
-The default loopback bind means GymCore claims no public port. If you enable
-webhook mode later, add a vhost to your **existing** reverse proxy pointing at
-`127.0.0.1:${APP_PORT}` on a dedicated (sub)domain — GymCore never edits your
-web server for you.
+| `BACKUP_KEEP`, `BACKUP_BEFORE_UPDATE` | Backup retention, and a copy before every update |
+| `WEB_DEV_LOGIN`, `WEB_COOKIE_SECURE` | Local test login (**never on a server**), and the cookie's `Secure` flag |
 
 ## Docker (optional)
 
@@ -253,14 +353,13 @@ cp .env.example .env      # set tokens; point DATABASE_URL at the db service
 docker compose up -d --build
 ```
 
-Project-scoped (`name: gymcore`, `gymcore_pgdata` volume). The API publishes to
-`127.0.0.1:${APP_PORT}` only — never 80/443. Services: `db`, `migrate` (one-shot
-`alembic upgrade head`), `api`, `telegram`, `bale`, `worker`.
+Project-scoped (`name: gymcore`, `gymcore_pgdata` volume). The API publishes to `127.0.0.1:${APP_PORT}`
+only — never 80/443. Services: `db`, `migrate` (one-shot `alembic upgrade head`), `api`, `telegram`,
+`bale`, `worker`.
 
 ## Database migrations
 
-Schema is managed by **Alembic** on Postgres; SQLite (dev/tests) auto-creates
-from the models.
+Schema is managed by **Alembic** on Postgres; SQLite (dev/tests) auto-creates from the models.
 
 ```bash
 alembic upgrade head                                   # apply (run on deploy)
@@ -268,36 +367,29 @@ alembic revision --autogenerate -m "describe change"   # after editing a model
 alembic downgrade -1                                   # roll back one
 ```
 
-Migrations are forward-only and data-preserving — the schema is never reset.
-The latest revision is `0017`. The recent ones: `0013` splits students into
-حضوری / غیرحضوری, `0014` adds `plan_assignments.file_kind` and the «برنامه تمرینی»
-type, `0015` the expenses table, `0016` leads, notes and follow-ups, `0017`
-program packages. The chain runs `0001 → 0017`; run `alembic current` to see
-where a deployment sits.
+Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
+`0022`; the chain runs `0001 → 0022`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos.
+Run `alembic current` to see where a deployment sits.
 
-`reminder_logs` is a retired v1 table. Its rows are kept for audit history, so
-the table is deliberately left in the database with no model behind it and is
-excluded from autogenerate (see `migrations/env.py`) — nothing will ever
-propose dropping it.
+`reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
+left in the database with no model behind it and is excluded from autogenerate (see `migrations/env.py`).
 
 ## Backups
 
-**Automatic.** Every install and every auto-update backs up the database
-*before* it changes anything, so no migration ever runs without a fresh copy.
-Backups land in `/var/backups/gymcore` (root-only), gzipped and named after the
-update — e.g. `gymcore-20260916T101500Z-5214604-to-7c1e9aa.db.gz` — and the
-newest `BACKUP_KEEP` (default 30) are kept. If a backup can't be made, the update
-stops before touching anything, and the auto-updater tries again a minute later.
+**Automatic.** Every install and every auto-update backs up the database *before* it changes anything, so no
+migration ever runs without a fresh copy. Backups land in `/var/backups/gymcore` (root-only), gzipped and
+named after the update — e.g. `gymcore-20260916T101500Z-5214604-to-7c1e9aa.db.gz` — and the newest
+`BACKUP_KEEP` (default 30) are kept. If a backup can't be made, the update stops before touching anything.
 
-SQLite is copied with SQLite's online backup API (consistent while the bots are
-writing) and integrity-checked; PostgreSQL uses `pg_dump`. Take one by hand:
+SQLite is copied with SQLite's online backup API (consistent while the bots are writing) and
+integrity-checked; PostgreSQL uses `pg_dump`. Take one by hand:
 
 ```bash
 sudo bash /opt/gymcore/deploy/backup.sh manual
 ```
 
-**Restoring (SQLite).** Stop the updater and the services, put the copy back,
-start them again:
+**Restoring (SQLite).** Stop the updater and the services, put the copy back, start them again:
 
 ```bash
 sudo systemctl stop gymcore-update.timer gymcore-api gymcore-telegram gymcore-bale gymcore-worker
@@ -305,10 +397,9 @@ gunzip -c /var/backups/gymcore/BACKUP.db.gz | sudo -u gymcore tee /opt/gymcore/g
 sudo systemctl start gymcore-api gymcore-telegram gymcore-bale gymcore-worker gymcore-update.timer
 ```
 
-A backup made for an update holds the database from *before* that update. To
-undo a bad update rather than just recover data, keep `gymcore-update.timer`
-stopped and reinstall the commit named first in the filename (`5214604` above) —
-otherwise the updater simply applies the same update again.
+A backup made for an update holds the database from *before* that update. To undo a bad update rather than
+just recover data, keep `gymcore-update.timer` stopped and reinstall the commit named first in the
+filename (`5214604` above) — otherwise the updater simply applies the same update again.
 
 Uploaded program files live outside the database; back them up separately:
 
@@ -318,19 +409,19 @@ tar czf gymcore-uploads-$(date +%F).tar.gz /opt/gymcore/uploads
 
 ## Security
 
-Numeric owner-ID whitelist · callback authorization gated in the router (tamper
-rejection) · callback-data validation · secret redaction in logs (tokens never
-printed) · safe file validation (extension + size limits) · ORM-only queries ·
-no public API docs · no debug in production · no default passwords.
+Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
+callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
+httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · safe file
+validation (extension + size limits) · ORM-only queries · no public API docs · no debug in production ·
+no default passwords.
 
 ## Tests
 
-`pytest` with fakes for Telegram/Bale — tests never touch the network or send
-real messages. Coverage includes identity linking, admin authorization + callback
-tampering, menu generation, register/order flows, session derivation, the
-session grid (weekly pattern, numbering, extra-row rule, pagination, tamper-safe
-callbacks), attendance outcomes, Jalali dates, payment balances, both platforms,
-settings, and notification dedup/retry.
+`pytest` with fakes for Telegram/Bale — tests never touch the network or send real messages. Coverage
+includes identity linking, admin authorization + callback tampering, menu generation, register/order
+flows, session derivation, the session grid (weekly pattern, numbering, extra-row rule, pagination,
+tamper-safe callbacks), attendance outcomes, Jalali dates, payment balances, both platforms, settings,
+and notification dedup/retry. The web panel has its own tests: `cd web && bun run typecheck && bun run test`.
 
 ## License
 

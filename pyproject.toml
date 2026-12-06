@@ -29,6 +29,7 @@ known-first-party = ["app"]
 # The demo seed sets its environment before importing the app, like conftest, and is a
 # throwaway data script rather than application code.
 "scripts/seed_demo.py" = ["E402", "E501", "I001"]
+"scripts/readme_shots/seed.py" = ["E402", "E501", "I001"]
 
 [tool.ruff.lint.flake8-bugbear]
 # FastAPI dependency-injection markers are call-in-default by design, not a bug.

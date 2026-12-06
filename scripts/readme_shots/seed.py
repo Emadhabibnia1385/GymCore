@@ -1,0 +1,248 @@
+"""A full demo gym (16 students, a year of payments, programs, packages, leads) for the README screenshots.
+
+Usage: python scripts/readme_shots/seed.py <path/to/throwaway.db>   (never point it at a real database)
+All names and numbers are invented."""
+
+import itertools
+import os
+import random
+import sys
+from datetime import timedelta
+
+os.environ.update(
+    {
+        "DATABASE_URL": f"sqlite:///{sys.argv[1]}",
+        "TELEGRAM_OWNER_IDS": "111",
+        "TELEGRAM_BOT_TOKEN": "",
+    }
+)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+import app.models  # noqa
+from app.core import clock
+from app.db.base import Base
+from app.db.session import SessionLocal, engine
+from app.models import (
+    AttendanceStatus as S,
+    ExpenseCategory as E,
+    LeadSource,
+    PaymentKind,
+    Platform,
+    StudentType,
+)
+from app.models.crm import LeadStatus
+from app.services import (
+    attendance,
+    auth,
+    bootstrap,
+    classes,
+    courses,
+    crm,
+    finance,
+    identities,
+    notifications,
+    packages,
+    payments,
+    persons,
+    plans,
+    schedule,
+)
+
+notifications.enabled = False
+Base.metadata.create_all(bind=engine)
+db = SessionLocal()
+bootstrap.seed_all(db)
+today = clock.today()
+random.seed(7)
+
+cls = {t: classes.create(db, title=t) for t in ["فیتنس", "تی‌آر‌ایکس", "پیلاتس", "کراس‌فیت"]}
+# name, class, weekdays, time, total, tuition, paid, held, absent_allowed idx, start_days_ago
+people = [
+    ("نگین حسینی", "فیتنس", "0,2,4", "18:00", 12, 2_400_000, 2_400_000, 7, 3, 24),
+    ("مریم کریمی", "تی‌آر‌ایکس", "1,3,5", "19:30", 12, 2_700_000, 1_500_000, 5, 2, 18),
+    ("سارا احمدی", "پیلاتس", "0,2", "17:00", 8, 1_800_000, 1_800_000, 6, None, 20),
+    ("نگار رضایی", "فیتنس", "1,3,5", "18:00", 12, 2_400_000, 2_400_000, 10, None, 33),
+    ("زهرا محمدی", "کراس‌فیت", "0,2,4", "19:30", 12, 3_000_000, 1_500_000, 4, 2, 15),
+    ("الهام صادقی", "پیلاتس", "1,3", "17:00", 8, 1_800_000, 1_800_000, 3, None, 11),
+    ("علی رستمی", "کراس‌فیت", "0,2,4", "20:30", 12, 3_000_000, 3_000_000, 8, 5, 26),
+    ("رضا کاظمی", "تی‌آر‌ایکس", "1,3,5", "20:00", 12, 2_700_000, 2_700_000, 11, None, 35),
+    ("پریسا نوری", "فیتنس", "0,2,4", "09:00", 12, 2_400_000, 2_400_000, 12, None, 40),  # finished
+    ("بهار مرادی", "پیلاتس", "0,2", "10:00", 8, 1_800_000, 1_800_000, 8, None, 36),  # finished
+    ("امیر توکلی", "کراس‌فیت", "0,2,4", "19:00", 12, 3_000_000, 2_000_000, 2, None, 7),
+    ("لیلا فرهادی", "تی‌آر‌ایکس", "1,3,5", "18:30", 12, 2_700_000, 2_700_000, 6, 4, 17),
+]
+online = ["سحر قاسمی", "ندا اکبری", "کیان ملکی", "ترانه شریفی"]
+pid = {}
+for i, (name, cn, wd, tm, total, tuition, paid, held, abs_i, ago) in enumerate(people):
+    p = persons.create(db, name=name, phone=f"0912{100 + i:03d}{4000 + i * 13:04d}")
+    pid[name] = p.id
+    days = wd
+    times = ",".join(f"{d}@{tm}" for d in wd.split(","))
+    c = courses.create(
+        db,
+        client_id=p.id,
+        class_type_id=cls[cn].id,
+        sessions_total=total,
+        tuition=tuition,
+        allowed_absence=2,
+        start_date=today - timedelta(days=ago),
+        weekdays=wd,
+        class_times=times,
+    )
+    slots = [
+        d
+        for d in schedule.iter_scheduled(c.start_date, schedule.parse_weekdays(c.weekdays))
+        if d <= today
+    ]
+    for k, d in enumerate(itertools.islice(slots, held)):
+        st = (
+            S.ABSENT_ALLOWED
+            if k == abs_i
+            else (S.ABSENT_UNAUTHORIZED if (i == 4 and k == 1) else S.PRESENT)
+        )
+        attendance.record(db, c.id, d, st, notify=False)
+    if paid:
+        half = paid // 2 if paid == tuition and i % 3 == 0 else paid
+        payments.record(
+            db,
+            p.id,
+            half,
+            PaymentKind.TUITION,
+            c.start_date,
+            course_id=c.id,
+            notify=False,
+            method="کارت‌به‌کارت",
+        )
+        if half != paid:
+            payments.record(
+                db,
+                p.id,
+                paid - half,
+                PaymentKind.TUITION,
+                c.start_date + timedelta(days=10),
+                course_id=c.id,
+                notify=False,
+                method="نقدی",
+            )
+    courses.finish_if_exhausted(db, c.id)
+
+# online students (programs only)
+dtype = plans.create_type(db, title="تغذیه")
+ttype = plans.create_type(db, title="برنامه تمرینی")
+for name in online:
+    persons.create(
+        db,
+        name=name,
+        phone=f"0935{random.randrange(1000000, 9999999)}",
+        student_type=StudentType.ONLINE,
+    )
+    pid[name] = persons.get_by_phone(db, "0935" + "").id if False else None
+db.commit()
+
+# year of income / expenses — history belongs to past (inactive) students
+from app.models import Person
+
+alumni = []
+for k, n in enumerate(
+    ["آیدا شمس", "نسترن فتحی", "هانیه کیانی", "مهسا پاکزاد", "یلدا سعیدی", "رها منصوری"]
+):
+    a = persons.create(db, name=n, phone=f"0913{200 + k:03d}{5000 + k * 7:04d}")
+    persons.set_active(db, a.id, False)
+    alumni.append(a.id)
+online_people = [p for p in db.query(Person).filter(Person.student_type == StudentType.ONLINE)]
+for back in range(0, 340, 2):
+    day = today - timedelta(days=back)
+    grow = 1.0 + (340 - back) / 340 * 0.0
+    lo, hi = (2_000_000, 4_200_000) if back < 31 else (1_200_000, 3_000_000)
+    payments.record(
+        db,
+        alumni[(back // 2) % len(alumni)],
+        random.randrange(lo, hi, 100_000),
+        PaymentKind.TUITION,
+        day,
+        notify=False,
+        method="کارت‌به‌کارت",
+    )
+for m in range(0, 12):
+    day = today - timedelta(days=m * 30 + 1)
+    finance.record_expense(db, 6_000_000, E.RENT, day, note="اجاره سالن")
+    finance.record_expense(db, random.randrange(900_000, 1_800_000, 100_000), E.BILLS, day)
+    if m % 2 == 1:
+        finance.record_expense(
+            db, random.randrange(1_500_000, 4_000_000, 100_000), E.EQUIPMENT, day
+        )
+    if m % 3 == 0:
+        finance.record_expense(db, random.randrange(800_000, 2_000_000, 100_000), E.ADS, day)
+finance.record_expense(db, 3_500_000, E.SALARY, today - timedelta(days=5), note="دستیار مربی")
+
+# programs
+yaz = [persons.get(db, 1), persons.get(db, 2)]
+for p in db.query(Person).filter(Person.student_type == StudentType.ONLINE):
+    plans.create_assignment(
+        db,
+        p.id,
+        ttype.id,
+        title="برنامه ۸ هفتهٔ چربی‌سوزی",
+        coach_note="هفته‌ای ۴ جلسه، بعد از هر جلسه عکس فرم را بفرست.",
+        notify=False,
+    )
+for pid_ in (1, 2, 3, 5):
+    plans.create_assignment(
+        db,
+        pid_,
+        dtype.id,
+        title="رژیم تعادلی ۱۸۰۰ کالری",
+        coach_note="وعده‌ها را جابه‌جا نکن؛ آب کافی بنوش.",
+        notify=False,
+    )
+plans.create_assignment(
+    db, 1, ttype.id, title="برنامهٔ تمرین خانگی", coach_note="روزهای بدون کلاس.", notify=False
+)
+pk = packages.create(db, "پکیج کاهش وزن ۸ هفته‌ای", "رژیم، ویدیوهای تمرین و نکات هفتگی")
+packages.add_item(
+    db, pk.id, "text", text="هر هفته وزن‌کشی کن و عدد را برای مربی بفرست.", title="نکات هفتگی"
+)
+packages.add_item(
+    db, pk.id, "video", file_id="demo1", platform=Platform.TELEGRAM, title="گرم‌کردن ۱۰ دقیقه‌ای"
+)
+packages.add_item(
+    db,
+    pk.id,
+    "document",
+    file_id="demo2",
+    platform=Platform.TELEGRAM,
+    original_filename="diet.pdf",
+    title="جدول رژیم غذایی",
+)
+pk2 = packages.create(db, "پکیج عضله‌سازی", "برنامه تمرین سه‌روزه با ویدیو")
+packages.add_item(
+    db, pk2.id, "video", file_id="demo3", platform=Platform.TELEGRAM, title="حرکات پایه"
+)
+packages.add_item(
+    db, pk2.id, "text", text="پروتئین را بعد از تمرین مصرف کن.", title="تغذیه بعد از تمرین"
+)
+packages.assign(db, pk.id, [1, 2, 3] + [p.id for p in online_people], notify=False)
+packages.assign(db, pk2.id, [5, 7], notify=False)
+
+# CRM
+for n, src, st, interest in [
+    ("مینا صادقی", LeadSource.INSTAGRAM, LeadStatus.NEW, "پیلاتس"),
+    ("حدیث عباسی", LeadSource.REFERRAL, LeadStatus.CONTACTED, "فیتنس"),
+    ("پدرام نیک‌نام", LeadSource.INSTAGRAM, LeadStatus.TRIAL, "کراس‌فیت"),
+    ("شیرین عزیزی", LeadSource.OTHER, LeadStatus.NEW, "تی‌آر‌ایکس"),
+]:
+    lead = crm.create_lead(
+        db, n, phone=f"0919{random.randrange(1000000, 9999999)}", source=src, interest=interest
+    )
+    if st != LeadStatus.NEW:
+        crm.set_lead_status(db, lead.id, st)
+    if st != LeadStatus.NEW or n == "مینا صادقی":
+        crm.set_lead_follow_up(db, lead.id, today + timedelta(days=random.choice([0, 1, 3])))
+crm.add_note(db, 4, "برای دورهٔ بعد ساعت صبح می‌خواهد.")
+crm.add_note(db, 1, "از رژیم راضی بود؛ تمدید با تخفیف.")
+crm.add_follow_up(db, today, person_id=9, note="دورهٔ تمام شده؛ تمدید؟")
+crm.add_follow_up(db, today + timedelta(days=2), person_id=10, note="پیگیری تمدید")
+
+owner = identities.get_or_create_person(db, Platform.TELEGRAM, "111", "مهدی سرمد")
+auth.sync_owner_role(db, Platform.TELEGRAM, "111", owner)
+identities.link_identity(db, 1, Platform.TELEGRAM, "5001")
+print("ok")
