@@ -227,7 +227,9 @@ def _list(
     enriched = []
     for person in req.db.scalars(stmt):
         if person.student_type == StudentType.ONLINE:
-            count = len(plans_service.list_assignments(req.db, person_id=person.id))
+            count = len(plans_service.list_assignments(
+                req.db, person_id=person.id, only_active=True
+            ))
             bundles = len(packages_service.list_for_person(req.db, person.id))
             parts = [A.PROGRAM_COUNT.format(n=count)] if count else []
             if bundles:

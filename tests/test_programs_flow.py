@@ -144,3 +144,25 @@ def test_a_long_note_never_takes_the_file_down(db):
     assert doc["method"] == "send_document_id" and len(doc["caption"]) <= 1024
     assert notes and all(len(m["text"]) <= 4096 for m in notes)
     assert "".join(m["text"] for m in notes).count("حرکت 199") == 1
+
+
+def test_a_program_sent_by_mistake_can_be_removed(db):
+    student, _, training = _setup(db)
+    wrong = plans_service.create_assignment(
+        db, student.id, training.id, coach_note="تاریخ اشتباه", notify=False
+    )
+    plans_service.create_assignment(db, student.id, training.id, notify=False)
+    disp, client = make_dispatcher()
+    disp.handle_update(callback_update(1, CHAT, OWNER, f"a:plans:client:{student.id}"))
+    assert button_texts(last_markup(client)).count(A.BTN_REMOVE_PLAN) == 2
+
+    disp.handle_update(callback_update(2, CHAT, OWNER, f"a:plans:rm:{wrong.id}"))  # asks first
+    assert "حذف شود" in last_text(client)
+    assert len(plans_service.list_assignments(db, person_id=student.id, only_active=True)) == 2
+
+    disp.handle_update(callback_update(3, CHAT, OWNER, f"a:plans:rmyes:{wrong.id}"))
+    assert A.PLAN_REMOVED in last_text(client)
+    assert button_texts(last_markup(client)).count(A.BTN_REMOVE_PLAN) == 1
+    # The student no longer sees it either.
+    left = plans_service.list_assignments(db, person_id=student.id, only_active=True)
+    assert wrong.id not in {a.id for a in left}

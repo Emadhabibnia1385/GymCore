@@ -148,9 +148,11 @@ Telegram and Bale**. Owners skip it entirely.
 - **📄 مدیریت برنامه‌ها** sends a program (PDF, photo, video, text) and holds **📦 پکیج‌ها**: bundles built
   once and sent to one or many students. A package is live — an item added later reaches everyone who
   has it. A file only plays on the messenger it was uploaded to, so an item can carry a Telegram and a Bale copy.
+  On a student's program list, tapping a program re-sends it and 🗑 beside it (after a confirmation) removes
+  one sent by mistake — it disappears from the student's «📄 برنامه‌های من» too.
 - **📇 پیگیری‌ها** is the follow-up list: students whose course ended and haven't renewed, leads by
-  status through to «✅ تبدیل به شاگرد», dated follow-ups, and a notes timeline on every student. The
-  first worker run after 08:00 Tehran sends the coach a one-line digest when something is due.
+  status through to «✅ تبدیل به شاگرد», dated follow-ups, and a notes timeline on every student. It is
+  a screen you open, not a notification: the bot sends no daily message about it.
 - **💳 مدیریت پرداخت‌ها** opens on who still owes, then **📊 گزارش ماه** (income by kind, expenses by
   category, net profit, month by month and a year summary) and **➖ ثبت هزینه**. Expenses are
   append-only like payments: a mistake is corrected with a negative entry.

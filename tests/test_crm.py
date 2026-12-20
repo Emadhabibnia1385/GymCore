@@ -1,10 +1,8 @@
 """«📇 پیگیری‌ها»: who should renew, leads, a student's notes and follow-ups —
-the services, the admin screens driven through the dispatcher, and the coach's
-morning digest."""
+the services and the admin screens driven through the dispatcher."""
 
 from datetime import date, datetime, time, timedelta
 
-import pytest
 from sqlalchemy import func, select
 
 from app.bots.common import callbacks as cb
@@ -19,22 +17,16 @@ from app.models import (
     Lead,
     LeadSource,
     LeadStatus,
-    Notification,
-    NotificationStatus,
     Person,
     PersonNote,
     Platform,
     Role,
     StudentType,
 )
-from app.notifications import digest, worker
-from app.notifications import service as notify_service
 from app.services import attendance as attendance_service
-from app.services import auth
 from app.services import classes as classes_service
 from app.services import courses as courses_service
 from app.services import crm as crm_service
-from app.services import identities as identities_service
 from app.services import persons as persons_service
 from tests.fakes import (
     button_texts,
@@ -548,68 +540,3 @@ def test_a_non_owner_never_reaches_the_follow_ups(db):
     disp.handle_update(callback_update(1, 7001, 5001, "a:crm:leads"))
     assert client.answered[-1]["text"] == texts.ACCESS_DENIED
     assert len(client.sent) == before
-
-
-# --- the coach's morning digest ---
-
-
-@pytest.fixture
-def sent():
-    """Record what the notification worker delivers, offline."""
-    calls: list = []
-
-    def _send(platform, chat_id, text):
-        calls.append((platform, chat_id, text))
-        return True
-
-    original = notify_service.sender
-    notify_service.sender = _send
-    yield calls
-    notify_service.sender = original
-
-
-def _tehran(day: date, hour: int, minute: int = 0) -> datetime:
-    """Naive UTC for a wall-clock time in Tehran (UTC+03:30)."""
-    return datetime.combine(day, time(hour, minute)) - timedelta(hours=3, minutes=30)
-
-
-def _owners_opened_the_bot(db):
-    for platform, owner in ((Platform.TELEGRAM, "111"), (Platform.BALE, "333")):
-        person = identities_service.get_or_create_person(db, platform, owner, "مهدی سرمد")
-        auth.sync_owner_role(db, platform, owner, person)
-
-
-def test_the_morning_digest_reaches_each_owner_once_a_day(db, sent):
-    _owners_opened_the_bot(db)
-    crm_service.create_lead(db, name="نیما")  # nobody has contacted them yet
-    day = _today()
-    assert digest.queue_digest(db, now=_tehran(day, 7, 45)) == 0  # before 08:00
-    assert digest.queue_digest(db, now=_tehran(day, 8, 5)) == 2  # one per owner
-    assert digest.queue_digest(db, now=_tehran(day, 14, 0)) == 0  # once a day
-    notify_service.dispatch_due(db, now=_tehran(day, 8, 6))
-    assert sorted((platform, chat) for platform, chat, _ in sent) == [
-        (Platform.BALE, "333"), (Platform.TELEGRAM, "111"),
-    ]
-    assert {body for _, _, body in sent} == {C.DIGEST.format(due=0, renewals=0, leads=1)}
-    assert digest.queue_digest(db, now=_tehran(day + timedelta(days=1), 9, 0)) == 2
-
-
-def test_a_quiet_morning_sends_nothing_all_day(db, sent):
-    _owners_opened_the_bot(db)
-    day = _today()
-    assert digest.queue_digest(db, now=_tehran(day, 8, 30)) == 0  # nothing waiting
-    crm_service.create_lead(db, name="نیما")  # the coach adds one at noon
-    assert digest.queue_digest(db, now=_tehran(day, 14, 30)) == 0  # the morning decided
-    quiet = db.scalar(select(Notification).where(Notification.idempotency_key.like("crm-%")))
-    assert quiet.status == NotificationStatus.CANCELLED and quiet.person_id is None
-    assert notify_service.dispatch_due(db) == 0 and sent == []
-    assert digest.queue_digest(db, now=_tehran(day + timedelta(days=1), 8, 30)) == 2
-
-
-def test_the_worker_cycle_sends_the_digest(db, sent):
-    _owners_opened_the_bot(db)
-    _finished(db, "مریم", _days_ago(1))
-    queued, delivered = worker.run_once(now=_tehran(_today(), 9, 0))
-    assert queued >= 2 and delivered >= 2
-    digests = [body for platform, chat, body in sent if chat in ("111", "333")]
-    assert digests == [C.DIGEST.format(due=0, renewals=1, leads=0)] * 2

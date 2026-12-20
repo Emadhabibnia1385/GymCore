@@ -539,7 +539,7 @@ def _contacted_since(db: Session, person_id: int, since: date) -> bool:
     return False
 
 
-# --- the front page / morning digest ---
+# --- the front page ---
 
 
 @dataclass(frozen=True)

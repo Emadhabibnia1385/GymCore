@@ -67,6 +67,18 @@ def handle_callback(req: AdminReq, args: str) -> None:
     elif action == "new_type_for" and rest.isdigit():
         common.prompt(req, A.ASK_PLAN_TYPE_TITLE, "plans:new_type_for", {"client_id": int(rest)},
                       keyboard=common.cancel_keyboard(("plans", "assign", int(rest))))
+    elif action == "rm" and rest.isdigit():
+        assignment = plans_service.get_assignment(req.db, int(rest))
+        common.render(
+            req, A.PLAN_REMOVE_CONFIRM.format(label=formatting.program_label(assignment)),
+            common.inline([[
+                common.button(A.BTN_YES_DELETE, "plans", "rmyes", assignment.id),
+                common.button(A.CANCEL, "plans", "client", assignment.person_id),
+            ]]),
+        )
+    elif action == "rmyes" and rest.isdigit():
+        assignment = plans_service.set_active(req.db, int(rest), False)
+        _client(req, assignment.person_id, flash=A.PLAN_REMOVED)
     elif action == "resend" and rest.isdigit():
         _resend(req, int(rest))
     elif action == "type":
@@ -266,7 +278,7 @@ def _pick_student(req: AdminReq, page: int = 1, query: str | None = None) -> Non
 
 def _client(req: AdminReq, client_id: int, flash: str | None = None) -> None:
     person = persons_service.get(req.db, client_id)
-    assignments = plans_service.list_assignments(req.db, person_id=client_id)
+    assignments = plans_service.list_assignments(req.db, person_id=client_id, only_active=True)
     packages = packages_service.assignments_for_person(req.db, client_id)
     rows = [
         [common.button(A.BTN_ASSIGN_PLAN, "plans", "assign", client_id)],
@@ -280,9 +292,12 @@ def _client(req: AdminReq, client_id: int, flash: str | None = None) -> None:
             common.button(P.BTN_REVOKE, "pkg", "rvc", given.id, "s"),
         ])
     for assignment in assignments[:10]:
-        rows.append([common.button(
-            f"🔁 {formatting.program_label(assignment)}", "plans", "resend", assignment.id
-        )])
+        rows.append([
+            common.button(
+                f"🔁 {formatting.program_label(assignment)}", "plans", "resend", assignment.id
+            ),
+            common.button(A.BTN_REMOVE_PLAN, "plans", "rm", assignment.id),
+        ])
     hints = [A.PROGRAMS_RESEND_HINT] if assignments else []
     if packages:
         hints.append(P.CLIENT_PACKAGES_HINT)

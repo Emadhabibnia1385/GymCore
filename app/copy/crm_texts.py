@@ -173,5 +173,3 @@ ERR_LEAD_CLOSED = "این سرنخ بسته است؛ برای پیگیری، ا�
 ERR_LEAD_CONVERTED = "این سرنخ شاگرد شده است"
 ERR_USE_CONVERT = "برای «شاگرد شد» از «✅ تبدیل به شاگرد» استفاده کن"
 
-# --- the coach's morning digest (notifications/digest.py) ---
-DIGEST = "📇 پیگیری‌های امروز: ⏰ {due} · 🔁 {renewals} تمدید · 🧲 {leads} سرنخ"
