@@ -291,17 +291,19 @@ PYTHON=.venv/bin/python ./scripts/readme_shots/run.sh
 
 It needs Python 3.11+ with the requirements installed, bun, node and Google Chrome.
 
-### Code graph (optional)
+### Code map and learnings for coding agents (optional)
 
-The repo is wired for [graft](https://github.com/trailhq/Graft), which gives coding agents a symbol graph
-instead of grepping the tree. The wiring is committed; the graph itself is a local cache:
+The repo is wired for [trail](https://github.com/trailhq/Trail-Code), which gives coding agents a code map
+instead of grepping the tree. The wiring and `.trail/learnings/` (short notes on what was decided and ruled
+out) are committed; the map itself is a local cache:
 
 ```bash
-npm install -g @nanonets/graft
-graft build
+npm install -g @trailhq/trail-code
+trail build
 ```
 
-Nothing depends on it — the hooks no-op when graft is not installed.
+The app does not depend on it. Without trail installed, Claude Code is only shown the learnings and an offer
+to set trail up.
 
 ## Server installation (Debian/Ubuntu)
 

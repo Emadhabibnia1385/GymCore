@@ -288,17 +288,18 @@ PYTHON=.venv/bin/python ./scripts/readme_shots/run.sh
 
 به Python 3.11+ با نصب requirements، bun، node و Google Chrome نیاز دارد.
 
-### گراف کد (اختیاری)
+### نقشهٔ کد و یادداشت‌ها برای عامل‌های کدنویس (اختیاری)
 
-مخزن برای [graft](https://github.com/trailhq/Graft) سیم‌کشی شده که به عامل‌های کدنویس به‌جای grep زدن در
-درخت فایل‌ها، گراف نمادها می‌دهد. سیم‌کشی کامیت شده؛ خودِ گراف یک کش محلی است:
+مخزن برای [trail](https://github.com/trailhq/Trail-Code) سیم‌کشی شده که به عامل‌های کدنویس به‌جای grep زدن در
+درخت فایل‌ها، نقشهٔ کد می‌دهد. سیم‌کشی و `.trail/learnings/` (یادداشت‌های کوتاهِ تصمیم‌ها و راه‌های ردشده)
+کامیت شده‌اند؛ خودِ نقشه یک کش محلی است:
 
 ```bash
-npm install -g @nanonets/graft
-graft build
+npm install -g @trailhq/trail-code
+trail build
 ```
 
-هیچ‌چیز به آن وابسته نیست — اگر graft نصب نباشد هوک‌ها کاری نمی‌کنند.
+خود برنامه به آن وابسته نیست. اگر trail نصب نباشد، Claude Code فقط یادداشت‌ها و پیشنهاد نصب trail را می‌بیند.
 
 ## نصب روی سرور (Debian/Ubuntu)
 
