@@ -179,7 +179,10 @@ def delete(db: Session, person_id: int) -> None:
     Deletes dependents in FK-safe order: attendance → payments → programs →
     courses → notifications → identities → the person.
     """
+    from app.services import body as body_service
+
     person = get(db, person_id)
+    photos = body_service.photo_files(db, person_id)
     course_ids = list(db.scalars(select(Course.id).where(Course.client_id == person_id)))
     if course_ids:
         db.execute(sa_delete(AttendanceEvent).where(AttendanceEvent.course_id.in_(course_ids)))
@@ -190,3 +193,5 @@ def delete(db: Session, person_id: int) -> None:
     db.execute(sa_delete(ChannelIdentity).where(ChannelIdentity.person_id == person_id))
     db.delete(person)
     db.commit()
+    for path in photos:
+        path.unlink(missing_ok=True)

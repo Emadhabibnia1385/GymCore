@@ -1,0 +1,54 @@
+import { queryOptions } from "@tanstack/react-query";
+import { apiFetch } from "@/shared/api";
+import { uploadFile } from "@/shared/upload";
+
+export const SECTIONS = ["WARMUP", "MAIN", "CORE", "CARDIO"] as const;
+export type Section = (typeof SECTIONS)[number];
+export const SET_FIELDS = ["sets", "reps", "intensity", "weight", "tempo", "rest"] as const;
+export type SetField = (typeof SET_FIELDS)[number];
+export type SetLine = Record<SetField, string | null>;
+
+export type Exercise = { id: number; name: string; image: number; active: boolean; used: number };
+export type WorkoutItem = {
+	id: number;
+	section: Section;
+	exercise: Exercise | null;
+	pair: Exercise | null;
+	name: string | null;
+	amount: string | null;
+	pair_amount: string | null;
+	speed: string | null;
+	one_rm: string | null;
+	note: string | null;
+	sets: SetLine[];
+};
+export type WorkoutRow = { id: number; person_id: number; person_name: string; title: string; date: string; iso: string; sent: boolean; items: number };
+export type Workout = WorkoutRow & {
+	rest_between: string | null;
+	note: string | null;
+	item_list: WorkoutItem[];
+	today: string;
+	days: { date: string; iso: string; done: number[] }[];
+};
+export type Message = { message: string };
+
+const send = <T>(method: string, path: string, body?: unknown) => apiFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+export const exercisesQuery = queryOptions({ queryKey: ["admin", "exercises"], queryFn: () => apiFetch<Exercise[]>("/api/admin/exercises") });
+export const createExercise = (name: string) => send<Exercise>("POST", "/api/admin/exercises", { name });
+export const patchExercise = (id: number, body: { name?: string; active?: boolean }) => send<Exercise>("PATCH", `/api/admin/exercises/${id}`, body);
+export const deleteExercise = (id: number) => send<Message>("DELETE", `/api/admin/exercises/${id}`);
+export const setExerciseImage = (id: number, file: File) => uploadFile<Exercise>(`/api/admin/exercises/${id}/image`, file);
+export const exerciseImage = (exercise: Pick<Exercise, "id" | "image">) => (exercise.image ? `/api/exercises/${exercise.id}/image?v=${exercise.image}` : null);
+
+export const workoutsQuery = queryOptions({ queryKey: ["admin", "workouts"], queryFn: () => apiFetch<WorkoutRow[]>("/api/admin/workouts") });
+export const workoutQuery = (id: number) => queryOptions({ queryKey: ["admin", "workout", id], queryFn: () => apiFetch<Workout>(`/api/admin/workouts/${id}`) });
+export const createWorkout = (body: { person_id: number; title: string }) => send<Workout>("POST", "/api/admin/workouts", body);
+export const saveWorkout = (id: number, body: unknown) => send<Workout>("PUT", `/api/admin/workouts/${id}`, body);
+export const copyWorkout = (id: number, personId: number) => send<Workout>("POST", `/api/admin/workouts/${id}/copy`, { person_id: personId });
+export const sendWorkout = (id: number) => send<Message>("POST", `/api/admin/workouts/${id}/send`);
+export const unsendWorkout = (id: number) => send<Message>("POST", `/api/admin/workouts/${id}/unsend`);
+export const deleteWorkout = (id: number) => send<Message>("DELETE", `/api/admin/workouts/${id}`);
+
+export const myWorkoutQuery = (id: number) => queryOptions({ queryKey: ["me", "workout", id], queryFn: () => apiFetch<Workout>(`/api/me/workouts/${id}`) });
+export const tickItem = (id: number, itemId: number, done: boolean) => send<Workout>("PUT", `/api/me/workouts/${id}/tick`, { item_id: itemId, done });

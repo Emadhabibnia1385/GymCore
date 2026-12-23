@@ -10,7 +10,9 @@ lives in `app/notifications/` and records rows in the `notifications` table.
 from __future__ import annotations
 
 import logging
+import tempfile
 import threading
+from pathlib import Path
 
 from sqlalchemy.orm import Session
 
@@ -62,6 +64,44 @@ def person_targets(person: Person) -> list[tuple[Platform, str]]:
 def notify_person(db: Session, person: Person, text: str) -> None:
     """Send `text` to every bot account linked to this person."""
     _dispatch(person_targets(person), text)
+
+
+def _send_file(
+    platform: Platform, chat_id: str, content: bytes, filename: str, caption: str
+) -> bool:
+    client = build_client(platform)
+    if client is None:
+        return False
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "file"
+            path.write_bytes(content)
+            client.send_document_path(chat_id, path, filename, caption)
+        return True
+    except Exception:
+        logger.warning("Failed to send a file to %s chat %s", platform.value, chat_id)
+        return False
+    finally:
+        client.close()
+
+
+def notify_person_file(
+    person: Person, content: bytes, filename: str, caption: str, instead: list[str]
+) -> None:
+    """Send a file to every bot account of this person; where it fails, the words `instead`."""
+    targets = person_targets(person)
+    if not enabled or not targets:
+        return
+
+    def worker() -> None:
+        for platform, chat_id in targets:
+            if _send_file(platform, chat_id, content, filename, caption):
+                continue
+            for text in instead:
+                if not _send(platform, chat_id, text):
+                    break  # the rest would arrive without its beginning
+
+    threading.Thread(target=worker, daemon=True).start()
 
 
 def notify_owner(text: str) -> None:

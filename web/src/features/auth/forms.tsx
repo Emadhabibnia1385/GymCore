@@ -29,7 +29,7 @@ export function PasswordLoginForm({ onDone }: { onDone: (me: Me) => void }) {
 			<ServerError error={login.error} />
 			<TextField name="username" label={l.username} dir="ltr" autoComplete="username" isRequired />
 			<TextField name="password" label={l.password} type="password" dir="ltr" autoComplete="current-password" isRequired />
-			<SubmitButton>{l.submitIn}</SubmitButton>
+			<SubmitButton size="lg" fullWidth>{l.submitIn}</SubmitButton>
 		</FormRoot>
 	);
 }
@@ -46,7 +46,7 @@ export function RegisterForm({ onDone }: { onDone: (me: Me) => void }) {
 			<TextField name="name" label={l.name} autoComplete="name" isRequired />
 			<TextField name="username" label={l.username} description={l.usernameHint} dir="ltr" autoComplete="username" isRequired />
 			<TextField name="password" label={l.password} description={l.passwordHint} type="password" dir="ltr" autoComplete="new-password" isRequired />
-			<SubmitButton>{l.submitUp}</SubmitButton>
+			<SubmitButton size="lg" fullWidth>{l.submitUp}</SubmitButton>
 		</FormRoot>
 	);
 }

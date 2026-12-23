@@ -28,7 +28,7 @@ export function TodayCard() {
 			) : (
 				<ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
 					{rows.map((row) => (
-						<li key={row.course_id} style={tintStyle(row.course_id)} className="flex flex-col gap-3 rounded-box border border-border bg-surface-secondary/40 p-3">
+						<li key={row.course_id} style={tintStyle(row.course_id)} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-secondary/40 p-3">
 							<div className="flex items-start justify-between gap-2">
 								<span className="flex min-w-0 items-center gap-2">
 									<span className={`rounded-field px-2 py-1 text-xs font-semibold tabular-nums ${TINT}`}>{row.time || "—"}</span>

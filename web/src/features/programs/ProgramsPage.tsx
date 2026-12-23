@@ -45,7 +45,7 @@ export function ProgramsPage() {
 					<ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
 						{packages.data.map((pkg) => (
 							<li key={pkg.id}>
-								<Link to="/programs/$id" params={{ id: String(pkg.id) }} className="flex h-full flex-col gap-2 rounded-box border border-border bg-surface p-4 outline-none transition-colors hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent">
+								<Link to="/programs/$id" params={{ id: String(pkg.id) }} className="flex h-full flex-col gap-2 rounded-2xl border border-border bg-surface p-4 outline-none transition-colors hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent">
 									<span className="flex items-start justify-between gap-2">
 										<span className="text-2xl" aria-hidden>📦</span>
 										<StatusChip size="sm" tone="info" label={fill(p.items, { n: formatNumber(pkg.items) })} />
@@ -68,10 +68,10 @@ export function ProgramsPage() {
 					) : null}
 					<ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
 						{shown.map((program) => (
-							<li key={program.id} className="flex flex-col gap-3 rounded-box border border-border bg-surface p-4">
+							<li key={program.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
 								<div className="flex items-start justify-between gap-2">
 									<span className="flex min-w-0 items-start gap-2">
-										<span className="text-2xl" aria-hidden>{KIND_ICON[program.kind ?? ""] ?? "📝"}</span>
+										<span className="text-2xl" aria-hidden>{program.workout_id ? "🏋️" : (KIND_ICON[program.kind ?? ""] ?? "📝")}</span>
 										<span className="flex min-w-0 flex-col">
 											<span className="font-semibold">{program.title}</span>
 											<span className="text-xs text-muted">{program.type_title}</span>
@@ -83,7 +83,8 @@ export function ProgramsPage() {
 									</span>
 								</div>
 								{program.note ? <p className="whitespace-pre-line text-sm text-muted">{program.note}</p> : null}
-								{program.has_file ? <SendButton send={() => sendProgram(program.id)} /> : null}
+								{program.workout_id ? <Link to="/programs/workout/$id" params={{ id: String(program.workout_id) }} className="inline-flex min-h-11 items-center justify-center rounded-field bg-accent px-4 font-medium text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background">{t.workouts.view.open}</Link> : null}
+								{program.has_file || program.workout_id ? <SendButton send={() => sendProgram(program.id)} /> : null}
 							</li>
 						))}
 					</ul>

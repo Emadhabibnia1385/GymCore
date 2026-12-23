@@ -1,2 +1,2 @@
 export { PackagePage } from "./PackagePage";
-export { PlansPage } from "./PlansPage";
+export { PlansPage, type PlansSearch, type PlansTab } from "./PlansPage";

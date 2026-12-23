@@ -8,6 +8,8 @@ registration form and no phone collection anywhere in this flow.
 from __future__ import annotations
 
 import logging
+import tempfile
+from pathlib import Path
 
 from sqlalchemy.orm import Session
 
@@ -28,7 +30,7 @@ from app.models.setting import (
     KEY_REGISTER_CONTACT_TEXT,
     KEY_SIGNUP_URL,
 )
-from app.services import auth
+from app.services import auth, workout_pdf
 from app.services import contact_links as contact_links_service
 from app.services import courses as courses_service
 from app.services import identities as identities_service
@@ -36,6 +38,7 @@ from app.services import packages as packages_service
 from app.services import plans as plans_service
 from app.services import schedule as schedule_service
 from app.services import settings as settings_service
+from app.services import workouts as workouts_service
 
 logger = logging.getLogger(__name__)
 
@@ -370,6 +373,10 @@ def _deliver_program(ctx: BotContext, assignment, chat_id: object, caption: str)
     """Send the program's file (platform file_id or uploaded file), else the caption."""
     from app.bots.common import formatting
 
+    if assignment.workout is not None:  # built in the panel: its text is the program
+        _deliver_workout(ctx, assignment.workout, chat_id)
+        return
+
     file_caption, follow_up = caption, None
     if len(caption) > _CAPTION_LIMIT:
         file_caption = formatting.format_program_caption(assignment, with_note=False)
@@ -410,6 +417,20 @@ def _deliver_program(ctx: BotContext, assignment, chat_id: object, caption: str)
     else:
         texts_after = _chunks(caption)  # 3. A text-only program (or no file reached).
     _send_content(ctx, chat_id, texts_after)
+
+
+def _deliver_workout(ctx: BotContext, workout, chat_id: object) -> None:
+    """The program's PDF; where it cannot be sent, the same program in words."""
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "program.pdf"
+            path.write_bytes(workout_pdf.render(workout))
+            ctx.client.send_document_path(
+                chat_id, path, workout_pdf.filename(workout), workouts_service.caption(workout)
+            )
+    except BotApiError:
+        logger.warning("program PDF delivery failed; sending its text")
+        _send_content(ctx, chat_id, workouts_service.as_messages(workout))
 
 
 def _send_content(ctx: BotContext, chat_id: object, pieces: list[str]) -> None:

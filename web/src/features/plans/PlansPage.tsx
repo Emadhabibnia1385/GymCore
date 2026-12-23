@@ -3,7 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { BottomSheet, Button, ConfirmDialog, EmptyState, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, SelectField, StatusChip, TextAreaField, TextField } from "@nyxon/nasim";
 import { ScrollChips } from "@/shared/ScrollChips";
 import { useState } from "react";
-import { studentsQuery } from "@/features/students";
+import { studentsQuery } from "@/features/students/api";
+import { ExercisesTab, WorkoutsTab } from "@/features/workouts";
 import { CardLink } from "@/shared/CardLink";
 import { FilePick } from "@/shared/FilePick";
 import { formatNumber } from "@/shared/format";
@@ -11,24 +12,27 @@ import { fill, t } from "@/strings";
 import { createPackage, createType, deleteType, packagesQuery, patchType, sendProgram, typesQuery, type ProgramType } from "./api";
 
 const p = t.plans;
-type Tab = "send" | "packages" | "types";
+export type PlansTab = "build" | "send" | "packages" | "bank" | "types";
+export type PlansSearch = { tab?: PlansTab; person?: number; name?: string };
 
-export function PlansPage() {
-	const [tab, setTab] = useState<Tab>("send");
+/** The tab lives in the address, so Back returns to it and a profile can open one for its student. */
+export function PlansPage({ search, onSearch }: { search: PlansSearch; onSearch: (search: PlansSearch) => void }) {
+	const tab = search.tab ?? "build";
+	const person = search.person ? { id: search.person, name: search.name ?? "" } : null;
 	return (
 		<div className="flex flex-col gap-4">
 			<PageHeader title={p.title} description={p.hint} />
-			<ScrollChips label={p.title} value={tab} onChange={(value) => setTab(value as Tab)} options={[{ value: "send", label: p.tabSend }, { value: "packages", label: p.tabPackages }, { value: "types", label: p.tabTypes }]} />
-			{tab === "send" ? <SendProgram /> : tab === "packages" ? <Packages /> : <Types />}
+			<ScrollChips label={p.title} value={tab} onChange={(value) => onSearch({ tab: value as PlansTab })} options={[{ value: "build", label: t.workouts.tabBuild }, { value: "send", label: p.tabSend }, { value: "packages", label: p.tabPackages }, { value: "bank", label: t.workouts.tabBank }, { value: "types", label: p.tabTypes }]} />
+			{tab === "build" ? <WorkoutsTab person={person} /> : tab === "bank" ? <ExercisesTab /> : tab === "send" ? <SendProgram person={person} /> : tab === "packages" ? <Packages /> : <Types />}
 		</div>
 	);
 }
 
-function SendProgram() {
+function SendProgram({ person: opened }: { person: { id: number } | null }) {
 	const queryClient = useQueryClient();
 	const students = useQuery(studentsQuery(null, ""));
 	const types = useQuery(typesQuery);
-	const [person, setPerson] = useState<string | null>(null);
+	const [person, setPerson] = useState<string | null>(opened ? String(opened.id) : null);
 	const [kind, setKind] = useState<string | null>(null);
 	const [note, setNote] = useState("");
 	const [file, setFile] = useState<File | null>(null);

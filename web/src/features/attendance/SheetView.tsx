@@ -57,7 +57,7 @@ export function SheetView() {
 			{data.columns.length === 0 ? (
 				<EmptyState title={a.sheetNone} />
 			) : (
-				<div className="max-h-[70vh] overflow-auto rounded-box border border-border">
+				<div className="max-h-[70vh] overflow-auto rounded-2xl border border-border">
 					<table className="w-full border-collapse text-center text-sm">
 						<thead>
 							<tr>

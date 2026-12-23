@@ -29,8 +29,8 @@ keeps their courses, programs and attendance, because the same phone number is t
 | | Who | What it does |
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
-| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, programs and packages. |
-| **Student panel** (web) | Students | Their next session, attendance rate, course grid, programs and packages, a request for a new course. A student never sees money. |
+| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages. |
+| **Student panel** (web) | Students | Their next session, attendance rate, course grid, programs with a daily tick list, body progress, packages, a request for a new course. A student never sees money. |
 
 Production panel (sign-in required): [gym.nyxon.tech](https://gym.nyxon.tech/). All screenshots below come
 from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
@@ -46,10 +46,10 @@ Income, expenses and net profit for the month, who still owes, today's classes w
 renew, open leads, courses about to end.
 
 <p align="center">
-  <img src="./assets/screenshots/coach-students.png" width="100%" alt="The student roster as cards with sessions left, course progress and debt, filtered by active, ending, finished, online and debtors.">
+  <img src="./assets/screenshots/coach-students.png" width="100%" alt="The student roster as a table with sessions left, course progress and debt, filtered by active, ending, finished, online and debtors.">
 </p>
 
-The roster, with search and filters: active, ending soon, finished, online, debtors. Each card shows
+The roster, with search and filters: active, ending soon, finished, online, debtors. Each row shows
 sessions left, progress and what the student owes.
 
 <p align="center">
@@ -73,6 +73,24 @@ Everything about one student in one place — course, money, programs, notes —
   </tr>
 </table>
 
+## Building a program
+
+<p align="center">
+  <img src="./assets/screenshots/coach-builder.png" width="100%" alt="The program builder: title and date, then warm-up, main, core and cardio sections with each exercise's sets, reps, intensity, tempo and rest.">
+</p>
+
+The coach writes a training program inside the panel, on a page of its own:
+
+- **Four sections** — warm-up, main, core and cardio — with sets, reps, intensity, weight, tempo and rest per
+  row, supersets, 1RM and a note for each exercise. A program can be copied to another student.
+- **Exercise bank** — every exercise with its picture or animated GIF; upload one, or a whole folder at once
+  (the file name becomes the exercise name).
+- **One press sends it**: it opens on the student's programs page and goes to their Telegram and Bale chats as a
+  branded A4 PDF named «student - title - date». Saving a sent program updates the student's page.
+- Ready-made files (PDF, photo, video) are still sent from the tab beside it.
+- **Body and progress** — on each student's profile: age, height, goal, injuries, measurements with a chart, and
+  up to three photos per measurement that only the coach and that student can open.
+
 ## The student panel
 
 <p align="center">
@@ -90,6 +108,10 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
   <tr>
     <td width="50%"><img src="./assets/screenshots/student-course.png" alt="The student's read-only session grid."><br><sub><b>My classes</b> — the same grid as the coach's, read-only.</sub></td>
     <td width="50%"><img src="./assets/screenshots/student-programs.png" alt="Programs and packages the coach sent, with type filters and new marks."><br><sub><b>Programs &amp; packages</b> — diet, training, videos; the bot sends files to the student's Telegram.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/student-workout.png" alt="A training program with today's progress, a tick for each exercise and its sets."><br><sub><b>Today's workout</b> — pictures, sets and a tick per exercise, kept for each day; PDF download.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/student-progress.png" alt="The student's measurements with a weight chart."><br><sub><b>My progress</b> — weight and sizes over time, as the coach records them.</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="./assets/screenshots/student-request.png" alt="Course request: class cards, preferred days and time, and the steps."><br><sub><b>Request a course</b> — pick a class, preferred days and time; the coach is told.</sub></td>
@@ -239,8 +261,8 @@ On SQLite the schema is auto-created from the models. Lint and test:
 
 ### The web panel
 
-Stack: Vite · React 19 · TanStack Router/Query · Tailwind 4 · HeroUI 3 behind the vendored **Nasim**
-component library. Try it with a demo database and a test login — nothing touches a real database:
+Stack: Vite · React 19 · TanStack Router/Query · Tailwind 4 · HeroUI 3 behind the **Nasim**
+component library (`@nyxon/nasim` from npm). Try it with a demo database and a test login — nothing touches a real database:
 
 ```bash
 ./scripts/dev_web.sh        # demo database + API on :8815 + panel on :5173
@@ -370,12 +392,26 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0022`; the chain runs `0001 → 0022`. The recent ones add the web panel's tables: `0018` sessions, `0019`
-username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos.
+`0023`; the chain runs `0001 → 0023`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
+`0023` the exercise bank, built programs with their ticks, and body measurements.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
 left in the database with no model behind it and is excluded from autogenerate (see `migrations/env.py`).
+
+### Moving in from the old Laravel panel
+
+`scripts/import_laravel.py` reads a MySQL dump of the coach's old panel and brings its students, profiles,
+exercises, programs, measurements and pictures into GymCore. A person whose phone is already here is matched
+and only their empty fields are filled; everyone else is added. Nobody is messaged, and a second run adds nothing twice.
+
+```bash
+python scripts/import_laravel.py dump.sql --photos photos/                      # trial: reports, writes nothing
+python scripts/import_laravel.py dump.sql --photos photos/ --report out.txt --apply   # back up first
+```
+
+Passwords, e-mail addresses and rows deleted in the old panel are not brought over.
 
 ## Backups
 

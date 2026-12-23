@@ -1,0 +1,1 @@
+import{t as e}from"./manage-BIKwbTKD.js";var t=e;export{t as component};

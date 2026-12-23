@@ -18,6 +18,7 @@ import { Route as AppClassesRouteImport } from './routes/_app/classes'
 import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
+import { Route as AppProgressRouteImport } from './routes/_app/progress'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppRequestRouteImport } from './routes/_app/request'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
@@ -30,6 +31,8 @@ import { Route as AppProgramsIdRouteImport } from './routes/_app/programs.$id'
 import { Route as AppStudentsIndexRouteImport } from './routes/_app/students.index'
 import { Route as AppStudentsIdRouteImport } from './routes/_app/students.$id'
 import { Route as AppPlansPackageIdRouteImport } from './routes/_app/plans.package.$id'
+import { Route as AppPlansWorkoutIdRouteImport } from './routes/_app/plans.workout.$id'
+import { Route as AppProgramsWorkoutIdRouteImport } from './routes/_app/programs.workout.$id'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -73,6 +76,11 @@ const AppFollowupsRoute = AppFollowupsRouteImport.update({
 const AppMessagesRoute = AppMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgressRoute = AppProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
   getParentRoute: () => AppRoute,
 } as any)
 const AppReportsRoute = AppReportsRouteImport.update({
@@ -135,6 +143,16 @@ const AppPlansPackageIdRoute = AppPlansPackageIdRouteImport.update({
   path: '/plans/package/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPlansWorkoutIdRoute = AppPlansWorkoutIdRouteImport.update({
+  id: '/plans/workout/$id',
+  path: '/plans/workout/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgramsWorkoutIdRoute = AppProgramsWorkoutIdRouteImport.update({
+  id: '/programs/workout/$id',
+  path: '/programs/workout/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -145,6 +163,7 @@ export interface FileRoutesByFullPath {
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
+  '/progress': typeof AppProgressRoute
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
@@ -157,6 +176,8 @@ export interface FileRoutesByFullPath {
   '/programs/': typeof AppProgramsIndexRoute
   '/students/': typeof AppStudentsIndexRoute
   '/plans/package/$id': typeof AppPlansPackageIdRoute
+  '/plans/workout/$id': typeof AppPlansWorkoutIdRoute
+  '/programs/workout/$id': typeof AppProgramsWorkoutIdRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -166,6 +187,7 @@ export interface FileRoutesByTo {
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
+  '/progress': typeof AppProgressRoute
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
@@ -179,6 +201,8 @@ export interface FileRoutesByTo {
   '/programs': typeof AppProgramsIndexRoute
   '/students': typeof AppStudentsIndexRoute
   '/plans/package/$id': typeof AppPlansPackageIdRoute
+  '/plans/workout/$id': typeof AppPlansWorkoutIdRoute
+  '/programs/workout/$id': typeof AppProgramsWorkoutIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -190,6 +214,7 @@ export interface FileRoutesById {
   '/_app/finance': typeof AppFinanceRoute
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/messages': typeof AppMessagesRoute
+  '/_app/progress': typeof AppProgressRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/request': typeof AppRequestRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -203,6 +228,8 @@ export interface FileRoutesById {
   '/_app/programs/': typeof AppProgramsIndexRoute
   '/_app/students/': typeof AppStudentsIndexRoute
   '/_app/plans/package/$id': typeof AppPlansPackageIdRoute
+  '/_app/plans/workout/$id': typeof AppPlansWorkoutIdRoute
+  '/_app/programs/workout/$id': typeof AppProgramsWorkoutIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -215,6 +242,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/followups'
     | '/messages'
+    | '/progress'
     | '/reports'
     | '/request'
     | '/settings'
@@ -227,6 +255,8 @@ export interface FileRouteTypes {
     | '/programs/'
     | '/students/'
     | '/plans/package/$id'
+    | '/plans/workout/$id'
+    | '/programs/workout/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -236,6 +266,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/followups'
     | '/messages'
+    | '/progress'
     | '/reports'
     | '/request'
     | '/settings'
@@ -249,6 +280,8 @@ export interface FileRouteTypes {
     | '/programs'
     | '/students'
     | '/plans/package/$id'
+    | '/plans/workout/$id'
+    | '/programs/workout/$id'
   id:
     | '__root__'
     | '/_app'
@@ -259,6 +292,7 @@ export interface FileRouteTypes {
     | '/_app/finance'
     | '/_app/followups'
     | '/_app/messages'
+    | '/_app/progress'
     | '/_app/reports'
     | '/_app/request'
     | '/_app/settings'
@@ -272,6 +306,8 @@ export interface FileRouteTypes {
     | '/_app/programs/'
     | '/_app/students/'
     | '/_app/plans/package/$id'
+    | '/_app/plans/workout/$id'
+    | '/_app/programs/workout/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -342,6 +378,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof AppMessagesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/progress': {
+      id: '/_app/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof AppProgressRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/reports': {
@@ -428,6 +471,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPlansPackageIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/plans/workout/$id': {
+      id: '/_app/plans/workout/$id'
+      path: '/plans/workout/$id'
+      fullPath: '/plans/workout/$id'
+      preLoaderRoute: typeof AppPlansWorkoutIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/programs/workout/$id': {
+      id: '/_app/programs/workout/$id'
+      path: '/programs/workout/$id'
+      fullPath: '/programs/workout/$id'
+      preLoaderRoute: typeof AppProgramsWorkoutIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -438,6 +495,7 @@ interface AppRouteChildren {
   AppFinanceRoute: typeof AppFinanceRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppMessagesRoute: typeof AppMessagesRoute
+  AppProgressRoute: typeof AppProgressRoute
   AppReportsRoute: typeof AppReportsRoute
   AppRequestRoute: typeof AppRequestRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -451,6 +509,8 @@ interface AppRouteChildren {
   AppProgramsIndexRoute: typeof AppProgramsIndexRoute
   AppStudentsIndexRoute: typeof AppStudentsIndexRoute
   AppPlansPackageIdRoute: typeof AppPlansPackageIdRoute
+  AppPlansWorkoutIdRoute: typeof AppPlansWorkoutIdRoute
+  AppProgramsWorkoutIdRoute: typeof AppProgramsWorkoutIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -460,6 +520,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceRoute: AppFinanceRoute,
   AppFollowupsRoute: AppFollowupsRoute,
   AppMessagesRoute: AppMessagesRoute,
+  AppProgressRoute: AppProgressRoute,
   AppReportsRoute: AppReportsRoute,
   AppRequestRoute: AppRequestRoute,
   AppSettingsRoute: AppSettingsRoute,
@@ -473,6 +534,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppProgramsIndexRoute: AppProgramsIndexRoute,
   AppStudentsIndexRoute: AppStudentsIndexRoute,
   AppPlansPackageIdRoute: AppPlansPackageIdRoute,
+  AppPlansWorkoutIdRoute: AppPlansWorkoutIdRoute,
+  AppProgramsWorkoutIdRoute: AppProgramsWorkoutIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

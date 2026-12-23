@@ -82,6 +82,7 @@ class ProgramView(BaseModel):
     note: str | None
     kind: str | None
     has_file: bool
+    workout_id: int | None = None  # built in the panel: it opens as a page
 
 
 class PackageView(BaseModel):
@@ -202,6 +203,7 @@ def program_view(a) -> ProgramView:
         note=a.coach_note,
         kind=a.file_kind,
         has_file=bool(a.platform_file_id or a.file_path),
+        workout_id=a.workout.id if a.workout else None,
     )
 
 

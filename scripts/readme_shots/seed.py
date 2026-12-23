@@ -245,4 +245,9 @@ crm.add_follow_up(db, today + timedelta(days=2), person_id=10, note="پیگیر�
 owner = identities.get_or_create_person(db, Platform.TELEGRAM, "111", "مهدی سرمد")
 auth.sync_owner_role(db, Platform.TELEGRAM, "111", owner)
 identities.link_identity(db, 1, Platform.TELEGRAM, "5001")
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import demo_workouts
+
+demo_workouts.fill(db, 1, 2)
 print("ok")

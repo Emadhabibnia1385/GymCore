@@ -71,4 +71,9 @@ owner = identities.get_or_create_person(db, Platform.TELEGRAM, "111", "مهدی 
 auth.sync_owner_role(db, Platform.TELEGRAM, "111", owner)
 student = persons.get(db, 1)
 identities.link_identity(db, student.id, Platform.TELEGRAM, "5001")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import demo_workouts
+
+demo_workouts.fill(db, 1, 2)
 print("demo data ready:", sys.argv[1])

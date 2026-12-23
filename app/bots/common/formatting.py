@@ -95,6 +95,8 @@ _NOTE_IN_LABEL = 24  # characters of the coach's note that tell two programs apa
 
 
 def program_icon(assignment: PlanAssignment) -> str:
+    if assignment.workout is not None:
+        return "🏋️"
     if assignment.file_kind in _PROGRAM_ICONS:
         return _PROGRAM_ICONS[assignment.file_kind]
     return "📎" if assignment.platform_file_id or assignment.file_path else "📝"

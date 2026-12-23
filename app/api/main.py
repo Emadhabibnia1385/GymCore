@@ -25,6 +25,7 @@ from app.api import web as web_api
 from app.api import (
     web_admin,
     web_avatar,
+    web_body,
     web_brand,
     web_coach,
     web_config,
@@ -35,6 +36,7 @@ from app.api import (
     web_reports,
     web_sheet,
     web_student,
+    web_workouts,
 )
 from app.core.config import get_settings
 from app.core.exceptions import (
@@ -80,6 +82,10 @@ app.include_router(web_programs.router)
 app.include_router(web_reports.router)
 app.include_router(web_sheet.router)
 app.include_router(web_avatar.router)
+app.include_router(web_workouts.admin)
+app.include_router(web_workouts.public)
+app.include_router(web_body.admin)
+app.include_router(web_body.student)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
 

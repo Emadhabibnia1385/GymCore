@@ -1,5 +1,7 @@
 import { tv } from "tailwind-variants";
-import { iconUrl, logoUrl } from "./api";
+import { t } from "@/strings";
+import { DEFAULT_BRAND, iconUrl, logoUrl } from "./api";
+import { SarmadWordmark } from "./SarmadWordmark";
 import { useBrand } from "./useBrand";
 
 const mark = tv({
@@ -12,7 +14,7 @@ const mark = tv({
 	},
 });
 
-/** The wide logo when there is one; else the square logo beside the name; else the name alone. */
+/** The uploaded wide logo; else the uploaded square one beside the name; else the name the coach typed; else the coach's own wordmark. */
 export function BrandMark({ size = "menu" }: { size?: "menu" | "hero" }) {
 	const brand = useBrand();
 	const slots = mark({ size });
@@ -25,5 +27,6 @@ export function BrandMark({ size = "menu" }: { size?: "menu" | "hero" }) {
 			</span>
 		);
 	}
-	return <span className={slots.text()}>{brand.name}</span>;
+	if (brand.name !== DEFAULT_BRAND.name) return <span className={slots.text()}>{brand.name}</span>;
+	return <SarmadWordmark size={size} name={t.contacts.brand} />;
 }

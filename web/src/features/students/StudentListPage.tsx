@@ -1,12 +1,11 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, EmptyState, ErrorState, PageHeader, PageSkeleton, SearchBox, StatCard, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
-import { ScrollChips } from "@/shared/ScrollChips";
-import { useDeferredValue, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
+import { Button, type DataColumn, ListPage, PageHeader, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
+import { type ListOptions, useListUrlState, useLocalList } from "@nyxon/nasim/list";
+import { useState } from "react";
 import { emptyStudent, StudentFormSheet, type StudentDraft } from "@/features/manage";
 import { formatNumber, formatToman } from "@/shared/format";
 import { PersonAvatar } from "@/shared/PersonAvatar";
-import { tintStyle } from "@/shared/personColor";
 import { fill, t } from "@/strings";
 import { studentsQuery, type StudentRow } from "./api";
 
@@ -34,84 +33,83 @@ function stateOf(row: StudentRow): { tone: StatusTone; label: string } {
 	return { tone: "neutral", label: s.noCourse };
 }
 
-function Card({ row }: { row: StudentRow }) {
-	const state = stateOf(row);
-	const used = row.total !== null && row.remaining !== null ? row.total - row.remaining : null;
-	return (
-		<Link to="/students/$id" params={{ id: String(row.id) }} style={tintStyle(row.id)} className="flex h-full flex-col gap-3 rounded-box border border-border bg-surface p-4 outline-none transition-colors hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent">
-			<span className="flex items-start gap-3">
-				<PersonAvatar id={row.id} name={row.name} src={row.avatar ? `/api/admin/students/${row.id}/avatar?v=${row.avatar}` : null} />
-				<span className="flex min-w-0 flex-1 flex-col">
+type Row = Omit<StudentRow, "id"> & { id: string };
+
+const LIST: ListOptions = { pageSize: 20, pageSizes: [20, 50, 100], sort: { column: "name", direction: "ascending" }, filters: { state: null } };
+const FILTERS = Object.keys(s.filter) as Filter[];
+const searchText = (row: Row) => `${row.name} ${row.phone ?? ""} ${row.class_title ?? ""}`;
+const original = (row: Row): StudentRow => ({ ...row, id: Number(row.id) });
+// One student can stand under several tabs: active, ending and owing at once.
+const filterValue = (row: Row) => FILTERS.filter((name) => MATCH[name](original(row)));
+
+const COLUMNS: DataColumn<Row>[] = [
+	{
+		id: "name",
+		header: s.col.name,
+		isRowHeader: true,
+		allowsSorting: true,
+		cell: (row) => (
+			<span className="flex items-center gap-3">
+				<PersonAvatar id={Number(row.id)} name={row.name} src={row.avatar ? `/api/admin/students/${row.id}/avatar?v=${row.avatar}` : null} />
+				<span className="flex min-w-0 flex-col">
 					<span className="truncate font-semibold">{row.name}</span>
-					<span className="truncate text-xs text-muted" dir="ltr" style={{ textAlign: "start" }}>{row.phone ?? "—"}</span>
+					<bdi className="text-xs text-muted" dir="ltr">{row.phone ?? "—"}</bdi>
 				</span>
-				<StatusChip size="sm" tone={state.tone} label={state.label} />
 			</span>
-			{used !== null && row.total ? (
-				<span className="flex flex-col gap-1">
-				<span className="text-sm">{row.class_title}</span>
-				<UsageBar warningAt={101} dangerAt={101} size="compact" label={row.class_title ?? s.progress} used={used} total={row.total} valueText={fill(s.progressText, { used: formatNumber(used), total: formatNumber(row.total) })} />
-				</span>
-			) : (
-				<span className="text-sm text-muted">{row.class_title ?? (row.kind === "ONLINE" ? t.students.online : s.noCourse)}</span>
-			)}
-			{row.owing > 0 ? <span className="text-sm font-medium text-danger">{fill(s.owes, { amount: formatToman(row.owing) })}</span> : null}
-		</Link>
-	);
-}
+		),
+	},
+	{ id: "class_title", header: s.col.course, allowsSorting: true, cell: (row) => row.class_title ?? (row.kind === "ONLINE" ? s.online : "—") },
+	{
+		id: "remaining",
+		header: s.col.state,
+		allowsSorting: true,
+		cardSummary: true,
+		cell: (row) => {
+			const state = stateOf(original(row));
+			return <StatusChip size="sm" tone={state.tone} label={state.label} />;
+		},
+	},
+	{
+		id: "progress",
+		header: s.progress,
+		cell: (row) => {
+			if (!row.total || row.remaining === null) return "—";
+			const used = row.total - row.remaining;
+			return <div className="min-w-36"><UsageBar warningAt={101} dangerAt={101} size="compact" label={s.progress} used={used} total={row.total} valueText={fill(s.progressText, { used: formatNumber(used), total: formatNumber(row.total) })} /></div>;
+		},
+	},
+	{ id: "owing", header: s.col.owing, align: "end", allowsSorting: true, cardSummary: true, cell: (row) => (row.owing > 0 ? <span className="font-medium text-danger">{formatToman(row.owing)}</span> : "—") },
+];
 
 export function StudentListPage() {
-	const [filter, setFilter] = useState<Filter>("all");
-	const [query, setQuery] = useState("");
-	const search = useDeferredValue(query);
 	const [draft, setDraft] = useState<StudentDraft | null>(null);
 	const navigate = useNavigate();
-	const { data, isPending, isError, refetch } = useQuery({ ...studentsQuery(null, search), placeholderData: keepPreviousData });
-
-	const rows = data?.rows ?? [];
-	const count = (name: Filter) => rows.filter(MATCH[name]).length;
-	const shown = rows.filter(MATCH[filter]);
+	const query = useQuery(studentsQuery(null, ""));
+	const list = useListUrlState(LIST);
+	const all: Row[] = (query.data?.rows ?? []).map((row) => ({ ...row, id: String(row.id) }));
+	const { rows, total } = useLocalList(all, list.params, { searchText, filterValue });
+	const count = (name: Filter) => (query.data?.rows ?? []).filter(MATCH[name]).length;
+	const open = (id: string) => void navigate({ to: "/students/$id", params: { id } });
 
 	return (
 		<div className="flex flex-col gap-5">
 			<PageHeader title={s.title} actions={<Button size="sm" onPress={() => setDraft(emptyStudent)}>{t.manage.addStudent}</Button>} />
-			{data ? (
-				<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-					<StatCard label={s.stat.all} value={formatNumber(rows.length)} />
-					<StatCard label={s.stat.active} value={formatNumber(count("active"))} />
-					<StatCard label={s.stat.ending} value={formatNumber(count("ending"))} />
-					<StatCard label={s.stat.owing} value={formatNumber(count("owing"))} />
-				</div>
-			) : null}
-			<div className="flex flex-col gap-3 md:flex-row md:items-center">
-				<div className="md:w-80">
-					<SearchBox label={s.search} value={query} onChange={setQuery} />
-				</div>
-				<div className="min-w-0 flex-1">
-					<ScrollChips
-						label={s.title}
-						value={filter}
-						onChange={(value) => setFilter(value as Filter)}
-						options={(Object.keys(s.filter) as Filter[]).map((key) => ({ value: key, label: `${s.filter[key]} (${formatNumber(count(key))})` }))}
-					/>
-				</div>
-			</div>
-			{isPending ? (
-				<PageSkeleton />
-			) : isError ? (
-				<ErrorState onRetry={() => void refetch()} />
-			) : shown.length === 0 ? (
-				<EmptyState title={s.none} description={s.noneHint} />
-			) : (
-				<ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-					{shown.map((row) => (
-						<li key={row.id}>
-							<Card row={row} />
-						</li>
-					))}
-				</ul>
-			)}
-			<StudentFormSheet draft={draft} onClose={() => setDraft(null)} onSaved={(id) => void navigate({ to: "/students/$id", params: { id: String(id) } })} />
+			<ListPage
+				list={list}
+				label={s.title}
+				search={s.search}
+				columns={COLUMNS}
+				rows={query.data ? rows : undefined}
+				total={total}
+				isPending={query.isPending}
+				isError={query.isError}
+				isFetching={query.isFetching}
+				refetch={() => query.refetch()}
+				tabs={FILTERS.map((name) => ({ id: name, label: s.filter[name], count: count(name) }))}
+				emptyTitle={s.none}
+				onRowAction={open}
+			/>
+			<StudentFormSheet draft={draft} onClose={() => setDraft(null)} onSaved={(id) => open(String(id))} />
 		</div>
 	);
 }

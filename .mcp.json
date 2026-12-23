@@ -1,9 +1,10 @@
 {
   "mcpServers": {
-    "graft": {
-      "command": "graft",
+    "nasim": {
+      "command": "npx",
       "args": [
-        "mcp"
+        "-y",
+        "@nyxon/nasim-mcp@0.15.0"
       ]
     }
   }

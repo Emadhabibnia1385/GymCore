@@ -42,5 +42,6 @@ export function navFor(role: Me["role"]): NavItem[] {
 		{ to: "/courses", label: t.nav.courses, Icon: CalendarIcon },
 		{ to: "/programs", label: t.nav.programs, Icon: GiftIcon },
 		{ to: "/request", label: t.nav.request, Icon: CartIcon },
+		{ to: "/progress", label: t.nav.progress, Icon: ChartIcon },
 	];
 }

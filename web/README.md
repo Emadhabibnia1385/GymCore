@@ -5,12 +5,13 @@ services and database as the Telegram and Bale bots. Persian, right to left, lig
 installable as an app (PWA).
 
 - **Coach:** dashboard (income, expenses, net, who owes, today's classes, follow-ups), the student
-  roster with search and filters, a student's profile (courses, money, programs), any course's grid.
-- **Student:** their subscription, courses with the session grid, programs and packages (the bot
-  sends files and videos to their Telegram), and a request for a course. A student never sees money.
+  roster with search and filters, a student's profile (courses, money, programs, body measurements), any course's grid,
+  the program builder and the exercise bank.
+- **Student:** their subscription, courses with the session grid, programs with a daily tick list,
+  body progress, packages (the bot sends files and videos to their Telegram), and a request for a course. A student never sees money.
 
-Stack: Vite · React 19 · TanStack Router/Query · Tailwind 4 · HeroUI 3 behind the vendored
-**Nasim** component library (`vendor/nasim`, never edited). UI conventions: `.claude/skills/nasim`.
+Stack: Vite · React 19 · TanStack Router/Query · Tailwind 4 · HeroUI 3 behind the
+**Nasim** component library (`@nyxon/nasim` from npm). UI conventions: `.claude/skills/nasim`.
 
 ## Run it on your computer
 

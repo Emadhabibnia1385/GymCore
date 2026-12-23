@@ -50,7 +50,8 @@ await shot(ctx, 'coach-course', '/courses/1');
 await shot(ctx, 'coach-finance', '/finance');
 await shot(ctx, 'coach-reports', '/reports');
 await shot(ctx, 'coach-followups', '/followups', { click: 'سرنخ‌ها', height: 700 });
-await shot(ctx, 'coach-programs', '/plans', { click: 'پکیج‌ها', height: 700 });
+await shot(ctx, 'coach-programs', '/plans?tab=packages', { height: 700 });
+await shot(ctx, 'coach-builder', '/plans/workout/1', { height: 1150 });
 await ctx.close();
 
 // Student
@@ -60,6 +61,8 @@ await shot(ctx, 'student-courses', '/courses');
 await shot(ctx, 'student-course', '/courses/1');
 await shot(ctx, 'student-programs', '/programs');
 await shot(ctx, 'student-request', '/request');
+await shot(ctx, 'student-workout', '/programs/workout/1', { height: 1000 });
+await shot(ctx, 'student-progress', '/progress', { height: 1000 });
 await ctx.close();
 
 // Phone

@@ -51,7 +51,7 @@ export function TimetablePage() {
 			) : (
 				<>
 					{/* A wide screen gets the whole week as one grid: days down, hours across. */}
-					<div className="hidden overflow-x-auto rounded-box border border-border md:block">
+					<div className="hidden overflow-x-auto rounded-2xl border border-border md:block">
 						<table className="w-full border-collapse text-center">
 							<thead>
 								<tr className="bg-surface-secondary text-sm">
@@ -88,7 +88,7 @@ export function TimetablePage() {
 					{/* A phone reads it day by day. */}
 					<div className="flex flex-col gap-3 md:hidden">
 						{data.map((day) => (
-							<section key={day.day} className={`rounded-box border border-border p-3 ${day.day === 6 ? "bg-danger/10" : "bg-surface"}`}>
+							<section key={day.day} className={`rounded-2xl border border-border p-3 ${day.day === 6 ? "bg-danger/10" : "bg-surface"}`}>
 								<h2 className="mb-2 text-sm font-semibold">{day.name}</h2>
 								{day.entries.length === 0 ? (
 									<p className="text-sm text-muted">{w.noClass}</p>

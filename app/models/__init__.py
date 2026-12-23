@@ -5,6 +5,7 @@ SQLAlchemy resolves string-based relationships once all classes are loaded.
 """
 
 from app.models.attendance import AttendanceEvent
+from app.models.body import BodyMeasurement, BodyPhoto, BodyProfile, Gender
 from app.models.channel_identity import ChannelIdentity
 from app.models.class_type import ClassType
 from app.models.contact_link import ContactLink
@@ -22,6 +23,7 @@ from app.models.enums import (
     StudentType,
 )
 from app.models.expense import Expense, ExpenseCategory
+from app.models.import_link import ImportLink
 from app.models.notification import Notification
 from app.models.package import PackageAssignment, PackageItem, ProgramPackage
 from app.models.payment import Payment
@@ -30,20 +32,34 @@ from app.models.plan_assignment import PlanAssignment
 from app.models.plan_type import PlanType
 from app.models.setting import Setting
 from app.models.web_session import WebCredential, WebLoginRequest, WebSession
+from app.models.workout import (
+    Exercise,
+    Workout,
+    WorkoutCheck,
+    WorkoutItem,
+    WorkoutSection,
+    WorkoutSet,
+)
 
 __all__ = [
     "OPEN_LEAD_STATUSES",
     "SESSION_CONSUMING_STATUSES",
     "AttendanceEvent",
     "AttendanceStatus",
+    "BodyMeasurement",
+    "BodyPhoto",
+    "BodyProfile",
     "ChannelIdentity",
     "ClassType",
     "ContactLink",
     "Course",
     "CourseStatus",
+    "Exercise",
     "Expense",
     "ExpenseCategory",
     "FollowUp",
+    "Gender",
+    "ImportLink",
     "Lead",
     "LeadSource",
     "LeadStatus",
@@ -66,4 +82,9 @@ __all__ = [
     "WebCredential",
     "WebLoginRequest",
     "WebSession",
+    "Workout",
+    "WorkoutCheck",
+    "WorkoutItem",
+    "WorkoutSection",
+    "WorkoutSet",
 ]

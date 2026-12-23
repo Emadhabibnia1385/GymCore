@@ -1,0 +1,1 @@
+import{t as e}from"./money-CroVCHYG.js";var t=e;export{t as component};

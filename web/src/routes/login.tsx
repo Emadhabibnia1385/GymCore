@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { Button, Notice, SectionCard } from "@nyxon/nasim";
+import { Button, Notice } from "@nyxon/nasim";
 import { useState } from "react";
 import {
 	loginConfigQuery,
@@ -11,7 +11,7 @@ import {
 	RegisterForm,
 	type Me,
 } from "@/features/auth";
-import { BrandMark } from "@/features/brand";
+import { Contacts, LoginPoster } from "@/features/brand";
 import { t } from "@/strings";
 
 export const Route = createFileRoute("/login")({
@@ -36,44 +36,42 @@ function Login() {
 	const dev = useMutation({ mutationFn: (who: "coach" | "student") => loginDev(who === "student"), onSuccess: signedIn });
 	const canSignUp = config.data?.registration_open ?? false;
 
-	return (
-		<main className="grid min-h-dvh place-items-center px-page py-8">
-			<div className="flex w-full max-w-md flex-col gap-4">
-				<h1 className="flex justify-center"><BrandMark size="hero" /></h1>
-				<SectionCard title={mode === "up" && canSignUp ? t.login.signUp : t.login.title} description={t.login.hint}>
-					<div className="flex flex-col gap-5">
-						{mode === "up" && canSignUp ? (
-							<RegisterForm onDone={signedIn} />
-						) : (
-							<PasswordLoginForm onDone={signedIn} />
-						)}
+	const signingUp = mode === "up" && canSignUp;
 
-						<div className="flex flex-col gap-3 border-t border-separator pt-4">
-							<p className="text-center text-sm text-muted">{t.login.or}</p>
-							{dev.isError ? (
-								<Notice tone="danger" title={t.login.failed} role="alert">
-									{dev.error.message}
-								</Notice>
-							) : null}
-							{config.data?.dev_login ? (
-								<div className="flex flex-col gap-2">
-									<Button variant="secondary" isPending={dev.isPending} onPress={() => dev.mutate("coach")}>
-										{t.login.dev}
-									</Button>
-									<Button variant="secondary" isPending={dev.isPending} onPress={() => dev.mutate("student")}>
-										{t.login.devStudent}
-									</Button>
-								</div>
-							) : (
-								<BotLoginButton
-									onDone={(me) => void signedIn(me)}
-									// Sign-in and sign-up each offer only the other one, right beside the Telegram button.
-									aside={canSignUp ? <Button size="lg" variant="secondary" onPress={() => setMode(mode === "up" ? "in" : "up")}>{mode === "up" ? t.login.signIn : t.login.signUp}</Button> : undefined}
-								/>
-							)}
-						</div>
+	return (
+		<main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
+			<LoginPoster />
+			<div className="flex flex-col items-center justify-center gap-8 px-page py-8">
+				<div className="flex w-full max-w-sm flex-col gap-6">
+					<div className="flex flex-col gap-1">
+						<h1 className="text-3xl font-bold">{signingUp ? t.login.welcomeUp : t.login.welcome}</h1>
+						<p className="text-muted">{t.login.hint}</p>
 					</div>
-				</SectionCard>
+					{signingUp ? <RegisterForm onDone={signedIn} /> : <PasswordLoginForm onDone={signedIn} />}
+					<div className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-separator after:h-px after:flex-1 after:bg-separator">{t.login.or}</div>
+					{dev.isError ? (
+						<Notice tone="danger" title={t.login.failed} role="alert">
+							{dev.error.message}
+						</Notice>
+					) : null}
+					{config.data?.dev_login ? (
+						<div className="flex flex-col gap-2">
+							<Button fullWidth size="lg" variant="secondary" isPending={dev.isPending} onPress={() => dev.mutate("coach")}>
+								{t.login.dev}
+							</Button>
+							<Button fullWidth size="lg" variant="secondary" isPending={dev.isPending} onPress={() => dev.mutate("student")}>
+								{t.login.devStudent}
+							</Button>
+						</div>
+					) : (
+						<BotLoginButton
+							onDone={(me) => void signedIn(me)}
+							// Sign-in and sign-up each offer only the other one, right beside the Telegram button.
+							aside={canSignUp ? <Button size="lg" variant="secondary" onPress={() => setMode(mode === "up" ? "in" : "up")}>{mode === "up" ? t.login.signIn : t.login.signUp}</Button> : undefined}
+						/>
+					)}
+				</div>
+				<Contacts className="text-muted lg:hidden" />
 			</div>
 		</main>
 	);

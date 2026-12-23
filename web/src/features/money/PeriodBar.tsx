@@ -15,7 +15,7 @@ export function PeriodBar({ mode, onMode, data, query, onQuery }: { mode: Mode; 
 	const years = Array.from({ length: 6 }, (_, index) => data.jy - index);
 	const jy = query.jy ?? data.jy;
 	return (
-		<div className="flex flex-col gap-3 rounded-box border border-border bg-surface p-3">
+		<div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-3">
 			<ScrollChips
 				inset="card"
 				label={m.period}

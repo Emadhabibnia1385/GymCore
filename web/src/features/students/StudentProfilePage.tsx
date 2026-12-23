@@ -5,6 +5,7 @@ import { CourseSummaryCard } from "@/features/courses";
 import { CourseFormSheet, deleteStudent, StudentFormSheet, type CourseDraft, type StudentDraft } from "@/features/manage";
 import { PaymentSheet, type PaymentTarget } from "@/features/money";
 import { AvatarEditor } from "@/features/avatar";
+import { BodyTab } from "@/features/body";
 import { PersonAvatar } from "@/shared/PersonAvatar";
 import { ActivityList } from "./ActivityList";
 import { NotesCard } from "./NotesCard";
@@ -76,7 +77,8 @@ export function StudentProfilePage({ id }: { id: number }) {
 						{data.phone ? <a href={`tel:${data.phone}`} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.call}</a> : null}
 						<Button size="sm" onPress={newCourse}>{t.manage.addCourse}</Button>
 						{data.courses.length > 0 ? <Button size="sm" variant="secondary" onPress={pay}>{t.money.recordPayment}</Button> : null}
-						<Link to="/plans" className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.sendProgram}</Link>
+						<Link to="/plans" search={{ tab: "build", person: data.id, name: data.name }} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.buildProgram}</Link>
+						<Link to="/plans" search={{ tab: "send", person: data.id, name: data.name }} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.sendProgram}</Link>
 						<Button size="sm" variant="secondary" onPress={() => setEditing({ id: data.id, name: data.name, phone: data.phone ?? "", phone2: data.phone2 ?? "", kind: data.kind })}>{t.manage.editStudent}</Button>
 					</div>
 				}
@@ -177,8 +179,8 @@ export function StudentProfilePage({ id }: { id: number }) {
 													</li>
 												))}
 												{data.programs.map((program) => (
-													<li key={program.id} className="flex items-center justify-between rounded-field border border-border p-3">
-														<span>{program.title}</span>
+													<li key={program.id} className="flex items-center justify-between gap-3 rounded-field border border-border p-3">
+														{program.workout_id ? <Link to="/plans/workout/$id" params={{ id: String(program.workout_id) }} className="text-accent underline">🏋️ {program.title}</Link> : <span>{program.title}</span>}
 														<span className="text-xs text-muted">{program.date}</span>
 													</li>
 												))}
@@ -187,6 +189,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 									</div>
 								),
 							},
+							{ id: "body", label: t.body.tab, content: <div className="pt-4"><BodyTab id={data.id} /></div> },
 							{
 								id: "notes",
 								label: `${p.tabNotes} (${formatNumber(data.notes)})`,

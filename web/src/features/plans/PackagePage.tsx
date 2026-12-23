@@ -28,7 +28,7 @@ export function PackagePage({ id }: { id: number }) {
 	const toggle = useMutation({ mutationFn: (active: boolean) => patchPackage(id, { active }), onSuccess: refresh });
 	const assign = useMutation({ mutationFn: () => assignPackage(id, picked.map(Number)), onSuccess: async () => { setPicked([]); await refresh(); } });
 	const unassign = useMutation({ mutationFn: (assignmentId: number) => revoke(assignmentId), onSuccess: async () => { setRevokeId(null); await refresh(); } });
-	const destroy = useMutation({ mutationFn: () => deletePackage(id), onSuccess: async () => { await refresh(); await navigate({ to: "/plans" }); } });
+	const destroy = useMutation({ mutationFn: () => deletePackage(id), onSuccess: async () => { await refresh(); await navigate({ to: "/plans", search: { tab: "packages" } }); } });
 
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
