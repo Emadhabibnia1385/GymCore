@@ -69,7 +69,6 @@ PDF_COLUMNS = {
     "sets": "ست", "reps": "تکرار", "intensity": "شدت", "weight": "وزنه",
     "tempo": "تمپو", "rest": "استراحت",
 }
-PDF_DONE = "انجام شد"
 PDF_SUPERSET = "سوپرست"
 PDF_TIME = "زمان"
 PDF_SPEED = "سرعت / سطح"

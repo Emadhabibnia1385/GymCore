@@ -4,6 +4,7 @@ Input: the phpMyAdmin dump, plus the folder of photos when there is one.
 
 - A student is matched by mobile number (either of the two we keep). A match keeps
   everything GymCore already knows: only empty fields are filled. No match is a new student.
+  `same` names the matches a phone cannot make: old student id → person id.
 - Everything imported is remembered in `import_links`, so running again adds nothing twice
   and never brings back what the coach deleted since. A later run with more photos fills in
   the pictures that were missing.
@@ -47,6 +48,7 @@ from app.models import (
 from app.services import body as body_service
 from app.services import exercises as exercises_service
 from app.services import mysql_dump, pictures
+from app.services import persons as persons_service
 from app.services import workouts as workouts_service
 
 SOURCE = "laravel"
@@ -126,8 +128,10 @@ def _id(row: Row, column: str = "id") -> int:
 
 
 class _Import:
-    def __init__(self, db: Session, tables: dict[str, list[Row]], photos: Path | None) -> None:
+    def __init__(self, db: Session, tables: dict[str, list[Row]], photos: Path | None,
+                 same: dict[int, int] | None = None) -> None:
         self.db, self.tables, self.report = db, tables, Report()
+        self.same = same or {}
         self.links = {
             (link.kind, link.old_id): link.new_id
             for link in db.scalars(select(ImportLink).where(ImportLink.source == SOURCE))
@@ -162,12 +166,15 @@ class _Import:
         if known is not None:
             return self.db.get(Person, known)  # None: deleted here since, and stays deleted
         name = " ".join(f"{row['first_name'] or ''} {row['last_name'] or ''}".split())[:150]
+        if _id(row) in self.same:
+            person = persons_service.get(self.db, self.same[_id(row)])
+            return self._matched(row, name, person)
         phone = normalize_phone(row["phone"] or "") or None
         if phone and not is_valid_phone(phone):
-            self.report.flag(T.BAD_PHONE, name)
+            self.report.flag(T.BAD_PHONE, f"{name} (#{_id(row)})")
             phone = None
         elif phone is None:
-            self.report.flag(T.NO_PHONE, name)
+            self.report.flag(T.NO_PHONE, f"{name} (#{_id(row)})")
         person = self._by_phone(phone)
         if person is None:
             person = Person(name=name or T.NAMELESS, phone=phone, role=Role.CLIENT,
@@ -181,8 +188,13 @@ class _Import:
             self.report.flag(T.STAFF_PHONE, name)
             return None
         else:
-            self.report.counts["students_matched"] += 1
-            self.report.flag(T.MATCHED, f"{name} ← {person.name}")
+            return self._matched(row, name, person)
+        self.link("person", _id(row), person.id)
+        return person
+
+    def _matched(self, row: Row, name: str, person: Person) -> Person:
+        self.report.counts["students_matched"] += 1
+        self.report.flag(T.MATCHED, f"{name} ← {person.name}")
         self.link("person", _id(row), person.id)
         return person
 
@@ -414,9 +426,12 @@ class _Import:
             exercise.image_version += 1
 
 
-def run(db: Session, dump: str, photos: Path | None = None, apply: bool = False) -> Report:
+def run(
+    db: Session, dump: str, photos: Path | None = None, apply: bool = False,
+    same: dict[int, int] | None = None,
+) -> Report:
     """Import, or (without `apply`) do it all and take it back, for the report alone."""
-    job = _Import(db, mysql_dump.rows(dump), photos)
+    job = _Import(db, mysql_dump.rows(dump), photos, same)
     try:
         job.students()
         job.bank()

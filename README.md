@@ -411,7 +411,23 @@ python scripts/import_laravel.py dump.sql --photos photos/                      
 python scripts/import_laravel.py dump.sql --photos photos/ --report out.txt --apply   # back up first
 ```
 
+When the phone cannot tell who someone is, `--same OLD_ID=PERSON_ID` joins an old student to a person here; the
+report prints the old ids of everyone without a usable phone.
+
 Passwords, e-mail addresses and rows deleted in the old panel are not brought over.
+
+### One human, several records
+
+A coach signs in by owner id and is never asked for a phone, so a second account or a record added by phone can
+leave them with more than one. `scripts/merge_persons.py` moves everything to the record that stays:
+
+```bash
+python scripts/merge_persons.py KEEP_ID EXTRA_ID [EXTRA_ID ...]           # trial: reports, writes nothing
+python scripts/merge_persons.py KEEP_ID EXTRA_ID [EXTRA_ID ...] --apply   # back up first
+```
+
+The record that stays keeps its name and role, and **its role covers every account it gains**: merging into a coach
+gives those Telegram and Bale accounts coach access.
 
 ## Backups
 

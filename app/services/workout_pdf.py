@@ -26,7 +26,9 @@ _INK, _MUTED, _LINE, _SOFT = (22, 24, 20), (112, 118, 106), (222, 226, 216), (24
 _PAGE_W, _PAGE_H, _MARGIN = 210.0, 297.0, 12.0
 _WIDTH = _PAGE_W - 2 * _MARGIN
 _BOTTOM = _PAGE_H - 19
-_PICTURE_W, _NAME_W, _DONE_W = 38.0, 46.0, 15.0
+# A row reads from the left, as the exercise names do: picture, number, name, then the figures.
+_PICTURE_W, _NAME_W = 38.0, 54.0
+_FIGURES_X = _MARGIN + _PICTURE_W + _NAME_W
 _LINE_H = 6.5
 # A program that spills a little onto a second page is drawn tighter first.
 _ROW_HEIGHTS = (22.0, 19.5, 17.5, 15.5)
@@ -183,27 +185,24 @@ class _Sheet(FPDF):
 
     def section(self, section: WorkoutSection, items: list[WorkoutItem]) -> None:
         self.room(9 + self.item_height(items[0]))
-        y, right = self.y, _PAGE_W - _MARGIN
+        y = self.y
         title = W.PDF_SECTION[section.value]
         self.set_font("Vazir", "B", 10.5)
         width = self.get_string_width(title) + 10
         self.set_fill_color(*_BLACK)
-        self.rect(right - width, y, width, 7.5, style="F", round_corners=True, corner_radius=2)
-        self.words(title, right - width, y, width, 7.5, 10.5, _GREEN, "B", "C")
+        self.rect(_MARGIN, y, width, 7.5, style="F", round_corners=True, corner_radius=2)
+        self.words(title, _MARGIN, y, width, 7.5, 10.5, _GREEN, "B", "C")
         if any(i.sets for i in items):
             for x, w, key in self._cells():
                 self.words(W.PDF_COLUMNS[key], x, y + 1.5, w, 5, 7.5, _MUTED, "B", "C")
-            self.words(W.PDF_DONE, _MARGIN, y + 1.5, _DONE_W, 5, 7, _MUTED, "B", "C")
         self.set_y(y + 9)
         for number, item in enumerate(items, start=1):
             self.item(item, number)
         self.y += 3 * self.row_min / _ROW_HEIGHTS[0]
 
     def _cells(self) -> list[tuple[float, float, str]]:
-        left = _MARGIN + _DONE_W
-        width = (_WIDTH - _PICTURE_W - _NAME_W - _DONE_W) / len(self.columns)
-        count = len(self.columns)
-        return [(left + (count - 1 - n) * width, width, k) for n, k in enumerate(self.columns)]
+        width = (_WIDTH - _PICTURE_W - _NAME_W) / len(self.columns)
+        return [(_FIGURES_X + n * width, width, key) for n, key in enumerate(self.columns)]
 
     def _names(self, item: WorkoutItem) -> list[str]:
         names = [item.exercise.name if item.exercise else item.name or "",
@@ -240,38 +239,37 @@ class _Sheet(FPDF):
     def item(self, item: WorkoutItem, number: int) -> None:
         notes, height = self._note_lines(item), self.item_height(item)
         self.room(height)
-        y, right = self.y, _PAGE_W - _MARGIN
+        y = self.y
         body = height - 5 * len(notes) - (2 if notes else 0)
         self.set_draw_color(*_LINE)
         self.set_line_width(0.25)
         self.rect(_MARGIN, y, _WIDTH, height, style="D", round_corners=True, corner_radius=2.5)
         pictures = self._pictures(item)
-        name_right = right - 3
+        name_left = _MARGIN + 3
         if pictures:
             each = (_PICTURE_W - 4) / len(pictures)
             for n, path in enumerate(pictures):
-                self.image(path, right - 2 - each * (n + 1), y + 1.5, each - 1, body - 3,
+                self.image(path, _MARGIN + 2 + each * n, y + 1.5, each - 1, body - 3,
                            keep_aspect_ratio=True)
-            name_right = right - _PICTURE_W
-        self._name(item, number, name_right, y, body)
+            name_left = _MARGIN + _PICTURE_W
+        self._name(item, number, name_left, y, body)
         self._figures(item, y, body)
         self.set_font("Vazir", "", 8)
         for n, line in enumerate(notes):
             self.words(line, _MARGIN + 5, y + body + 5 * n, _WIDTH - 10, 5, 8, _MUTED)
         self.set_y(y + height + self.row_min / 11)
 
-    def _name(self, item: WorkoutItem, number: int, right: float, y: float, body: float) -> None:
+    def _name(self, item: WorkoutItem, number: int, left: float, y: float, body: float) -> None:
         self.set_fill_color(*_GREEN)
         middle = y + body / 2
-        self.rect(right - 6, middle - 3, 6, 6, style="F", round_corners=True, corner_radius=1.6)
-        self.words(str(number).translate(_PERSIAN), right - 6, middle - 3, 6, 6, 9, _BLACK, "B",
-                   "C")
+        self.rect(left, middle - 3, 6, 6, style="F", round_corners=True, corner_radius=1.6)
+        self.words(str(number).translate(_PERSIAN), left, middle - 3, 6, 6, 9, _BLACK, "B", "C")
         width = _NAME_W - 9
         lines = self._name_lines(item)
         top = middle - len(lines) * 4.6 / 2
         for n, (line, faint) in enumerate(lines):
-            self.words(line, right - 8 - width, top + n * 4.6, width, 4.6, 7.5 if faint else 9,
-                       _MUTED if faint else _INK, "" if faint else "B")
+            self.words(line, left + 8, top + n * 4.6, width, 4.6, 7.5 if faint else 9,
+                       _MUTED if faint else _INK, "" if faint else "B", "L")
 
     def _figures(self, item: WorkoutItem, y: float, body: float) -> None:
         if not item.sets:
@@ -282,22 +280,11 @@ class _Sheet(FPDF):
             row = top + n * _LINE_H
             if n:
                 self.set_draw_color(*_LINE)
-                self.line(_MARGIN + 2, row, _MARGIN + _WIDTH - _PICTURE_W - _NAME_W, row)
+                self.line(_FIGURES_X, row, _PAGE_W - _MARGIN - 2, row)
             for x, w, key in self._cells():
                 value = _figure(getattr(line, key))
                 self.words(value, x, row, w, _LINE_H, 9.5, _MUTED if value == "—" else _INK,
                            "B" if key in ("sets", "reps") else "", "C")
-            self._ticks(line.sets, row)
-
-    def _ticks(self, sets: str | None, row: float) -> None:
-        """A box to tick per set, up to five; one box when the count is not a number."""
-        count = int(sets) if (sets or "").isdigit() and 1 <= int(sets) <= 5 else 1
-        size, gap = 2.3, 0.45
-        left = _MARGIN + (_DONE_W - count * size - (count - 1) * gap) / 2
-        self.set_draw_color(*_MUTED)
-        for n in range(count):
-            self.rect(left + n * (size + gap), row + (_LINE_H - size) / 2, size, size, style="D",
-                      round_corners=True, corner_radius=0.5)
 
     def _minutes(self, item: WorkoutItem, y: float, body: float) -> None:
         amount = " + ".join(
@@ -306,12 +293,10 @@ class _Sheet(FPDF):
         speed = _figure(item.speed)
         facts = [(W.PDF_TIME, amount)] if amount else []
         facts += [(W.PDF_SPEED, speed)] if speed != "—" else []
-        x = _MARGIN + _WIDTH - _PICTURE_W - _NAME_W
-        for label, value in facts:
-            x -= 42
+        for n, (label, value) in enumerate(facts):
+            x = _FIGURES_X + 42 * n
             self.words(label, x, y + body / 2 - 4.5, 40, 4, 7, _MUTED, align="C")
             self.words(value, x, y + body / 2 - 0.5, 40, 5, 9.5, _INK, "B", "C")
-        self._ticks(None, y + (body - _LINE_H) / 2)
 
     def closing(self) -> None:
         if self.workout.note:

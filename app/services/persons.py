@@ -20,6 +20,9 @@ from app.models import (
     Platform,
     Role,
     StudentType,
+    WebCredential,
+    WebLoginRequest,
+    WebSession,
 )
 
 _PHONE_HINT = "نمونه: 09121234567، یا شمارهٔ خارج از ایران با کد کشور مثل +447700900123"
@@ -191,6 +194,9 @@ def delete(db: Session, person_id: int) -> None:
     db.execute(sa_delete(Course).where(Course.client_id == person_id))
     db.execute(sa_delete(Notification).where(Notification.person_id == person_id))
     db.execute(sa_delete(ChannelIdentity).where(ChannelIdentity.person_id == person_id))
+    # The way in goes too: SQLite hands a freed id to the next person, who would inherit it.
+    for model in (WebSession, WebCredential, WebLoginRequest):
+        db.execute(sa_delete(model).where(model.person_id == person_id))
     db.delete(person)
     db.commit()
     for path in photos:

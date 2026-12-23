@@ -7,7 +7,7 @@ import pytest
 from PIL import Image
 
 from app.core.config import get_settings
-from app.models import BodyMeasurement, BodyProfile, Exercise, Person, StudentType, Workout
+from app.models import BodyMeasurement, BodyProfile, Exercise, Person, Role, StudentType, Workout
 from app.services import laravel_import, mysql_dump
 from app.services import persons as persons_service
 from app.services import plans as plans_service
@@ -100,3 +100,12 @@ def test_a_second_run_adds_nothing_and_revives_nothing(db, photos):
     assert [db.query(m).count() for m in (Person, Exercise, Workout, BodyMeasurement)] == before
     assert report.counts["pictures"] == 1 and report.counts["body_photos"] == 1
     assert db.query(Exercise).filter_by(name="Bench Press").one().image_version == 1
+
+
+def test_an_old_student_can_be_joined_to_a_person_by_hand(db, photos):
+    coach = persons_service.create(db, name="مربی", role=Role.COACH)
+    report = laravel_import.run(db, DUMP, None, apply=True, same={4: coach.id})
+    assert (report.counts["students_matched"], report.counts["students_new"]) == (1, 2)
+    assert "No Phone ← مربی" in report.text()
+    assert db.query(Person).filter_by(name="No Phone").count() == 0
+    assert db.get(Person, coach.id).role == Role.COACH
