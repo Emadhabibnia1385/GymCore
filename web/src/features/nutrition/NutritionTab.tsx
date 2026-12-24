@@ -7,6 +7,7 @@ import { download } from "@/shared/download";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { type Day, deleteNutrition, type NutritionPlan, nutritionQuery, previewQuery, type Result, saveNutrition, sendNutrition, type Target, unsendNutrition } from "./api";
+import { CopyDialog } from "./CopyDialog";
 import { type DayDraft, type Draft, startDraft, toBody } from "./form";
 import { MacroBoard } from "./MacroBoard";
 
@@ -112,6 +113,7 @@ function asText(name: string, result: Result, note: string | null): string {
 function History({ person, plans }: { person: number; plans: NutritionPlan[] }) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
+	const [copying, setCopying] = useState<NutritionPlan | null>(null);
 	const [removing, setRemoving] = useState<NutritionPlan | null>(null);
 	const remove = useMutation({
 		mutationFn: (plan: NutritionPlan) => deleteNutrition(plan.id),
@@ -137,7 +139,7 @@ function History({ person, plans }: { person: number; plans: NutritionPlan[] }) 
 							</span>
 							<span className="flex items-center gap-1">
 								<Button size="sm" onPress={() => void navigate({ to: "/plans/nutrition/$id", params: { id: String(plan.id) } })}>{plan.week ? n.week.open : n.week.write}</Button>
-								<RowActions label={fill(t.workouts.actionsOf, { name: plan.date })} items={plan.sent ? [{ id: "download", label: n.download }, { id: "deliver", label: n.unsend }] : [{ id: "download", label: n.download }, { id: "deliver", label: n.send }, { id: "remove", label: t.common.delete, tone: "danger" }]} onAction={(action) => (action === "download" ? download(`/api/admin/nutrition/${plan.id}/pdf?download=true`) : action === "remove" ? setRemoving(plan) : deliver.mutate(plan))} />
+								<RowActions label={fill(t.workouts.actionsOf, { name: plan.date })} items={[...(plan.week ? [{ id: "copy", label: n.week.copyFor }] : []), ...(plan.sent ? [{ id: "download", label: n.download }, { id: "deliver", label: n.unsend }] : [{ id: "download", label: n.download }, { id: "deliver", label: n.send }, { id: "remove", label: t.common.delete, tone: "danger" as const }])]} onAction={(action) => (action === "copy" ? setCopying(plan) : action === "download" ? download(`/api/admin/nutrition/${plan.id}/pdf?download=true`) : action === "remove" ? setRemoving(plan) : deliver.mutate(plan))} />
 							</span>
 						</div>
 						<Line title={plan.result.rest ? n.training : null} target={plan.result.training} />
@@ -147,6 +149,7 @@ function History({ person, plans }: { person: number; plans: NutritionPlan[] }) 
 					</li>
 				))}
 			</ul>
+			{copying ? <CopyDialog plan={copying} onClose={() => setCopying(null)} /> : null}
 			<ConfirmDialog isOpen={removing !== null} onOpenChange={(isOpen) => !isOpen && setRemoving(null)} tone="danger" title={n.removeTitle} description={n.removeBody} confirmLabel={t.manage.deleteGo} isPending={remove.isPending} onConfirm={() => { if (removing) remove.mutate(removing); }}>
 				{remove.isError ? <Notice tone="danger" role="alert">{remove.error.message}</Notice> : null}
 			</ConfirmDialog>

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Workout } from "./api";
 import { copyItem, moveItem, newItem, toBody, toDraft } from "./draft";
 
-const exercise = { id: 7, name: "Bench Press", image: 0, active: true, used: 0 };
+const exercise = { id: 7, name: "Bench Press", image: 0, active: true, used: 0, moving: false, muscles: [], equipment: [] };
 const main = newItem("MAIN", exercise, []);
 const warm = newItem("WARMUP", exercise, []);
 

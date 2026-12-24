@@ -198,6 +198,17 @@ def test_the_pdf_is_the_students_own(db, coach):
     assert coach.get(f"/api/admin/workouts/{made}/pdf").status_code == 200  # far past one page
 
 
+def test_an_exercise_keeps_its_groups_and_says_when_its_picture_moves(db, coach):
+    made = coach.post("/api/admin/exercises", json={"name": "Cable Fly", "muscles": ["CHEST"]}).json()
+    assert (made["muscles"], made["equipment"], made["moving"]) == (["CHEST"], [], False)
+    path = f"/api/admin/exercises/{made['id']}"
+    changed = coach.patch(path, json={"equipment": ["OTHER", "CABLE"]}).json()
+    assert (changed["muscles"], changed["equipment"]) == (["CHEST"], ["CABLE", "OTHER"])
+    assert coach.patch(path, json={"muscles": ["TAIL"]}).status_code == 422
+    sent = coach.post(f"{path}/image", files={"file": ("a.gif", _gif(), "image/gif")}).json()
+    assert sent["moving"] is True
+
+
 def test_a_long_program_splits_between_exercises(db, coach):
     student = persons_service.create(db, name="سارا")
     made, press, fly, _ = _built(db, coach, student)
