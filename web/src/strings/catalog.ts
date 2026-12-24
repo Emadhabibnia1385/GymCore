@@ -38,6 +38,7 @@ export const catalog = {
 export const order = {
 	title: "سفارش دوره",
 	hint: "دورهٔ غیرحضوری را همین‌جا سفارش بده یا برای کلاس حضوری به مربی خبر بده.",
+	start: "شروع کن",
 	tabs: { online: "دورهٔ غیرحضوری", class: "کلاس حضوری" },
 	pick: "انتخاب دوره",
 	about: "مشخصات تو",

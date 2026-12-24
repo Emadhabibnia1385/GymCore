@@ -1,0 +1,1 @@
+import{t as e}from"./banners-CavZs9YS.js";var t=e;export{t as component};

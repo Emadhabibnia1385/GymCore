@@ -14,8 +14,10 @@ from app.api.web_deps import current_person, require_admin
 from app.api.web_site import Orders, my_orders, require_site
 from app.db.session import get_db
 from app.models import Gender, OrderQuestion, Person, Product, QuestionKind
+from app.models.setting import KEY_ORDER_TEXT, KEY_ORDER_TITLE
 from app.services import body as body_service
 from app.services import catalog, pictures
+from app.services import settings as settings_service
 from app.services import site_registrations as site_service
 from app.services.courses import MAX_TERM_DAYS
 
@@ -157,6 +159,8 @@ class Known(BaseModel):
 
 
 class OrderForm(BaseModel):
+    title: str  # the coach's fixed words beside the pictures
+    text: str
     products: list[OfferView]
     questions: list[AskView]
     known: Known
@@ -193,7 +197,12 @@ def order_form(
     if now is not None:
         for key in ("gender", "birth_date", "height_cm", "job"):
             setattr(known, key, getattr(now, key))
+    title, text = (
+        settings_service.get_value(db, key).strip() or settings_service.default_value(key)
+        for key in (KEY_ORDER_TITLE, KEY_ORDER_TEXT)
+    )
     return OrderForm(
+        title=title, text=text,
         products=[OfferView(id=p.id, title=p.title, description=p.description, price=p.price)
                   for p in catalog.products(db, only_active=True)],
         questions=[AskView(id=q.id, label=q.label, kind=q.kind, required=q.required,

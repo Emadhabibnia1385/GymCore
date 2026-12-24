@@ -13,7 +13,7 @@ from app.models import (
     Product,
     SiteRegistration,
 )
-from app.services import packages, persons, web_accounts
+from app.services import packages, persons, settings, web_accounts
 from tests.test_site_registrations import _admin, _login, _png, _send, api  # noqa: F401
 
 BODY = {"gender": "FEMALE", "birth_date": "1995-04-12", "height_cm": 165, "weight": 60,
@@ -140,3 +140,12 @@ def test_the_coach_orders_the_list_and_a_deleted_course_keeps_its_orders(db, sho
     assert me.get("/api/me/orders").json()["rows"][0]["product"] == "سه ماهه"
     persons.delete(db, db.query(SiteRegistration).one().person_id)
     assert db.query(SiteRegistration).count() == 0
+
+
+def test_the_order_page_carries_the_coachs_words(db, shop):
+    _, me, _, _ = shop
+    assert me.get("/api/me/order-form").json()["title"] == settings.default_value("order_title")
+    settings.set_value(db, "order_title", "دورهٔ بهار")
+    settings.set_value(db, "order_text", " ")  # emptied: the page is never left without words
+    form = me.get("/api/me/order-form").json()
+    assert (form["title"], form["text"]) == ("دورهٔ بهار", settings.default_value("order_text"))

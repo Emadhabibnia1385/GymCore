@@ -191,7 +191,8 @@ The panel is responsive (phone, tablet, desktop), follows the system theme, and 
 Under **«تنظیمات» → «اسلایدرها»** the coach makes slides for the student's first page, the order page and the login page: a
 picture, a title, a short text, and on the first page a button to a page of the panel or an https link. A slide
 without a picture is drawn in the brand's colour; with no slides, the login page keeps its green poster.
-Pictures of the order page are designed ones: they are shown above the courses one at a time, whole, with their own words.
+Pictures of the order page are designed ones: they are shown above the courses one at a time, whole, with their own words, beside a title and a text
+that stay. The coach edits those two in the settings, in the panel or the bot.
 
 ### One page to start a course
 

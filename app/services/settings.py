@@ -23,6 +23,8 @@ from app.models.setting import (
     KEY_LOW_SESSION_THRESHOLD,
     KEY_MAIN_INTRO,
     KEY_NOTIFY_ON_ATTENDANCE,
+    KEY_ORDER_TEXT,
+    KEY_ORDER_TITLE,
     KEY_PLAN_ORDER_TEXT,
     KEY_REGISTER_CONTACT_TEXT,
     KEY_SIGNUP_URL,
@@ -70,6 +72,8 @@ def _defaults() -> dict[str, str]:
         KEY_BALE_OWNER_CONTACT: "https://ble.ir/mahdisarmad",
         KEY_NOTIFY_ON_ATTENDANCE: "1",
         KEY_WEB_REGISTRATION: "1",
+        KEY_ORDER_TITLE: "دورهٔ زمستان را با ما شروع کن",
+        KEY_ORDER_TEXT: "برنامهٔ تمرین و تغذیه برای خودت، با پیگیری مربی",
         # Sent to the student once their course's last paid session is recorded.
         KEY_COURSE_END_MESSAGE: (
             "سلام، وقتت بخیر 🌱\n\n"
