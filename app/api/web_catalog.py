@@ -17,6 +17,7 @@ from app.models import Gender, OrderQuestion, Person, Product, QuestionKind
 from app.services import body as body_service
 from app.services import catalog, pictures
 from app.services import site_registrations as site_service
+from app.services.courses import MAX_TERM_DAYS
 
 admin = APIRouter(prefix="/api/admin", tags=["catalog"], dependencies=[Depends(require_admin)])
 student = APIRouter(prefix="/api/me", tags=["catalog"])
@@ -32,6 +33,7 @@ class ProductIn(BaseModel):
     description: str | None = Field(default=None, max_length=3000)
     price: int = Field(gt=0, le=10_000_000_000)
     package_id: int | None = None
+    days: int | None = Field(default=None, ge=1, le=MAX_TERM_DAYS)
     active: bool = True
 
 
@@ -63,7 +65,7 @@ class MoveIn(BaseModel):
 def _product(row: Product) -> ProductView:
     return ProductView(
         id=row.id, title=row.title, description=row.description, price=row.price,
-        package_id=row.package_id, active=row.active,
+        package_id=row.package_id, days=row.days, active=row.active,
     )
 
 

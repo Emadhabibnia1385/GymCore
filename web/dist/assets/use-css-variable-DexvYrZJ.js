@@ -1,1 +1,0 @@
-import{aa as e,sa as t,vi as n}from"./api-DrdIzaog.js";var r=t(e(),1),i=new Map;function a(e,t,a=!0){let o=n();return r.useMemo(()=>{if(t!==void 0)return t;if(!o){if(a&&i.has(e))return i.get(e);try{let t=document.documentElement,n=getComputedStyle(t).getPropertyValue(e).trim()||void 0;return a&&i.set(e,n),n}catch{return}}},[e,t,o,a])}export{a as t};

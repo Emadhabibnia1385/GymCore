@@ -59,7 +59,7 @@ def find_product(db: Session, title: str | None) -> Product | None:
 
 def save_product(
     db: Session, product_id: int | None, title: str, price: int, description: str | None = None,
-    package_id: int | None = None, active: bool = True,
+    package_id: int | None = None, active: bool = True, days: int | None = None,
 ) -> Product:
     title = title.strip()[:200]
     if not title:
@@ -74,6 +74,7 @@ def save_product(
     row = _get(db, Product, product_id) if product_id else Product(
         sort_order=_next(db, Product))
     row.title, row.price, row.active, row.package_id = title, price, active, package_id
+    row.days = days
     row.description = (description or "").strip() or None
     db.add(row)
     db.commit()

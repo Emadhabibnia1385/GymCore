@@ -164,8 +164,10 @@ The panel is responsive (phone, tablet, desktop), follows the system theme, and 
 
 The forms on the coach's website can make the account: the visitor sees a username, a password and a
 one-time link to the Telegram or Bale bot, then sends the payment receipt from their first page. The coach
-approves it under **«ثبت‌نام‌های سایت»**, which records the payment and opens the package. A student can also order in the panel: the
-coach keeps one list of courses, prices and questions, and the website reads the same list. There is a
+approves it under **«ثبت‌نام‌های سایت»**, which records the payment, opens the package, and starts the online course
+the order paid for. The coach's bot says when a form arrives. One person stays one student: a second form from the
+same phone waits for the coach instead of making another account, and an account made for someone he already has can be
+joined to their file. A student can also order in the panel: the coach keeps one list of courses, prices and questions, and the website reads the same list. There is a
 ready WordPress plugin; see [docs/site-forms.md](docs/site-forms.md).
 
 ## The bot

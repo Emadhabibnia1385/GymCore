@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -26,6 +26,9 @@ from app.core.config import get_settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.phone import is_valid_phone, normalize_phone
 from app.models import (
+    BodyProfile,
+    Course,
+    CourseStatus,
     Gender,
     LeadSource,
     OrderStatus,
@@ -40,7 +43,9 @@ from app.models import (
     WebCredential,
 )
 from app.services import body as body_service
-from app.services import catalog, notifications, pictures, web_accounts, web_link
+from app.services import catalog, notifications, person_merge, pictures, web_accounts, web_link
+from app.services import classes as classes_service
+from app.services import courses as courses_service
 from app.services import crm as crm_service
 from app.services import packages as packages_service
 from app.services import payments as payments_service
@@ -120,9 +125,7 @@ def _new_row(db: Session, source_key: str, data: dict) -> SiteRegistration:
 
 def _process(db: Session, row: SiteRegistration, data: dict) -> Outcome:
     form = row.form_title or "—"
-    existing = (
-        persons_service.get_by_phone(db, row.claimed_phone) if row.claimed_phone else None
-    )
+    existing = _known(db, row)
     if row.intent == SiteIntent.LEAD:
         lead = crm_service.create_lead(
             db, row.name, row.claimed_phone, LeadSource.WEBSITE, form[:200], _BY
@@ -134,20 +137,23 @@ def _process(db: Session, row: SiteRegistration, data: dict) -> Outcome:
                 db, clock.today(), lead_id=lead.id, note=S.FOLLOW_LEAD.format(form=form),
                 created_by=_BY,
             )
+            _tell_coach(row, S.ARRIVED_LEAD, S.IN_LEADS)
         return Outcome(RECEIVED)
-    if existing is not None and existing.role == Role.CLIENT:
+    if existing is not None:
         row.person_id = existing.id
         db.commit()
         if row.mode != "import":
             _follow(db, existing.id, S.FOLLOW_MATCH.format(form=form))
+            _tell_coach(row, S.ARRIVED_MATCH)
         return Outcome(RECEIVED if row.mode == "import" else EXISTING)
     if row.mode == "import":
         return Outcome(RECEIVED)
 
     person = persons_service.create(db, row.name, student_type=StudentType.ONLINE)
-    row.person_id, row.confirmed = person.id, True
+    row.person_id, row.confirmed, row.made_person = person.id, True, True
     db.commit()
     _apply_body(db, row)
+    _tell_coach(row, S.ARRIVED_NEW)
     if row.mode != "live":
         _follow(db, person.id, S.FOLLOW_UNSEEN)
         return Outcome(RECEIVED)
@@ -157,6 +163,27 @@ def _process(db: Session, row: SiteRegistration, data: dict) -> Outcome:
     db.commit()
     _follow(db, person.id, S.FOLLOW_NEW.format(form=form))
     return Outcome(CREATED, username, password, token)
+
+
+def _known(db: Session, row: SiteRegistration) -> Person | None:
+    """The student this phone belongs to: in their file, or typed on an earlier form that is
+    already theirs. Without the second, a visitor who orders twice would get two accounts."""
+    if not row.claimed_phone:
+        return None
+    person = persons_service.get_by_phone(db, row.claimed_phone) or db.scalar(
+        select(Person).join(SiteRegistration, SiteRegistration.person_id == Person.id)
+        .where(SiteRegistration.claimed_phone == row.claimed_phone,
+               SiteRegistration.confirmed.is_(True), SiteRegistration.id != row.id)
+        .order_by(SiteRegistration.id.desc()).limit(1)
+    )
+    return person if person is not None and person.role == Role.CLIENT else None
+
+
+def _tell_coach(row: SiteRegistration, what: str, where: str = S.IN_LIST) -> None:
+    detail = " · ".join(x for x in (row.product or row.form_title, row.claimed_phone) if x)
+    notifications.notify_owner(
+        S.ARRIVED.format(what=what, name=row.name, detail=detail or "—", where=where)
+    )
 
 
 def _follow(db: Session, person_id: int, note: str) -> None:
@@ -247,25 +274,95 @@ def match(db: Session, row: SiteRegistration) -> Person | None:
     """The student it is joined to, or the one whose phone was typed in the form."""
     if row.person_id is not None:
         return db.get(Person, row.person_id)
-    found = persons_service.get_by_phone(db, row.claimed_phone) if row.claimed_phone else None
-    return found if found is not None and found.role == Role.CLIENT else None
+    return _known(db, row)
 
 
-def accept(db: Session, registration_id: int) -> SiteRegistration:
-    """The coach vouches for it: it joins the suggested student, or becomes a new one."""
+def _student(db: Session, person_id: int) -> Person:
+    person = persons_service.get(db, person_id)
+    if person.role != Role.CLIENT:
+        raise ConflictError(S.JOIN_STUDENT)
+    return person
+
+
+def accept(
+    db: Session, registration_id: int, person_id: int | None = None
+) -> SiteRegistration:
+    """The coach vouches for it: it joins the student he picks, the suggested one, or becomes
+    a new one."""
     row = get(db, registration_id)
     if row.confirmed:
         raise ConflictError(S.ALREADY_CONFIRMED)
     if row.intent == SiteIntent.LEAD:
         raise ConflictError(S.LEAD_ONLY)
-    person = match(db, row) or persons_service.create(
-        db, row.name, row.claimed_phone, student_type=StudentType.ONLINE
-    )
+    person = _student(db, person_id) if person_id else match(db, row)
+    if person is None:
+        person = persons_service.create(
+            db, row.name, row.claimed_phone, student_type=StudentType.ONLINE
+        )
+        row.made_person = True
     row.person_id = person.id
     row.confirmed = True
     db.commit()
     _apply_body(db, row)
+    if row.order_status == OrderStatus.PENDING and row.mode != "import":
+        notifications.notify_person(
+            db, person, S.ACCEPTED.format(product=row.product or "—", amount=row.amount)
+        )
     return row
+
+
+def join(db: Session, registration_id: int, person_id: int) -> SiteRegistration:
+    """The account this form made belongs to a student the coach already has: one file remains.
+
+    The student's own sign-in and body facts win; what they lack comes from the form."""
+    row = get(db, registration_id)
+    if not row.made_person or not row.confirmed or row.person_id is None:
+        raise ConflictError(S.CANNOT_JOIN)
+    keep, extra = _student(db, person_id), _student(db, row.person_id)
+    if keep.id == extra.id:
+        raise ConflictError(S.ALREADY_CONFIRMED)
+    # Flushed only: `merge` stores all of it, or takes all of it back.
+    facts, more = db.get(BodyProfile, keep.id), db.get(BodyProfile, extra.id)
+    if facts is not None and more is not None:
+        for column in BodyProfile.__table__.columns:
+            if getattr(facts, column.name) is None:
+                setattr(facts, column.name, getattr(more, column.name))
+        db.delete(more)
+    own = select(WebCredential.person_id).where(WebCredential.person_id == keep.id)
+    if db.scalar(own) is not None:
+        db.execute(delete(WebCredential).where(WebCredential.person_id == extra.id))
+    row.made_person = False
+    db.flush()
+    person_merge.merge(db, keep.id, extra.id, apply=True)
+    return get(db, registration_id)
+
+
+def suggested_days(db: Session, row: SiteRegistration) -> int | None:
+    product = db.get(Product, row.product_id) if row.product_id else None
+    return product.days if product is not None else None
+
+
+def _keep_phone(db: Session, row: SiteRegistration) -> None:
+    """Paid and approved: the coach has dealt with this person, so the typed phone is theirs.
+    With it on file the bots find the same person instead of making another."""
+    person = db.get(Person, row.person_id)
+    if person.phone or not row.claimed_phone:
+        return
+    if persons_service.get_by_phone(db, row.claimed_phone) is None:
+        person.phone = row.claimed_phone
+        db.commit()
+
+
+def _open_term(db: Session, row: SiteRegistration, amount: int, days: int) -> int:
+    """The online course the order bought; after the running one, when there is one."""
+    last = db.scalar(
+        select(func.max(Course.end_date))
+        .where(Course.client_id == row.person_id, Course.status == CourseStatus.ACTIVE)
+    )
+    start = max(clock.today(), last + timedelta(days=1)) if last else clock.today()
+    return courses_service.create_term(
+        db, row.person_id, start, start + timedelta(days=days), amount, row.product, commit=False
+    ).id
 
 
 def suggested_package(db: Session, row: SiteRegistration) -> int | None:
@@ -283,9 +380,10 @@ def suggested_package(db: Session, row: SiteRegistration) -> int | None:
 
 
 def approve(
-    db: Session, registration_id: int, amount: int, package_id: int | None, by: str
+    db: Session, registration_id: int, amount: int, package_id: int | None, by: str,
+    days: int | None = None,
 ) -> SiteRegistration:
-    """The money arrived: record it once, open the package, tell the student."""
+    """The money arrived: record it once, open the online course and the package."""
     row = get(db, registration_id)
     if not row.confirmed or row.person_id is None:
         raise ConflictError(S.NEEDS_PERSON)
@@ -293,6 +391,8 @@ def approve(
         raise ValidationError(S.AMOUNT_REQUIRED)
     if package_id is not None:  # refuse a package that can't be sent before taking the money
         packages_service.check_sendable(db, package_id)
+    if days:
+        classes_service.remote_type(db)  # made on first use, which commits
     # The status moves and the payment is written in one transaction, so two presses pay once.
     moved = db.execute(
         update(SiteRegistration)
@@ -304,13 +404,15 @@ def approve(
     if moved.rowcount != 1:
         db.rollback()
         raise ConflictError(S.NOT_REVIEWABLE)
+    course_id = _open_term(db, row, amount, days) if days else None
     payment = payments_service.record(
-        db, row.person_id, amount, PaymentKind.OTHER, clock.today(), method=S.METHOD,
-        note=row.product, created_by=by,
+        db, row.person_id, amount, PaymentKind.TUITION if course_id else PaymentKind.OTHER,
+        clock.today(), course_id=course_id, method=S.METHOD, note=row.product, created_by=by,
     )
     db.refresh(row)
     row.payment_id = payment.id
     db.commit()
+    _keep_phone(db, row)
     if package_id is not None:
         packages_service.assign(db, package_id, [row.person_id], created_by=by)
     else:
@@ -364,6 +466,7 @@ def order(
     db.commit()
     _apply_body(db, row)
     _follow(db, person.id, S.FOLLOW_ORDER.format(product=product.title))
+    _tell_coach(row, S.ARRIVED_ORDER)
     return row
 
 

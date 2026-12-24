@@ -52,7 +52,7 @@ Content-Type: application/json
 | Answer | Meaning |
 |---|---|
 | `201` `created` | `username`, `password`, `login_url`, `telegram_url`, `bale_url`. Show them **once**; never store or log them. |
-| `200` `existing` | The phone belongs to a student. No account data is returned; the coach confirms the match. |
+| `200` `existing` | The phone belongs to a student, or was typed on an earlier form that already made one. No account data is returned; the coach confirms the match. |
 | `200` `received` | Kept: a lead, an import, a retry, or an entry that had already arrived. |
 | `401`, `422` | Wrong key, wrong format. Sending the same thing again will not help. |
 | `429`, `503`, no answer | Try again later with the same `Idempotency-Key` and `mode: retry`. |
@@ -89,7 +89,14 @@ the amount when approving.
 
 «ثبت‌نام‌های سایت» lists what needs a decision: match a form with a student, look at the receipt, change the
 amount if needed, choose the package to open, approve, or reject with a reason. The student sees the order
-and sends the receipt on their first page.
+and sends the receipt on their first page. The coach's bot tells him when a form or an order arrives.
+
+- **Approving** records the payment. When the course has a length in days, it also opens an online course of that
+  length, starting today or after the one that is running, with the payment on it. The phone typed in the form is
+  put on the student's file if the file has none and nobody else has that number.
+- **«شاگرد خودت است؟»** joins the form to a student the coach picks, when the phone does not show it. If the form
+  already made an account, the two files become one: the student's own sign-in and body facts win, what they lack
+  comes from the form, and the made account is removed. This cannot be undone.
 
 ## WordPress plugin
 

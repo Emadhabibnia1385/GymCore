@@ -11,15 +11,16 @@ const yesNo = (yes: string, no: string) => [{ value: "1", label: yes }, { value:
 
 export function ProductForm({ row, onDone }: { row: Product | null; onDone: (fresh: Catalog) => void }) {
 	const packages = useQuery(packagesQuery);
-	const [draft, setDraft] = useState<Omit<ProductBody, "price"> & { price: number | null }>(row ?? { title: "", description: null, price: null, package_id: null, active: true });
+	const [draft, setDraft] = useState<Omit<ProductBody, "price"> & { price: number | null }>(row ?? { title: "", description: null, price: null, package_id: null, days: null, active: true });
 	const set = (patch: Partial<typeof draft>) => setDraft((now) => ({ ...now, ...patch }));
-	const save = useMutation({ mutationFn: () => saveRow("products", row?.id ?? null, { title: draft.title, description: draft.description, price: draft.price ?? 0, package_id: draft.package_id, active: draft.active }), onSuccess: onDone });
+	const save = useMutation({ mutationFn: () => saveRow("products", row?.id ?? null, { title: draft.title, description: draft.description, price: draft.price ?? 0, package_id: draft.package_id, days: draft.days, active: draft.active }), onSuccess: onDone });
 	return (
 		<div className="flex flex-col gap-4">
 			{save.isError ? <Notice tone="danger" role="alert">{save.error.message}</Notice> : null}
 			<TextField label={c.name} value={draft.title} onChange={(title) => set({ title })} maxLength={200} />
 			<NumberField label={c.price} value={draft.price ?? undefined} minValue={1} onChange={(price) => set({ price: price ?? null })} reportWhileTyping hideSteppers />
 			<TextAreaField label={c.description} value={draft.description ?? ""} onChange={(description) => set({ description })} rows={3} maxLength={3000} />
+			<NumberField label={c.days} description={c.daysHint} value={draft.days ?? undefined} minValue={1} maxValue={730} onChange={(days) => set({ days: days ?? null })} reportWhileTyping hideSteppers />
 			<SelectField label={c.package} value={draft.package_id ? String(draft.package_id) : NONE} onChange={(value) => set({ package_id: value === NONE || !value ? null : Number(value) })} options={[{ value: NONE, label: c.noPackage }, ...(packages.data ?? []).map((one) => ({ value: String(one.id), label: one.title }))]} />
 			<SelectField label={c.active} value={draft.active ? "1" : "0"} onChange={(value) => set({ active: value === "1" })} options={yesNo(c.active, c.inactive)} />
 			<Button size="lg" isDisabled={!draft.title.trim() || !draft.price} isPending={save.isPending} onPress={() => save.mutate()}>{t.common.save}</Button>

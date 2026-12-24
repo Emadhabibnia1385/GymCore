@@ -1,1 +1,0 @@
-import{t as e}from"./money-8YGm_ZeF.js";var t=e;export{t as component};

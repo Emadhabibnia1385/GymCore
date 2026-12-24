@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/api";
 
 export type QuestionKind = "TEXT" | "LONG" | "CHOICE" | "MULTI";
-export type ProductBody = { title: string; description: string | null; price: number; package_id: number | null; active: boolean };
+export type ProductBody = { title: string; description: string | null; price: number; package_id: number | null; days: number | null; active: boolean };
 export type Product = ProductBody & { id: number };
 export type QuestionBody = { label: string; kind: QuestionKind; options: string[]; required: boolean; active: boolean };
 export type Question = QuestionBody & { id: number };

@@ -7,7 +7,8 @@ everything the extra record holds to the one that stays, then removes the extra 
 Rows are re-pointed, never edited: attendance and payments keep their dates and amounts.
 The record that stays keeps its name and role; its empty fields are filled from the other.
 Its role then covers every account it gains, so merging into a coach gives coach access to
-the other record's Telegram and Bale accounts. That is why this is a command, not a button.
+the other record's Telegram and Bale accounts. That is why this is a command, not a button;
+the one button is for an account a website form made, joined to a student (site_registrations.join).
 """
 
 from __future__ import annotations

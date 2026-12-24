@@ -180,9 +180,11 @@ def create(
 
 def create_term(
     db: Session, client_id: int, start_date: date, end_date: date,
-    tuition: int = 0, note: str | None = None,
+    tuition: int = 0, note: str | None = None, commit: bool = True,
 ) -> Course:
-    """A remote student's course: a span of days with a fee, and no sessions."""
+    """A remote student's course: a span of days with a fee, and no sessions.
+
+    Without `commit` it is only flushed, for a caller that must store more together with it."""
     persons_service.get(db, client_id)
     _check_term(start_date, end_date)
     if tuition < 0:
@@ -193,7 +195,7 @@ def create_term(
         note=(note or "").strip()[:500] or None,
     )
     db.add(course)
-    db.commit()
+    db.commit() if commit else db.flush()
     return get(db, course.id)
 
 

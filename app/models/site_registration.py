@@ -55,6 +55,8 @@ class SiteRegistration(Base):
     )
     # False: only the typed phone points at this person; the coach has not agreed.
     confirmed: Mapped[bool] = mapped_column(default=False)
+    # The person was made from this form, so the coach may still say it is a student he has.
+    made_person: Mapped[bool] = mapped_column(default=False)
     lead_id: Mapped[int | None] = mapped_column(ForeignKey("leads.id", ondelete="SET NULL"))
 
     # What it was ordered from; the title and amount below are the order's own copy.

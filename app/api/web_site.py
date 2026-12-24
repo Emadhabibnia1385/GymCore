@@ -27,6 +27,7 @@ from app.models.setting import KEY_CARD_NUMBER
 from app.services import pictures, web_accounts
 from app.services import settings as settings_service
 from app.services import site_registrations as site_service
+from app.services.courses import MAX_TERM_DAYS
 
 submissions = web_accounts.Window(limit=60, seconds=60 * 60)
 
@@ -167,11 +168,18 @@ class RegistrationDetail(RegistrationRow):
     has_receipt: bool
     reject_reason: str | None
     package_id: int | None
+    days: int | None
+    made_person: bool
+
+
+class PersonPick(BaseModel):
+    person_id: int
 
 
 class ApproveIn(BaseModel):
     amount: int = Field(gt=0, le=10_000_000_000)
     package_id: int | None = None
+    days: int | None = Field(default=None, ge=1, le=MAX_TERM_DAYS)
 
 
 class RejectIn(BaseModel):
@@ -203,6 +211,7 @@ def _detail(db: Session, row: SiteRegistration) -> RegistrationDetail:
         coupon=order.get("coupon"), payment_method=order.get("payment_method"),
         has_receipt=bool(row.receipt_file), reject_reason=row.reject_reason,
         package_id=row.package_id or site_service.suggested_package(db, row),
+        days=site_service.suggested_days(db, row), made_person=row.made_person,
     )
 
 
@@ -225,8 +234,19 @@ def get_registration(registration_id: int, db: Session = Depends(get_db)):
     "/site-registrations/{registration_id}/accept", response_model=RegistrationDetail,
     operation_id="site_accept",
 )
-def accept(registration_id: int, db: Session = Depends(get_db)):
-    return _detail(db, site_service.accept(db, registration_id))
+def accept(
+    registration_id: int, body: PersonPick | None = None, db: Session = Depends(get_db)
+):
+    return _detail(db, site_service.accept(db, registration_id, body.person_id if body else None))
+
+
+@admin.post(
+    "/site-registrations/{registration_id}/join", response_model=RegistrationDetail,
+    operation_id="site_join",
+)
+def join(registration_id: int, body: PersonPick, db: Session = Depends(get_db)):
+    """The account this form made is really a student the coach already has."""
+    return _detail(db, site_service.join(db, registration_id, body.person_id))
 
 
 @admin.post(
@@ -238,9 +258,9 @@ def approve(
     db: Session = Depends(get_db),
 ):
     by = f"web:{session.person_id}"
-    return _detail(
-        db, site_service.approve(db, registration_id, body.amount, body.package_id, by)
-    )
+    return _detail(db, site_service.approve(
+        db, registration_id, body.amount, body.package_id, by, days=body.days
+    ))
 
 
 @admin.post(

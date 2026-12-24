@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Button, ErrorState, Modal, Notice, NumberField, PageSkeleton, SelectField, TextField } from "@nyxon/nasim";
+import { Button, ConfirmDialog, ErrorState, Modal, Notice, NumberField, PageSkeleton, SelectField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
 import { packagesQuery } from "@/features/plans/api";
+import { type Picked, StudentPicker } from "@/features/workouts";
 import { formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { accept, approve, receiptUrl, registrationQuery, type RegistrationDetail, reject } from "./api";
+import { accept, approve, joinTo, receiptUrl, registrationQuery, type RegistrationDetail, reject } from "./api";
 
 const s = t.site;
 const NONE = "none";
@@ -39,6 +40,7 @@ function Body({ data }: { data: RegistrationDetail }) {
 					</span>
 				</Notice>
 			)}
+			{!data.confirmed || data.made_person ? <Someone key={String(data.confirmed)} data={data} onDone={refresh} /> : null}
 			{data.person_id ? <Link to="/students/$id" params={{ id: String(data.person_id) }} className="text-sm text-accent underline">{s.openStudent}</Link> : null}
 			<Facts rows={facts} />
 			{reviewable ? <Review key={data.order_status} data={data} onDone={refresh} /> : data.has_receipt ? <Receipt id={data.id} /> : null}
@@ -56,6 +58,23 @@ function Body({ data }: { data: RegistrationDetail }) {
 				</section>
 			) : null}
 		</div>
+	);
+}
+
+/** The coach knows whose form this is, though its phone does not say so. */
+function Someone({ data, onDone }: { data: RegistrationDetail; onDone: () => Promise<unknown> }) {
+	const [student, setStudent] = useState<Picked | null>(null);
+	const [asking, setAsking] = useState(false);
+	const go = useMutation({ mutationFn: (person: number) => (data.confirmed ? joinTo(data.id, person) : accept(data.id, person)), onSuccess: onDone, onSettled: () => setAsking(false) });
+	return (
+		<section className="flex flex-col items-start gap-3 rounded-field border border-border p-4">
+			<h3 className="font-medium">{s.someone}</h3>
+			<p className="text-sm text-muted">{data.confirmed ? s.someoneMerge : s.someoneHint}</p>
+			{go.isError ? <Notice tone="danger" role="alert">{go.error.message}</Notice> : null}
+			<div className="w-full"><StudentPicker value={student} onChange={setStudent} /></div>
+			{student ? <Button size="sm" variant="secondary" isDisabled={student.id === data.person_id} onPress={() => setAsking(true)}>{fill(s.joinTo, { name: student.name })}</Button> : null}
+			<ConfirmDialog isOpen={asking} onOpenChange={setAsking} title={fill(s.joinTitle, { form: data.name, name: student?.name ?? "" })} description={data.confirmed ? s.joinMergeBody : s.joinBody} confirmLabel={s.accept} isPending={go.isPending} onConfirm={() => { if (student) go.mutate(student.id); }} />
+		</section>
 	);
 }
 
@@ -80,8 +99,9 @@ function Review({ data, onDone }: { data: RegistrationDetail; onDone: () => Prom
 	const packages = useQuery(packagesQuery);
 	const [amount, setAmount] = useState<number | null>(data.amount);
 	const [chosen, setChosen] = useState(data.package_id ? String(data.package_id) : NONE);
+	const [days, setDays] = useState<number | null>(data.days);
 	const [reason, setReason] = useState("");
-	const yes = useMutation({ mutationFn: () => approve(data.id, { amount: amount ?? 0, package_id: chosen === NONE ? null : Number(chosen) }), onSuccess: onDone });
+	const yes = useMutation({ mutationFn: () => approve(data.id, { amount: amount ?? 0, package_id: chosen === NONE ? null : Number(chosen), days }), onSuccess: onDone });
 	const no = useMutation({ mutationFn: () => reject(data.id, reason.trim()), onSuccess: onDone });
 	const error = yes.error ?? no.error;
 	const options = [{ value: NONE, label: s.noPackage }, ...(packages.data ?? []).filter((one) => one.active && one.items > 0).map((one) => ({ value: String(one.id), label: one.title }))];
@@ -93,6 +113,7 @@ function Review({ data, onDone }: { data: RegistrationDetail; onDone: () => Prom
 			<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 				<NumberField label={s.paid} value={amount ?? undefined} onChange={(value) => setAmount(value ?? null)} reportWhileTyping hideSteppers />
 				<SelectField label={s.package} value={chosen} onChange={(value) => setChosen(String(value ?? NONE))} options={options} />
+				<NumberField label={s.days} description={s.daysHint} value={days ?? undefined} minValue={1} maxValue={730} onChange={(value) => setDays(value ?? null)} reportWhileTyping hideSteppers />
 			</div>
 			<Button isDisabled={!amount || no.isPending} isPending={yes.isPending} onPress={() => yes.mutate()}>{s.approve}</Button>
 			{data.order_status === "RECEIPT_SENT" ? (

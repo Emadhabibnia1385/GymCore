@@ -28,6 +28,8 @@ class Product(Base):
     package_id: Mapped[int | None] = mapped_column(
         ForeignKey("program_packages.id", ondelete="SET NULL")
     )
+    # How long the online course it opens runs; NULL opens none.
+    days: Mapped[int | None] = mapped_column()
     active: Mapped[bool] = mapped_column(default=True)
     sort_order: Mapped[int] = mapped_column(default=0)
 

@@ -1,6 +1,7 @@
 """Forms from a website: accounts, orders, the one-time bot link and the key that guards them."""
 
 import io
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -18,16 +19,18 @@ from app.models import (
     Lead,
     PackageAssignment,
     Payment,
+    PaymentKind,
     Person,
     Platform,
+    Role,
     SiteRegistration,
     WebCredential,
     WebSession,
 )
 from app.services import body as body_service
+from app.services import catalog, identities, packages, persons, web_accounts
 from app.services import classes as classes_service
 from app.services import courses as courses_service
-from app.services import identities, packages, persons, web_accounts
 from app.services import site_registrations as site_service
 from tests.fakes import (
     callback_update,
@@ -316,3 +319,90 @@ def test_old_forms_of_one_person_join_one_student_and_keep_newer_facts(db, api):
 def test_an_old_lead_is_kept_without_a_task_for_today(db, api):
     _send(api, intent="LEAD", mode="import", order=None)
     assert db.query(Lead).count() == 1 and db.query(FollowUp).count() == 0
+
+
+def _rows(admin):
+    return admin.get("/api/admin/site-registrations").json()
+
+
+def test_ordering_twice_from_the_website_is_not_two_students(db, api):
+    _send(api)
+    second = _send(api, key="site-2", intent="RENEWAL")
+    assert second.json()["status"] == "existing" and second.json()["password"] is None
+    assert db.query(Person).filter(Person.name == "سارا").count() == 1
+    admin = _admin(db)
+    newest = _rows(admin)[0]
+    assert not newest["confirmed"]
+    joined = admin.post(f"/api/admin/site-registrations/{newest['id']}/accept").json()
+    assert joined["confirmed"] and joined["person_id"] == _rows(admin)[1]["person_id"]
+
+
+def test_approving_opens_the_online_course_it_paid_for_and_keeps_the_phone(db, api):
+    product = catalog.save_product(db, None, "برنامه", 1_400_000, days=30)
+    admin = _admin(db)
+    for key in ("site-1", "site-2"):  # the second one is a renewal, before the first ends
+        _send(api, key=key)
+        row = _rows(admin)[0]
+        url = f"/api/admin/site-registrations/{row['id']}"
+        if not row["confirmed"]:
+            admin.post(f"{url}/accept")
+        assert admin.get(url).json()["days"] == product.days == 30
+        done = admin.post(f"{url}/approve", json={"amount": 1_000_000, "days": 30})
+        assert done.json()["order_status"] == "APPROVED"
+    person = db.query(Person).filter(Person.phone == PHONE).one()
+    later, first = courses_service.list_courses(db, client_id=person.id)
+    if first.start_date > later.start_date:
+        first, later = later, first
+    assert (first.end_date - first.start_date).days == 30
+    assert later.start_date == first.end_date + timedelta(days=1)
+    paid = db.query(Payment).all()
+    assert {p.course_id for p in paid} == {first.id, later.id}
+    assert all(p.kind == PaymentKind.TUITION and p.amount == 1_000_000 for p in paid)
+
+
+def test_the_coach_joins_a_made_account_to_a_student_he_has(db, api):
+    real = persons.create(db, "سارا احمدی", "09350000009")
+    db.add(BodyProfile(person_id=real.id, height_cm=170))
+    db.commit()
+    web_accounts.set_credentials(db, real.id, "sara_real", "a-good-password-1")
+    made = _send(api)
+    admin = _admin(db)
+    row = _rows(admin)[0]
+    url = f"/api/admin/site-registrations/{row['id']}"
+    done = admin.post(f"{url}/join", json={"person_id": real.id})
+    assert done.status_code == 200 and done.json()["person_id"] == real.id
+    db.expire_all()
+    assert db.get(Person, row["person_id"]) is None
+    profile = db.get(BodyProfile, real.id)
+    assert profile.height_cm == 170 and profile.birth_date is not None  # hers wins, gaps filled
+    assert db.query(BodyMeasurement).one().person_id == real.id
+    assert db.query(WebCredential).one().username == "sara_real"
+    assert api.post("/api/auth/password", json={
+        k: made.json()[k] for k in ("username", "password")}).status_code == 401
+    # Once only: her file is not an account a form made.
+    other = persons.create(db, "مینا")
+    assert admin.post(f"{url}/join", json={"person_id": other.id}).status_code == 409
+
+
+def test_a_form_is_joined_to_the_student_the_coach_picks_but_never_to_staff(db, api):
+    persons.create(db, "سارا", PHONE)
+    _send(api)
+    admin = _admin(db)
+    url = f"/api/admin/site-registrations/{_rows(admin)[0]['id']}"
+    coach = identities.find_person(db, Platform.TELEGRAM, "111")
+    coach.role = Role.COACH
+    db.commit()
+    assert admin.post(f"{url}/accept", json={"person_id": coach.id}).status_code == 409
+    other = persons.create(db, "مینا")
+    assert admin.post(f"{url}/accept", json={"person_id": other.id}).json()["person_id"] == other.id
+
+
+def test_the_coach_hears_of_a_new_form_but_not_of_an_old_one(db, api, monkeypatch):
+    heard = []
+    monkeypatch.setattr(site_service.notifications, "notify_owner", heard.append)
+    _send(api, key="old", mode="import")
+    assert heard == []
+    _send(api, key="site-1", person={"name": "مینا", "phone": "09350000001"})
+    _send(api, key="site-2", intent="LEAD", order=None)
+    assert S.ARRIVED_NEW in heard[0] and "مینا" in heard[0]
+    assert S.ARRIVED_LEAD in heard[1]
