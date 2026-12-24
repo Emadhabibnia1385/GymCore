@@ -1,27 +1,23 @@
 import { tv } from "tailwind-variants";
 import { t } from "@/strings";
 
-// NYXON's own logo, from its brand kit; it takes the colour of the text, so it sits on any theme.
-const MARK = "M43 457C25 457 11 457 11 456C11 456 9 458 113 352C161 303 204 260 209 255L217 246L233 246C242 246 250 246 252 247C269 252 273 255 281 263C291 275 297 289 298 308L298 320L287 323C269 328 268 329 234 363C216 381 201 397 198 399C196 401 192 405 190 408C188 410 175 422 163 435L141 458L108 458C89 458 60 457 43 457ZM474 457L465 457L440 431C400 391 377 368 374 364C372 363 365 356 359 349C341 330 332 325 315 321C310 320 309 316 311 302C316 272 329 256 357 247C361 246 392 246 392 247C392 248 413 270 484 342C558 417 594 454 594 456C594 458 512 459 474 457ZM219 229C218 229 214 225 209 220C199 209 137 144 96 103C59 65 6 9 6 8C6 7 86 6 111 7L134 8L149 23C158 32 182 57 203 79C269 147 271 148 288 152C300 154 300 154 298 170C293 204 279 221 251 228C243 230 223 231 219 229ZM360 229C343 224 336 220 327 210C319 201 315 192 312 177C309 157 309 153 315 153C319 153 330 150 337 146C342 144 351 135 411 76L479 8L511 7C548 7 606 8 606 9C606 9 571 45 528 89C418 200 400 219 396 225L392 230L379 230C371 230 363 229 360 229Z";
+// NYXON's own wordmark, from its brand kit; it takes the colour of the text, so it sits on any theme.
 const WORDMARK = "M201 119C222 98 224 96 214 100C207 102 165 102 159 100C149 96 142 90 137 80L134 76L134 41L134 6L144 6L154 6L154 39L154 72L157 75C161 81 165 82 186 82C210 82 214 81 218 72L220 68L220 37L220 6L230 6L240 6L240 54C240 94 240 102 238 107L237 112L224 125L210 138L197 138L183 138L201 119ZM8 101L6 101L6 68L7 34L9 29C13 18 24 10 36 7C39 6 51 6 65 6L90 6L96 9C103 13 111 21 114 28L116 32L117 67L117 102L107 102L98 102L97 70C97 35 97 35 93 31C89 25 86 25 62 25L39 25L35 27C32 29 30 31 28 34L26 38L26 70L26 101L24 101C21 102 10 102 8 101ZM264 101L256 100L278 79L299 57L303 57C311 57 315 61 316 69L317 72L313 74C310 75 304 81 296 89L283 102L278 102C275 102 269 101 264 101ZM353 101C352 101 345 95 338 87C331 80 323 74 322 73L319 72L319 68C321 61 326 57 332 57L336 58L358 79L379 101L376 101C374 101 368 101 363 101C359 102 354 102 353 101ZM418 101C404 100 393 92 388 79L386 74L386 53L386 33L389 27C397 11 405 7 434 6C463 6 473 9 481 21C487 29 488 33 488 54L488 72L486 78C483 87 474 96 466 99C459 101 433 102 418 101ZM507 101L499 101L499 68L500 34L502 29C505 22 512 13 519 10C527 7 534 6 556 6L578 7L583 9C591 12 598 19 602 27L606 33L606 67L606 101L603 102C601 102 597 102 593 102L586 102L586 68L586 36L583 32C582 31 579 28 577 27L572 25L552 25L533 25L528 27C526 28 523 31 522 33L520 36L519 69C519 97 518 101 517 102C516 102 512 101 507 101ZM456 82C467 79 469 73 469 52L468 36L466 32C465 30 462 28 460 27L456 25L436 25L415 26L412 28C406 33 405 36 405 54C405 74 407 79 417 82C421 83 452 83 456 82ZM277 30L255 6L268 6L282 6L296 20C304 30 311 35 313 36L317 38L316 42C315 49 311 53 303 53L299 53L277 30ZM324 50C321 48 319 43 319 39C319 38 320 37 322 37C325 36 329 32 340 21L356 6L367 6C373 6 379 6 380 7C380 7 373 16 358 30L336 53L332 53C328 53 326 52 324 50Z";
 const css = tv({
 	slots: {
 		root: "flex justify-center px-page text-center",
-		link: "inline-flex min-h-6 flex-wrap items-center justify-center gap-x-1.5 rounded-field text-[0.6875rem] leading-none text-muted outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus",
-		logo: "inline-flex items-center gap-1",
+		link: "inline-flex min-h-8 flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-field text-[0.8125rem] leading-none text-muted outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-focus",
+		logo: "h-4 w-auto",
 	},
 })();
 
-/** One small line at the foot of every page: who made the panel. */
+/** One line at the foot of every page: who made the panel. */
 export function NyxonCredit({ className }: { className?: string }) {
 	return (
 		<footer className={css.root({ className })}>
 			<a href="https://nyxon.tech" target="_blank" rel="noopener" className={css.link()}>
 				<span>{t.credit.text}</span>
-				<span className={css.logo()}>
-					<svg viewBox="6 6 600 452" aria-hidden fill="currentColor" className="h-2.5 w-auto"><path fillRule="evenodd" d={MARK} /></svg>
-					<svg viewBox="6 6 600 132" role="img" aria-label={t.credit.name} fill="currentColor" className="h-2 w-auto"><path fillRule="evenodd" d={WORDMARK} /></svg>
-				</span>
+				<svg viewBox="6 6 600 132" role="img" aria-label={t.credit.name} fill="currentColor" className={css.logo()}><path fillRule="evenodd" d={WORDMARK} /></svg>
 			</a>
 		</footer>
 	);

@@ -1,0 +1,1 @@
+import{n as e}from"./config-BeR_80Ps.js";var t=e;export{t as component};

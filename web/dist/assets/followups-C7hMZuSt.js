@@ -1,0 +1,1 @@
+import{t as e}from"./followups-C7RDPPyg.js";var t=e;export{t as component};

@@ -1,0 +1,1 @@
+import{l as e}from"./payments-DfOuzNg6.js";var t=e;export{t as component};
