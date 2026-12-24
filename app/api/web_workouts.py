@@ -149,7 +149,9 @@ def _image(exercise: Exercise) -> FileResponse:
 def exercise_image(
     exercise_id: int, _: WebSession = Depends(current_session), db: Session = Depends(get_db)
 ) -> FileResponse:
-    return _image(exercises_service.get(db, exercise_id))
+    exercise = exercises_service.get(db, exercise_id)
+    db.close()  # a slow phone must not hold the database while it downloads
+    return _image(exercise)
 
 
 # --- workouts ---
@@ -398,7 +400,9 @@ def shared_workout(code: str, response: Response, db: Session = Depends(get_db))
 def shared_image(code: str, exercise_id: int, db: Session = Depends(get_db)) -> FileResponse:
     if exercise_id not in workouts_service.exercise_ids(_shared(db, code)):
         raise HTTPException(status_code=404, detail="عکسی نیست")
-    return _image(exercises_service.get(db, exercise_id))
+    exercise = exercises_service.get(db, exercise_id)
+    db.close()  # a slow phone must not hold the database while it downloads
+    return _image(exercise)
 
 
 def _mine(db: Session, workout_id: int, person: Person) -> Workout:
