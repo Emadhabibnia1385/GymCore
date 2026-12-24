@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/api";
 import { uploadFile } from "@/shared/upload";
+import type { Equipment, Muscle } from "./groups";
 
 export const SECTIONS = ["WARMUP", "MAIN", "CORE", "CARDIO"] as const;
 export type Section = (typeof SECTIONS)[number];
@@ -8,7 +9,8 @@ export const SET_FIELDS = ["sets", "reps", "intensity", "weight", "tempo", "rest
 export type SetField = (typeof SET_FIELDS)[number];
 export type SetLine = Record<SetField, string | null>;
 
-export type Exercise = { id: number; name: string; image: number; active: boolean; used: number };
+export type Exercise = { id: number; name: string; image: number; active: boolean; used: number; moving: boolean; muscles: Muscle[]; equipment: Equipment[] };
+export type ExerciseGroups = Pick<Exercise, "muscles" | "equipment">;
 export type WorkoutItem = {
 	id: number;
 	section: Section;
@@ -35,8 +37,8 @@ export type Message = { message: string };
 const send = <T>(method: string, path: string, body?: unknown) => apiFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
 export const exercisesQuery = queryOptions({ queryKey: ["admin", "exercises"], queryFn: () => apiFetch<Exercise[]>("/api/admin/exercises") });
-export const createExercise = (name: string) => send<Exercise>("POST", "/api/admin/exercises", { name });
-export const patchExercise = (id: number, body: { name?: string; active?: boolean }) => send<Exercise>("PATCH", `/api/admin/exercises/${id}`, body);
+export const createExercise = (name: string, groups?: ExerciseGroups) => send<Exercise>("POST", "/api/admin/exercises", { name, ...groups });
+export const patchExercise = (id: number, body: { name?: string; active?: boolean } & Partial<ExerciseGroups>) => send<Exercise>("PATCH", `/api/admin/exercises/${id}`, body);
 export const deleteExercise = (id: number) => send<Message>("DELETE", `/api/admin/exercises/${id}`);
 export const setExerciseImage = (id: number, file: File) => uploadFile<Exercise>(`/api/admin/exercises/${id}/image`, file);
 export const exerciseImage = (exercise: Pick<Exercise, "id" | "image">) => (exercise.image ? `/api/exercises/${exercise.id}/image?v=${exercise.image}` : null);

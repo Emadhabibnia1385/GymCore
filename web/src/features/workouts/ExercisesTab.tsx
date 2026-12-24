@@ -1,17 +1,25 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, ConfirmDialog, type DataColumn, FileField, ListPage, Modal, Notice, RowActions, StatusChip, TextField } from "@nyxon/nasim";
+import { Button, ConfirmDialog, type DataColumn, FileField, ListPage, Modal, MultiSelect, Notice, RowActions, StatusChip, TextField } from "@nyxon/nasim";
 import { type ListOptions, useListState, useLocalList } from "@nyxon/nasim/list";
 import { useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { createExercise, deleteExercise, exercisesQuery, patchExercise, setExerciseImage, type Exercise } from "./api";
 import { ExercisePicture } from "./ExercisePicture";
+import { GroupSelects } from "./GroupFilter";
+import { ALL_GROUPS, EQUIPMENT, type Equipment, type Groups, inGroups, MUSCLES, type Muscle } from "./groups";
 import { videoUrl } from "./video";
 
 const b = t.workouts.bank;
 const PICTURES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 const MAX_SIZE = 15 * 1024 * 1024;
-type Row = Omit<Exercise, "id"> & { id: string; status: "picture" | "blank" | "off" };
+type Row = Omit<Exercise, "id"> & { id: string; status: "moving" | "picture" | "blank" | "off" };
+const STATUS = {
+	moving: { tone: "success", label: b.moving },
+	picture: { tone: "info", label: b.withPicture },
+	blank: { tone: "warning", label: b.withoutPicture },
+	off: { tone: "neutral", label: b.off },
+} as const;
 
 const LIST: ListOptions = { pageSize: 20, pageSizes: [20, 50, 100], sort: { column: "name", direction: "ascending" }, filters: { status: null } };
 const searchText = (row: Row) => row.name;
@@ -28,8 +36,9 @@ const COLUMNS: DataColumn<Row>[] = [
 			</span>
 		),
 	},
+	{ id: "groups", header: b.groups, cell: (row) => <span className="text-sm text-muted">{[...row.muscles.map((code) => b.muscles[code]), ...row.equipment.map((code) => b.equipment[code])].join("، ") || b.noGroup}</span> },
 	{ id: "used", header: b.used, align: "end", allowsSorting: true, cardSummary: true, cell: (row) => formatNumber(row.used) },
-	{ id: "status", header: t.workouts.state, cardSummary: true, cell: (row) => <StatusChip size="sm" tone={row.status === "picture" ? "success" : row.status === "off" ? "neutral" : "warning"} label={row.status === "picture" ? b.withPicture : row.status === "off" ? b.off : b.withoutPicture} /> },
+	{ id: "status", header: t.workouts.state, cardSummary: true, cell: (row) => <StatusChip size="sm" {...STATUS[row.status]} /> },
 ];
 
 export function ExercisesTab() {
@@ -39,7 +48,8 @@ export function ExercisesTab() {
 	const [bulk, setBulk] = useState(false);
 	const [removing, setRemoving] = useState<Row | null>(null);
 	const list = useListState(LIST);
-	const all: Row[] = (query.data ?? []).map((row) => ({ ...row, id: String(row.id), status: !row.active ? "off" : row.image ? "picture" : "blank" }));
+	const [groups, setGroups] = useState<Groups>(ALL_GROUPS);
+	const all: Row[] = (query.data ?? []).filter((row) => inGroups(row, groups)).map((row) => ({ ...row, id: String(row.id), status: !row.active ? "off" : row.moving ? "moving" : row.image ? "picture" : "blank" }));
 	const { rows, total } = useLocalList(all, list.params, { searchText });
 	const refresh = () => queryClient.invalidateQueries({ queryKey: exercisesQuery.queryKey });
 	const toggle = useMutation({ mutationFn: (row: Row) => patchExercise(Number(row.id), { active: !row.active }), onSuccess: refresh });
@@ -47,8 +57,9 @@ export function ExercisesTab() {
 	const count = (status: Row["status"]) => all.filter((row) => row.status === status).length;
 
 	return (
-		<>
+		<div className="flex flex-col gap-4">
 			{toggle.isError ? <Notice tone="danger" role="alert">{toggle.error.message}</Notice> : null}
+			<GroupSelects value={groups} onChange={(next) => { setGroups(next); list.setPage(1); }} />
 			<ListPage
 				list={list}
 				label={b.title}
@@ -59,7 +70,7 @@ export function ExercisesTab() {
 				isPending={query.isPending}
 				isError={query.isError}
 				refetch={() => query.refetch()}
-				tabs={[{ id: "all", label: t.workouts.all, count: all.length }, { id: "picture", label: b.withPicture, count: count("picture") }, { id: "blank", label: b.withoutPicture, count: count("blank") }, ...(count("off") ? [{ id: "off", label: b.off, count: count("off") }] : [])]}
+				tabs={[{ id: "all", label: t.workouts.all, count: all.length }, { id: "moving", label: b.moving, count: count("moving") }, { id: "picture", label: b.withPicture, count: count("picture") }, { id: "blank", label: b.withoutPicture, count: count("blank") }, ...(count("off") ? [{ id: "off", label: b.off, count: count("off") }] : [])]}
 				actions={<div className="flex gap-2"><Button variant="secondary" onPress={() => setBulk(true)}>{b.bulk}</Button><Button onPress={() => setEditing("new")}>{b.add}</Button></div>}
 				emptyTitle={b.none}
 				onRowAction={(id) => setEditing(all.find((row) => row.id === id) ?? null)}
@@ -76,20 +87,23 @@ export function ExercisesTab() {
 			<ConfirmDialog isOpen={removing !== null} onOpenChange={(isOpen) => !isOpen && setRemoving(null)} tone="danger" title={b.removeTitle} description={b.removeBody} confirmLabel={t.manage.deleteGo} isPending={remove.isPending} onConfirm={() => { if (removing) remove.mutate(removing); }}>
 				{remove.isError ? <Notice tone="danger" role="alert">{remove.error.message}</Notice> : null}
 			</ConfirmDialog>
-		</>
+		</div>
 	);
 }
 
 function ExerciseDialog({ row, onClose, onSaved }: { row: Row | null; onClose: () => void; onSaved: () => Promise<unknown> }) {
 	const [name, setName] = useState(row?.name ?? "");
+	const [muscles, setMuscles] = useState<string[]>(row?.muscles ?? []);
+	const [equipment, setEquipment] = useState<string[]>(row?.equipment ?? []);
 	const [files, setFiles] = useState<File[]>([]);
 	const [made, setMade] = useState<number | null>(row ? Number(row.id) : null);
 	const save = useMutation({
 		mutationFn: async () => {
+			const groups = { muscles: muscles as Muscle[], equipment: equipment as Equipment[] };
 			// A failed picture must not create the exercise a second time on the next press.
-			const id = made ?? (await createExercise(name.trim())).id;
+			const id = made ?? (await createExercise(name.trim(), groups)).id;
 			setMade(id);
-			if (row && name.trim() !== row.name) await patchExercise(id, { name: name.trim() });
+			if (made) await patchExercise(id, { name: name.trim(), ...groups });
 			if (files[0]) await setExerciseImage(id, files[0]);
 		},
 		onSettled: onSaved,
@@ -101,6 +115,8 @@ function ExerciseDialog({ row, onClose, onSaved }: { row: Row | null; onClose: (
 				{save.isError ? <Notice tone="danger" role="alert">{save.error.message}</Notice> : null}
 				{row?.image ? <ExercisePicture size="lg" exercise={{ ...row, id: Number(row.id) }} /> : null}
 				<TextField label={b.name} value={name} onChange={setName} maxLength={150} isRequired />
+				<MultiSelect label={b.muscle} value={muscles} onChange={setMuscles} options={MUSCLES.map((value) => ({ value, label: b.muscles[value] }))} />
+				<MultiSelect label={b.tool} value={equipment} onChange={setEquipment} options={EQUIPMENT.map((value) => ({ value, label: b.equipment[value] }))} />
 				<FileField label={b.picture} description={b.pictureHint} acceptedTypes={PICTURES} maxSize={MAX_SIZE} value={files} onChange={setFiles} />
 			</div>
 		</Modal>

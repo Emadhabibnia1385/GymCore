@@ -42,20 +42,28 @@ class ExerciseView(BaseModel):
     image: int  # the picture's version; 0 means none
     active: bool
     used: int = 0
+    moving: bool
+    muscles: list[str]
+    equipment: list[str]
 
 
 class ExerciseIn(BaseModel):
     name: str = Field(min_length=1, max_length=150)
+    muscles: list[str] = Field(default=[], max_length=20)
+    equipment: list[str] = Field(default=[], max_length=20)
 
 
 class ExercisePatch(BaseModel):
     name: str | None = Field(default=None, max_length=150)
     active: bool | None = None
+    muscles: list[str] | None = Field(default=None, max_length=20)
+    equipment: list[str] | None = Field(default=None, max_length=20)
 
 
 def _exercise(row: Exercise, used: int = 0) -> ExerciseView:
     return ExerciseView(
-        id=row.id, name=row.name, image=row.image_version, active=row.active, used=used
+        id=row.id, name=row.name, image=row.image_version, active=row.active, used=used,
+        moving=row.moving, muscles=row.muscles.split(), equipment=row.equipment.split(),
     )
 
 
@@ -67,14 +75,14 @@ def list_exercises(db: Session = Depends(get_db)) -> list[ExerciseView]:
 
 @admin.post("/exercises", response_model=ExerciseView, operation_id="exercise_create")
 def create_exercise(body: ExerciseIn, db: Session = Depends(get_db)) -> ExerciseView:
-    return _exercise(exercises_service.create(db, body.name))
+    return _exercise(exercises_service.create(db, body.name, body.muscles, body.equipment))
 
 
 @admin.patch("/exercises/{exercise_id}", response_model=ExerciseView, operation_id="exercise_edit")
 def edit_exercise(
     exercise_id: int, body: ExercisePatch, db: Session = Depends(get_db)
 ) -> ExerciseView:
-    return _exercise(exercises_service.update(db, exercise_id, body.name, body.active))
+    return _exercise(exercises_service.update(db, exercise_id, **body.model_dump()))
 
 
 @admin.delete("/exercises/{exercise_id}", response_model=Saved, operation_id="exercise_delete")

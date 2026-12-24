@@ -6,10 +6,12 @@ import { download } from "@/shared/download";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { foodsQuery, getNutrition, nutritionPlanQuery, type NutritionPlan, saveWeek, sendNutrition, sendNutritionToMe, unsendNutrition, weeksQuery } from "./api";
+import { CopyDialog } from "./CopyDialog";
 import { DayTotals } from "./DayTotals";
 import { FoodDialog } from "./FoodDialog";
 import { MealEditor } from "./MealEditor";
 import { PlanView } from "./PlanView";
+import { scaleWeek } from "./scale";
 import { addMeal, changeDay, cleaned, copyDay, daySums, emptyWeek, fromFood, isEmpty, type Item, MAX_MEALS, removeMeal, type Week } from "./week";
 import { targetOf, WeekBars } from "./WeekBars";
 
@@ -35,6 +37,7 @@ function WeekBuilder({ plan }: { plan: NutritionPlan }) {
 	const [dirty, setDirty] = useState(false);
 	const [view, setView] = useState<"edit" | "preview">("edit");
 	const [asking, setAsking] = useState<"send" | "unsend" | null>(null);
+	const [copying, setCopying] = useState(false);
 	const change = (patch: Partial<Draft>) => { setDraft((now) => ({ ...now, ...patch })); setDirty(true); };
 	const blocker = useBlocker({ shouldBlockFn: () => dirty, enableBeforeUnload: () => dirty, withResolver: true });
 
@@ -76,6 +79,7 @@ function WeekBuilder({ plan }: { plan: NutritionPlan }) {
 					<div className="flex flex-wrap gap-2">
 						<Button size="sm" variant="secondary" isDisabled={busy || !named} isPending={act.isPending && act.variables === "download"} onPress={() => act.mutate("download")}>{n.download}</Button>
 						<Button size="sm" variant="secondary" isDisabled={busy || !named} isPending={act.isPending && act.variables === "me"} onPress={() => act.mutate("me")}>{n.sendMe}</Button>
+						{plan.week ? <Button size="sm" variant="secondary" isDisabled={busy || dirty} onPress={() => setCopying(true)}>{w.copyFor}</Button> : null}
 						{plan.sent ? <Button size="sm" variant="danger-soft" isDisabled={busy} onPress={() => setAsking("unsend")}>{n.unsend}</Button> : null}
 					</div>
 				}
@@ -91,6 +95,7 @@ function WeekBuilder({ plan }: { plan: NutritionPlan }) {
 				<DecisionBar.Action label={plan.sent ? w.resend : n.send} isDisabled={!named || busy} isPending={act.isPending && act.variables === "send"} onPress={() => setAsking("send")} />
 			</DecisionBar>
 
+			{copying ? <CopyDialog plan={plan} onClose={() => setCopying(false)} /> : null}
 			<ConfirmDialog isOpen={asking === "send"} onOpenChange={(isOpen) => !isOpen && setAsking(null)} title={fill(t.workouts.build.sendTitle, { name: plan.name })} description={w.sendBody} confirmLabel={t.workouts.build.sendGo} isPending={act.isPending} onConfirm={() => act.mutate("send")} />
 			<ConfirmDialog isOpen={asking === "unsend"} onOpenChange={(isOpen) => !isOpen && setAsking(null)} tone="danger" title={n.unsend} description={t.workouts.build.unsendBody} confirmLabel={n.unsend} isPending={act.isPending} onConfirm={() => act.mutate("unsend")} />
 			<ConfirmDialog isOpen={blocker.status === "blocked"} onOpenChange={(isOpen) => !isOpen && blocker.reset?.()} tone="danger" title={t.workouts.build.leaveTitle} description={t.workouts.build.leaveBody} confirmLabel={t.workouts.build.leaveGo} onConfirm={() => blocker.proceed?.()} />
@@ -106,6 +111,7 @@ function Editor({ plan, draft, onChange }: { plan: NutritionPlan; draft: Draft; 
 	const { week } = draft;
 	const day = week.days[index]!;
 	const set = (next: Week) => onChange({ week: next });
+	const fitted = (from: Week) => scaleWeek(from, (one) => targetOf(one, plan.result).calories);
 	const setItems = (m: number, items: Item[]) => set(changeDay(week, index, { meals: day.meals.map((one, k) => (k === m ? items : one)) }));
 	const others = w.days.map((name, to) => ({ name, to })).filter((one) => one.to !== index);
 	return (
@@ -113,7 +119,7 @@ function Editor({ plan, draft, onChange }: { plan: NutritionPlan; draft: Draft; 
 			<SectionCard title={w.info}>
 				<div className="flex flex-col gap-4">
 					<TextField label={w.titleField} value={draft.title} onChange={(title) => onChange({ title })} maxLength={150} isRequired />
-					<StartFrom plan={plan.id} onWeek={set} />
+					<StartFrom plan={plan.id} onPlan={(from) => { if (from.week) onChange({ week: fitted(from.week), title: from.title, note: from.note ?? "" }); }} />
 					<Collapsible title={w.meals} description={w.mealsHint}><MealNames week={week} onWeek={set} /></Collapsible>
 				</div>
 			</SectionCard>
@@ -125,6 +131,7 @@ function Editor({ plan, draft, onChange }: { plan: NutritionPlan; draft: Draft; 
 			>
 				<div className="flex flex-col gap-5">
 					<WeekBars week={week} result={plan.result} day={index} onDay={setIndex} />
+					{isEmpty(week) ? null : <div><Button size="sm" variant="secondary" onPress={() => set(fitted(week))}>{w.fitNow}</Button></div>}
 					<DayTotals sums={daySums(day)} target={targetOf(day, plan.result)} />
 					{plan.result.rest ? <SwitchField label={w.isRest} value={day.rest} onChange={(rest) => set(changeDay(week, index, { rest }))} /> : null}
 				</div>
@@ -140,9 +147,9 @@ function Editor({ plan, draft, onChange }: { plan: NutritionPlan; draft: Draft; 
 }
 
 /** Any week already written, this student's or another's, as the beginning of this one. */
-function StartFrom({ plan, onWeek }: { plan: number; onWeek: (week: Week) => void }) {
+function StartFrom({ plan, onPlan }: { plan: number; onPlan: (from: NutritionPlan) => void }) {
 	const weeks = useQuery(weeksQuery);
-	const load = useMutation({ mutationFn: getNutrition, onSuccess: (from) => { if (from.week) onWeek(from.week); } });
+	const load = useMutation({ mutationFn: getNutrition, onSuccess: onPlan });
 	const rows = (weeks.data ?? []).filter((row) => row.id !== plan);
 	if (rows.length === 0) return null;
 	return (

@@ -51,6 +51,10 @@ class Exercise(Base):
     name: Mapped[str] = mapped_column(String(150), unique=True, index=True)
     # The picture's version (services/exercises.py); 0 means none.
     image_version: Mapped[int] = mapped_column(default=0, server_default="0")
+    moving: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Codes of services/exercises.py, one space between: «CHEST TRICEPS», «BARBELL».
+    muscles: Mapped[str] = mapped_column(String(150), default="", server_default="")
+    equipment: Mapped[str] = mapped_column(String(150), default="", server_default="")
     # An exercise a workout uses is switched off, never deleted.
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true(), index=True)
     created_at: Mapped[datetime] = mapped_column(

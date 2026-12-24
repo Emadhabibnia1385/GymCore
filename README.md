@@ -111,7 +111,9 @@ The coach writes a training program inside the panel, on a page of its own:
 - **Exercise bank** — every exercise with its picture or animated GIF; upload one, or a whole folder at once
   (the file name becomes the exercise name). `migrations/seed/exercises.csv` lists 3399 exercises of
   [liftmanual.com](https://liftmanual.com), used with the site's permission; `scripts/import_exercises.py` adds those the bank
-  lacks (`--pictures DIR` for their pictures, which are not in this repository; `--apply` to write).
+  lacks (`--pictures DIR` for their pictures, which are not in this repository; `--apply` to write). Each exercise has its
+  muscles and equipment: two boxes narrow the bank, and the builder's search, to «triceps» or «without a machine». The
+  same script fills those groups in, and with `--moving` replaces a still picture by the list's moving one.
 - **One press sends it**: it opens on the student's programs page and goes to their Telegram and Bale chats as a
   branded landscape A3 PDF named «student - title - date», with the starting weekday and date and a picture per exercise,
   cardio included, its rows sized to fit one page. Saving a sent program updates the student's page.
@@ -133,7 +135,8 @@ The coach writes a training program inside the panel, on a page of its own:
 - **Weekly meal plan** — on top of those figures the coach writes his own week: seven days, as many meals as he likes
   with their own names and times, foods from his food bank with amounts in his units (or plain words, like a free
   meal), and notes. Each day's calories and macros add up against the target as he types; a day copies onto others,
-  and a week can start from any plan written before. It opens on the student's panel, goes to their bots, comes to
+  and a week can start from any plan written before. A plan can be copied to another student, or to the same one's next
+  month: the foods stay, and their amounts are fitted to that student's own calories in steps a kitchen can measure. It opens on the student's panel, goes to their bots, comes to
   the coach's own chat, or downloads as a branded landscape A3 PDF: the targets, the week at a glance with a shopping
   list, then the week's table.
 
@@ -475,11 +478,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0028`; the chain runs `0001 → 0028`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0029`; the chain runs `0001 → 0029`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately

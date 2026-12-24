@@ -19,8 +19,8 @@ _MAX_FRAMES = 120
 _FORMATS = ("PNG", "JPEG", "WEBP", "GIF")
 
 
-def save(content: bytes, path: Path, side: int, animated: bool = False) -> None:
-    """Write `content` to `path` as WebP, at most `side` pixels wide or high."""
+def save(content: bytes, path: Path, side: int, animated: bool = False) -> bool:
+    """Write `content` to `path` as WebP, at most `side` pixels wide or high; does it move?"""
     if len(content) > MAX_BYTES:
         raise ValidationError("حجم تصویر حداکثر ۱۵ مگابایت باشد")
     buffer = io.BytesIO()
@@ -29,7 +29,8 @@ def save(content: bytes, path: Path, side: int, animated: bool = False) -> None:
             if image.width * image.height > _MAX_PIXELS:
                 raise ValidationError("ابعاد تصویر بیش از حد بزرگ است")
             frames = getattr(image, "n_frames", 1)
-            if animated and 1 < frames <= _MAX_FRAMES:
+            moving = animated and 1 < frames <= _MAX_FRAMES
+            if moving:
                 duration = image.info.get("duration", 100)
                 shots = [_fit(frame, side) for frame in ImageSequence.Iterator(image)]
                 shots[0].save(
@@ -42,6 +43,7 @@ def save(content: bytes, path: Path, side: int, animated: bool = False) -> None:
         raise ValidationError("فایل، تصویر معتبری نیست (PNG، JPEG، WebP یا GIF)") from exc
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(buffer.getvalue())
+    return moving
 
 
 def _fit(image: Image.Image, side: int) -> Image.Image:

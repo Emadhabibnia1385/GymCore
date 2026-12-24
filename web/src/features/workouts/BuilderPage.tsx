@@ -7,6 +7,8 @@ import { fill, t } from "@/strings";
 import { addRecord, type Exercise, exerciseImage, exercisesQuery, newestOf, recordsQuery, saveWorkout, SECTIONS, sendWorkout, unsendWorkout, workoutQuery, type Section, type Workout } from "./api";
 import { copyItem, type Draft, type DraftItem, moveItem, newItem, toBody, toDraft } from "./draft";
 import { type ExerciseOption, ItemEditor } from "./ItemEditor";
+import { GroupSelects } from "./GroupFilter";
+import { ALL_GROUPS, type Groups, inGroups } from "./groups";
 import { RecordDialog } from "./RecordDialog";
 
 const b = t.workouts.build;
@@ -130,6 +132,8 @@ type SectionProps = {
 
 function SectionEditor({ section, items, options, byId, records, onRecord, onItems }: SectionProps) {
 	const mine = items.filter((item) => item.section === section);
+	const [groups, setGroups] = useState<Groups>(ALL_GROUPS);
+	const offered = useMemo(() => options.filter((one) => { const row = byId.get(Number(one.id)); return row !== undefined && inGroups(row, groups); }), [options, byId, groups]);
 	return (
 		<section className="flex flex-col gap-3" aria-labelledby={`section-${section}`}>
 			<div className="flex items-center gap-2">
@@ -160,8 +164,9 @@ function SectionEditor({ section, items, options, byId, records, onRecord, onIte
 				<p className="text-sm text-muted">{b.empty}</p>
 			)}
 			<div className="flex flex-wrap items-end gap-3">
+				<GroupSelects value={groups} onChange={setGroups} />
 				<div className="w-full md:w-96">
-					<SearchPicker label={b.add[section]} placeholder={b.addHint} items={options} onPick={(row) => onItems((all) => [...all, newItem(section, byId.get(Number(row.id)) ?? null, all)])} />
+					<SearchPicker label={b.add[section]} placeholder={b.addHint} description={groups === ALL_GROUPS ? undefined : fill(b.offered, { n: formatNumber(offered.length) })} items={offered} onPick={(row) => onItems((all) => [...all, newItem(section, byId.get(Number(row.id)) ?? null, all)])} />
 				</div>
 				{section === "CARDIO" ? <Button variant="secondary" onPress={() => onItems((all) => [...all, newItem(section, null, all)])}>{b.freeCardio}</Button> : null}
 			</div>

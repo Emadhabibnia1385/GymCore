@@ -2,6 +2,7 @@
 
 # --- exercises ---
 EXERCISE_NOT_FOUND = "حرکت پیدا نشد"
+EXERCISE_GROUP_UNKNOWN = "این دسته برای حرکت‌ها تعریف نشده است"
 EXERCISE_NAME_REQUIRED = "نام حرکت الزامی است"
 EXERCISE_EXISTS = "حرکتی با این نام قبلاً ثبت شده است"
 EXERCISE_IN_USE = "این حرکت در برنامه‌ها یا رکوردها استفاده شده؛ به‌جای حذف، غیرفعالش کن."
