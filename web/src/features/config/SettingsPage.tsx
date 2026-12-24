@@ -30,6 +30,7 @@ export function SettingsPage() {
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				{[
 					{ to: "/classes", title: t.nav.classes, hint: s.classesHint },
+					{ to: "/catalog", title: t.catalog.title, hint: t.catalog.settingsHint },
 					{ to: "/messages", title: t.nav.messages, hint: s.messagesHint },
 				].map((item) => (
 					<Link key={item.to} to={item.to} className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4 outline-none hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent">

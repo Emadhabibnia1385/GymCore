@@ -27,6 +27,8 @@ from app.api import (
     web_avatar,
     web_body,
     web_brand,
+    web_calories,
+    web_catalog,
     web_coach,
     web_config,
     web_crm,
@@ -35,6 +37,7 @@ from app.api import (
     web_programs,
     web_reports,
     web_sheet,
+    web_site,
     web_student,
     web_workouts,
 )
@@ -86,6 +89,13 @@ app.include_router(web_workouts.admin)
 app.include_router(web_workouts.public)
 app.include_router(web_body.admin)
 app.include_router(web_body.student)
+app.include_router(web_calories.router)
+app.include_router(web_catalog.site)
+app.include_router(web_catalog.admin)
+app.include_router(web_catalog.student)
+app.include_router(web_site.site)
+app.include_router(web_site.admin)
+app.include_router(web_site.student)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
 

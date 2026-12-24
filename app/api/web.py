@@ -21,13 +21,13 @@ from app.core.jalali import JALALI_MONTHS, format_jalali
 from app.db.session import get_db
 from app.models import ChannelIdentity, Person, Platform, WebSession
 from app.models.setting import KEY_WEB_REGISTRATION
+from app.services import catalog, web_accounts, web_auth, web_link, web_login
 from app.services import crm as crm_service
 from app.services import finance as finance_service
 from app.services import payments as payments_service
 from app.services import schedule as schedule_service
 from app.services import settings as settings_service
 from app.services import stats as stats_service
-from app.services import web_accounts, web_auth, web_link, web_login
 
 _COOKIE_MAX_AGE = 400 * 24 * 3600  # the longest a browser keeps a cookie; the server decides
 
@@ -41,6 +41,7 @@ class LoginConfig(BaseModel):
     bot_username: str
     dev_login: bool = False
     registration_open: bool = True
+    orders_open: bool = False  # the coach has something for sale
 
 
 class Me(BaseModel):
@@ -151,6 +152,7 @@ def login_config(db: Session = Depends(get_db)) -> LoginConfig:
         bot_username=settings.telegram_bot_username,
         dev_login=settings.web_dev_login,
         registration_open=settings_service.get_bool(db, KEY_WEB_REGISTRATION, True),
+        orders_open=bool(catalog.products(db, only_active=True)),
     )
 
 

@@ -6,9 +6,9 @@ installable as an app (PWA).
 
 - **Coach:** dashboard (income, expenses, net, who owes, today's classes, follow-ups), the student
   roster with search and filters, a student's profile (courses, money, programs, body measurements), any course's grid,
-  the program builder and the exercise bank.
+  the program builder, the exercise bank, the courses for sale with their order questions, and orders from the panel or the website.
 - **Student:** their subscription, courses with the session grid, programs with a daily tick list,
-  body progress, packages (the bot sends files and videos to their Telegram), and a request for a course. A student never sees money.
+  body progress, packages (the bot sends files and videos to their Telegram), a daily-calorie calculator, ordering a course and sending its receipt, and a request for a course. Apart from those orders, a student never sees money.
 
 Stack: Vite · React 19 · TanStack Router/Query · Tailwind 4 · HeroUI 3 behind the
 **Nasim** component library (`@nyxon/nasim` from npm). UI conventions: `.claude/skills/nasim`.

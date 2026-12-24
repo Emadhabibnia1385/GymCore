@@ -1,0 +1,1 @@
+import{na as e,ta as t}from"./api-D13cNa9D.js";import{r as n}from"./workouts-ptlWTGxw.js";import{t as r}from"./index-CENLwcBw.js";var i=e(),a=t();function o(){let e=(0,i.c)(2),{id:t}=r.useParams(),o=Number(t),s;return e[0]===o?s=e[1]:(s=(0,a.jsx)(n,{id:o}),e[0]=o,e[1]=s),s}export{o as component};

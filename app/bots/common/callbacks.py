@@ -24,6 +24,7 @@ CONTACT = "con"
 ADMIN = "adm"
 SCHEDULE = "sch"
 NOOP = "noop"
+SITE_LINK = "sl"  # joining the account a website form made
 WEB_LOGIN = "wl"  # approving or refusing a web-panel sign-in
 
 

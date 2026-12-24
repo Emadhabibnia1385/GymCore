@@ -26,7 +26,7 @@ from app.services import persons as persons_service
 _LINK_KINDS = ("person", "profile")  # import links whose new_id is a person
 
 
-def _links():
+def person_columns():
     """Every column in the schema that points at a person, so a new table is never missed."""
     for table in Base.metadata.sorted_tables:
         for column in table.columns:
@@ -63,7 +63,7 @@ def merge(db: Session, keep_id: int, extra_id: int, apply: bool = False) -> Coun
         keep.phone, keep.phone2 = (phones + [None, None])[:2]
         keep.note = notes or None
         db.flush()
-        for table, column in _links():
+        for table, column in person_columns():
             count = db.scalar(select(func.count()).select_from(table).where(column == extra_id))
             if count:
                 db.execute(update(table).where(column == extra_id).values({column: keep_id}))

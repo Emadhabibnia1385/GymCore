@@ -21,31 +21,26 @@ from sqlalchemy.orm import Session
 
 from app.models import (
     ChannelIdentity,
-    Course,
     FollowUp,
-    Lead,
     Notification,
-    PackageAssignment,
-    Payment,
     Person,
-    PersonNote,
-    PlanAssignment,
     Platform,
     Role,
     WebCredential,
+    WebLoginRequest,
     WebSession,
 )
+from app.services.person_merge import person_columns
 
 LINKED, ALREADY, REFUSED_STAFF, REFUSED_HAS_WEB, REFUSED_BOTH = (
     "linked", "already", "staff", "has_web", "both",
 )
 
-# What makes a person "someone", beyond a name, a phone and a Telegram id.
-_HISTORY = (
-    (Course, Course.client_id), (Payment, Payment.person_id),
-    (PlanAssignment, PlanAssignment.person_id), (PackageAssignment, PackageAssignment.person_id),
-    (Lead, Lead.person_id), (PersonNote, PersonNote.person_id),
-)
+# What a person with no story can still have: ways in, messages, and "contact them" notes.
+_TRACES = frozenset({
+    "channel_identities", "follow_ups", "notifications", "web_credentials",
+    "web_login_requests", "web_sessions",
+})
 
 
 def has_telegram(db: Session, person_id: int) -> bool:
@@ -55,9 +50,11 @@ def has_telegram(db: Session, person_id: int) -> bool:
 
 
 def _has_history(db: Session, person_id: int) -> bool:
+    """Whether any table beyond `_TRACES` points at the person — read from the schema, so a
+    new table (body measurements, built programs…) counts from the day it exists."""
     return any(
-        db.scalar(select(func.count()).select_from(model).where(column == person_id))
-        for model, column in _HISTORY
+        db.scalar(select(func.count()).select_from(table).where(column == person_id))
+        for table, column in person_columns() if table.name not in _TRACES
     )
 
 
@@ -67,11 +64,21 @@ def _forget(db: Session, person_id: int) -> None:
     db.execute(delete(Notification).where(Notification.person_id == person_id))
     db.execute(delete(ChannelIdentity).where(ChannelIdentity.person_id == person_id))
     db.execute(delete(WebSession).where(WebSession.person_id == person_id))
+    db.execute(delete(WebLoginRequest).where(WebLoginRequest.person_id == person_id))
     db.execute(delete(Person).where(Person.id == person_id))
 
 
-def link(db: Session, web_person_id: int, telegram_person: Person, telegram_user_id: str) -> str:
-    """Join the two; returns one of the outcome codes above."""
+def link(
+    db: Session, web_person_id: int, telegram_person: Person, telegram_user_id: str,
+    platform: Platform = Platform.TELEGRAM,
+) -> str:
+    """Join the two; returns one of the outcome codes above.
+
+    A session's `telegram_user_id` decides coach rights, so a Bale id is never written there.
+    """
+    session_ids = (
+        {"telegram_user_id": str(telegram_user_id)} if platform == Platform.TELEGRAM else {}
+    )
     web = db.get(Person, web_person_id)
     if web is None or not web.is_active:
         return REFUSED_BOTH
@@ -89,7 +96,7 @@ def link(db: Session, web_person_id: int, telegram_person: Person, telegram_user
             credential.person_id = telegram_person.id
         db.execute(
             update(WebSession).where(WebSession.person_id == web.id).values(
-                person_id=telegram_person.id, telegram_user_id=str(telegram_user_id)
+                person_id=telegram_person.id, **session_ids
             )
         )
         db.execute(
@@ -114,10 +121,16 @@ def link(db: Session, web_person_id: int, telegram_person: Person, telegram_user
             .values(person_id=web.id)
         )
         db.execute(
-            update(WebSession).where(WebSession.person_id == web.id).values(
-                telegram_user_id=str(telegram_user_id)
-            )
+            update(FollowUp)
+            .where(FollowUp.person_id == telegram_person.id)
+            .values(person_id=web.id)
         )
+        if telegram_person.note and not web.note:
+            web.note = telegram_person.note
+        if session_ids:
+            db.execute(
+                update(WebSession).where(WebSession.person_id == web.id).values(**session_ids)
+            )
         db.flush()
         _forget(db, telegram_person.id)
         db.commit()

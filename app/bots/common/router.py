@@ -10,9 +10,9 @@ from __future__ import annotations
 import logging
 
 from app.admin import panel as admin_panel
-from app.bots.common import callbacks, client_flow, web_login
+from app.bots.common import callbacks, client_flow, site_link, web_login
 from app.bots.common.context import BotContext
-from app.bots.common.state import StateStore
+from app.bots.common.state import ChatState, StateStore
 from app.copy import texts
 from app.db.session import session_scope
 from app.services import auth
@@ -47,8 +47,20 @@ class Dispatcher:
             with session_scope() as db:
                 # Registration gate: collect a phone on first contact (owners bypass).
                 person = client_flow.resolve_registered(self.ctx, db, chat_id, from_user, message)
+                site_token = site_link.token_from_start(text)
                 if person is None:
+                    if site_token:  # a newcomer: the phone comes first, the link after it
+                        self.store.set(self.ctx.platform, chat_id, ChatState(
+                            flow=site_link.FLOW, data={"token": site_token}
+                        ))
                     return  # awaiting phone
+                waiting = self.store.get(self.ctx.platform, chat_id)
+                if waiting is not None and waiting.flow == site_link.FLOW:
+                    self.store.clear(self.ctx.platform, chat_id)
+                    site_token = site_token or waiting.data["token"]
+                if site_token is not None:  # the link shown after a website form
+                    site_link.offer(self.ctx, db, chat_id, site_token)
+                    return
                 login_token = web_login.token_from_start(text)
                 if login_token is not None:  # a «log in with the bot» link from the web panel
                     web_login.offer(self.ctx, db, chat_id, login_token)
@@ -108,6 +120,11 @@ class Dispatcher:
             if action == callbacks.WEB_LOGIN:
                 self.ctx.answer(callback_id)
                 web_login.answer(self.ctx, db, chat_id, user_id, person, message_id, rest)
+                return
+
+            if action == callbacks.SITE_LINK:
+                self.ctx.answer(callback_id)
+                site_link.answer(self.ctx, db, chat_id, user_id, person, message_id, rest)
                 return
 
             self.ctx.answer(callback_id)

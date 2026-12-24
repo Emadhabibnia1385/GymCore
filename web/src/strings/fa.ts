@@ -1,5 +1,7 @@
 import { coach } from "./coach";
 import { reports } from "./reports";
+import { catalog, order } from "./catalog";
+import { calories, orders, site } from "./site";
 import { body, contacts, workouts } from "./workouts";
 
 // Every word the person sees. Screens take their copy from here, never inline.
@@ -9,6 +11,11 @@ export const t = {
 	workouts,
 	body,
 	contacts,
+	site,
+	catalog,
+	order,
+	orders,
+	calories,
 	brand: {
 		title: "نام و لوگو",
 		hint: "نام سایت، عنوان تب مرورگر و لوگوها؛ در منو و آیکن برنامهٔ نصب‌شده دیده می‌شوند.",
@@ -46,6 +53,9 @@ export const t = {
 		programs: "برنامه‌ها",
 		request: "درخواست دوره",
 		progress: "پیشرفت من",
+		registrations: "ثبت‌نام‌های سایت",
+		calories: "کالری روزانه",
+		order: "سفارش دوره",
 	},
 	role: { logout: "خروج", install: "نصب برنامه", coach: "مربی", student: "شاگرد" },
 	login: {

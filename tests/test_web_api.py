@@ -42,6 +42,7 @@ def _signed(user_id, first_name="کاربر", auth_date=None, token=BOT_TOKEN, *
 def test_the_login_button_knows_the_bot(client):
     assert client.get("/api/auth/config").json() == {
         "bot_username": "MahdiSarmad_BOT", "dev_login": False, "registration_open": True,
+        "orders_open": False,
     }
 
 

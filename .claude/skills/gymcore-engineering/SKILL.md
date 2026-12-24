@@ -63,6 +63,8 @@ every test still passes.
    path, adapted by `BotContext`.
 10. **No user-facing web surface.** Do not add HTML pages, dashboards, forms or
     public API endpoints. `docs_url=None` and `redoc_url=None` stay off.
+    One exception, asked for by the owner: `/api/site/*`, called by the coach's website with `SITE_API_KEY` (`docs/site-forms.md`). Put nothing about one
+    website, form or coach in the code; the website's mapping decides.
 
 ---
 

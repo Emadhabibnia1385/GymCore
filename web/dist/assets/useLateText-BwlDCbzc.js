@@ -1,0 +1,1 @@
+import{ia as e,oa as t}from"./api-D13cNa9D.js";var n=t(e(),1);function r(e){let[t,r]=(0,n.useState)(!1);return(0,n.useEffect)(()=>r(!0),[]),t?e:``}export{r as t};

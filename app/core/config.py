@@ -63,6 +63,10 @@ class Settings(BaseSettings):
     # The bot the web panel's «Login with Telegram» button belongs to; its domain
     # must be registered with BotFather (/setdomain).
     telegram_bot_username: str = "MahdiSarmad_BOT"
+    # The Bale bot's username, for links into it; empty shows no Bale link.
+    bale_bot_username: str = ""
+    # The key the coach's website sends its forms with; empty closes that API.
+    site_api_key: str = ""
     # False only for plain-http local development.
     web_cookie_secure: bool = True
     # Local development only: a button that signs in as the first owner without
@@ -110,7 +114,10 @@ class Settings(BaseSettings):
         """Secrets that must never appear in logs (see core.logging)."""
         return tuple(
             v
-            for v in (self.telegram_bot_token, self.bale_bot_token, self.secret_key)
+            for v in (
+                self.telegram_bot_token, self.bale_bot_token, self.secret_key,
+                self.site_api_key,
+            )
             if v and v != "change-me-in-production"
         )
 
