@@ -13,12 +13,11 @@ from typing import TYPE_CHECKING
 
 from app.copy import nutrition_texts as N
 from app.models import NutritionPlan
-from app.services import meals
+from app.services import branding, meals
 from app.services.pdf_sheet import (
     BLACK,
     BOTTOM,
     FULL_W,
-    GREEN,
     INK,
     LINE,
     MARGIN,
@@ -83,7 +82,7 @@ class _Sheet(BrandSheet):
         self.rect(x, y, width, h, style="D", round_corners=True, corner_radius=4)
         self.set_fill_color(*BLACK)
         self.rect(x + width - 62, y + 6, 56, 12, style="F", round_corners=True, corner_radius=3)
-        self.words(title, x + width - 62, y + 6, 56, 12, 16, GREEN, "B", "C")
+        self.words(title, x + width - 62, y + 6, 56, 12, 16, self.accent, "B", "C")
         facts = f"{N.PDF_ACTIVITY.format(activity=number(day.activity))} · "
         self.words(facts + change_words(day.change), x + 8, y + 6, width - 76, 12, 11.5, MUTED,
                    align="L")
@@ -146,7 +145,7 @@ class _Sheet(BrandSheet):
         h = _panel_height(lines)
         self.set_fill_color(*SOFT)
         self.rect(x, y, w, h, style="F", round_corners=True, corner_radius=3)
-        self.set_fill_color(*GREEN)
+        self.set_fill_color(*self.accent)
         self.rect(x + w - 1.6, y + 4, 1.6, h - 8, style="F")
         self.words(title, x + 7, y + 3.5, w - 14, 7, 13, INK, "B")
         for n, line in enumerate(lines):
@@ -215,7 +214,7 @@ class _Sheet(BrandSheet):
             base -= height
 
     def _averages(self, sums: list[dict], x: float, y: float, w: float, h: float) -> None:
-        tiles = [("kcal", N.CALORIES, N.KCAL, GREEN)]
+        tiles = [("kcal", N.CALORIES, N.KCAL, self.accent)]
         tiles += [(key, name, N.GRAM, color) for key, name, _, color in _MACROS]
         gap = 4.0
         each = (h - 3 * gap) / 4
@@ -284,8 +283,8 @@ class _Sheet(BrandSheet):
             self.set_fill_color(*BLACK)
             self.rect(x + 0.8, y, width - 1.6, 13, style="F", round_corners=True, corner_radius=3)
             timed = bool(meal.get("time"))
-            self.words(meal["title"], x + 2, y + (1 if timed else 2.5), width - 4, 7, 14, GREEN,
-                       "B", "C")
+            self.words(meal["title"], x + 2, y + (1 if timed else 2.5), width - 4, 7, 14,
+                       self.accent, "B", "C")
             if timed:
                 time = meal["time"].translate(PERSIAN)
                 self.words(time, x + 2, y + 7.2, width - 4, 5, 9.5, WHITE, align="C")
@@ -300,7 +299,7 @@ class _Sheet(BrandSheet):
             self.rect(MARGIN, y, FULL_W - _DAY_W, h, style="F", round_corners=True,
                       corner_radius=3)
         x = _MEALS_RIGHT + 1.5
-        self.set_fill_color(*GREEN)
+        self.set_fill_color(*self.accent)
         self.rect(x, y, _DAY_W - 1.5, h, style="F", round_corners=True, corner_radius=3)
         middle = y + h / 2
         self.words(WEEKDAY_NAMES[n], x, middle - (6.5 if kinds else 4), _DAY_W - 1.5, 8, 14, BLACK,
@@ -324,7 +323,7 @@ class _Sheet(BrandSheet):
     def _notes(self, notes: list[str], y: float, h: float) -> None:
         self.set_fill_color(*SOFT)
         self.rect(MARGIN, y, FULL_W, h, style="F", round_corners=True, corner_radius=3)
-        self.set_fill_color(*GREEN)
+        self.set_fill_color(*self.accent)
         self.rect(MARGIN + FULL_W - 1.6, y + 3, 1.6, h - 6, style="F")
         self.words(N.PDF_NOTES, MARGIN + 7, y + 2.5, FULL_W - 14, 7, 13, INK, "B")
         step = self.size * _LEADING
@@ -344,20 +343,21 @@ def _panel_height(lines: list[str]) -> float:
 
 
 def render(plan: NutritionPlan, days: list[tuple[str, Day, Target]]) -> bytes:
+    look = branding.look_of(plan)
     if plan.week is None:
-        return bytes(_drawn(plan, days, _SIZES[0], 1, {}).output())
+        return bytes(_drawn(look, plan, days, _SIZES[0], 1, {}).output())
     wrapped: dict[tuple, list[str]] = {}  # breaking text into lines is slow: do it once
     size = _SIZES[-1]
     for size in _SIZES:
-        pages = _drawn(plan, days, size, 1, wrapped).page_no()
+        pages = _drawn(look, plan, days, size, 1, wrapped).page_no()
         if pages <= 3:
             break
-    return bytes(_drawn(plan, days, size, pages, wrapped).output())
+    return bytes(_drawn(look, plan, days, size, pages, wrapped).output())
 
 
 def _drawn(
-    plan: NutritionPlan, days: list[tuple[str, Day, Target]], size: float, total: int,
-    wrapped: dict[tuple, list[str]],
+    look: branding.Look, plan: NutritionPlan, days: list[tuple[str, Day, Target]],
+    size: float, total: int, wrapped: dict[tuple, list[str]],
 ) -> _Sheet:
     profile = plan.person.body_profile
     body = N.PDF_BODY_VALUE.format(
@@ -368,7 +368,7 @@ def _drawn(
         facts.append((N.PDF_GOAL, profile.goal))
     facts += [(N.PDF_BODY, body), (N.PDF_BMR, f"{number(days[0][2].bmr)} {N.KCAL}")]
     sheet = _Sheet(
-        head=N.PDF_HEAD, heading=plan.title or N.TITLE, facts=facts, total=total,
+        look, head=N.PDF_HEAD, heading=plan.title or N.TITLE, facts=facts, total=total,
         title=filename(plan).removesuffix(".pdf"), wrapped=wrapped,
     )
     sheet.add_page()

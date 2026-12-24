@@ -98,3 +98,9 @@ PDF_GUIDE_LINES = {
 PDF_FOOT = "صفحهٔ {n} از {total}"
 UNIT_MINUTES = "{n} دقیقه"
 UNIT_SECONDS = "{n} ثانیه"
+
+# The ways to reach the coach at the foot of a PDF.
+CONTACT_NAMES = {
+    "website": "سایت", "instagram": "اینستاگرام", "telegram": "تلگرام", "bale": "بله",
+    "phone": "تلفن", "email": "ایمیل",
+}

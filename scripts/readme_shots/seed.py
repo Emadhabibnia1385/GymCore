@@ -242,7 +242,7 @@ crm.add_note(db, 1, "از رژیم راضی بود؛ تمدید با تخفیف.
 crm.add_follow_up(db, today, person_id=9, note="دورهٔ تمام شده؛ تمدید؟")
 crm.add_follow_up(db, today + timedelta(days=2), person_id=10, note="پیگیری تمدید")
 
-owner = identities.get_or_create_person(db, Platform.TELEGRAM, "111", "مهدی سرمد")
+owner = identities.get_or_create_person(db, Platform.TELEGRAM, "111", "مربی نمونه")
 auth.sync_owner_role(db, Platform.TELEGRAM, "111", owner)
 identities.link_identity(db, 1, Platform.TELEGRAM, "5001")
 

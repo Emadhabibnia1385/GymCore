@@ -3,7 +3,7 @@ import { Button, ConfirmDialog, Notice, SectionCard, TextField } from "@nyxon/na
 import { useState } from "react";
 import { FilePick } from "@/shared/FilePick";
 import { t } from "@/strings";
-import { brandQuery, logoUrl, removeLogo, saveTexts, uploadLogo, type Brand, type LogoKind } from "./api";
+import { brandQuery, logoUrl, removeLogo, saveBrand, uploadLogo, type Brand, type LogoKind } from "./api";
 
 const b = t.brand;
 
@@ -19,7 +19,7 @@ function Texts({ brand }: { brand: Brand }) {
 	const queryClient = useQueryClient();
 	const [name, setName] = useState(brand.name);
 	const [title, setTitle] = useState(brand.title);
-	const save = useMutation({ mutationFn: () => saveTexts({ name, title }), onSuccess: (next) => queryClient.setQueryData(brandQuery.queryKey, next) });
+	const save = useMutation({ mutationFn: () => saveBrand({ name, title }), onSuccess: (next) => queryClient.setQueryData(brandQuery.queryKey, next) });
 	return (
 		<SectionCard title={b.title} description={b.hint}>
 			<div className="flex flex-col gap-4">

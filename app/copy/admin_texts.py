@@ -330,9 +330,10 @@ SETTINGS_LABELS = {
     "course_end_message": "پیام پایان دوره",
     "order_title": "عنوان صفحهٔ سفارش دوره ({فصل} = فصل همان روز)",
     "order_text": "متن صفحهٔ سفارش دوره",
-    "signup_url": "لینک سفارش برنامه",
+    "signup_url": "لینک سفارش برنامه (خالی = صفحهٔ سفارش پنل)",
     "default_allowed_absence": "غیبت مجاز پیش‌فرض",
     "low_session_threshold": "آستانه هشدار جلسات کم",
     "notify_on_attendance": "اعلان خودکار حضور",
     "web_registration_open": "ثبت‌نام شاگرد در پنل وب",
+    "food_library_follow": "افزودن خودکار غذاهای تازهٔ مانکن به بانک غذا",
 }

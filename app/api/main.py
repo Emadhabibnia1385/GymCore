@@ -136,7 +136,7 @@ p{{margin-top:.5rem}}
 </style></head><body><div class="card">
 <h1>GymCore</h1>
 <p><span class="dot">●</span> سرویس فعال است</p>
-<p class="v">v{version} — Mahdi Sarmad</p>
+<p class="v">v{version} — <a href="https://nyxon.tech" style="color:inherit">Nyxon</a></p>
 </div></body></html>"""
 
 

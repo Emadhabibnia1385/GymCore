@@ -3,7 +3,7 @@
 > Status: **Phase 1 complete** (this document). Source of truth for requirements:
 > `docs/PRODUCT_SPEC.md`.
 
-GymCore is a **bot-first management system** for coach **Mahdi Sarmad**. The entire
+GymCore is a **bot-first management system** for a **personal coach**. The entire
 client experience and the entire admin experience run inside the **Telegram** and
 **Bale** bots. There is **no web admin panel and no client dashboard**. FastAPI
 remains only as an internal service layer (health probe, optional webhook receiver).
@@ -74,7 +74,7 @@ Row 4 (owners only):  ⚙️ ورود به پنل مدیریت
 ```
 
 - **ثبت‌نام در کلاس‌ها** → contact message + contact links (no form, no request).
-- **سفارش برنامه** → inline URL button to `https://mahdisarmad.ir/signup/` (no flow).
+- **سفارش برنامه** → inline URL button to the coach's order form (no flow).
 - **کلاس‌های من** → courses as inline buttons; detail shows derived remaining
   sessions, Jalali dates, attendance history, financial summary.
 - **برنامه‌های من** → PlanAssignment list/delivery.

@@ -13,25 +13,16 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.models import ContactLink, Platform
 
-# Order + labels-with-values per the coach's request. Phone/email are tap-to-copy
-# on Telegram; the rest are link buttons. Colours alternate blue/green in the UI.
+# What a new install starts with: the makers' own channels, until the coach writes his own.
 _DEFAULT_LINKS = [
-    {"key": "phone", "label": "تلفن: 09152050950", "icon": "📞",
-     "url": "tel:09152050950", "sort_order": 1},
-    {"key": "telegram", "label": "تلگرام: @MahdiSarmad1", "icon": "✈️",
-     "url": "https://t.me/MahdiSarmad1", "sort_order": 2, "platform": Platform.TELEGRAM},
-    {"key": "instagram", "label": "اینستاگرام: @mahdisarmad", "icon": "📸",
-     "url": "https://instagram.com/mahdisarmad", "sort_order": 3},
-    {"key": "bale", "label": "بله: @mahdisarmad", "icon": "💬",
-     "url": "https://ble.ir/mahdisarmad", "sort_order": 4, "platform": Platform.BALE},
-    {"key": "whatsapp", "label": "واتساپ: 09152050950", "icon": "🟢",
-     "url": "https://wa.me/989152050950", "sort_order": 5},
-    {"key": "linkedin", "label": "لینکدین: mahdisarmad", "icon": "💼",
-     "url": "https://linkedin.com/in/mahdisarmad", "sort_order": 6},
-    {"key": "email", "label": "ایمیل: mahdisarmad59@gmail.com", "icon": "📧",
-     "url": "mailto:mahdisarmad59@gmail.com", "sort_order": 7},
-    {"key": "website", "label": "وب‌سایت: mahdisarmad.ir", "icon": "🌐",
-     "url": "https://mahdisarmad.ir/", "sort_order": 8},
+    {"key": "telegram", "label": "تلگرام: @nyxon_tech", "icon": "✈️",
+     "url": "https://t.me/nyxon_tech", "sort_order": 1, "platform": Platform.TELEGRAM},
+    {"key": "instagram", "label": "اینستاگرام: @nyxon_tech", "icon": "📸",
+     "url": "https://instagram.com/nyxon_tech", "sort_order": 2},
+    {"key": "email", "label": "ایمیل: info@nyxon.tech", "icon": "📧",
+     "url": "mailto:info@nyxon.tech", "sort_order": 3},
+    {"key": "website", "label": "وب‌سایت: nyxon.tech", "icon": "🌐",
+     "url": "https://nyxon.tech/", "sort_order": 4},
 ]
 
 
@@ -140,11 +131,8 @@ def move(db: Session, link_id: int, direction: int) -> None:
 
 
 def seed_defaults(db: Session) -> None:
-    """Seed the coach's default contact links if missing (idempotent by key)."""
-    changed = False
-    for row in _DEFAULT_LINKS:
-        if get_by_key(db, row["key"]) is None:
-            db.add(ContactLink(**row))
-            changed = True
-    if changed:
-        db.commit()
+    """Give a new install its first links; one that has any keeps exactly its own."""
+    if list_all(db):
+        return
+    db.add_all(ContactLink(**row) for row in _DEFAULT_LINKS)
+    db.commit()

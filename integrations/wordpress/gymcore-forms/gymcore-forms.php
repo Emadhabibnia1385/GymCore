@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GymCore Forms
  * Description: Sends Gravity Forms entries to a GymCore panel and shows the new student their login and bot links.
- * Version: 1.1.1
+ * Version: 1.2.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: MIT
@@ -23,6 +23,9 @@ final class GymCore_Forms {
 	const DELAYS  = array( 300, 1800, 7200, 43200, 86400 );
 	const INTENTS = array( 'LEAD', 'SIGNUP', 'RENEWAL' );
 	const SIZES   = array( 'weight', 'chest', 'waist', 'abdomen', 'hip', 'thigh', 'calf', 'biceps', 'wrist' );
+	const PERSON  = array( 'name' => 'نام', 'family' => 'نام خانوادگی (اگر جداست)', 'phone' => 'موبایل', 'email' => 'ایمیل', 'gender' => 'جنسیت', 'birth_date' => 'تاریخ تولد', 'height_cm' => 'قد', 'job' => 'شغل', 'goal' => 'هدف' );
+	const BODY    = array( 'weight' => 'وزن', 'chest' => 'دور سینه', 'waist' => 'دور کمر', 'abdomen' => 'دور شکم', 'hip' => 'دور باسن', 'thigh' => 'دور ران', 'calf' => 'دور ساق', 'biceps' => 'دور بازو', 'wrist' => 'دور مچ' );
+	const ORDER   = array( 'product' => 'دوره یا محصول', 'total' => 'مبلغ نهایی', 'coupon' => 'کد تخفیف', 'payment_method' => 'روش پرداخت' );
 	const BATCH   = 15;
 	const CATALOG = 'gymcore_forms_catalog';
 
@@ -490,10 +493,146 @@ final class GymCore_Forms {
 		return '';
 	}
 
+	/** The choices of the settings page as a mapping. What the page does not show (a title, a form that is gone) is kept. */
+	public static function from_choices( $forms, $mapping ) {
+		$all = json_decode( $mapping, true );
+		$all = is_array( $all ) ? $all : array();
+		foreach ( $forms as $form_id => $chosen ) {
+			$chosen = (array) $chosen;
+			$intent = (string) ( $chosen['intent'] ?? '' );
+			if ( '' === $intent ) {
+				unset( $all[ $form_id ] );
+				continue;
+			}
+			$fields = function ( $group, $names ) use ( $chosen ) {
+				$found = array();
+				foreach ( array_keys( $names ) as $name ) {
+					$ids = preg_split( '/,/', preg_replace( '/[^0-9.,]/', '', (string) ( $chosen[ $group ][ $name ] ?? '' ) ), -1, PREG_SPLIT_NO_EMPTY );
+					if ( $ids ) {
+						$found[ $name ] = 1 === count( $ids ) ? $ids[0] : $ids;
+					}
+				}
+				return $found;
+			};
+			$person = $fields( 'person', self::PERSON );
+			if ( isset( $person['family'] ) ) {
+				$person['name'] = array_merge( (array) ( $person['name'] ?? array() ), (array) $person['family'] );
+				unset( $person['family'] );
+			}
+			$map    = array_diff_key( (array) ( $all[ $form_id ] ?? array() ), array_flip( array( 'person', 'measurement', 'order', 'gender_values' ) ) );
+			$map    = array_merge( $map, array(
+				'intent'        => $intent,
+				'confirmation'  => 'replace' === ( $chosen['confirmation'] ?? '' ) ? 'replace' : 'append',
+				'person'        => $person,
+				'measurement'   => $fields( 'measurement', self::BODY ),
+				'gender_values' => array(),
+			) );
+			foreach ( array( 'MALE', 'FEMALE' ) as $gender ) {
+				foreach ( preg_split( '/[,،]/u', (string) ( $chosen['gender'][ $gender ] ?? '' ) ) as $word ) {
+					if ( '' !== trim( $word ) ) {
+						$map['gender_values'][ trim( $word ) ] = $gender;
+					}
+				}
+			}
+			$order = $fields( 'order', self::ORDER );
+			if ( $order ) {
+				$map['order'] = $order + array( 'divide' => 10 === (int) ( $chosen['divide'] ?? 1 ) ? 10 : 1 ) + ( empty( $chosen['catalog'] ) ? array() : array( 'catalog' => true ) );
+			}
+			$all[ $form_id ] = $map;
+		}
+		return (string) wp_json_encode( (object) $all );
+	}
+
+	/** What a visitor's field is likely to be, by its label, so a new form starts half filled in. */
+	private static function guess( $name, $fields ) {
+		$words = array(
+			'name' => '/^نام|اسم|^name|first/iu', 'family' => '/خانوادگی|فامیل|last|family/iu', 'phone' => '/موبایل|همراه|تلفن|شماره تماس|phone|mobile/iu',
+			'email' => '/ایمیل|email/iu', 'gender' => '/جنسیت|gender/iu', 'birth_date' => '/تولد|birth/iu', 'height_cm' => '/^قد|height/iu', 'job' => '/شغل|job/iu',
+			'goal' => '/هدف|goal/iu', 'weight' => '/^وزن|weight/iu', 'chest' => '/سینه|chest/iu', 'waist' => '/کمر|waist/iu', 'abdomen' => '/شکم|abdomen/iu',
+			'hip' => '/باسن|hip/iu', 'thigh' => '/ران|thigh/iu', 'calf' => '/ساق|calf/iu', 'biceps' => '/بازو|biceps/iu', 'wrist' => '/مچ|wrist/iu',
+		);
+		$types = array( 'product' => 'product', 'total' => 'total', 'coupon' => 'coupon' );
+		foreach ( $fields as $id => $field ) {
+			$is = isset( $types[ $name ] ) ? $types[ $name ] === $field['type'] : ( isset( $words[ $name ] ) && preg_match( $words[ $name ], $field['label'] ) );
+			if ( $is && ! ( 'name' === $name && preg_match( $words['family'], $field['label'] ) && false === strpos( $field['label'], ' و ' ) ) ) {
+				return (string) $id;
+			}
+		}
+		return '';
+	}
+
+	/** The fields a person can point at; the parts of a name field also as one. */
+	private static function choosable( $form ) {
+		$list = array();
+		foreach ( $form['fields'] as $field ) {
+			if ( in_array( $field->type, array( 'html', 'section', 'page', 'captcha', 'password', 'creditcard', 'fileupload', 'consent' ), true ) ) {
+				continue;
+			}
+			$parts = 'name' === $field->type && ! empty( $field->inputs ) ? array_filter( $field->inputs, function ( $input ) {
+				return empty( $input['isHidden'] );
+			} ) : array();
+			$id    = $parts ? implode( ',', array_map( function ( $input ) {
+				return $input['id'];
+			}, $parts ) ) : (string) $field->id;
+			$list[ $id ] = array( 'label' => self::label( $field ), 'type' => $field->type );
+			foreach ( $parts as $input ) {
+				$list[ (string) $input['id'] ] = array( 'label' => self::label( $field ) . ' › ' . ( $input['label'] ?? $input['id'] ), 'type' => 'part' );
+			}
+		}
+		return $list;
+	}
+
+	private static function select( $name, $options, $value, $attributes = '' ) {
+		$html = '<select name="' . esc_attr( $name ) . '"' . $attributes . '>';
+		// A choice made by hand in the advanced box stays, even when this page would not offer it.
+		$options = isset( $options[ $value ] ) ? $options : $options + array( $value => 'فیلد ' . $value );
+		foreach ( $options as $key => $label ) {
+			$html .= '<option value="' . esc_attr( $key ) . '"' . ( (string) $key === (string) $value ? ' selected' : '' ) . '>' . esc_html( $label ) . '</option>';
+		}
+		return $html . '</select>';
+	}
+
+	/** One form's block: what it is for, then which field is which. */
+	private static function form_block( $form, $map ) {
+		$base    = 'forms[' . (int) $form['id'] . ']';
+		$fields  = self::choosable( $form );
+		$options = array( '' => '—' );
+		foreach ( $fields as $id => $field ) {
+			$options[ $id ] = $field['label'];
+		}
+		$row   = function ( $label, $html ) {
+			return '<tr><th scope="row">' . esc_html( $label ) . '</th><td>' . $html . '</td></tr>';
+		};
+		$group = function ( $key, $names ) use ( $base, $fields, $options, $map, $row ) {
+			$html = '';
+			foreach ( $names as $name => $label ) {
+				$value = 'family' === $name ? '' : implode( ',', (array) ( $map[ $key ][ $name ] ?? '' ) );
+				$html .= $row( $label, self::select( $base . "[$key][$name]", $options, $map ? $value : self::guess( $name, $fields ), ' aria-label="' . esc_attr( $label ) . '"' ) );
+			}
+			return $html;
+		};
+		$words = function ( $gender, $start ) use ( $map ) {
+			return $map ? implode( '، ', array_keys( (array) ( $map['gender_values'] ?? array() ), $gender, true ) ) : $start;
+		};
+		$text  = function ( $name, $value, $label ) use ( $base ) {
+			return '<label>' . esc_html( $label ) . ' <input type="text" name="' . esc_attr( $base . $name ) . '" value="' . esc_attr( $value ) . '"></label> ';
+		};
+		echo '<details class="gc-form"' . ( $map ? ' open' : '' ) . '><summary><strong>' . esc_html( $form['title'] ) . '</strong> (فرم ' . (int) $form['id'] . ')' . ( $map ? ' ✓' : '' ) . '</summary><table class="form-table">';
+		echo $row( 'این فرم برای چیست؟', self::select( $base . '[intent]', array( '' => 'به پنل فرستاده نشود', 'SIGNUP' => 'ثبت‌نام: برایش حساب ساخته شود', 'RENEWAL' => 'تمدید شاگرد قبلی', 'LEAD' => 'درخواست تماس؛ بدون حساب' ), $map['intent'] ?? '' ) );
+		echo $row( 'پیام پایان فرم', self::select( $base . '[confirmation]', array( 'append' => 'بعد از پیام خود فرم', 'replace' => 'به‌جای پیام خود فرم' ), $map['confirmation'] ?? 'append' ) );
+		echo '</table><h3>مشخصات</h3><table class="form-table">' . $group( 'person', self::PERSON );
+		echo $row( 'جواب‌های جنسیت', $text( '[gender][MALE]', $words( 'MALE', 'مرد، آقا' ), 'مرد:' ) . $text( '[gender][FEMALE]', $words( 'FEMALE', 'زن، خانم' ), 'زن:' ) );
+		echo '</table><h3>اندازه‌ها</h3><table class="form-table">' . $group( 'measurement', self::BODY ) . '</table><h3>سفارش</h3><table class="form-table">' . $group( 'order', self::ORDER );
+		echo $row( 'قیمت‌های سایت', self::select( $base . '[divide]', array( '1' => 'تومان', '10' => 'ریال' ), (string) ( $map['order']['divide'] ?? 1 ) ) );
+		echo $row( 'لیست دوره‌ها', '<label><input type="checkbox" name="' . esc_attr( $base . '[catalog]' ) . '" value="1"' . ( empty( $map['order']['catalog'] ) ? '' : ' checked' ) . '> دوره و قیمت از پنل خوانده شود</label>' );
+		echo '</table></details>';
+	}
+
 	public static function save() {
 		self::guard( 'gymcore_forms_save' );
 		$url     = esc_url_raw( trim( wp_unslash( $_POST['url'] ?? '' ) ) );
-		$mapping = trim( wp_unslash( $_POST['mapping'] ?? '' ) );
+		// The plain form posts one block of choices per form; the advanced box posts the JSON itself.
+		$mapping = isset( $_POST['mapping'] ) ? trim( wp_unslash( $_POST['mapping'] ) ) : self::from_choices( wp_unslash( (array) ( $_POST['forms'] ?? array() ) ), self::options()['mapping'] );
 		$problem = self::problem( $url, $mapping );
 		if ( $problem ) {
 			self::back( array( 'problem' => $problem ) );
@@ -545,8 +684,8 @@ final class GymCore_Forms {
 		$problems = array(
 			'url'     => 'نشانی پنل درست نیست؛ باید با https شروع شود.',
 			'copy'    => 'پنل پاسخ درستی نداد؛ نشانی و کلید را بررسی کنید.',
-			'json'    => 'نگاشت، JSON درستی نیست.',
-			'mapping' => 'نگاشت باید شمارهٔ فرم و intent یکی از LEAD، SIGNUP یا RENEWAL داشته باشد.',
+			'json'    => 'متن JSON درست نیست.',
+			'mapping' => 'برای هر فرم باید شمارهٔ فرم و intent یکی از LEAD، SIGNUP یا RENEWAL باشد.',
 		);
 		echo '<div class="wrap"><h1>GymCore Forms</h1>';
 		if ( isset( $_GET['problem'], $problems[ $_GET['problem'] ] ) ) {
@@ -567,11 +706,21 @@ final class GymCore_Forms {
 		if ( defined( 'GYMCORE_FORMS_KEY' ) ) {
 			echo 'از wp-config.php خوانده می‌شود.';
 		} else {
-			echo '<input id="gc-key" class="regular-text" dir="ltr" type="password" name="key" autocomplete="new-password"><p class="description">' . ( $o['key'] ? 'کلید ذخیره شده است؛ خالی بگذارید تا عوض نشود.' : 'مقدار SITE_API_KEY سرور پنل.' ) . '</p>';
+			echo '<input id="gc-key" class="regular-text" dir="ltr" type="password" name="key" autocomplete="new-password"><p class="description">' . ( $o['key'] ? 'کلید ذخیره شده است؛ خالی بگذارید تا عوض نشود.' : 'در پنل: تنظیمات ← اتصال به وب‌سایت ← ساخت کلید.' ) . '</p>';
 		}
-		echo '</td></tr><tr><th><label for="gc-map">نگاشت فرم‌ها (JSON)</label></th><td><textarea id="gc-map" class="large-text code" dir="ltr" rows="18" name="mapping">' . esc_textarea( $o['mapping'] ) . '</textarea></td></tr></table>';
+		echo '</td></tr></table><h2>فرم‌های سایت</h2>';
+		$forms = class_exists( 'GFAPI' ) ? GFAPI::get_forms() : array();
+		if ( ! $forms ) {
+			echo '<p>هنوز فرمی در Gravity Forms نیست؛ بعد از ساختن فرم، این صفحه را دوباره باز کنید.</p>';
+		} else {
+			echo '<p>برای هر فرم بگویید چه کار کند و هر اطلاعات در کدام فیلد است. فیلدهایی که انتخاب نکنید هم گم نمی‌شوند؛ به‌عنوان جواب به پنل می‌روند.</p>';
+			$all = json_decode( $o['mapping'], true );
+			foreach ( $forms as $form ) {
+				self::form_block( $form, $all[ (string) $form['id'] ] ?? array() );
+			}
+		}
 		submit_button( 'ذخیره' );
-		echo '</form><h2>دوره‌ها و سؤال‌ها</h2><p>دوره‌ها، قیمت‌ها و سؤال‌های این فرم‌ها یک بار به پنل کپی می‌شوند تا سفارش از خود پنل هم ممکن باشد. چیزی که در پنل هست عوض نمی‌شود. بعد از آن با <code>"catalog": true</code> در بخش order، فرم سایت دوره و قیمت را از پنل می‌گیرد.</p>';
+		echo '</form><h2>دوره‌ها و سؤال‌ها</h2><p>دوره‌ها، قیمت‌ها و سؤال‌های این فرم‌ها یک بار به پنل کپی می‌شوند تا سفارش از خود پنل هم ممکن باشد. چیزی که در پنل هست عوض نمی‌شود. بعد از آن با روشن‌کردن «دوره و قیمت از پنل خوانده شود»، فرم سایت دوره و قیمت را از پنل می‌گیرد.</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="gymcore_forms_copy">';
 		wp_nonce_field( 'gymcore_forms_copy' );
 		submit_button( 'کپی به پنل', 'secondary' );
@@ -580,16 +729,11 @@ final class GymCore_Forms {
 		wp_nonce_field( 'gymcore_forms_send' );
 		submit_button( sprintf( 'ارسال %d ورودی بعدی', self::BATCH ), 'secondary' );
 		echo '</form>';
-		if ( class_exists( 'GFAPI' ) ) {
-			echo '<h2>شمارهٔ فرم‌ها و فیلدها</h2>';
-			foreach ( GFAPI::get_forms() as $form ) {
-				echo '<details><summary>' . esc_html( $form['id'] . ' — ' . $form['title'] ) . '</summary><ul>';
-				foreach ( $form['fields'] as $field ) {
-					echo '<li>' . esc_html( $field->id . ' — ' . self::label( $field ) . ' (' . $field->type . ')' ) . '</li>';
-				}
-				echo '</ul></details>';
-			}
-		}
+		echo '<details><summary>پیشرفته: تنظیم فرم‌ها به شکل JSON</summary><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="gymcore_forms_save"><input type="hidden" name="url" value="' . esc_attr( $o['url'] ) . '">';
+		wp_nonce_field( 'gymcore_forms_save' );
+		echo '<textarea aria-label="JSON" class="large-text code" dir="ltr" rows="14" name="mapping">' . esc_textarea( $o['mapping'] ) . '</textarea>';
+		submit_button( 'ذخیرهٔ JSON', 'secondary' );
+		echo '</form></details>';
 		echo '</div>';
 	}
 }

@@ -41,7 +41,7 @@ def _signed(user_id, first_name="کاربر", auth_date=None, token=BOT_TOKEN, *
 
 def test_the_login_button_knows_the_bot(client):
     assert client.get("/api/auth/config").json() == {
-        "bot_username": "MahdiSarmad_BOT", "dev_login": False, "registration_open": True,
+        "bot_username": "gymcore_test_bot", "dev_login": False, "registration_open": True,
         "orders_open": False,
     }
 
@@ -58,10 +58,10 @@ def test_a_forged_or_stale_signature_is_refused(client):
 
 
 def test_the_coach_signs_in_and_stays_signed_in(db, client):
-    res = client.post("/api/auth/telegram", json=_signed(OWNER, "مهدی"))
+    res = client.post("/api/auth/telegram", json=_signed(OWNER, "کاوه"))
     assert res.status_code == 200
     assert res.json() == {
-        "name": "مهدی", "role": "admin", "username": None,
+        "name": "کاوه", "role": "admin", "username": None,
         "avatar": None, "character": None,
     }
     cookie = res.headers["set-cookie"]

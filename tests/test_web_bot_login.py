@@ -52,7 +52,7 @@ def _student_chat(db, user_id=5001, chat=700):
 
 def test_the_panel_hands_out_a_bot_link(db, browser):
     started = browser.post("/api/auth/bot-login").json()
-    assert started["url"].startswith("https://t.me/MahdiSarmad_BOT?start=wl_")
+    assert started["url"].startswith("https://t.me/gymcore_test_bot?start=wl_")
     assert started["expires_in"] == 300
     assert _poll(browser, started["secret"]) == {"state": "pending", "me": None}
 

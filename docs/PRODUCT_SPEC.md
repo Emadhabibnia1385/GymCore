@@ -198,8 +198,8 @@ Do not scatter user-facing Persian text throughout handlers.
 BRAND DESIGN SYSTEM
 ==================================================
 
-Brand owner:
-Mahdi Sarmad
+Product:
+GymCore, by NYXON
 
 Brand colors:
 
@@ -250,26 +250,7 @@ Contact links must come from database/admin settings and must not be hardcoded i
 
 Current default links:
 
-📧 ایمیل
-mailto:mahdisarmad59@gmail.com
-
-📞 تلفن
-tel:+989152050950
-
-💬 واتساپ
-https://wa.me/message/Y5RUNKX4CVP5H1
-
-✈️ تلگرام
-https://t.me/mahdisarmadcoach
-
-📷 اینستاگرام
-https://www.instagram.com/mahdisarmad
-
-💼 لینکدین
-https://www.linkedin.com/in/mahdisarmad
-
-🌐 وب‌سایت
-https://mahdisarmad.ir/
+NYXON's Telegram, Instagram, email and website, until the coach puts his own.
 
 Where platform behavior allows:
 - Telegram users should see Telegram contact prominently.
@@ -293,9 +274,7 @@ Do not create a pending request.
 Do not ask questions.
 Do not collect phone numbers.
 
-Open or provide this URL:
-
-https://mahdisarmad.ir/signup/
+Open or provide the order link from the settings; without one, the panel's own order page.
 
 Use an inline URL button:
 

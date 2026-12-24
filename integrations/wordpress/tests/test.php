@@ -17,7 +17,7 @@ function wp_parse_args( $a, $d ) { return array_merge( $d, $a ); }
 function wp_parse_url( $u ) { return parse_url( $u ); }
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
 function wp_json_encode( $v ) { return json_encode( $v ); }
-function wp_unslash( $v ) { return stripslashes( $v ); }
+function wp_unslash( $v ) { return is_array( $v ) ? array_map( 'wp_unslash', $v ) : stripslashes( $v ); }
 function untrailingslashit( $s ) { return rtrim( $s, '/' ); }
 function home_url() { return 'https://site.example'; }
 function admin_url( $p ) { return "https://site.example/wp-admin/$p"; }
@@ -163,7 +163,23 @@ foreach ( array( array( 'http://x.y', '{}', 'url' ), array( 'https://x.y', '{', 
 }
 ob_start();
 GymCore_Forms::page();
-check( strpos( ob_get_clean(), 'SECRET-KEY' ) === false, 'the settings page never prints the key' );
+$html = ob_get_clean();
+check( strpos( $html, 'SECRET-KEY' ) === false, 'the settings page never prints the key' );
+check( strpos( $html, 'name="forms[9][person][phone]"' ) && strpos( $html, '<option value="3" selected>موبایل' ), 'a new form is offered with its fields guessed' );
+$chosen = array( 'intent' => 'SIGNUP', 'confirmation' => 'append', 'divide' => '10', 'catalog' => '1', 'person' => array( 'name' => '1', 'family' => '2', 'phone' => '3', 'gender' => '4', 'job' => '' ),
+	'gender' => array( 'MALE' => 'مرد، آقا', 'FEMALE' => 'زن، خانم' ), 'measurement' => array( 'weight' => '6' ), 'order' => array( 'product' => '10', 'total' => '11' ) );
+$_POST = array( 'url' => 'https://new.example', 'key' => '', 'forms' => array( '9' => $chosen ) );
+act( 'save' );
+$made = json_decode( W::$options['gymcore_forms']['mapping'], true );
+check( $made['9']['person'] === array( 'name' => array( '1', '2' ), 'phone' => '3', 'gender' => '4' ) && $made['3']['intent'] === 'LEAD', 'choices become the mapping; other forms stay' );
+$sent = GymCore_Forms::payload( form(), entry(), $made['9'], 'live' );
+check( $sent['person']['name'] === 'سارا رضایی' && $sent['person']['gender'] === 'FEMALE' && $sent['measurement']->weight === 60.5 && $sent['order']['amount'] === 1400000, 'and read an entry rightly' );
+ob_start();
+GymCore_Forms::page();
+check( strpos( ob_get_clean(), '<option value="1,2" selected>' ), 'a saved choice is shown again' );
+$_POST['forms']['9']['intent'] = '';
+act( 'save' );
+check( ! isset( json_decode( W::$options['gymcore_forms']['mapping'], true )['9'] ), 'a form can be switched off' );
 
 fresh();
 confirm( 'x', array( '10' => '', '10.1' => 'دورهٔ تکی' ) );

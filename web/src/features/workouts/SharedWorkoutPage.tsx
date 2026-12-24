@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { EmptyState, ErrorState, ImageViewer, PageHeader, PageSkeleton, SectionCard } from "@nyxon/nasim";
 import { useState } from "react";
-import { BrandMark, Contacts } from "@/features/brand";
+import { BrandMark, Contacts, NyxonCredit } from "@/features/brand";
 import { ApiError } from "@/shared/api";
 import { t } from "@/strings";
 import { type Exercise, SECTIONS, sharedImage, sharedWorkoutQuery } from "./api";
@@ -42,6 +42,7 @@ export function SharedWorkoutPage({ code }: { code: string }) {
 					</>
 				) : null}
 				<Contacts className="justify-center pt-4 text-muted" />
+				<NyxonCredit />
 			</main>
 			{zoomed && src ? <ImageViewer isOpen onOpenChange={(isOpen) => !isOpen && setZoomed(null)} src={src} title={zoomed.name} /> : null}
 		</div>

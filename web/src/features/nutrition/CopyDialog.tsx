@@ -5,7 +5,7 @@ import { useState } from "react";
 import { bodyQuery } from "@/features/body";
 import { type Picked, StudentPicker } from "@/features/workouts";
 import { fill, t } from "@/strings";
-import { nutritionQuery, type NutritionPlan, saveNutrition, saveWeek, weeksQuery } from "./api";
+import { nutritionQuery, type NutritionPlan, rulesQuery, saveNutrition, saveWeek, weeksQuery } from "./api";
 import { startDraft, toBody } from "./form";
 import { scaleWeek } from "./scale";
 import { targetOf } from "./WeekBars";
@@ -20,12 +20,12 @@ export function CopyDialog({ plan, onClose }: { plan: NutritionPlan; onClose: ()
 	const [fit, setFit] = useState(true);
 	const copy = useMutation({
 		mutationFn: async (to: Picked) => {
-			const [plans, body] = await Promise.all([queryClient.fetchQuery(nutritionQuery(to.id)), queryClient.fetchQuery(bodyQuery(to.id))]);
+			const [plans, body, rules] = await Promise.all([queryClient.fetchQuery(nutritionQuery(to.id)), queryClient.fetchQuery(bodyQuery(to.id)), queryClient.fetchQuery(rulesQuery)]);
 			const last = plans[0];
 			// Figures the coach has just worked out and not used yet are what this week is for.
 			let made = last && !last.week && !last.sent ? last : null;
 			if (!made) {
-				const draft = startDraft(body.profile, body.measurements, last);
+				const draft = startDraft(body.profile, body.measurements, last, rules);
 				const request = toBody(last ? draft : { ...draft, training: plan.training, hasRest: plan.rest !== null, rest: plan.rest ?? draft.rest });
 				if (!request) throw new Error(fill(w.copyMissing, { name: to.name }));
 				made = await saveNutrition(to.id, request);

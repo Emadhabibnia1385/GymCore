@@ -61,7 +61,7 @@ def test_the_button_needs_a_password_account_and_an_unlinked_telegram(db, browse
     _sign_up(browser)
     assert browser.get("/api/auth/telegram-link").json() == {"linked": False}
     started = browser.post("/api/auth/telegram-link").json()
-    assert started["url"].startswith("https://t.me/MahdiSarmad_BOT?start=wk_")
+    assert started["url"].startswith("https://t.me/gymcore_test_bot?start=wk_")
     assert started["expires_in"] == 300
 
 

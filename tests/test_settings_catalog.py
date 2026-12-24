@@ -3,7 +3,7 @@
 import pytest
 
 from app.core.exceptions import ValidationError
-from app.models import Platform
+from app.models import ContactLink, Platform
 from app.models.setting import (
     KEY_LOW_SESSION_THRESHOLD,
     KEY_NOTIFY_ON_ATTENDANCE,
@@ -26,18 +26,25 @@ def test_settings_seed_and_override(db):
 
 def test_contact_links_seed_and_platform_feature(db):
     active = contact_links_service.list_active(db)
-    assert len(active) == 8  # phone, telegram, instagram, bale, whatsapp, linkedin, email, website
+    assert [link.key for link in active] == ["telegram", "instagram", "email", "website"]
     featured = contact_links_service.list_active(db, Platform.TELEGRAM)
     assert featured[0].key == "telegram"
 
 
 def test_contact_links_crud_and_reorder(db):
     link = contact_links_service.create(db, key="eitaa", label="ایتا", url="https://eitaa.com/x")
-    assert link.sort_order == 9  # after the 8 seeded links
+    assert link.sort_order == 5  # after the seeded links
     contact_links_service.set_active(db, link.id, False)
-    assert len(contact_links_service.list_active(db)) == 8
+    assert len(contact_links_service.list_active(db)) == 4
     with pytest.raises(ValidationError):
         contact_links_service.create(db, key="x", label="", url="")
+
+
+def test_a_gym_with_its_own_links_never_gets_the_first_ones_again(db):
+    db.query(ContactLink).delete()
+    contact_links_service.create(db, key="phone", label="تلفن", url="tel:09120000000")
+    contact_links_service.seed_defaults(db)
+    assert [link.key for link in contact_links_service.list_all(db)] == ["phone"]
 
 
 def test_plan_types_no_defaults_create_assign_delete(db):

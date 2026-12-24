@@ -18,12 +18,12 @@ from sqlalchemy.orm import object_session
 from app.copy import workouts_texts as W
 from app.core.config import get_settings
 from app.models import Exercise, Workout, WorkoutItem, WorkoutSection, WorkoutSet
+from app.services import branding
 from app.services import exercises as exercises_service
 from app.services.pdf_sheet import (
     BLACK,
     BOTTOM,
     FULL_W,
-    GREEN,
     HEAD_H,
     INK,
     LINE,
@@ -103,12 +103,12 @@ def _places(paths: list[Path], width: float, height: float) -> list[tuple[float,
 
 class _Sheet(BrandSheet):
     def __init__(
-        self, workout: Workout, goal: str | None, row_min: float, total: int,
+        self, look: branding.Look, workout: Workout, goal: str | None, row_min: float, total: int,
         measuring: bool, wrapped: dict[tuple, list[str]], known: Figures,
         pictures: dict[int, list[list[Path]]],
     ) -> None:
         super().__init__(
-            head=W.PDF_HEAD, heading=workout.title, facts=_facts(workout, goal), total=total,
+            look, head=W.PDF_HEAD, heading=workout.title, facts=_facts(workout, goal), total=total,
             title=filename(workout).removesuffix(".pdf"), wrapped=wrapped,
         )
         self.workout, self.row_min = workout, row_min
@@ -167,7 +167,7 @@ class _Sheet(BrandSheet):
         width = self.get_string_width(title) + 10
         self.set_fill_color(*BLACK)
         self.rect(self.left, y, width, self.title_h, style="F", round_corners=True, corner_radius=2)
-        self.words(title, self.left, y, width, self.title_h, size, GREEN, "B", "C")
+        self.words(title, self.left, y, width, self.title_h, size, self.accent, "B", "C")
         if any(i.sets for i in items):
             for x, w, key in self._cells():
                 self.words(W.PDF_COLUMNS[key], x, y, w, self.title_h, _FIGURE_SIZE - 1.5, MUTED,
@@ -247,7 +247,7 @@ class _Sheet(BrandSheet):
                 self.words("+", x - _PLUS_W, y + body / 2 - 3, _PLUS_W, 6, 15, INK, "B", "C")
 
     def _name(self, item: WorkoutItem, number: int, left: float, y: float, body: float) -> None:
-        self.set_fill_color(*GREEN)
+        self.set_fill_color(*self.accent)
         middle = y + body / 2
         self.rect(left, middle - 3.5, 7, 7, style="F", round_corners=True, corner_radius=1.8)
         self.words(str(number).translate(PERSIAN), left, middle - 3.5, 7, 7, 11, BLACK, "B", "C")
@@ -268,7 +268,7 @@ class _Sheet(BrandSheet):
         """A small «play» beside the name: the name opens a video."""
         self.set_fill_color(*BLACK)
         self.rect(x, middle - 1.4, 4, 2.8, style="F", round_corners=True, corner_radius=0.8)
-        self.set_fill_color(*GREEN)
+        self.set_fill_color(*self.accent)
         self.polygon([(x + 1.5, middle - 0.8), (x + 1.5, middle + 0.8), (x + 2.8, middle)],
                      style="F")
 
@@ -334,7 +334,7 @@ class _Sheet(BrandSheet):
             self.set_fill_color(*SOFT)
             self.rect(self.left, y, _COLUMN_W, height, style="F", round_corners=True,
                       corner_radius=2.5)
-            self.set_fill_color(*GREEN)
+            self.set_fill_color(*self.accent)
             self.rect(self.left + _COLUMN_W - 1.2, y + 2.5, 1.2, height - 5, style="F")
             self.words(title, self.left + 5, y + 2, _COLUMN_W - 11, 6, 11, INK, "B")
             for n, line in enumerate(part):
@@ -369,9 +369,9 @@ class _Sheet(BrandSheet):
                               style="F")
                     start = None
         left, wide = x + side + 3, 84.0
-        self.words(W.PDF_SHARE, left, 2.4, wide, 5.5, 11, GREEN, "B", "L")
+        self.words(W.PDF_SHARE, left, 2.4, wide, 5.5, 11, self.accent, "B", "L")
         self.words(W.PDF_SHARE_HINT, left, 7.9, wide, 5, 8.5, WHITE, align="L")
-        self.words(url.split("://", 1)[-1], left, 13.2, wide, 6, 11.5, GREEN, "BU", "L")
+        self.words(url.split("://", 1)[-1], left, 13.2, wide, 6, 11.5, self.accent, "BU", "L")
         self.link(x, y, side + 3 + wide, side, url)
 
     def draw(self) -> None:
@@ -390,11 +390,11 @@ def render(workout: Workout) -> bytes:
     rows = _ROW_HEIGHTS
 
     wrapped: dict[tuple, list[str]] = {}
-    known = Figures(workout)
+    known, look = Figures(workout), branding.look_of(workout)
     pictures: dict[int, list[list[Path]]] = {}
 
     def drawn(row: float, total: int = 1, measuring: bool = False) -> _Sheet:
-        sheet = _Sheet(workout, goal, row, total, measuring, wrapped, known, pictures)
+        sheet = _Sheet(look, workout, goal, row, total, measuring, wrapped, known, pictures)
         sheet.draw()
         return sheet
 

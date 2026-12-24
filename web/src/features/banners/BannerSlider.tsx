@@ -1,7 +1,8 @@
 import { tv } from "tailwind-variants";
 import PauseIcon from "~icons/solar/pause-bold";
 import PlayIcon from "~icons/solar/play-bold";
-import { SarmadIcon } from "@/features/brand/SarmadIcon";
+import { ProductMark } from "@/features/brand/ProductMark";
+import { useBrand } from "@/features/brand/useBrand";
 import { fill, t } from "@/strings";
 import { type Place, type Slide, slideImage } from "./api";
 import { SlideLink } from "./SlideLink";
@@ -42,11 +43,14 @@ const styles = tv({
 export function BannerSlider({ slides, place }: { slides: Slide[]; place: Place }) {
 	const { track, index, goTo, onScroll, playing, setPlaying, setHeld } = useSlider(slides.length);
 	const css = styles({ place });
+	// A slide may point at a page the coach has taken out of the students' panel since: then it only shows.
+	const { hidden } = useBrand();
+	const shown = slides.map((slide) => (hidden.some((section) => slide.link?.startsWith(`/${section}`)) ? { ...slide, link: null } : slide));
 	const Toggle = playing ? PauseIcon : PlayIcon;
 	return (
 		<section aria-label={b.region} className={css.root()} onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
 			<ul ref={track} className={css.track()} onScroll={onScroll}>
-				{slides.map((slide, at) => <Card key={slide.id} slide={slide} place={place} hidden={at !== index} eager={at === 0} />)}
+				{shown.map((slide, at) => <Card key={slide.id} slide={slide} place={place} hidden={at !== index} eager={at === 0} />)}
 			</ul>
 			{slides.length > 1 ? (
 				<div className={css.controls()}>
@@ -77,7 +81,7 @@ function Card({ slide, place, hidden, eager }: { slide: Slide; place: Place; hid
 					<div className={css.shade()} />
 				</>
 			) : (
-				<SarmadIcon className="absolute -bottom-6 -end-6 -z-10 size-40 opacity-15 lg:size-72" />
+				<ProductMark className="absolute -bottom-6 -end-10 -z-10 h-32 opacity-10 lg:h-56" />
 			)}
 			<div className={css.body()}>
 				<p className={css.title()}>{slide.title}</p>

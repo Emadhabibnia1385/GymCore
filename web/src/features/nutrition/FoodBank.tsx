@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, ConfirmDialog, type DataColumn, ListPage, Notice, RowActions } from "@nyxon/nasim";
+import { Button, Collapsible, ConfirmDialog, type DataColumn, ListPage, Notice, RowActions } from "@nyxon/nasim";
 import { type ListOptions, useListState, useLocalList } from "@nyxon/nasim/list";
 import { useMemo, useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { deleteFood, foodsQuery } from "./api";
+import { FilePick } from "@/shared/FilePick";
+import { download } from "@/shared/download";
+import { clearFoods, deleteFood, FOODS_TABLE, foodsQuery, importFoods } from "./api";
 import { FoodDialog } from "./FoodDialog";
 import { sameText } from "./foodText";
 import type { Food } from "./week";
@@ -43,6 +45,7 @@ export function FoodBank() {
 				<h2 className="text-lg font-semibold">{f.bank}</h2>
 				<p className="text-sm text-muted">{f.bankHint}</p>
 			</div>
+			<FoodTable />
 			<ListPage
 				list={list}
 				label={f.bank}
@@ -66,5 +69,31 @@ export function FoodBank() {
 				{remove.isError ? <Notice tone="danger" role="alert">{remove.error.message}</Notice> : null}
 			</ConfirmDialog>
 		</section>
+	);
+}
+
+/** The whole bank out to Excel and back, or emptied for a coach who starts with his own foods. */
+function FoodTable() {
+	const queryClient = useQueryClient();
+	const [clearing, setClearing] = useState(false);
+	const refresh = () => queryClient.invalidateQueries({ queryKey: foodsQuery.queryKey });
+	const bring = useMutation({ mutationFn: importFoods, onSuccess: refresh });
+	const clear = useMutation({ mutationFn: clearFoods, onSuccess: async () => { setClearing(false); await refresh(); } });
+	return (
+		<Collapsible title={f.table}>
+			<div className="flex flex-col gap-4">
+				<p className="text-sm text-muted">{f.tableHint}</p>
+				{bring.isError ? <Notice tone="danger" role="alert">{bring.error.message}</Notice> : null}
+				{bring.isSuccess ? <Notice tone="success" role="status">{bring.data.message}</Notice> : null}
+				<div className="flex flex-wrap items-end gap-3">
+					<FilePick label={f.tableUpload} file={bring.isPending ? (bring.variables ?? null) : null} onChange={(file) => { if (file) bring.mutate(file); }} accept=".csv" />
+					<Button variant="secondary" onPress={() => download(FOODS_TABLE)}>{f.tableDownload}</Button>
+					<Button variant="danger-soft" onPress={() => setClearing(true)}>{f.clear}</Button>
+				</div>
+			</div>
+			<ConfirmDialog isOpen={clearing} onOpenChange={setClearing} tone="danger" title={f.clearTitle} description={f.clearBody} confirmLabel={f.clear} isPending={clear.isPending} onConfirm={() => clear.mutate()}>
+				{clear.isError ? <Notice tone="danger" role="alert">{clear.error.message}</Notice> : null}
+			</ConfirmDialog>
+		</Collapsible>
 	);
 }

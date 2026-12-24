@@ -2,9 +2,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { BottomSheet, Button, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, TextAreaField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
-import { BrandCard } from "@/features/brand";
 import { fill, t } from "@/strings";
-import { contactsQuery, moveContact, patchContact, saveSetting, settingsQuery, type Contact, type Setting } from "./api";
+import { contactsQuery, createContact, moveContact, patchContact, saveSetting, settingsQuery, type Contact, type Setting } from "./api";
 
 const s = t.settings;
 
@@ -13,7 +12,7 @@ export function SettingsPage() {
 	const settings = useQuery(settingsQuery);
 	const contacts = useQuery(contactsQuery);
 	const [editing, setEditing] = useState<Setting | null>(null);
-	const [link, setLink] = useState<Contact | null>(null);
+	const [link, setLink] = useState<Contact | "new" | null>(null);
 	const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin"] });
 	const toggle = useMutation({ mutationFn: (row: Setting) => saveSetting(row.key, row.value === "1" ? "0" : "1"), onSuccess: refresh });
 	const activate = useMutation({ mutationFn: (row: Contact) => patchContact(row.id, { active: !row.active }), onSuccess: refresh });
@@ -27,8 +26,11 @@ export function SettingsPage() {
 		<div className="flex flex-col gap-4">
 			<PageHeader title={s.title} description={s.hint} />
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
-			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 				{[
+					{ to: "/appearance", title: t.appearance.title, hint: t.appearance.settingsHint },
+					{ to: "/website", title: t.website.title, hint: t.website.settingsHint },
+					{ to: "/nutrition-rules", title: t.rules.title, hint: t.rules.settingsHint },
 					{ to: "/banners", title: t.banners.title, hint: t.banners.settingsHint },
 					{ to: "/classes", title: t.nav.classes, hint: s.classesHint },
 					{ to: "/catalog", title: t.catalog.title, hint: t.catalog.settingsHint },
@@ -61,7 +63,6 @@ export function SettingsPage() {
 				</ul>
 			</SectionCard>
 			<div className="flex min-w-0 flex-col gap-4">
-			<BrandCard />
 			<SectionCard title={s.contacts} description={s.contactsHint}>
 				<ul className="flex flex-col gap-2">
 					{contacts.data.map((row, index) => (
@@ -78,6 +79,7 @@ export function SettingsPage() {
 						</li>
 					))}
 				</ul>
+				<Button className="mt-3" variant="secondary" onPress={() => setLink("new")}>{s.addContact}</Button>
 			</SectionCard>
 			</div>
 			</div>
@@ -120,20 +122,20 @@ function SettingForm({ setting, onClose }: { setting: Setting; onClose: () => vo
 	);
 }
 
-function ContactSheet({ contact, onClose }: { contact: Contact | null; onClose: () => void }) {
+function ContactSheet({ contact, onClose }: { contact: Contact | "new" | null; onClose: () => void }) {
 	return (
-		<BottomSheet isOpen={contact !== null} onOpenChange={(open) => !open && onClose()} title={contact?.label ?? ""}>
-			{contact ? <ContactForm key={contact.id} contact={contact} onClose={onClose} /> : null}
+		<BottomSheet isOpen={contact !== null} onOpenChange={(open) => !open && onClose()} title={contact === "new" ? s.addContact : (contact?.label ?? "")}>
+			{contact ? <ContactForm key={contact === "new" ? contact : contact.id} contact={contact === "new" ? null : contact} onClose={onClose} /> : null}
 		</BottomSheet>
 	);
 }
 
-function ContactForm({ contact, onClose }: { contact: Contact; onClose: () => void }) {
+function ContactForm({ contact, onClose }: { contact: Contact | null; onClose: () => void }) {
 	const queryClient = useQueryClient();
-	const [label, setLabel] = useState(contact.label);
-	const [url, setUrl] = useState(contact.url);
+	const [label, setLabel] = useState(contact?.label ?? "");
+	const [url, setUrl] = useState(contact?.url ?? "");
 	const save = useMutation({
-		mutationFn: () => patchContact(contact.id, { label, url }),
+		mutationFn: () => (contact ? patchContact(contact.id, { label, url }) : createContact({ label: label.trim(), url: url.trim() })),
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: ["admin", "contacts"] });
 			onClose();
@@ -143,8 +145,8 @@ function ContactForm({ contact, onClose }: { contact: Contact; onClose: () => vo
 		<div className="flex flex-col gap-4">
 			{save.isError ? <Notice tone="danger" role="alert">{save.error.message}</Notice> : null}
 			<TextField label={s.label} value={label} onChange={setLabel} maxLength={120} />
-			<TextField label={s.url} value={url} onChange={setUrl} dir="ltr" />
-			<Button size="lg" isPending={save.isPending} onPress={() => save.mutate()}>{t.common.save}</Button>
+			<TextField label={s.url} description={s.urlHint} value={url} onChange={setUrl} dir="ltr" />
+			<Button size="lg" isDisabled={!label.trim() || !/^(https?:\/\/|tel:|mailto:)\S+$/.test(url.trim())} isPending={save.isPending} onPress={() => save.mutate()}>{t.common.save}</Button>
 		</div>
 	);
 }

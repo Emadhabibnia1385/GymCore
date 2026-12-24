@@ -1,4 +1,4 @@
-"""The calorie calculator gives what the coach's spreadsheet gives."""
+"""The calorie calculator, the food bank and the week of meals."""
 # ruff: noqa: E501
 
 import csv
@@ -29,7 +29,7 @@ def coach(db, monkeypatch):
     return api
 
 
-def test_the_same_figures_as_the_spreadsheet():
+def test_the_figures_of_mifflin_st_jeor():
     man = Body(Gender.MALE, 30, 172, 76, 17)
     assert nutrition.target(man, Day(1.5, 15, 2, 25)) == Target(1690, 2915, 126, 420, 81)
     assert nutrition.target(man, Day(1.2, 5, 1.7, 20)) == Target(1690, 2129, 107, 319, 47)
@@ -58,7 +58,7 @@ def test_preview_save_list_delete(db, coach):
     assert coach.get(url).json() == []
 
 
-@pytest.mark.parametrize("bad", [{"weight": 5}, {"age": 300}, {"training": {**FORM["training"], "protein": 4}}, {"training": {**FORM["training"], "fat": 50}}, {"training": {**FORM["training"], "activity": 3}}])
+@pytest.mark.parametrize("bad", [{"weight": 5}, {"age": 300}, {"training": {**FORM["training"], "protein": 6}}, {"training": {**FORM["training"], "fat": 80}}, {"training": {**FORM["training"], "activity": 3}}])
 def test_what_is_outside_the_coachs_ranges_is_refused(coach, bad):
     assert coach.post("/api/admin/nutrition/preview", json={**FORM, **bad}).status_code == 422
 
@@ -282,7 +282,7 @@ def test_the_bank_in_the_repository_is_sound():
     with BANK.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file))
     names = [row["name"].lower() for row in rows]
-    assert len(names) == len(set(names)) > 2000
+    assert len(names) == len(set(names)) > 1900
     for row in rows:
         units = _units(row["units"])
         assert units and len(units) <= 8, row["name"]

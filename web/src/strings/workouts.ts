@@ -234,12 +234,6 @@ export const body = {
 };
 
 export const contacts = {
-	brand: "مهدی سرمد",
 	label: "راه‌های ارتباط با مربی",
-	links: [
-		{ key: "website", label: "سایت", href: "https://mahdisarmad.ir/" },
-		{ key: "instagram", label: "اینستاگرام", href: "https://www.instagram.com/mahdisarmad" },
-		{ key: "telegram", label: "تلگرام", href: "https://t.me/mahdisarmadcoach" },
-		{ key: "phone", label: "تماس", href: "tel:+989152050950" },
-	],
+	kinds: { website: "سایت", instagram: "اینستاگرام", telegram: "تلگرام", bale: "بله", phone: "تماس", email: "ایمیل" },
 };

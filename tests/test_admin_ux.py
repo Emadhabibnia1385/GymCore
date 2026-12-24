@@ -163,7 +163,7 @@ def test_settings_keep_numbers_and_links_valid(db):
     assert A.SETTING_NEEDS_NUMBER in last_text(client)
     disp.handle_update(message_update(3, CHAT, OWNER, "۳"))  # Persian digits are fine
     disp.handle_update(callback_update(4, CHAT, OWNER, f"a:settings:edit:{KEY_SIGNUP_URL}"))
-    disp.handle_update(message_update(5, CHAT, OWNER, "mahdisarmad.ir/signup"))
+    disp.handle_update(message_update(5, CHAT, OWNER, "coach.example/signup"))
     assert A.SETTING_NEEDS_LINK in last_text(client)
     db.expire_all()
     assert settings_service.get_value(db, KEY_LOW_SESSION_THRESHOLD) == "3"

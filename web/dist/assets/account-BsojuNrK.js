@@ -1,1 +1,0 @@
-import{t as e}from"./auth-DTU_hkRF.js";var t=e;export{t as component};

@@ -5,6 +5,7 @@ import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
 import { nutrition } from "./nutrition";
 import { pay } from "./payments";
+import { appearance, credit, rules, website } from "./setup";
 import { body, contacts, workouts } from "./workouts";
 
 // Every word the person sees. Screens take their copy from here, never inline.
@@ -14,6 +15,10 @@ export const t = {
 	workouts,
 	body,
 	contacts,
+	credit,
+	appearance,
+	website,
+	rules,
 	site,
 	banners,
 	home,

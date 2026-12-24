@@ -1,5 +1,6 @@
 """The brand sheet every PDF of the panel is drawn on: a landscape A3 page with the black
-header and its wordmark, a row of facts, the faint watermark and the contacts at the foot.
+header and the logo, a row of facts, the faint watermark and the contacts at the foot. The name,
+logos, colour and contacts are the gym's own (services/branding.py).
 
 The header, the facts and the footer never move; a document only fills what is between them.
 Drawn with fpdf2 (pure Python plus HarfBuzz for Persian shaping), so a server needs no
@@ -8,43 +9,33 @@ system package for it.
 
 from __future__ import annotations
 
+import io
 import re
 from datetime import date
+from functools import lru_cache
 from pathlib import Path
 
 from fpdf import FPDF
+from PIL import Image
 
-from app.copy.public_contacts import CONTACT_NAMES, PUBLIC_CONTACTS
-from app.copy.workouts_texts import PDF_FILE, PDF_FOOT
+from app.copy.workouts_texts import CONTACT_NAMES, PDF_FILE, PDF_FOOT
 from app.core.jalali import format_jalali
+from app.services.branding import Look
 from app.services.schedule import weekday_name
 
 FONTS = Path(__file__).resolve().parent.parent / "assets" / "fonts"
-GREEN, BLACK, WHITE = (178, 248, 40), (0, 0, 0), (255, 255, 255)
+BLACK, WHITE = (0, 0, 0), (255, 255, 255)
 FAINT = (150, 156, 144)
-WATERMARK = (246, 251, 235)  # a solid tint: boxes that touch must not show their seams
 INK, MUTED, LINE, SOFT = (22, 24, 20), (112, 118, 106), (222, 226, 216), (246, 248, 242)
 
 PAGE_W, PAGE_H, MARGIN = 420.0, 297.0, 12.0  # A3 on its side
 HEAD_H, HEAD_H_NEXT, FOOT_H = 22.0, 16.0, 16.0
 FULL_W, BOTTOM = PAGE_W - 2 * MARGIN, PAGE_H - FOOT_H - 2
 
-# The «Sarmad» wordmark and its square «S», as boxes on a 2000 x 324 and a 1920 grid.
-_LETTERS = (
-    (0, 0, 324, 101), (0, 101, 101, 11), (0, 111, 324, 101), (223, 212, 101, 11),
-    (0, 223, 324, 101),
-    (335, 111, 324, 101), (335, 212, 101, 11), (335, 223, 213, 101), (558, 212, 101, 112),
-    (670, 111, 324, 101), (670, 212, 101, 112),
-    (1005, 111, 324, 101), (1005, 212, 101, 112), (1117, 212, 101, 112), (1228, 212, 101, 112),
-    (1340, 111, 324, 101), (1340, 212, 101, 11), (1340, 223, 213, 101), (1563, 212, 101, 112),
-    (1898, 0, 101, 111), (1675, 111, 324, 101), (1675, 212, 101, 11), (1675, 223, 324, 101),
-)
-# From a distance the six letters ran into one bar, so on paper they stand further apart.
-_LETTER_STEP, _LETTER_GAP = 335, 50
-_WORDMARK = tuple((x + x // _LETTER_STEP * _LETTER_GAP, y, w, h) for x, y, w, h in _LETTERS)
-_WORDMARK_W, _WORDMARK_H = 2000 + 5 * _LETTER_GAP, 324
-_ICON = ((0, 0, 1920, 600), (0, 600, 600, 60), (0, 660, 1920, 600), (1320, 1260, 600, 60),
-         (0, 1320, 1920, 600))
+# GymCore's dumbbell as boxes on a 320 x 160 grid; the web's is features/brand/ProductMark.tsx.
+_MARK = ((0, 0, 48, 160), (272, 0, 48, 160), (56, 32, 36, 96), (228, 32, 36, 96),
+         (92, 68, 136, 24))
+_MARK_W, _MARK_H = 320, 160
 
 PERSIAN = str.maketrans("0123456789%", "۰۱۲۳۴۵۶۷۸۹٪")
 ARABIC = re.compile("[\u0600-\u06ff]")
@@ -61,12 +52,28 @@ def long_day(day: date) -> str:
     return f"{weekday_name(day)} {format_jalali(day)}".translate(PERSIAN)
 
 
+@lru_cache(maxsize=4)
+def _tinted(path: Path, changed: float, color: tuple[int, int, int]) -> bytes | None:
+    """The logo as a flat faint shape; None when it has no transparent ground to cut it from."""
+    with Image.open(path) as image:
+        alpha = image.convert("RGBA").getchannel("A")
+    if alpha.getextrema()[0] > 0:
+        return None
+    shape = Image.new("RGB", alpha.size, WHITE)
+    shape.paste(color, mask=alpha)
+    buffer = io.BytesIO()
+    shape.save(buffer, "PNG")
+    return buffer.getvalue()
+
+
 class BrandSheet(FPDF):
     def __init__(
-        self, head: str, heading: str, facts: list[tuple[str, str]], title: str,
+        self, look: Look, head: str, heading: str, facts: list[tuple[str, str]], title: str,
         total: int = 1, wrapped: dict[tuple, list[str]] | None = None,
     ) -> None:
         super().__init__(orientation="landscape", format="A3")
+        self.look, self.accent = look, look.accent
+        self.faint = tuple(255 - (255 - c) // 10 for c in look.accent)  # a solid tint
         self.head, self.heading, self.facts, self.total = head, heading, facts, total
         # Breaking long notes into lines is slow: sheets of one document can share the result.
         self.wrapped = {} if wrapped is None else wrapped
@@ -121,13 +128,12 @@ class BrandSheet(FPDF):
         self._watermark()
         self.set_fill_color(*BLACK)
         self.rect(0, 0, PAGE_W, height, style="F")
-        self.set_fill_color(*GREEN)
+        self.set_fill_color(*self.accent)
         self.rect(0, height, PAGE_W, 1, style="F")
         logo, right = 62.0 if first else 40.0, PAGE_W - MARGIN
-        self.boxes(_WORDMARK, MARGIN, (height - logo * _WORDMARK_H / _WORDMARK_W) / 2,
-                   logo / _WORDMARK_W)
+        self._logo(MARGIN, height, logo)
         if first:
-            self.words(self.head, right - 200, 2.6, 200, 5.5, 9, GREEN, "B")
+            self.words(self.head, right - 200, 2.6, 200, 5.5, 9, self.accent, "B")
             self.words(self.heading, right - 200, 8.2, 200, 11, 19, WHITE,
                        family="VazirBlack")
         else:
@@ -137,14 +143,33 @@ class BrandSheet(FPDF):
             self.fact_row(self.facts)
         self.left, self.top = MARGIN, self.y
 
+    def _logo(self, x: float, height: float, width: float) -> None:
+        """The uploaded logo inside the black header, or the product's mark beside the name."""
+        if self.look.wide is not None:
+            with Image.open(self.look.wide) as image:
+                ratio = image.width / image.height
+            tall = min(height - 6, width / ratio)
+            self.image(self.look.wide, x, (height - tall) / 2, h=tall)
+            return
+        tall = height * 0.36
+        self.boxes(_MARK, x, (height - tall) / 2, tall / _MARK_H)
+        x += tall * _MARK_W / _MARK_H + 3
+        self.words(self.look.name, x, 0, width + 20, height, height, self.accent, align="L",
+                   family="VazirBlack")
+
     def _watermark(self) -> None:
-        """The wordmark across the page, behind everything and barely there."""
-        width = 280.0
-        height = width * _WORDMARK_H / _WORDMARK_W
-        x, y = (PAGE_W - width) / 2, (PAGE_H - height) / 2 + 6
-        self.set_fill_color(*WATERMARK)
-        with self.rotation(30, PAGE_W / 2, y + height / 2):
-            self.boxes(_WORDMARK, x, y, width / _WORDMARK_W)
+        """The logo or the name across the page, behind everything and barely there."""
+        width, middle = 280.0, PAGE_H / 2 + 6
+        wide = self.look.wide
+        shape = _tinted(wide, wide.stat().st_mtime, self.faint) if wide is not None else None
+        with self.rotation(30, PAGE_W / 2, middle):
+            if shape is not None:
+                with Image.open(io.BytesIO(shape)) as image:
+                    height = width * image.height / image.width
+                self.image(io.BytesIO(shape), (PAGE_W - width) / 2, middle - height / 2, w=width)
+            else:
+                self.words(self.look.name, (PAGE_W - width) / 2, middle - 40, width, 80, 150,
+                           self.faint, align="C", family="VazirBlack")
 
     def fact_row(self, facts: list[tuple[str, str]]) -> None:
         """What the page is about, in one row of tiles under the header."""
@@ -162,14 +187,19 @@ class BrandSheet(FPDF):
         y = PAGE_H - FOOT_H
         self.set_fill_color(*BLACK)
         self.rect(0, y, PAGE_W, FOOT_H, style="F")
-        self.set_fill_color(*GREEN)
-        self.boxes(_ICON, PAGE_W - MARGIN - 8, y + 4, 8 / 1920)
+        x = PAGE_W - MARGIN - 8
+        if self.look.icon is not None:
+            self.image(self.look.icon, x, y + 4, w=8)
+        else:
+            self.set_fill_color(*self.accent)
+            self.boxes(_MARK, x, y + 6, 8 / _MARK_W)
+        contacts = self.look.contacts
         left, right = MARGIN + 30, PAGE_W - MARGIN - 11
-        width = (right - left) / len(PUBLIC_CONTACTS)
-        for n, contact in enumerate(PUBLIC_CONTACTS):
+        width = (right - left) / max(1, len(contacts))
+        for n, contact in enumerate(contacts):
             x = right - (n + 1) * width
-            self.words(CONTACT_NAMES[contact["key"]], x, y + 2.2, width, 4.5, 8, FAINT)
-            self.words(contact["label"], x, y + 7.4, width, 6, 11, WHITE, "B")
-            self.link(x, y + 2, width, 12, contact["url"])
+            self.words(CONTACT_NAMES[contact.kind], x, y + 2.2, width, 4.5, 8, FAINT)
+            self.words(contact.label, x, y + 7.4, width, 6, 11, WHITE, "B")
+            self.link(x, y + 2, width, 12, contact.url)
         page = PDF_FOOT.format(n=self.page_no(), total=self.total).translate(PERSIAN)
-        self.words(page, MARGIN, y + 5.5, 30, 5, 9, GREEN, align="L")
+        self.words(page, MARGIN, y + 5.5, 30, 5, 9, self.accent, align="L")

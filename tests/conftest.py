@@ -16,6 +16,8 @@ os.environ["TELEGRAM_OWNER_IDS"] = "111,222"
 os.environ["BALE_OWNER_IDS"] = "333"
 os.environ["TELEGRAM_BOT_TOKEN"] = ""
 os.environ["BALE_BOT_TOKEN"] = ""
+os.environ["TELEGRAM_BOT_USERNAME"] = "gymcore_test_bot"
+os.environ["SIGNUP_URL"] = "https://coach.example/signup/"
 
 import pytest  # noqa: E402
 

@@ -1,5 +1,5 @@
 import type { BodyProfile, Measurement } from "@/features/body";
-import type { Day, NutritionBody, NutritionPlan } from "./api";
+import type { Day, NutritionBody, NutritionPlan, Rules } from "./api";
 
 export type DayDraft = { [K in keyof Day]: number | undefined };
 export type Draft = {
@@ -14,12 +14,8 @@ export type Draft = {
 	note: string;
 };
 
-// The figures the coach's own spreadsheet starts from.
-const TRAINING: Day = { activity: 1.5, change: 0, protein: 2, fat: 25 };
-const REST: Day = { activity: 1.2, change: 0, protein: 1.7, fat: 20 };
-
-/** What is already known about the student, then what the last plan said, then blank. */
-export function startDraft(profile: BodyProfile, measurements: readonly Measurement[], last: NutritionPlan | undefined): Draft {
+/** What is already known about the student, then what the last plan said, then the coach's starting figures. */
+export function startDraft(profile: BodyProfile, measurements: readonly Measurement[], last: NutritionPlan | undefined, rules: Pick<Rules, "training" | "rest">): Draft {
 	const weight = measurements.findLast((row) => row.weight !== null)?.weight;
 	return {
 		gender: profile.gender ?? last?.gender ?? null,
@@ -27,9 +23,9 @@ export function startDraft(profile: BodyProfile, measurements: readonly Measurem
 		height: profile.height_cm ?? last?.height_cm,
 		weight: weight ?? last?.weight,
 		bodyFat: last?.body_fat ?? undefined,
-		training: last?.training ?? TRAINING,
+		training: last?.training ?? rules.training,
 		hasRest: Boolean(last?.rest),
-		rest: last?.rest ?? REST,
+		rest: last?.rest ?? rules.rest,
 		note: "",
 	};
 }

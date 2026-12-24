@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/api";
-import type { Food, Unit, Week } from "./week";
+import { uploadFile } from "@/shared/upload";
+import type { Food, Meal, Unit, Week } from "./week";
 
 export type Day = { activity: number; change: number; protein: number; fat: number };
 export type NutritionBody = { gender: "MALE" | "FEMALE"; age: number; height_cm: number; weight: number; body_fat: number | null; training: Day; rest: Day | null; note: string | null };
@@ -9,6 +10,18 @@ export type Result = { training: Target; rest: Target | null };
 export type NutritionPlan = NutritionBody & { id: number; person_id: number; name: string; title: string; week: Week | null; program_id: number | null; date: string; iso: string; sent: boolean; result: Result };
 
 const send = <T>(method: string, path: string, body?: unknown) => apiFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+
+/** BMR = weight × kilos + height × centimetres + age × years + base. */
+export type Line = { weight: number; height: number; age: number; base: number };
+/** The coach's own way of working a plan out, and what a new one starts from. */
+export type Rules = {
+	formula: { male: Line; female: Line; lean_bmr: boolean; lean_protein: boolean };
+	training: Day; rest: Day; meals: Meal[]; note: string;
+};
+const RULES = "/api/admin/nutrition-rules";
+export const rulesQuery = queryOptions({ queryKey: ["admin", "nutrition-rules"], queryFn: () => apiFetch<Rules>(RULES) });
+export const saveRules = (rules: Rules) => send<Rules>("PUT", RULES, rules);
+export const resetRules = () => send<Rules>("DELETE", RULES);
 
 /** Newest first. */
 export const nutritionQuery = (person: number) => queryOptions({ queryKey: ["admin", "nutrition", person], queryFn: () => apiFetch<NutritionPlan[]>(`/api/admin/students/${person}/nutrition`) });
@@ -30,6 +43,10 @@ export const weeksQuery = queryOptions({ queryKey: ["admin", "nutrition-weeks"],
 export const foodsQuery = queryOptions({ queryKey: ["admin", "foods"], queryFn: async () => (await apiFetch<Food[]>("/api/admin/foods")).sort((a, b) => a.name.localeCompare(b.name, "fa")) });
 export const saveFood = (id: number | null, body: Omit<Food, "id">) => (id === null ? send<Food>("POST", "/api/admin/foods", body) : send<Food>("PUT", `/api/admin/foods/${id}`, body));
 export const deleteFood = (id: number) => send<{ message: string }>("DELETE", `/api/admin/foods/${id}`);
+
+export const FOODS_TABLE = "/api/admin/foods/table";
+export const importFoods = (file: File) => uploadFile<{ message: string }>(FOODS_TABLE, file);
+export const clearFoods = () => send<{ message: string }>("DELETE", "/api/admin/foods");
 
 export type FoundFood = Omit<Food, "units">;
 /** Mankan's public library, read by our server. */

@@ -67,7 +67,7 @@ for back in range(0, 330, 11):
         finance.record_expense(db, random.randrange(200, 900) * 1000, random.choice(list(ExpenseCategory)), day)
 finance.record_expense(db, 15_000_000, ExpenseCategory.RENT, today - timedelta(days=2), note="اجاره")
 crm.create_lead(db, "مینا صادقی", source=LeadSource.INSTAGRAM)
-owner = identities.get_or_create_person(db, Platform.TELEGRAM, "111", "مهدی سرمد")
+owner = identities.get_or_create_person(db, Platform.TELEGRAM, "111", "مربی نمونه")
 auth.sync_owner_role(db, Platform.TELEGRAM, "111", owner)
 student = persons.get(db, 1)
 identities.link_identity(db, student.id, Platform.TELEGRAM, "5001")

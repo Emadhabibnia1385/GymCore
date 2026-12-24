@@ -20,7 +20,6 @@ from app.bots.common.context import BotContext
 from app.copy import packages_texts as P
 from app.copy import texts
 from app.core.admin_auth import is_owner
-from app.core.config import get_settings
 from app.core.phone import is_valid_phone, normalize_phone
 from app.models import Course, CourseStatus, Person, Platform
 from app.models.setting import (
@@ -28,7 +27,6 @@ from app.models.setting import (
     KEY_MAIN_INTRO,
     KEY_PLAN_ORDER_TEXT,
     KEY_REGISTER_CONTACT_TEXT,
-    KEY_SIGNUP_URL,
 )
 from app.services import auth, nutrition, nutrition_pdf, workout_pdf
 from app.services import contact_links as contact_links_service
@@ -123,7 +121,7 @@ def show_menu(
     # The start screen is identical everywhere (so «بازگشت به منوی اصلی» === /start).
     intro = settings_service.get_value(db, KEY_MAIN_INTRO)
     body = f"{intro}\n\n{texts.MENU_PROMPT}"
-    signup_url = settings_service.get_value(db, KEY_SIGNUP_URL) or get_settings().signup_url
+    signup_url = settings_service.signup_link(db)
     keyboard = keyboards.main_menu(is_admin, signup_url)
     poster_id = settings_service.get_value(db, settings_service.start_poster_key(ctx.platform))
     if poster_id:
@@ -174,7 +172,12 @@ def order_plan(
     ctx: BotContext, db: Session, chat_id: object, person: Person, message_id: int | None
 ) -> None:
     """«سفارش برنامه» fallback screen (only when the menu URL button isn't used)."""
-    url = settings_service.get_value(db, KEY_SIGNUP_URL) or get_settings().signup_url
+    url = settings_service.signup_link(db)
+    if not url:  # no form anywhere: the student orders by talking to the coach
+        _render_contact_links(
+            ctx, db, chat_id, settings_service.get_value(db, KEY_CONTACT_INTRO), message_id
+        )
+        return
     body = settings_service.get_value(db, KEY_PLAN_ORDER_TEXT)
     ctx.show(chat_id, body, keyboards.plan_signup(url), message_id)
 
@@ -270,7 +273,7 @@ def my_programs(
     assignments = plans_service.list_assignments(db, person_id=person.id, only_active=True)
     if not packages and not assignments:
         # Empty state: the same blue «سفارش برنامه» button to order a program.
-        url = settings_service.get_value(db, KEY_SIGNUP_URL) or get_settings().signup_url
+        url = settings_service.signup_link(db)
         ctx.show(chat_id, texts.NO_PROGRAMS, keyboards.order_prompt(url), message_id)
         return
     # Packages first — they are the coach's courses — then single programs.

@@ -16,9 +16,10 @@ const FIGURES = ["kcal", "protein", "carbs", "fat"] as const;
 export const MAX_MEALS = 7;
 export const GRAM = t.nutrition.units.protein;
 
-export const emptyWeek = (): Week => ({
-	meals: t.nutrition.week.defaultMeals.map((meal) => ({ ...meal })),
-	days: t.nutrition.week.days.map(() => ({ rest: false, meals: t.nutrition.week.defaultMeals.map(() => []) })),
+/** A blank week with the coach's usual meals. */
+export const emptyWeek = (meals: readonly Meal[]): Week => ({
+	meals: meals.map((meal) => ({ ...meal })),
+	days: t.nutrition.week.days.map(() => ({ rest: false, meals: meals.map(() => []) })),
 });
 
 export function itemSums(item: Item): Sums {

@@ -6,12 +6,11 @@ browser. The format is documented in docs/site-forms.md.
 
 from __future__ import annotations
 
-import hmac
 import json
 from datetime import date, datetime
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, Header, HTTPException, Response, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy.orm import Session
@@ -22,9 +21,9 @@ from app.core import clock
 from app.core.config import get_settings
 from app.core.jalali import format_jalali, parse_jalali
 from app.db.session import get_db
-from app.models import Person, SiteRegistration, WebSession
+from app.models import Person, Platform, SiteRegistration, WebSession
 from app.models.setting import KEY_CARD_NUMBER
-from app.services import pictures, web_accounts
+from app.services import bot_names, pictures, site_connection, web_accounts
 from app.services import settings as settings_service
 from app.services import site_registrations as site_service
 from app.services.courses import MAX_TERM_DAYS
@@ -32,11 +31,10 @@ from app.services.courses import MAX_TERM_DAYS
 submissions = web_accounts.Window(limit=60, seconds=60 * 60)
 
 
-def require_site(authorization: str = Header(default="")) -> None:
-    key = get_settings().site_api_key
-    if not key:
-        raise HTTPException(status_code=503, detail="SITE_API_KEY is not set")
-    if not hmac.compare_digest(authorization.encode(), f"Bearer {key}".encode()):
+def require_site(authorization: str = Header(default=""), db: Session = Depends(get_db)) -> None:
+    if not site_connection.is_open(db):
+        raise HTTPException(status_code=503, detail="no site key is set")
+    if not site_connection.fits(db, authorization.removeprefix("Bearer ")):
         raise HTTPException(status_code=401, detail="bad key")
 
 
@@ -126,7 +124,7 @@ def receive(
         return RegistrationOut(status=done.status)
     settings = get_settings()
     start = f"?start={site_service.START_PREFIX}{done.token}" if done.token else ""
-    telegram, bale = settings.telegram_bot_username, settings.bale_bot_username
+    telegram, bale = bot_names.of(Platform.TELEGRAM), bot_names.of(Platform.BALE)
     base = settings.app_base_url.rstrip("/")
     out = RegistrationOut(
         status=done.status, username=done.username, password=done.password,
@@ -137,6 +135,49 @@ def receive(
     return JSONResponse(
         out.model_dump(), status_code=201 if done.status == site_service.CREATED else 200,
         headers={"Cache-Control": "no-store"},
+    )
+
+
+# --- connecting the website ---
+
+
+class Connection(BaseModel):
+    panel_url: str
+    ready: bool  # there is a key
+    fixed: bool  # the key is in the server's .env, so it is not changed here
+    last_form: str | None
+
+
+class NewKey(BaseModel):
+    key: str
+
+
+@admin.get("/site-connection", response_model=Connection, operation_id="site_connection")
+def connection(db: Session = Depends(get_db)) -> Connection:
+    last = site_connection.last_form(db)
+    return Connection(
+        panel_url=get_settings().app_base_url.rstrip("/"), ready=site_connection.is_open(db),
+        fixed=bool(get_settings().site_api_key), last_form=_day(last) if last else None,
+    )
+
+
+@admin.post("/site-connection/key", response_model=NewKey, operation_id="site_new_key")
+def new_key(response: Response, db: Session = Depends(get_db)) -> NewKey:
+    """Shown this once: only its hash is kept. The one before stops working."""
+    response.headers["Cache-Control"] = "no-store"
+    return NewKey(key=site_connection.new_key(db))
+
+
+@admin.delete("/site-connection/key", status_code=204, operation_id="site_remove_key")
+def remove_key(db: Session = Depends(get_db)) -> None:
+    site_connection.remove_key(db)
+
+
+@admin.get("/site-connection/plugin", operation_id="site_plugin")
+def plugin() -> Response:
+    return Response(
+        site_connection.plugin_zip(), media_type="application/zip",
+        headers={"Content-Disposition": 'attachment; filename="gymcore-forms.zip"'},
     )
 
 

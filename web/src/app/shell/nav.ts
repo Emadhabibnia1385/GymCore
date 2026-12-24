@@ -13,6 +13,7 @@ import HomeIcon from "~icons/solar/home-2-linear";
 import ChartIcon from "~icons/solar/chart-2-linear";
 import UsersIcon from "~icons/solar/users-group-rounded-linear";
 import type { Me } from "@/features/auth";
+import type { Section } from "@/features/brand";
 import { t } from "@/strings";
 
 export type NavItem = { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
@@ -22,8 +23,9 @@ export const PHONE_TABS = 4;
 
 const home: NavItem = { to: "/", label: t.nav.home, Icon: HomeIcon };
 
-// The menu tree, per role, in one place. A page is added here when it exists.
-export function navFor(role: Me["role"]): NavItem[] {
+// The menu tree, per role, in one place. A page is added here when it exists; the coach may take a
+// student's page out (all but the first).
+export function navFor(role: Me["role"], isShown: (section: Section) => boolean): NavItem[] {
 	if (role === "admin") {
 		return [
 			home,
@@ -40,13 +42,8 @@ export function navFor(role: Me["role"]): NavItem[] {
 			{ to: "/settings", label: t.nav.settings, Icon: SettingsIcon },
 		];
 	}
-	return [
-		home,
-		{ to: "/order", label: t.nav.order, Icon: BagIcon },
-		{ to: "/courses", label: t.nav.courses, Icon: CalendarIcon },
-		{ to: "/programs", label: t.nav.programs, Icon: GiftIcon },
-		{ to: "/payments", label: t.nav.payments, Icon: WalletIcon },
-		{ to: "/progress", label: t.nav.progress, Icon: ChartIcon },
-		{ to: "/calories", label: t.nav.calories, Icon: FireIcon },
+	const pages: [Section, NavItem["Icon"]][] = [
+		["order", BagIcon], ["courses", CalendarIcon], ["programs", GiftIcon], ["payments", WalletIcon], ["progress", ChartIcon], ["calories", FireIcon],
 	];
+	return [home, ...pages.filter(([section]) => isShown(section)).map(([section, Icon]) => ({ to: `/${section}`, label: t.nav[section], Icon }))];
 }

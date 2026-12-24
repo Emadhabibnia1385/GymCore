@@ -1,1 +1,0 @@
-import{t as e}from"./body-2sG7pnfo.js";var t=e;export{t as component};

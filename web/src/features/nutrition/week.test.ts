@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addMeal, cleaned, copyDay, daySums, emptyWeek, type Food, freeItem, fromFood, inUnit, isEmpty, removeMeal, todayIndex } from "./week";
 
+const MEALS = ["صبحانه", "میان‌وعده", "ناهار", "عصرانه", "شام"].map((title) => ({ title, time: null }));
 const egg: Food = { id: 1, name: "تخم‌مرغ", units: [{ name: "عدد", grams: 50 }, { name: "لیوان", grams: 200 }], kcal: 155, protein: 13, carbs: 1.1, fat: 11 };
 
 describe("the week of meals", () => {
@@ -17,7 +18,7 @@ describe("the week of meals", () => {
 		expect(fromFood({ ...egg, units: [] })).toMatchObject({ amount: 100, unit: "گرم", unit_grams: 1 });
 	});
 	it("copies the meals but not the kind of day, and shares nothing", () => {
-		const week = emptyWeek();
+		const week = emptyWeek(MEALS);
 		week.days[0]!.meals[0] = [fromFood(egg)];
 		week.days[1]!.rest = true;
 		const copied = copyDay(week, 0, [1]);
@@ -27,13 +28,13 @@ describe("the week of meals", () => {
 		expect(copied.days[2]!.meals.flat()).toEqual([]);
 	});
 	it("adds and removes a meal on every day", () => {
-		const more = addMeal(emptyWeek(), "قبل خواب");
+		const more = addMeal(emptyWeek(MEALS), "قبل خواب");
 		expect(more.days.every((day) => day.meals.length === more.meals.length)).toBe(true);
 		const less = removeMeal(more, 0);
 		expect(less.days.every((day) => day.meals.length === less.meals.length)).toBe(true);
 	});
 	it("drops lines without words", () => {
-		const week = emptyWeek();
+		const week = emptyWeek(MEALS);
 		week.days[0]!.meals[0] = [freeItem("  ")];
 		expect(isEmpty(cleaned(week))).toBe(true);
 	});

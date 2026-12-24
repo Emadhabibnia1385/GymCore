@@ -1,18 +1,21 @@
-"""The coach's calorie and macro calculator, as his spreadsheet does it.
+"""The coach's calorie and macro calculator.
 
-    BMR       10 × weight + 6.25 × height − 5 × age, + 5 for a man, − 161 for a woman
+    BMR       the coach's own formula; Mifflin-St Jeor until he writes one:
+              10 × weight + 6.25 × height − 5 × age, + 5 for a man, − 161 for a woman
     calories  BMR × activity × (1 + change)
-    protein   lean mass × grams per kilo (the whole weight while body fat is not known)
+    protein   lean mass × grams per kilo (the whole weight while body fat is not known, or if he
+              counts that way)
     fat       its share of the calories ÷ 9
     carbs     what is left of the calories ÷ 4
 
 The coach sets activity, change, protein and fat, for a training day and, if he wants, for
-a rest day. The figures are never stored: they are computed from what he typed.
+a rest day. The figures are never stored: they are computed from what he typed, with the formula
+of that day, which the plan keeps. His formula and starting values: services/nutrition_rules.py.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 
 from sqlalchemy import select
@@ -23,8 +26,9 @@ from app.core import clock
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.jalali import format_jalali
 from app.models import Gender, NutritionPlan, Platform
-from app.services import meals, notifications, nutrition_pdf
+from app.services import meals, notifications, nutrition_pdf, nutrition_rules
 from app.services import plans as plans_service
+from app.services.nutrition_rules import MIFFLIN, Formula
 from app.services.schedule import WEEKDAY_NAMES
 
 TYPE_KEY = "nutrition"  # the program type sent plans are filed under
@@ -62,7 +66,7 @@ _BODY_LIMITS = {
     "age": (5, 110), "height_cm": (100, 230), "weight": (25, 300), "body_fat": (2, 70),
 }
 _DAY_LIMITS = {
-    "activity": (1.2, 1.8), "change": (-50, 50), "protein": (1.5, 2.5), "fat": (20, 35),
+    "activity": (1, 2.5), "change": (-60, 60), "protein": (0.5, 4), "fat": (10, 60),
 }
 
 
@@ -73,13 +77,15 @@ def _check(source: object, limits: dict[str, tuple[float, float]]) -> None:
             raise ValidationError(N.RANGE.format(field=N.FIELDS[name], low=low, high=high))
 
 
-def target(body: Body, day: Day) -> Target:
-    _check(body, _BODY_LIMITS)
-    _check(day, _DAY_LIMITS)
-    bmr = 10 * body.weight + 6.25 * body.height_cm - 5 * body.age
-    bmr += 5 if body.gender == Gender.MALE else -161
+def target(body: Body, day: Day, formula: Formula = MIFFLIN) -> Target:
+    lean = body.weight * (1 - (body.body_fat or 0) / 100)
+    line = formula.male if body.gender == Gender.MALE else formula.female
+    bmr = (line.weight * (lean if formula.lean_bmr else body.weight)
+           + line.height * body.height_cm + line.age * body.age + line.base)
+    if bmr <= 0:
+        raise ValidationError(N.BAD_FORMULA)
     calories = bmr * day.activity * (1 + day.change / 100)
-    protein = body.weight * (1 - (body.body_fat or 0) / 100) * day.protein
+    protein = (lean if formula.lean_protein else body.weight) * day.protein
     fat = calories * day.fat / 100 / 9
     carbs = (calories - protein * 4 - fat * 9) / 4
     if carbs < 0:
@@ -87,8 +93,26 @@ def target(body: Body, day: Day) -> Target:
     return Target(*(round(v) for v in (bmr, calories, protein, carbs, fat)))
 
 
-def targets(body: Body, training: Day, rest: Day | None) -> tuple[Target, Target | None]:
-    return target(body, training), target(body, rest) if rest else None
+def targets(
+    body: Body, training: Day, rest: Day | None, formula: Formula = MIFFLIN
+) -> tuple[Target, Target | None]:
+    return target(body, training, formula), target(body, rest, formula) if rest else None
+
+
+def check_day(day: Day) -> None:
+    _check(day, _DAY_LIMITS)
+
+
+def check(body: Body, training: Day, rest: Day | None) -> None:
+    """What the coach types now; a plan already written is never measured again."""
+    _check(body, _BODY_LIMITS)
+    check_day(training)
+    if rest is not None:
+        check_day(rest)
+
+
+def formula_of(plan: NutritionPlan) -> Formula:
+    return nutrition_rules.read_formula(plan.formula) if plan.formula else MIFFLIN
 
 
 def body_of(plan: NutritionPlan) -> Body:
@@ -114,9 +138,12 @@ def save(
     db: Session, person_id: int, body: Body, training: Day, rest: Day | None,
     note: str | None = None, made_on: date | None = None,
 ) -> NutritionPlan:
-    targets(body, training, rest)  # refuses what cannot be computed
+    check(body, training, rest)
+    formula = nutrition_rules.get(db).formula
+    targets(body, training, rest, formula)  # refuses what cannot be computed
     plan = NutritionPlan(
         person_id=person_id, made_on=made_on or clock.today(), note=(note or "").strip() or None,
+        formula=None if formula == MIFFLIN else asdict(formula),
         **vars(body), **vars(training),
         **({f"rest_{key}": value for key, value in vars(rest).items()} if rest else {}),
     )
@@ -226,11 +253,11 @@ def unsend(db: Session, plan_id: int) -> NutritionPlan:
 
 
 def _named_days(plan: NutritionPlan) -> list[tuple[str, Day, Target]]:
-    (training, rest), body = days_of(plan), body_of(plan)
+    (training, rest), body, formula = days_of(plan), body_of(plan), formula_of(plan)
     if rest is None:
-        return [(N.DAY_EVERY, training, target(body, training))]
-    return [(N.DAY_TRAINING, training, target(body, training)),
-            (N.DAY_REST, rest, target(body, rest))]
+        return [(N.DAY_EVERY, training, target(body, training, formula))]
+    return [(N.DAY_TRAINING, training, target(body, training, formula)),
+            (N.DAY_REST, rest, target(body, rest, formula))]
 
 
 def pdf(plan: NutritionPlan) -> bytes:

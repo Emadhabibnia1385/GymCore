@@ -60,10 +60,9 @@ class Settings(BaseSettings):
     telegram_owner_ids: str = ""
     telegram_bot_mode: str = "polling"
     telegram_api_base: str = "https://api.telegram.org"
-    # The bot the web panel's «Login with Telegram» button belongs to; its domain
-    # must be registered with BotFather (/setdomain).
-    telegram_bot_username: str = "MahdiSarmad_BOT"
-    # The Bale bot's username, for links into it; empty shows no Bale link.
+    # The bots' usernames, for links into them. Empty: asked from the platform with the
+    # token (services/bot_names.py).
+    telegram_bot_username: str = ""
     bale_bot_username: str = ""
     # The key the coach's website sends its forms with; empty closes that API.
     site_api_key: str = ""
@@ -80,7 +79,7 @@ class Settings(BaseSettings):
     bale_api_base: str = "https://tapi.bale.ai"
 
     # --- Plan-order signup (opened when a client taps «سفارش برنامه») ---
-    signup_url: str = "https://mahdisarmad.ir/signup/"
+    signup_url: str = ""
 
     # --- Automated reminders (background worker) ---
     reminders_enabled: bool = True

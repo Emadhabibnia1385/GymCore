@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { scaleWeek } from "./scale";
 import { daySums, emptyWeek, freeItem, type Item } from "./week";
 
+const MEALS = ["صبحانه", "میان‌وعده", "ناهار", "عصرانه", "شام"].map((title) => ({ title, time: null }));
 const food = (name: string, amount: number, unit: string, unit_grams: number, kcal: number | null): Item => ({ name, amount, unit, unit_grams, kcal, protein: 1, carbs: 1, fat: 1 });
 const week = () => {
-	const made = emptyWeek();
+	const made = emptyWeek(MEALS);
 	made.days[0]!.meals[0] = [food("نان", 2, "کف دست", 30, 260), food("مرغ", 150, "گرم", 1, 165), food("برنج", 8, "قاشق", 15, 130), food("چای", 1, "لیوان", 200, null), freeItem("سبزی")];
 	return made;
 };
