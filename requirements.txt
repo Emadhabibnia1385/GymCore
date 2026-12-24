@@ -27,3 +27,4 @@ Pillow>=10.3
 # --- Programs as PDF (Persian shaping through HarfBuzz; no system package) ---
 fpdf2>=2.8.3
 uharfbuzz>=0.45
+segno>=1.6

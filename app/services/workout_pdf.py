@@ -11,9 +11,12 @@ from bisect import bisect_left
 from pathlib import Path
 from urllib.parse import quote_plus
 
+import segno
+from PIL import Image
 from sqlalchemy.orm import object_session
 
 from app.copy import workouts_texts as W
+from app.core.config import get_settings
 from app.models import Exercise, Workout, WorkoutItem, WorkoutSection, WorkoutSet
 from app.services import exercises as exercises_service
 from app.services.pdf_sheet import (
@@ -21,12 +24,14 @@ from app.services.pdf_sheet import (
     BOTTOM,
     FULL_W,
     GREEN,
+    HEAD_H,
     INK,
     LINE,
     MARGIN,
     MUTED,
     PERSIAN,
     SOFT,
+    WHITE,
     BrandSheet,
     long_day,
     pdf_filename,
@@ -40,7 +45,7 @@ _ROW_HEIGHTS = (30.0, 27.0, 24.5, 22.0, 19.5, 17.5, 15.5, 13.5, 12.0, 10.5)
 # name, picture, then the figures.
 _GUTTER = 5.0
 _COLUMN_W = (FULL_W - _GUTTER) / 2
-_NAME_W, _PICTURE_W = 62.0, 48.0
+_NAME_W, _PICTURE_W = 58.0, 56.0
 _FIGURE_SIZE, _NOTE_SIZE, _NOTE_H = 11.0, 9.5, 5.5
 _PLUS_W = 5.0  # the «+» between the two pictures of a superset
 
@@ -56,6 +61,12 @@ def filename(workout: Workout) -> str:
 def video_url(name: str) -> str:
     """A YouTube search for the movement: unlike a chosen video, it never goes missing."""
     return W.VIDEO_SEARCH.format(query=quote_plus(W.VIDEO_QUERY.format(name=name)))
+
+
+def share_url(workout: Workout) -> str | None:
+    """The same program with its pictures moving, open to whoever holds the file."""
+    base = get_settings().app_base_url.rstrip("/")
+    return f"{base}/p/{workout.share_code}" if base and workout.share_code else None
 
 
 def _figure(value: str | None) -> str:
@@ -77,10 +88,24 @@ def _facts(workout: Workout, goal: str | None) -> list[tuple[str, str]]:
     return facts
 
 
+def _places(paths: list[Path], width: float, height: float) -> list[tuple[float, ...]]:
+    """Where a movement's pictures stand: start then peak, side by side or, when that shows the
+    figure larger, one above the other."""
+    if len(paths) == 1:
+        return [(0, 0, width, height)]
+    with Image.open(paths[0]) as image:
+        shape = image.width / image.height
+    half, low = (width - 1) / 2, (height - 1) / 2
+    if min(half, height * shape) >= min(width, low * shape):
+        return [(0, 0, half, height), (half + 1, 0, half, height)]
+    return [(0, 0, width, low), (0, low + 1, width, low)]
+
+
 class _Sheet(BrandSheet):
     def __init__(
         self, workout: Workout, goal: str | None, row_min: float, total: int,
         measuring: bool, wrapped: dict[tuple, list[str]], known: Figures,
+        pictures: dict[int, list[list[Path]]],
     ) -> None:
         super().__init__(
             head=W.PDF_HEAD, heading=workout.title, facts=_facts(workout, goal), total=total,
@@ -91,7 +116,7 @@ class _Sheet(BrandSheet):
         shrink = row_min / _ROW_HEIGHTS[0]
         self.line_h, self.name_h = 8 * shrink**0.5, 5.6 * shrink**0.25
         self.name_size, self.title_h = 11 * shrink**0.15, 9 * shrink**0.35
-        self.known = known
+        self.known, self.pictures = known, pictures
         used = {k for i in workout.items for s in i.sets for k in W.PDF_COLUMNS
                 if _figure(self._value(i, s, k)) != "—"}
         self.columns = [k for k in W.PDF_COLUMNS if k in used] or ["sets", "reps"]
@@ -164,10 +189,13 @@ class _Sheet(BrandSheet):
             return item.exercise
         return exercises_service.find_by_name(object_session(item), item.name)
 
-    def _pictures(self, item: WorkoutItem) -> list[Path]:
-        paths = [exercises_service.path_of(e.id) for e in (self._movement(item), item.pair)
-                 if e is not None and e.image_version]
-        return [p for p in paths if p.is_file()]
+    def _pictures(self, item: WorkoutItem) -> list[list[Path]]:
+        """For each movement, its start and its peak; one picture when it has no other."""
+        if item.id not in self.pictures:
+            ends = [exercises_service.ends(e) for e in (self._movement(item), item.pair) if e]
+            self.pictures[item.id] = [[e[k] for k in exercises_service.ENDS if k in e]
+                                      for e in ends if e]
+        return self.pictures[item.id]
 
     def _note_lines(self, item: WorkoutItem) -> list[str]:
         return self.lines(item.note, _COLUMN_W - 10, _NOTE_SIZE) if item.note else []
@@ -206,13 +234,15 @@ class _Sheet(BrandSheet):
                        _NOTE_SIZE, MUTED)
         self.set_y(y + height + self.row_min / 11)
 
-    def _draw_pictures(self, paths: list[Path], y: float, body: float) -> None:
-        if not paths or self.measuring:
+    def _draw_pictures(self, movements: list[list[Path]], y: float, body: float) -> None:
+        if not movements or self.measuring:
             return
-        each = (_PICTURE_W - 2 - _PLUS_W * (len(paths) - 1)) / len(paths)
-        for n, path in enumerate(paths):
-            x = self.picture_x + 1 + n * (each + _PLUS_W)
-            self.image(path, x, y + 1, each, body - 2, keep_aspect_ratio=True)
+        width = (_PICTURE_W - 2 - _PLUS_W * (len(movements) - 1)) / len(movements)
+        for n, paths in enumerate(movements):
+            x = self.picture_x + 1 + n * (width + _PLUS_W)
+            for path, place in zip(paths, _places(paths, width, body - 2), strict=True):
+                left, top, w, h = place
+                self.image(path, x + left, y + 1 + top, w, h, keep_aspect_ratio=True)
             if n:
                 self.words("+", x - _PLUS_W, y + body / 2 - 3, _PLUS_W, 6, 15, INK, "B", "C")
 
@@ -312,6 +342,35 @@ class _Sheet(BrandSheet):
                 self.words(line, x, y + 8.8 + n // columns * 6.2, width, 6.2, size, color)
             self.set_y(y + height + 2)
 
+    def header(self) -> None:
+        super().header()
+        url = share_url(self.workout)
+        if url and self.page_no() == 1:
+            below = self.y
+            self._share(url)
+            self.set_y(below)
+
+    def _share(self, url: str) -> None:
+        """In the black header, beside the wordmark: a code to scan, and the same link to tap."""
+        side, x, y = HEAD_H - 3, MARGIN + 70, 1.5
+        self.set_fill_color(*WHITE)
+        self.rect(x, y, side, side, style="F", round_corners=True, corner_radius=1.2)
+        rows = [list(row) for row in segno.make(url, error="m", micro=False).matrix]
+        dot = (side - 2.4) / len(rows)
+        self.set_fill_color(*BLACK)
+        for r, row in enumerate(rows):
+            start = None
+            for c, dark in enumerate([*row, 0]):  # one box a run: seams would blur the code
+                if dark and start is None:
+                    start = c
+                elif not dark and start is not None:
+                    self.rect(x + 1.2 + start * dot, y + 1.2 + r * dot, (c - start) * dot, dot,
+                              style="F")
+                    start = None
+        self.words(W.PDF_SHARE, x + side + 3, 5, 34, 6, 11.5, GREEN, "B", "L")
+        self.words(W.PDF_SHARE_HINT, x + side + 3, 11.3, 34, 5, 8.5, WHITE, align="L")
+        self.link(x, y, side + 37, side, url)
+
     def draw(self) -> None:
         self.add_page()
         for section in WorkoutSection:
@@ -329,9 +388,10 @@ def render(workout: Workout) -> bytes:
 
     wrapped: dict[tuple, list[str]] = {}
     known = Figures(workout)
+    pictures: dict[int, list[list[Path]]] = {}
 
     def drawn(row: float, total: int = 1, measuring: bool = False) -> _Sheet:
-        sheet = _Sheet(workout, goal, row, total, measuring, wrapped, known)
+        sheet = _Sheet(workout, goal, row, total, measuring, wrapped, known, pictures)
         sheet.draw()
         return sheet
 

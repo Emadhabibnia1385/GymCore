@@ -1,1 +1,0 @@
-import{t as e}from"./config-BYqHdP-s.js";var t=e;export{t as component};

@@ -8,11 +8,11 @@ import { createExercise, deleteExercise, exercisesQuery, patchExercise, setExerc
 import { ExercisePicture } from "./ExercisePicture";
 import { GroupSelects } from "./GroupFilter";
 import { ALL_GROUPS, EQUIPMENT, type Equipment, type Groups, inGroups, MUSCLES, type Muscle } from "./groups";
+import { EndPictures } from "./EndPictures";
+import { MAX_SIZE, PICTURES } from "./pictureRules";
 import { videoUrl } from "./video";
 
 const b = t.workouts.bank;
-const PICTURES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
-const MAX_SIZE = 15 * 1024 * 1024;
 type Row = Omit<Exercise, "id"> & { id: string; status: "moving" | "picture" | "blank" | "off" };
 const STATUS = {
 	moving: { tone: "success", label: b.moving },
@@ -96,6 +96,7 @@ function ExerciseDialog({ row, onClose, onSaved }: { row: Row | null; onClose: (
 	const [muscles, setMuscles] = useState<string[]>(row?.muscles ?? []);
 	const [equipment, setEquipment] = useState<string[]>(row?.equipment ?? []);
 	const [files, setFiles] = useState<File[]>([]);
+	const [ends, setEnds] = useState<Exercise | null>(row ? { ...row, id: Number(row.id) } : null);
 	const [made, setMade] = useState<number | null>(row ? Number(row.id) : null);
 	const save = useMutation({
 		mutationFn: async () => {
@@ -118,6 +119,7 @@ function ExerciseDialog({ row, onClose, onSaved }: { row: Row | null; onClose: (
 				<MultiSelect label={b.muscle} value={muscles} onChange={setMuscles} options={MUSCLES.map((value) => ({ value, label: b.muscles[value] }))} />
 				<MultiSelect label={b.tool} value={equipment} onChange={setEquipment} options={EQUIPMENT.map((value) => ({ value, label: b.equipment[value] }))} />
 				<FileField label={b.picture} description={b.pictureHint} acceptedTypes={PICTURES} maxSize={MAX_SIZE} value={files} onChange={setFiles} />
+				{ends ? <EndPictures exercise={ends} onChange={(next) => { setEnds(next); void onSaved(); }} /> : null}
 			</div>
 		</Modal>
 	);

@@ -14,6 +14,7 @@ Figures are text on purpose: a coach writes «12-10-8», «تا ناتوانی»
 from __future__ import annotations
 
 import enum
+import secrets
 from datetime import date, datetime
 
 from sqlalchemy import (
@@ -52,6 +53,9 @@ class Exercise(Base):
     # The picture's version (services/exercises.py); 0 means none.
     image_version: Mapped[int] = mapped_column(default=0, server_default="0")
     moving: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    # Versions of the coach's own start and peak pictures; 0: cut from the moving one.
+    own_start: Mapped[int] = mapped_column(default=0, server_default="0")
+    own_peak: Mapped[int] = mapped_column(default=0, server_default="0")
     # Codes of services/exercises.py, one space between: «CHEST TRICEPS», «BARBELL».
     muscles: Mapped[str] = mapped_column(String(150), default="", server_default="")
     equipment: Mapped[str] = mapped_column(String(150), default="", server_default="")
@@ -72,6 +76,10 @@ class Workout(Base):
     # Set once sent; NULL is a draft only the coach sees.
     assignment_id: Mapped[int | None] = mapped_column(
         ForeignKey("plan_assignments.id", ondelete="SET NULL"), unique=True, index=True
+    )
+    # The program's private link, printed on its PDF: whoever has the paper can open it.
+    share_code: Mapped[str | None] = mapped_column(
+        String(32), unique=True, index=True, default=lambda: secrets.token_urlsafe(12)
     )
     title: Mapped[str] = mapped_column(String(150))
     program_date: Mapped[date] = mapped_column(Date, index=True)

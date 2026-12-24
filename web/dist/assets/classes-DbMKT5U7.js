@@ -1,0 +1,1 @@
+import{t as e}from"./manage-vwKsHBur.js";var t=e;export{t as component};

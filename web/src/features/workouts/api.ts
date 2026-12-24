@@ -9,7 +9,7 @@ export const SET_FIELDS = ["sets", "reps", "intensity", "weight", "tempo", "rest
 export type SetField = (typeof SET_FIELDS)[number];
 export type SetLine = Record<SetField, string | null>;
 
-export type Exercise = { id: number; name: string; image: number; active: boolean; used: number; moving: boolean; muscles: Muscle[]; equipment: Equipment[] };
+export type Exercise = { id: number; name: string; image: number; active: boolean; used: number; moving: boolean; own_start: number; own_peak: number; muscles: Muscle[]; equipment: Equipment[] };
 export type ExerciseGroups = Pick<Exercise, "muscles" | "equipment">;
 export type WorkoutItem = {
 	id: number;
@@ -42,6 +42,17 @@ export const patchExercise = (id: number, body: { name?: string; active?: boolea
 export const deleteExercise = (id: number) => send<Message>("DELETE", `/api/admin/exercises/${id}`);
 export const setExerciseImage = (id: number, file: File) => uploadFile<Exercise>(`/api/admin/exercises/${id}/image`, file);
 export const exerciseImage = (exercise: Pick<Exercise, "id" | "image">) => (exercise.image ? `/api/exercises/${exercise.id}/image?v=${exercise.image}` : null);
+
+/** The two ends of a movement, as the PDF prints them. */
+export const ENDS = ["start", "peak"] as const;
+export type End = (typeof ENDS)[number];
+export const setExerciseEnd = (id: number, end: End, file: File) => uploadFile<Exercise>(`/api/admin/exercises/${id}/ends/${end}`, file);
+export const clearExerciseEnd = (id: number, end: End) => send<Exercise>("DELETE", `/api/admin/exercises/${id}/ends/${end}`);
+export const endImage = (exercise: Exercise, end: End) => `/api/admin/exercises/${exercise.id}/ends/${end}?v=${exercise.image}-${exercise[end === "start" ? "own_start" : "own_peak"]}`;
+
+export type SharedWorkout = Pick<Workout, "title" | "date" | "rest_between" | "note" | "item_list">;
+export const sharedWorkoutQuery = (code: string) => queryOptions({ queryKey: ["shared", "workout", code], queryFn: () => apiFetch<SharedWorkout>(`/api/shared/workouts/${encodeURIComponent(code)}`), retry: false });
+export const sharedImage = (code: string, exercise: Pick<Exercise, "id" | "image">) => (exercise.image ? `/api/shared/workouts/${encodeURIComponent(code)}/exercises/${exercise.id}/image?v=${exercise.image}` : null);
 
 export const workoutsQuery = queryOptions({ queryKey: ["admin", "workouts"], queryFn: () => apiFetch<WorkoutRow[]>("/api/admin/workouts") });
 export const workoutQuery = (id: number) => queryOptions({ queryKey: ["admin", "workout", id], queryFn: () => apiFetch<Workout>(`/api/admin/workouts/${id}`) });

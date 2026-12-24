@@ -7,6 +7,7 @@ them; an exercise's picture is the coach's teaching material, open to any signed
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
@@ -43,6 +44,8 @@ class ExerciseView(BaseModel):
     active: bool
     used: int = 0
     moving: bool
+    own_start: int  # versions of the coach's own pictures; 0: cut from the moving one
+    own_peak: int
     muscles: list[str]
     equipment: list[str]
 
@@ -63,7 +66,8 @@ class ExercisePatch(BaseModel):
 def _exercise(row: Exercise, used: int = 0) -> ExerciseView:
     return ExerciseView(
         id=row.id, name=row.name, image=row.image_version, active=row.active, used=used,
-        moving=row.moving, muscles=row.muscles.split(), equipment=row.equipment.split(),
+        own_start=row.own_start, own_peak=row.own_peak, moving=row.moving,
+        muscles=row.muscles.split(), equipment=row.equipment.split(),
     )
 
 
@@ -101,17 +105,51 @@ def set_exercise_image(
     return _exercise(exercises_service.set_image(db, exercise_id, content))
 
 
+End = Literal["start", "peak"]
+
+
+@admin.post(
+    "/exercises/{exercise_id}/ends/{end}", response_model=ExerciseView,
+    operation_id="exercise_end_set",
+)
+def set_exercise_end(
+    exercise_id: int, end: End, file: UploadFile = File(), db: Session = Depends(get_db)
+) -> ExerciseView:
+    content = file.file.read(pictures.MAX_BYTES + 1)
+    return _exercise(exercises_service.set_end(db, exercise_id, end, content))
+
+
+@admin.delete(
+    "/exercises/{exercise_id}/ends/{end}", response_model=ExerciseView,
+    operation_id="exercise_end_clear",
+)
+def clear_exercise_end(exercise_id: int, end: End, db: Session = Depends(get_db)) -> ExerciseView:
+    return _exercise(exercises_service.clear_end(db, exercise_id, end))
+
+
+@admin.get("/exercises/{exercise_id}/ends/{end}", operation_id="exercise_end")
+def exercise_end(exercise_id: int, end: End, db: Session = Depends(get_db)) -> FileResponse:
+    path = exercises_service.ends(exercises_service.get(db, exercise_id)).get(end)
+    if path is None:
+        raise HTTPException(status_code=404, detail="عکسی نیست")
+    return FileResponse(path, media_type="image/webp", headers=_KEPT)
+
+
+_KEPT = {"Cache-Control": "private, max-age=604800"}
+
+
+def _image(exercise: Exercise) -> FileResponse:
+    path = exercises_service.path_of(exercise.id)
+    if not exercise.image_version or not path.is_file():
+        raise HTTPException(status_code=404, detail="عکسی نیست")
+    return FileResponse(path, media_type="image/webp", headers=_KEPT)
+
+
 @public.get("/exercises/{exercise_id}/image", operation_id="exercise_image")
 def exercise_image(
     exercise_id: int, _: WebSession = Depends(current_session), db: Session = Depends(get_db)
 ) -> FileResponse:
-    exercise = exercises_service.get(db, exercise_id)
-    path = exercises_service.path_of(exercise.id)
-    if not exercise.image_version or not path.is_file():
-        raise HTTPException(status_code=404, detail="عکسی نیست")
-    return FileResponse(
-        path, media_type="image/webp", headers={"Cache-Control": "private, max-age=604800"}
-    )
+    return _image(exercises_service.get(db, exercise_id))
 
 
 # --- workouts ---
@@ -326,6 +364,41 @@ def _pdf(workout: Workout) -> Response:
 @admin.get("/workouts/{workout_id}/pdf", operation_id="workout_pdf")
 def workout_file(workout_id: int, db: Session = Depends(get_db)) -> Response:
     return _pdf(workouts_service.get(db, workout_id))
+
+
+# --- the link on the PDF: the program with its moving pictures, no sign-in ---
+
+
+class SharedWorkout(BaseModel):
+    """What the PDF says and no more: the student is not named here."""
+
+    title: str
+    date: str
+    rest_between: str | None
+    note: str | None
+    item_list: list[ItemOut]
+
+
+def _shared(db: Session, code: str) -> Workout:
+    workout = workouts_service.open_by_code(db, code)
+    if workout is None:
+        raise HTTPException(status_code=404, detail=W.SHARE_GONE)
+    return workout
+
+
+@public.get("/shared/workouts/{code}", response_model=SharedWorkout, operation_id="shared_workout")
+def shared_workout(code: str, response: Response, db: Session = Depends(get_db)) -> SharedWorkout:
+    response.headers["X-Robots-Tag"] = "noindex"
+    response.headers["Cache-Control"] = "no-store"
+    view = workout_view(db, _shared(db, code), worked_out=True)
+    return SharedWorkout(**view.model_dump(include=set(SharedWorkout.model_fields)))
+
+
+@public.get("/shared/workouts/{code}/exercises/{exercise_id}/image", operation_id="shared_image")
+def shared_image(code: str, exercise_id: int, db: Session = Depends(get_db)) -> FileResponse:
+    if exercise_id not in workouts_service.exercise_ids(_shared(db, code)):
+        raise HTTPException(status_code=404, detail="عکسی نیست")
+    return _image(exercises_service.get(db, exercise_id))
 
 
 def _mine(db: Session, workout_id: int, person: Person) -> Workout:

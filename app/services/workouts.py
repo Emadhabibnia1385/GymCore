@@ -92,6 +92,19 @@ def open_for(db: Session, workout_id: int, person_id: int) -> Workout | None:
     return workout
 
 
+def open_by_code(db: Session, code: str) -> Workout | None:
+    """The program behind the link on its PDF. A draft opens too: the coach may hand the file over
+    himself. One he took back from the student does not."""
+    workout = db.scalar(select(Workout).where(Workout.share_code == code)) if code else None
+    if workout is None or (workout.assignment is not None and not workout.assignment.active):
+        return None
+    return workout
+
+
+def exercise_ids(workout: Workout) -> set[int]:
+    return {i for item in workout.items for i in (item.exercise_id, item.pair_id) if i is not None}
+
+
 def _student(db: Session, person_id: int) -> Person:
     person = db.get(Person, person_id)
     if person is None or person.role != Role.CLIENT:

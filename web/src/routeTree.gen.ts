@@ -29,6 +29,7 @@ import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppRequestRouteImport } from './routes/_app/request'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as AppTimetableRouteImport } from './routes/_app/timetable'
+import { Route as PCodeRouteImport } from './routes/p.$code'
 import { Route as AppCoursesIndexRouteImport } from './routes/_app/courses.index'
 import { Route as AppCoursesIdRouteImport } from './routes/_app/courses.$id'
 import { Route as AppPlansIndexRouteImport } from './routes/_app/plans.index'
@@ -142,6 +143,11 @@ const AppTimetableRoute = AppTimetableRouteImport.update({
   path: '/timetable',
   getParentRoute: () => AppRoute,
 } as any)
+const PCodeRoute = PCodeRouteImport.update({
+  id: '/p/$code',
+  path: '/p/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppCoursesIndexRoute = AppCoursesIndexRouteImport.update({
   id: '/courses/',
   path: '/courses/',
@@ -228,6 +234,7 @@ export interface FileRoutesByFullPath {
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
   '/timetable': typeof AppTimetableRoute
+  '/p/$code': typeof PCodeRoute
   '/courses/$id': typeof AppCoursesIdRoute
   '/programs/$id': typeof AppProgramsIdRoute
   '/students/$id': typeof AppStudentsIdRoute
@@ -261,6 +268,7 @@ export interface FileRoutesByTo {
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
   '/timetable': typeof AppTimetableRoute
+  '/p/$code': typeof PCodeRoute
   '/': typeof AppIndexRoute
   '/courses/$id': typeof AppCoursesIdRoute
   '/programs/$id': typeof AppProgramsIdRoute
@@ -297,6 +305,7 @@ export interface FileRoutesById {
   '/_app/request': typeof AppRequestRoute
   '/_app/settings': typeof AppSettingsRoute
   '/_app/timetable': typeof AppTimetableRoute
+  '/p/$code': typeof PCodeRoute
   '/_app/': typeof AppIndexRoute
   '/_app/courses/$id': typeof AppCoursesIdRoute
   '/_app/programs/$id': typeof AppProgramsIdRoute
@@ -334,6 +343,7 @@ export interface FileRouteTypes {
     | '/request'
     | '/settings'
     | '/timetable'
+    | '/p/$code'
     | '/courses/$id'
     | '/programs/$id'
     | '/students/$id'
@@ -367,6 +377,7 @@ export interface FileRouteTypes {
     | '/request'
     | '/settings'
     | '/timetable'
+    | '/p/$code'
     | '/'
     | '/courses/$id'
     | '/programs/$id'
@@ -402,6 +413,7 @@ export interface FileRouteTypes {
     | '/_app/request'
     | '/_app/settings'
     | '/_app/timetable'
+    | '/p/$code'
     | '/_app/'
     | '/_app/courses/$id'
     | '/_app/programs/$id'
@@ -421,6 +433,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  PCodeRoute: typeof PCodeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -564,6 +577,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/timetable'
       preLoaderRoute: typeof AppTimetableRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/p/$code': {
+      id: '/p/$code'
+      path: '/p/$code'
+      fullPath: '/p/$code'
+      preLoaderRoute: typeof PCodeRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_app/courses/': {
       id: '/_app/courses/'
@@ -732,6 +752,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  PCodeRoute: PCodeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
