@@ -27,10 +27,11 @@ function wp_die() { throw new Gone( 'denied' ); }
 function current_user_can() { return W::$can; }
 function check_admin_referer() { if ( ! W::$nonce ) { wp_die(); } }
 function is_wp_error( $v ) { return $v instanceof WP_Error; }
-function wp_remote_request( $u, $a ) { W::$sent[] = array( $u, $a ); return W::$reply; }
+function wp_remote_request( $u, $a ) { W::$sent[] = array( $u, $a ); if ( W::$reply instanceof Exception ) { throw W::$reply; } return W::$reply; }
 function wp_remote_retrieve_response_code( $r ) { return $r[0]; }
 function wp_remote_retrieve_body( $r ) { return $r[1]; }
 function wp_schedule_single_event( $t, $h, $a ) { W::$cron[] = array( $t - time(), $h, $a ); }
+function wp_clear_scheduled_hook( $h, $a ) { W::$cron = array_values( array_filter( W::$cron, function ( $c ) use ( $h, $a ) { return $c[1] !== $h || $c[2] !== $a; } ) ); }
 function gform_get_meta( $id, $k ) { return W::$meta[ $id ][ $k ] ?? false; }
 function gform_update_meta( $id, $k, $v ) { W::$meta[ $id ][ $k ] = $v; }
 function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_-]/', '', $s ); }
@@ -122,6 +123,13 @@ W::$reply = array( 200, '{"status":"received"}' );
 GymCore_Forms::retry( 50 );
 GymCore_Forms::retry( 50 );
 check( count( W::$sent ) === 2 && body( 1 )['mode'] === 'retry' && W::$sent[0][1]['headers']['Idempotency-Key'] === W::$sent[1][1]['headers']['Idempotency-Key'], 'a retry has the same key and stops when it arrives' );
+fresh();
+W::$reply = new Exception( 'PHP died' );
+try { confirm(); } catch ( Exception $e ) { $died = $e->getMessage(); }
+check( 'PHP died' === $died && W::$cron === array( array( 300, 'gymcore_forms_retry', array( 50 ) ) ), 'a send cut off in the middle is still tried again' );
+W::$reply = array( 200, '{"status":"received"}' );
+GymCore_Forms::retry( 50 );
+check( count( W::$sent ) === 2 && W::$cron === array(), 'and once it arrives nothing is left waiting' );
 fresh();
 W::$reply = array( 401, '{}' );
 confirm();

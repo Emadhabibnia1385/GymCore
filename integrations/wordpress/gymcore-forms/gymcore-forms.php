@@ -2,7 +2,7 @@
 /**
  * Plugin Name: GymCore Forms
  * Description: Sends Gravity Forms entries to a GymCore panel and shows the new student their login and bot links.
- * Version: 1.1.0
+ * Version: 1.1.1
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * License: MIT
@@ -274,6 +274,17 @@ final class GymCore_Forms {
 		}
 	}
 
+	/** The next try is booked before this one: if PHP dies in the middle, the entry is not lost. */
+	private static function attempt( $form, $entry, $map, $mode ) {
+		$id = (int) $entry['id'];
+		self::schedule( $id, $form['id'] );
+		$answer = self::deliver( $form, $entry, $map, $mode );
+		if ( 'failed' !== $answer[0] ) {
+			wp_clear_scheduled_hook( self::CRON, array( $id ) );
+		}
+		return $answer;
+	}
+
 	public static function retry( $entry_id ) {
 		$entry = GFAPI::get_entry( $entry_id );
 		if ( is_wp_error( $entry ) || 'active' !== $entry['status'] || 'sent' === gform_get_meta( $entry_id, self::STATUS ) ) {
@@ -281,10 +292,7 @@ final class GymCore_Forms {
 		}
 		$map = self::mapping( $entry['form_id'] );
 		if ( $map ) {
-			$form = GFAPI::get_form( $entry['form_id'] );
-			if ( 'failed' === self::deliver( $form, $entry, $map, 'retry' )[0] ) {
-				self::schedule( $entry_id, $form['id'] );
-			}
+			self::attempt( GFAPI::get_form( $entry['form_id'] ), $entry, $map, 'retry' );
 		}
 	}
 
@@ -412,10 +420,7 @@ final class GymCore_Forms {
 		}
 		// Going to another page: nobody would see a password, so the coach hands it over.
 		$shown = is_string( $confirmation );
-		list( $result, $body ) = self::deliver( $form, $entry, $map, $shown ? 'live' : 'retry' );
-		if ( 'failed' === $result ) {
-			self::schedule( $id, $form['id'] );
-		}
+		list( $result, $body ) = self::attempt( $form, $entry, $map, $shown ? 'live' : 'retry' );
 		if ( ! $shown || 'LEAD' === $map['intent'] ) {
 			return $confirmation;
 		}

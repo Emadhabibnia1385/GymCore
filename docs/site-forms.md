@@ -123,6 +123,6 @@ the panel can't be reached, the last list is used). First press «کپی به پ
 copies the forms' courses, prices and questions to the panel.
 
 `divide` is `10` when the website's prices are in Rial. `confirmation` is `append` (after the form's own
-message) or `replace`. Fields that are not mapped are sent as answers. A failed entry is tried again after
+message) or `replace`. Fields that are not mapped are sent as answers. A failed or cut-off entry is tried again after
 5 minutes, 30 minutes, 2, 12 and 24 hours. The words the visitor reads can be changed with the
 `gymcore_forms_texts` filter. Its tests need only PHP: `php integrations/wordpress/tests/test.php`.
