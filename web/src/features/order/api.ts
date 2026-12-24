@@ -4,6 +4,8 @@ import { uploadFile } from "@/shared/upload";
 
 export type Answers = Record<number, string | string[]>;
 export type OrderForm = {
+	title: string;
+	text: string;
 	products: { id: number; title: string; description: string | null; price: number }[];
 	questions: { id: number; label: string; kind: "TEXT" | "LONG" | "CHOICE" | "MULTI"; options: string[]; required: boolean }[];
 	known: Facts;

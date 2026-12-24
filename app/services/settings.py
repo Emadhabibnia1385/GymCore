@@ -9,7 +9,9 @@ from __future__ import annotations
 
 from sqlalchemy.orm import Session
 
+from app.core import clock
 from app.core.config import get_settings
+from app.core.jalali import season
 from app.models import Platform, Setting
 from app.models.setting import (
     KEY_BALE_OWNER_CONTACT,
@@ -23,6 +25,8 @@ from app.models.setting import (
     KEY_LOW_SESSION_THRESHOLD,
     KEY_MAIN_INTRO,
     KEY_NOTIFY_ON_ATTENDANCE,
+    KEY_ORDER_TEXT,
+    KEY_ORDER_TITLE,
     KEY_PLAN_ORDER_TEXT,
     KEY_REGISTER_CONTACT_TEXT,
     KEY_SIGNUP_URL,
@@ -70,6 +74,8 @@ def _defaults() -> dict[str, str]:
         KEY_BALE_OWNER_CONTACT: "https://ble.ir/mahdisarmad",
         KEY_NOTIFY_ON_ATTENDANCE: "1",
         KEY_WEB_REGISTRATION: "1",
+        KEY_ORDER_TITLE: "دورهٔ {فصل} را با ما شروع کن",
+        KEY_ORDER_TEXT: "برنامهٔ تمرین و تغذیه برای خودت، با پیگیری مربی",
         # Sent to the student once their course's last paid session is recorded.
         KEY_COURSE_END_MESSAGE: (
             "سلام، وقتت بخیر 🌱\n\n"
@@ -95,6 +101,16 @@ def get_value(db: Session, key: str, default: str = "") -> str:
     if setting is not None:
         return setting.value
     return _defaults().get(key, default)
+
+
+def order_words(db: Session) -> tuple[str, str]:
+    """The order page's title and text; «{فصل}» in them is always the season of today."""
+    now = season(clock.today())
+    title, text = (
+        (get_value(db, key).strip() or default_value(key)).replace("{فصل}", now)
+        for key in (KEY_ORDER_TITLE, KEY_ORDER_TEXT)
+    )
+    return title, text
 
 
 def get_int(db: Session, key: str, default: int = 0) -> int:
