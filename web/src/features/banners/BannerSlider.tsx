@@ -1,11 +1,10 @@
-import { useRouter } from "@tanstack/react-router";
-import type { MouseEvent } from "react";
 import { tv } from "tailwind-variants";
 import PauseIcon from "~icons/solar/pause-bold";
 import PlayIcon from "~icons/solar/play-bold";
 import { SarmadIcon } from "@/features/brand/SarmadIcon";
 import { fill, t } from "@/strings";
-import { type Slide, slideImage } from "./api";
+import { type Place, type Slide, slideImage } from "./api";
+import { SlideLink } from "./SlideLink";
 import { useSlider } from "./useSlider";
 
 const b = t.banners;
@@ -28,6 +27,8 @@ const styles = tv({
 		// The page decides the box: a wide card on the first page, the whole side of the sign-in page.
 		place: {
 			HOME: { image: "object-top", shade: "bg-linear-to-l from-black/85 via-black/35 to-transparent", root: "aspect-video rounded-3xl border border-border sm:aspect-[5/2] lg:aspect-auto lg:h-full lg:min-h-80", body: "max-w-xl gap-1.5 p-5 pb-12 lg:p-8 lg:pb-12", title: "text-xl lg:text-3xl", text: "line-clamp-2 text-sm lg:text-base" },
+			// A designed picture is shown whole, its words included; a blurred copy fills what is left of the box.
+			ORDER: { image: "object-contain", shade: "hidden", root: "aspect-3/2 rounded-3xl border border-border sm:aspect-2/1 lg:aspect-5/2", body: "max-w-xl gap-1.5 p-5 pb-12 lg:p-8 lg:pb-12", title: "text-xl lg:text-3xl", text: "text-sm lg:text-base" },
 			LOGIN: { image: "object-[50%_20%]", shade: "bg-linear-to-t from-black/90 via-black/40 to-black/10", root: "absolute inset-0 -z-10", body: "gap-2 px-6 pb-14 lg:max-w-xl lg:gap-4 lg:px-12 lg:pb-32", title: "text-xl lg:text-5xl", text: "hidden text-lg lg:block" },
 		},
 		picture: {
@@ -38,7 +39,7 @@ const styles = tv({
 });
 
 /** The coach's slides. Moves by itself and by hand; one slide has no controls. */
-export function BannerSlider({ slides, place }: { slides: Slide[]; place: "HOME" | "LOGIN" }) {
+export function BannerSlider({ slides, place }: { slides: Slide[]; place: Place }) {
 	const { track, index, goTo, onScroll, playing, setPlaying, setHeld } = useSlider(slides.length);
 	const css = styles({ place });
 	const Toggle = playing ? PauseIcon : PlayIcon;
@@ -61,9 +62,18 @@ export function BannerSlider({ slides, place }: { slides: Slide[]; place: "HOME"
 	);
 }
 
-function Card({ slide, place, hidden, eager }: { slide: Slide; place: "HOME" | "LOGIN"; hidden: boolean; eager: boolean }) {
+function Card({ slide, place, hidden, eager }: { slide: Slide; place: Place; hidden: boolean; eager: boolean }) {
 	const src = slideImage(slide);
 	const css = styles({ place, picture: src !== null });
+	if (place === "ORDER" && src) {
+		const whole = (
+			<>
+				<img src={src} alt="" aria-hidden className="absolute inset-0 -z-20 size-full scale-110 object-cover opacity-50 blur-2xl" />
+				<img src={src} alt={slide.text ? `${slide.title}: ${slide.text}` : slide.title} loading={eager ? "eager" : "lazy"} className={css.image()} />
+			</>
+		);
+		return <li className={css.slide()} inert={hidden}>{slide.link ? <SlideLink link={slide.link} className="absolute inset-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">{whole}</SlideLink> : whole}</li>;
+	}
 	return (
 		<li className={css.slide()} inert={hidden}>
 			{src ? (
@@ -77,19 +87,8 @@ function Card({ slide, place, hidden, eager }: { slide: Slide; place: "HOME" | "
 			<div className={css.body()}>
 				<p className={css.title()}>{slide.title}</p>
 				{slide.text ? <p className={css.text()}>{slide.text}</p> : null}
-				{slide.link && slide.button ? <Action link={slide.link} label={slide.button} className={css.action()} /> : null}
+				{slide.link && slide.button ? <SlideLink link={slide.link} className={css.action()}>{slide.button}</SlideLink> : null}
 			</div>
 		</li>
 	);
-}
-
-function Action({ link, label, className }: { link: string; label: string; className: string }) {
-	const router = useRouter();
-	if (!link.startsWith("/")) return <a href={link} target="_blank" rel="noopener noreferrer" className={className}>{label}</a>;
-	const open = (event: MouseEvent) => {
-		if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-		event.preventDefault();
-		router.history.push(link);
-	};
-	return <a href={link} onClick={open} className={className}>{label}</a>;
 }

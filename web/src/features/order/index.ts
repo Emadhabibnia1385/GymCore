@@ -1,1 +1,1 @@
-export { OrderPage } from "./OrderPage";
+export { OrderPage, type OrderTab } from "./OrderPage";

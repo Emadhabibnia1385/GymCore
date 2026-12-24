@@ -1,4 +1,4 @@
-"""The coach's advertising slides: on the student's first page and beside the sign-in form."""
+"""The coach's slides: on the first page, beside the sign-in form and on the order page."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from app.db.base import Base
 class BannerPlace(enum.StrEnum):
     HOME = "HOME"  # a wide slide on the student's first page
     LOGIN = "LOGIN"  # a tall one beside the sign-in form
+    ORDER = "ORDER"  # a designed picture, words and all, above the courses for sale
 
 
 class Banner(Base):

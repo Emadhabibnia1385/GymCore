@@ -1,26 +1,39 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, EmptyState, ErrorState, Notice, NumberField, PageHeader, PageSkeleton, SectionCard, SelectField, TextField } from "@nyxon/nasim";
+import { Button, ErrorState, Notice, NumberField, PageHeader, PageSkeleton, SectionCard, SelectField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
+import { BannerSlider, slidesQuery } from "@/features/banners";
+import { Appear } from "@/shared/Appear";
 import { FilePick } from "@/shared/FilePick";
 import { formatToman } from "@/shared/format";
+import { ScrollChips } from "@/shared/ScrollChips";
 import { fill, t } from "@/strings";
 import { type Answers, type Facts, type OrderForm, orderFormQuery, placeOrder } from "./api";
 import { BirthField } from "./BirthField";
+import { ClassRequest } from "./ClassRequest";
 import { Questions } from "./Questions";
 
 const o = t.order;
 const b = t.body;
 const SIZES = ["chest", "waist", "abdomen", "hip", "thigh", "calf", "biceps", "wrist"] as const;
 
-export function OrderPage() {
+export type OrderTab = "online" | "class";
+
+/** Everything a student can start here: a course for sale, or a class arranged with the coach. */
+export function OrderPage({ tab: asked, onTab }: { tab?: OrderTab; onTab: (tab: OrderTab) => void }) {
 	const { data, isPending, isError, refetch } = useQuery(orderFormQuery);
+	const slides = useQuery(slidesQuery("ORDER")).data ?? [];
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
+	// With nothing for sale there is nothing to choose between.
+	const online = data.products.length > 0;
+	const tab = online ? (asked ?? "online") : "class";
 	return (
 		<div className="flex flex-col gap-4">
-			<PageHeader title={o.title} description={o.hint} />
-			{data.products.length === 0 ? <EmptyState title={o.none} description={o.noneHint} action={{ label: t.course.requestAction, href: "/request" }} /> : <Form form={data} />}
+			<PageHeader title={o.title} description={online ? o.hint : t.request.hint} />
+			{slides.length ? <BannerSlider slides={slides} place="ORDER" /> : null}
+			{online ? <ScrollChips label={o.title} value={tab} onChange={(value) => onTab(value as OrderTab)} options={(["online", "class"] as const).map((value) => ({ value, label: o.tabs[value] }))} /> : null}
+			<Appear id={tab} className="flex flex-col gap-4">{tab === "online" ? <Form form={data} /> : <ClassRequest />}</Appear>
 		</div>
 	);
 }

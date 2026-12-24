@@ -16,8 +16,8 @@ export function BannerForm({ row, place, onDone }: { row: Banner | null; place: 
 	// Kept when the picture is refused after the texts were stored, so trying again makes no second slide.
 	const [savedId, setSavedId] = useState(row?.id ?? null);
 	const set = (patch: Partial<BannerBody>) => setDraft((now) => ({ ...now, ...patch }));
-	const home = draft.place === "HOME";
-	const linked = home && target !== "none";
+	const canLink = draft.place !== "LOGIN";
+	const linked = canLink && target !== "none";
 	const save = useMutation({
 		mutationFn: async () => {
 			const body = { place: draft.place, title: draft.title, text: draft.text, active: draft.active, link: linked ? draft.link : null, button: linked ? draft.button : null };
@@ -40,9 +40,9 @@ export function BannerForm({ row, place, onDone }: { row: Banner | null; place: 
 			<TextField label={b.text} value={draft.text ?? ""} onChange={(text) => set({ text })} maxLength={200} />
 			{old && !file ? <img src={old} alt="" className="max-h-40 self-start rounded-field border border-border object-contain" /> : null}
 			<FilePick label={b.picture} file={file} onChange={setFile} accept="image/png,image/jpeg,image/webp" />
-			<p className="text-sm text-muted">{b.pictureHint}</p>
-			{home ? <SelectField label={b.target} value={target} onChange={(value) => choose(String(value ?? "none"))} options={Object.entries(b.targets).map(([value, label]) => ({ value, label }))} /> : null}
-			{home && target === "other" ? <TextField label={b.link} value={draft.link ?? ""} onChange={(link) => set({ link })} dir="ltr" maxLength={500} /> : null}
+			<p className="text-sm text-muted">{draft.place === "ORDER" ? b.orderPictureHint : b.pictureHint}</p>
+			{canLink ? <SelectField label={b.target} value={target} onChange={(value) => choose(String(value ?? "none"))} options={Object.entries(b.targets).map(([value, label]) => ({ value, label }))} /> : null}
+			{canLink && target === "other" ? <TextField label={b.link} value={draft.link ?? ""} onChange={(link) => set({ link })} dir="ltr" maxLength={500} /> : null}
 			{linked ? <TextField label={b.button} value={draft.button ?? ""} onChange={(button) => set({ button })} maxLength={30} /> : null}
 			<SelectField label={b.active} value={draft.active ? "1" : "0"} onChange={(value) => set({ active: value === "1" })} options={[{ value: "1", label: b.on }, { value: "0", label: b.off }]} />
 			<Button size="lg" isDisabled={!draft.title.trim() || (linked && !(draft.link?.trim() && draft.button?.trim()))} isPending={save.isPending} onPress={() => save.mutate()}>{t.common.save}</Button>

@@ -30,7 +30,7 @@ keeps their courses, programs and attendance, because the same phone number is t
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
 | **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages. |
-| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, a request for a new course. A student never sees money, except an order they placed on the website. |
+| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. |
 
 Production panel (sign-in required): [gym.nyxon.tech](https://gym.nyxon.tech/). All screenshots below come
 from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
@@ -170,7 +170,7 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
     <td width="50%"><img src="./assets/screenshots/student-progress.png" alt="The student's measurements with a weight chart."><br><sub><b>My progress</b> — weight and sizes over time, as the coach records them.</sub></td>
   </tr>
   <tr>
-    <td colspan="2"><img src="./assets/screenshots/student-request.png" alt="Course request: class cards, preferred days and time, and the steps."><br><sub><b>Request a course</b> — pick a class, preferred days and time; the coach is told.</sub></td>
+    <td colspan="2"><img src="./assets/screenshots/student-request.png" alt="Course request: class cards, preferred days and time, and the steps."><br><sub><b>Order a course: an in-person class</b> — pick a class, preferred days and time; the coach is told.</sub></td>
   </tr>
 </table>
 
@@ -188,9 +188,15 @@ The panel is responsive (phone, tablet, desktop), follows the system theme, and 
 
 ### Advertising slides
 
-Under **«تنظیمات» → «اسلایدرها»** the coach makes slides for the student's first page and for the login page: a
+Under **«تنظیمات» → «اسلایدرها»** the coach makes slides for the student's first page, the order page and the login page: a
 picture, a title, a short text, and on the first page a button to a page of the panel or an https link. A slide
 without a picture is drawn in the brand's colour; with no slides, the login page keeps its green poster.
+Pictures of the order page are designed ones: they are shown above the courses one at a time, whole, with their own words.
+
+### One page to start a course
+
+«سفارش دوره» comes right after the first page in the menu. A student orders a course that is for sale there, or picks the
+class, days and hours that suit for an in-person one and the coach is told. With nothing for sale, only the class request is shown.
 
 ### From the coach's website
 

@@ -72,6 +72,14 @@ def test_slides_are_ordered_limited_and_deleted_with_their_picture(db, coach):
     assert coach.post("/api/admin/banners", json={**HOME, "place": "LOGIN"}).status_code == 201
 
 
+def test_the_order_page_has_pictures_of_its_own(coach):
+    visitor = TestClient(app)
+    made = coach.post("/api/admin/banners", json={**HOME, "place": "ORDER"})
+    assert made.status_code == 201
+    assert [s["id"] for s in visitor.get("/api/banners?place=ORDER").json()] == [made.json()["id"]]
+    assert visitor.get("/api/banners?place=HOME").json() == []
+
+
 def test_home_shows_todays_training_this_week_and_the_weight(db, coach):
     person, me = _student(db)
     empty = me.get("/api/me/home").json()

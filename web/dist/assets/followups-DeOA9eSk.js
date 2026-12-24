@@ -1,0 +1,1 @@
+import{t as e}from"./followups-T6xrvFLI.js";var t=e;export{t as component};

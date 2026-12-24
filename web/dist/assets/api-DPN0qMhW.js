@@ -1,1 +1,0 @@
-import{n as e}from"./ErrorState-CXr3Uz-n.js";import{n as t}from"./api-D-8ATAAS.js";var n=n=>e({queryKey:[`admin`,`reports`,n],queryFn:()=>t(`/api/admin/reports${n?`?year=${n}`:``}`)});export{n as t};
