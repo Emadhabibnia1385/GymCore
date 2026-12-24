@@ -192,7 +192,8 @@ Under **«تنظیمات» → «اسلایدرها»** the coach makes slides f
 picture, a title, a short text, and on the first page a button to a page of the panel or an https link. A slide
 without a picture is drawn in the brand's colour; with no slides, the login page keeps its green poster.
 Pictures of the order page are designed ones: they are shown above the courses one at a time, whole, with their own words, beside a title and a text
-that stay. The coach edits those two in the settings, in the panel or the bot.
+that stay. The coach edits those two in the settings, in the panel or the bot; `{فصل}` in them
+becomes the season of the day by itself.
 
 ### One page to start a course
 

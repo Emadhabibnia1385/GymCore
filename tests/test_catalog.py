@@ -1,9 +1,12 @@
 """One list of courses: the coach edits it, a student orders from it, the website reads it."""
 
+from datetime import date
+
 import pytest
 
 from app.api import web_site
 from app.copy import site_texts as S
+from app.core import clock
 from app.models import (
     BodyMeasurement,
     BodyPhoto,
@@ -142,10 +145,21 @@ def test_the_coach_orders_the_list_and_a_deleted_course_keeps_its_orders(db, sho
     assert db.query(SiteRegistration).count() == 0
 
 
+@pytest.mark.parametrize(("day", "season"), [
+    (date(2026, 3, 21), "بهار"), (date(2026, 6, 21), "بهار"), (date(2026, 6, 22), "تابستان"),
+    (date(2026, 9, 23), "پاییز"), (date(2026, 12, 21), "پاییز"), (date(2026, 12, 22), "زمستان"),
+    (date(2027, 3, 20), "زمستان"),
+])
+def test_the_order_page_names_the_season_of_the_day(db, shop, monkeypatch, day, season):
+    _, me, _, _ = shop
+    monkeypatch.setattr(clock, "today", lambda: day)
+    title = me.get("/api/me/order-form").json()["title"]
+    assert title == f"دورهٔ {season} را با ما شروع کن"
+
+
 def test_the_order_page_carries_the_coachs_words(db, shop):
     _, me, _, _ = shop
-    assert me.get("/api/me/order-form").json()["title"] == settings.default_value("order_title")
-    settings.set_value(db, "order_title", "دورهٔ بهار")
+    settings.set_value(db, "order_title", "دورهٔ ویژه")
     settings.set_value(db, "order_text", " ")  # emptied: the page is never left without words
     form = me.get("/api/me/order-form").json()
-    assert (form["title"], form["text"]) == ("دورهٔ بهار", settings.default_value("order_text"))
+    assert (form["title"], form["text"]) == ("دورهٔ ویژه", settings.default_value("order_text"))

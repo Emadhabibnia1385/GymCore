@@ -14,7 +14,6 @@ from app.api.web_deps import current_person, require_admin
 from app.api.web_site import Orders, my_orders, require_site
 from app.db.session import get_db
 from app.models import Gender, OrderQuestion, Person, Product, QuestionKind
-from app.models.setting import KEY_ORDER_TEXT, KEY_ORDER_TITLE
 from app.services import body as body_service
 from app.services import catalog, pictures
 from app.services import settings as settings_service
@@ -197,10 +196,7 @@ def order_form(
     if now is not None:
         for key in ("gender", "birth_date", "height_cm", "job"):
             setattr(known, key, getattr(now, key))
-    title, text = (
-        settings_service.get_value(db, key).strip() or settings_service.default_value(key)
-        for key in (KEY_ORDER_TITLE, KEY_ORDER_TEXT)
-    )
+    title, text = settings_service.order_words(db)
     return OrderForm(
         title=title, text=text,
         products=[OfferView(id=p.id, title=p.title, description=p.description, price=p.price)

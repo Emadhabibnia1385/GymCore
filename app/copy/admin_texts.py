@@ -328,7 +328,7 @@ SETTINGS_LABELS = {
     "plan_order_message": "متن سفارش برنامه",
     "contact_intro_message": "متن راه‌های ارتباطی",
     "course_end_message": "پیام پایان دوره",
-    "order_title": "عنوان صفحهٔ سفارش دوره",
+    "order_title": "عنوان صفحهٔ سفارش دوره ({فصل} = فصل همان روز)",
     "order_text": "متن صفحهٔ سفارش دوره",
     "signup_url": "لینک سفارش برنامه",
     "default_allowed_absence": "غیبت مجاز پیش‌فرض",

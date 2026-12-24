@@ -94,6 +94,14 @@ JALALI_MONTHS = (
 )
 
 
+SEASONS = ("بهار", "تابستان", "پاییز", "زمستان")
+
+
+def season(day: date) -> str:
+    """The Persian season a day falls in: three Jalali months each, from فروردین."""
+    return SEASONS[(gregorian_to_jalali(day.year, day.month, day.day)[1] - 1) // 3]
+
+
 def format_jalali_short(value: date | datetime | None) -> str:
     """Format a date as `28 تیر` — compact enough for a grid button cell."""
     if value is None:
