@@ -4,6 +4,10 @@ IMPORTANT business rule: remaining sessions are NEVER stored — they are always
 computed from the append-only attendance history
 (see services/courses.py::remaining_sessions).
 
+A remote (غیرحضوری) student has no sessions to count: their course is a TERM, from
+`start_date` to `end_date`, with `sessions_total` 0. It has fees and payments like any
+other, no grid, no attendance, and it finishes by itself once `end_date` has passed.
+
 Per-person financial and attendance terms (tuition, gym fee, allowed absence)
 are LOCKED on the course so that later changes to catalog defaults never
 rewrite historical agreements.
@@ -37,6 +41,8 @@ class Course(Base):
     # Client declared upcoming travel/leave (affects coach planning, not billing).
     travel_declared: Mapped[bool] = mapped_column(default=False)
     start_date: Mapped[date] = mapped_column(Date)
+    # The last day of a term; NULL for a course of sessions.
+    end_date: Mapped[date | None] = mapped_column(Date)
     # Weekly training pattern as Persian weekday indexes, e.g. "0,2,4" =
     # شنبه/دوشنبه/چهارشنبه. Drives the derived session grid (services/schedule.py);
     # empty falls back to the start date's weekday.
@@ -62,3 +68,7 @@ class Course(Base):
     attendance_events: Mapped[list["AttendanceEvent"]] = relationship(  # noqa: F821
         back_populates="course", order_by="AttendanceEvent.session_date"
     )
+
+    @property
+    def is_term(self) -> bool:
+        return self.end_date is not None

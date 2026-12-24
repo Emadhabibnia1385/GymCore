@@ -48,6 +48,7 @@ class StudentRow(BaseModel):
     class_title: str | None = None
     total: int | None = None
     owing: int = 0
+    days_left: int | None = None  # of a remote student's term
     avatar: int = 0
 
 
@@ -126,6 +127,7 @@ def students(
                 id=r.person.id, name=r.person.name, kind=r.person.student_type.value,
                 state=r.state, remaining=r.remaining, programs=r.programs, packages=r.packages,
                 phone=r.person.phone, class_title=r.class_title, total=r.total, owing=r.owing,
+                days_left=r.days_left,
                 avatar=r.person.avatar_version or 0,
             )
             for r in rows

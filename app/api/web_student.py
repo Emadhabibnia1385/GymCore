@@ -51,6 +51,11 @@ class CourseSummary(BaseModel):
     status_label: str
     start: str
     schedule: str
+    # A remote student's term: from `start` to `end`, no sessions.
+    term: bool
+    end: str | None
+    end_iso: str | None
+    days_left: int | None
     total: int
     consumed: int
     remaining: int
@@ -83,6 +88,7 @@ class ProgramView(BaseModel):
     kind: str | None
     has_file: bool
     workout_id: int | None = None  # built in the panel: it opens as a page
+    nutrition_id: int | None = None  # so does this
 
 
 class PackageView(BaseModel):
@@ -165,6 +171,10 @@ def course_summary(db: Session, course: Course) -> CourseSummary:
         status_label=_STATUS_LABELS[course.status],
         start=format_jalali(course.start_date),
         schedule=schedule_service.class_schedule_label(course),
+        term=course.is_term,
+        end=format_jalali(course.end_date) if course.end_date else None,
+        end_iso=course.end_date.isoformat() if course.end_date else None,
+        days_left=courses_service.days_left(course),
         total=stats["total"],
         consumed=stats["consumed"],
         remaining=stats["remaining"],
@@ -204,6 +214,7 @@ def program_view(a) -> ProgramView:
         kind=a.file_kind,
         has_file=bool(a.platform_file_id or a.file_path),
         workout_id=a.workout.id if a.workout else None,
+        nutrition_id=a.nutrition.id if a.nutrition else None,
     )
 
 
@@ -211,6 +222,7 @@ def program_view(a) -> ProgramView:
 
 _ABSENT = (AttendanceStatus.ABSENT_ALLOWED, AttendanceStatus.ABSENT_UNAUTHORIZED)
 RENEW_AT = 2  # sessions left at or under which the student is invited to renew
+RENEW_DAYS = 7  # the same for a term, in days
 
 
 def _home_slots(db: Session, active: Course | None) -> tuple[list[UpcomingSlot], list[RecentSlot]]:
@@ -236,6 +248,12 @@ def _home_slots(db: Session, active: Course | None) -> tuple[list[UpcomingSlot],
     return upcoming, recent
 
 
+def _should_renew(course: CourseSummary | None) -> bool:
+    if course is None:
+        return True
+    return course.days_left <= RENEW_DAYS if course.term else course.remaining <= RENEW_AT
+
+
 @router.get("/home", response_model=Home, operation_id="me_home")
 def home(person: Person = Depends(current_person), db: Session = Depends(get_db)) -> Home:
     active = courses_service.active_course(db, person.id)
@@ -252,7 +270,7 @@ def home(person: Person = Depends(current_person), db: Session = Depends(get_db)
         programs=len(assignments),
         packages=len(packages_service.list_for_person(db, person.id)),
         rate=round(100 * attended / counted, 1) if counted > 0 else None,
-        renew=summary is None or summary.remaining <= RENEW_AT,
+        renew=_should_renew(summary),
         upcoming=upcoming,
         recent=recent,
         latest_programs=[program_view(a) for a in assignments[:3]],

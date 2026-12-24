@@ -20,7 +20,7 @@ from app.bots.common import formatting
 from app.core import clock
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.db.session import get_db
-from app.models import CourseStatus, Person, Role, StudentType
+from app.models import CourseStatus, PaymentKind, Person, Role, StudentType, WebSession
 from app.services import classes as classes_service
 from app.services import courses as courses_service
 from app.services import notifications as notify_service
@@ -114,7 +114,20 @@ class CourseIn(BaseModel):
     class_times: dict[int, str] = Field(default_factory=dict, description="weekday → HH:MM")
 
 
+class TermIn(BaseModel):
+    """A remote student's course, with the payment already received for it, if any."""
+
+    client_id: int
+    start_date: date
+    end_date: date
+    tuition: int = Field(default=0, ge=0, le=10**12)
+    paid: int = Field(default=0, ge=0, le=10**12)
+    paid_at: date | None = None
+    note: str | None = Field(default=None, max_length=300)
+
+
 class CoursePatch(BaseModel):
+    end_date: date | None = None  # a term's last day
     tuition: int | None = Field(default=None, ge=0, le=10**12)
     gym_fee: int | None = Field(default=None, ge=0, le=10**12)
     allowed_absence: int | None = Field(default=None, ge=0, le=100)
@@ -157,11 +170,30 @@ def create_course(body: CourseIn, db: Session = Depends(get_db)) -> Created:
     return Created(id=course.id, message="دوره ساخته شد.")
 
 
+@router.post("/courses/term", response_model=Created, operation_id="course_create_term")
+def create_term(
+    body: TermIn, session: WebSession = Depends(require_admin), db: Session = Depends(get_db)
+) -> Created:
+    _student(db, body.client_id)
+    course = courses_service.create_term(
+        db, body.client_id, body.start_date, body.end_date, tuition=body.tuition, note=body.note
+    )
+    if body.paid:
+        payments_service.record(
+            db, body.client_id, body.paid, PaymentKind.TUITION, body.paid_at or clock.today(),
+            course_id=course.id,
+            created_by=str(session.telegram_user_id or f"web:{session.person_id}"),
+        )
+    return Created(id=course.id, message="دوره ساخته شد.")
+
+
 @router.patch("/courses/{course_id}", response_model=CourseSummary, operation_id="course_update")
 def update_course(
     course_id: int, body: CoursePatch, db: Session = Depends(get_db)
 ) -> CourseSummary:
     course = courses_service.get(db, course_id)
+    if body.end_date is not None:
+        courses_service.set_end_date(db, course.id, body.end_date)
     if body.tuition is not None or body.gym_fee is not None:
         courses_service.set_fees(db, course.id, tuition=body.tuition, gym_fee=body.gym_fee)
     if body.allowed_absence is not None:

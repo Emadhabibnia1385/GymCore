@@ -4,9 +4,10 @@ import { useState } from "react";
 import { tv } from "tailwind-variants";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { exerciseImage, myWorkoutQuery, SECTIONS, SET_FIELDS, tickItem, type Exercise, type Workout, type WorkoutItem } from "./api";
+import { addMyRecord, exerciseImage, myWorkoutQuery, SECTIONS, SET_FIELDS, tickItem, type Exercise, type Workout, type WorkoutItem } from "./api";
 import { itemName } from "./draft";
 import { ExercisePicture } from "./ExercisePicture";
+import { RecordDialog } from "./RecordDialog";
 import { VideoLink } from "./VideoLink";
 
 const v = t.workouts.view;
@@ -23,6 +24,7 @@ export function MyWorkoutPage({ id }: { id: number }) {
 	const queryClient = useQueryClient();
 	const query = useQuery(myWorkoutQuery(id));
 	const [zoomed, setZoomed] = useState<Exercise | null>(null);
+	const [recording, setRecording] = useState<Exercise | null>(null);
 	const key = myWorkoutQuery(id).queryKey;
 	const tick = useMutation({
 		mutationFn: ({ item, done }: { item: number; done: boolean }) => tickItem(id, item, done),
@@ -58,7 +60,7 @@ export function MyWorkoutPage({ id }: { id: number }) {
 					<section key={section} className="flex flex-col gap-3">
 						<h2 className="text-lg font-semibold">{b.sections[section]}</h2>
 						<ol className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-							{items.map((item) => <Item key={item.id} item={item} done={done.has(item.id)} onTick={(next) => tick.mutate({ item: item.id, done: next })} onZoom={setZoomed} />)}
+							{items.map((item) => <Item key={item.id} item={item} done={done.has(item.id)} onTick={(next) => tick.mutate({ item: item.id, done: next })} onZoom={setZoomed} onRecord={setRecording} />)}
 						</ol>
 					</section>
 				);
@@ -77,6 +79,16 @@ export function MyWorkoutPage({ id }: { id: number }) {
 					</ul>
 				</SectionCard>
 			) : null}
+			{recording ? (
+				<RecordDialog
+					exercise={recording}
+					save={async (body) => {
+						await addMyRecord(body);
+						await queryClient.invalidateQueries({ queryKey: ["me"] });
+					}}
+					onClose={() => setRecording(null)}
+				/>
+			) : null}
 			{zoomed && picture ? <ImageViewer isOpen onOpenChange={(isOpen) => !isOpen && setZoomed(null)} src={picture} title={zoomed.name} /> : null}
 		</div>
 	);
@@ -88,7 +100,7 @@ function withTick(workout: Workout, item: number, done: boolean): Workout {
 	return { ...workout, days: [{ ...today, done: ids }, ...workout.days.filter((day) => day.iso !== workout.today)] };
 }
 
-function Item({ item, done, onTick, onZoom }: { item: WorkoutItem; done: boolean; onTick: (done: boolean) => void; onZoom: (exercise: Exercise) => void }) {
+function Item({ item, done, onTick, onZoom, onRecord }: { item: WorkoutItem; done: boolean; onTick: (done: boolean) => void; onZoom: (exercise: Exercise) => void; onRecord: (exercise: Exercise) => void }) {
 	const name = itemName(item);
 	const movements = [item.exercise?.name ?? item.name, item.pair?.name].filter((one): one is string => Boolean(one));
 	const pictures = [item.exercise, item.pair].filter((one): one is Exercise => Boolean(one?.image));
@@ -126,6 +138,15 @@ function Item({ item, done, onTick, onZoom }: { item: WorkoutItem; done: boolean
 				</table>
 			) : null}
 			{facts.length > 0 ? <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">{facts.map((fact) => <div key={fact.label} className="flex gap-1"><dt className="text-muted">{fact.label}:</dt><dd className="font-medium"><bdi>{fact.value}</bdi></dd></div>)}</dl> : null}
+			{item.sets.length > 0 ? (
+				<div className="flex flex-wrap gap-2">
+					{[item.exercise, item.pair].filter((one): one is Exercise => one !== null).map((one) => (
+						<Button key={one.id} size="sm" variant="ghost" aria-label={fill(t.workouts.record.title, { name: one.name })} onPress={() => onRecord(one)}>
+							{item.pair ? fill(t.workouts.record.addNamed, { name: one.name }) : t.workouts.record.add}
+						</Button>
+					))}
+				</div>
+			) : null}
 			{item.note ? <p className="whitespace-pre-line text-sm text-muted">{item.note}</p> : null}
 		</li>
 	);

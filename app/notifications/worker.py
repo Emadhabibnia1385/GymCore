@@ -13,12 +13,15 @@ import logging
 import time
 from datetime import datetime
 
+from app.core import clock
 from app.core.config import get_settings
+from app.core.exceptions import UnavailableError
 from app.core.logging import setup_logging
 from app.db.init import init_dev_schema
 from app.db.session import session_scope
 from app.notifications import service
-from app.services import bootstrap
+from app.services import bootstrap, foods
+from app.services import courses as courses_service
 
 logger = logging.getLogger(__name__)
 
@@ -28,10 +31,24 @@ def run_once(now: datetime | None = None) -> tuple[int, int]:
     settings = get_settings()
     queued = 0
     with session_scope() as db:
+        courses_service.finish_ended_terms(db)
         if settings.reminders_enabled:
             queued = service.generate_reminders(db)
         delivered = service.dispatch_due(db, now=now)
     return queued, delivered
+
+
+def follow_food_library() -> None:
+    """On its own, so a slow or broken site never holds a notification back."""
+    try:
+        with session_scope() as db:
+            added = foods.follow_library(db, clock.today())
+        if added:
+            logger.info("food bank: %s new food(s) from the library", added)
+    except UnavailableError:
+        logger.warning("food library not reachable; asking again tomorrow")
+    except Exception:
+        logger.exception("reading the food library failed")
 
 
 def run_worker() -> None:
@@ -49,6 +66,7 @@ def run_worker() -> None:
                 logger.info("worker cycle: %s reminder(s) queued, %s delivered", queued, delivered)
         except Exception:
             logger.exception("worker cycle failed")
+        follow_food_library()
         time.sleep(interval)
 
 

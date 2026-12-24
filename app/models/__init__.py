@@ -25,6 +25,7 @@ from app.models.enums import (
 from app.models.expense import Expense, ExpenseCategory
 from app.models.import_link import ImportLink
 from app.models.notification import Notification
+from app.models.nutrition import Food, NutritionPlan
 from app.models.package import PackageAssignment, PackageItem, ProgramPackage
 from app.models.payment import Payment
 from app.models.person import Person
@@ -34,6 +35,7 @@ from app.models.setting import Setting
 from app.models.web_session import WebCredential, WebLoginRequest, WebSession
 from app.models.workout import (
     Exercise,
+    ExerciseRecord,
     Workout,
     WorkoutCheck,
     WorkoutItem,
@@ -55,9 +57,11 @@ __all__ = [
     "Course",
     "CourseStatus",
     "Exercise",
+    "ExerciseRecord",
     "Expense",
     "ExpenseCategory",
     "FollowUp",
+    "Food",
     "Gender",
     "ImportLink",
     "Lead",
@@ -66,6 +70,7 @@ __all__ = [
     "Notification",
     "NotificationKind",
     "NotificationStatus",
+    "NutritionPlan",
     "PackageAssignment",
     "PackageItem",
     "Payment",

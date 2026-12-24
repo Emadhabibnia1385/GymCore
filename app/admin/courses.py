@@ -47,7 +47,8 @@ def handle_callback(req: AdminReq, args: str) -> None:
         course = courses_service.get(req.db, int(rest))
         common.render(
             req,
-            A.CONFIRM_RENEW.format(title=course.class_type.title, n=course.sessions_total),
+            A.CONFIRM_RENEW_TERM.format(title=course.class_type.title) if course.is_term
+            else A.CONFIRM_RENEW.format(title=course.class_type.title, n=course.sessions_total),
             common.inline([[
                 common.button(A.BTN_YES_RENEW, "courses", "renew_go", course.id),
                 common.button(A.CANCEL, "courses", "view", course.id),
@@ -392,6 +393,8 @@ def _course_row_label(req: AdminReq, course) -> str:
     )
     if course.status == CourseStatus.FINISHED:
         return label
+    if course.is_term:
+        return f"{label} · {schedule_service.class_schedule_label(course)}"
     return f"{label} · {A.COURSE_LEFT.format(n=courses_service.remaining_sessions(req.db, course))}"
 
 
@@ -478,7 +481,8 @@ def _view(req: AdminReq, course_id: int, flash: str | None = None) -> None:
     body = formatting.format_course_detail(req.db, course, show_history=False)
     if flash:
         body = f"{flash}\n\n{body}"
-    rows: list[list[dict]] = [[
+    # A term has no grid, and its dates and fee are edited in the panel.
+    rows: list[list[dict]] = [] if course.is_term else [[
         common.button(A.BTN_STUDENT_GRID, "attend", "course", course.id),
         common.button(A.BTN_EDIT_COURSE, "courses", "edit", course.id),
     ]]

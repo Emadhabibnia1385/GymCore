@@ -4,7 +4,7 @@
 EXERCISE_NOT_FOUND = "حرکت پیدا نشد"
 EXERCISE_NAME_REQUIRED = "نام حرکت الزامی است"
 EXERCISE_EXISTS = "حرکتی با این نام قبلاً ثبت شده است"
-EXERCISE_IN_USE = "این حرکت در برنامه‌ها استفاده شده؛ به‌جای حذف، غیرفعالش کن."
+EXERCISE_IN_USE = "این حرکت در برنامه‌ها یا رکوردها استفاده شده؛ به‌جای حذف، غیرفعالش کن."
 
 # --- workouts ---
 WORKOUT_NOT_FOUND = "برنامه پیدا نشد"
@@ -43,6 +43,12 @@ PDF_CAPTION = (
     "🏋️ {title}\n📅 {date}\n\n"
     "برنامه‌ات آماده است؛ تمرین‌های انجام‌شده را در پنل وب تیک بزن. 💪"
 )
+
+# --- records ---
+RECORD_NOT_FOUND = "رکورد پیدا نشد"
+RECORD_WEIGHT = "وزنهٔ رکورد درست به نظر نمی‌رسد"
+RECORD_REPS = "تکرار رکورد باید بین ۱ تا {n} باشد"
+RECORD_DELETED = "رکورد حذف شد."
 
 # --- body ---
 MEASUREMENT_NOT_FOUND = "اندازه‌گیری پیدا نشد"

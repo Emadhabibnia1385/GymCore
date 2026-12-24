@@ -266,9 +266,12 @@ def course_button_label(db: Session, course: Course, with_name: bool = False) ->
     """Label for a course in a picker list: status, class, and session progress."""
     from app.bots.common import formatting
 
-    consumed = courses_service.consumed_sessions(db, course.id)
     prefix = f"{course.client.name} — " if with_name else ""
+    if course.is_term:
+        progress = schedule.class_schedule_label(course)
+    else:
+        progress = f"{courses_service.consumed_sessions(db, course.id)}/{course.sessions_total}"
     return (
         f"{formatting.course_status_label(course.status)} {prefix}"
-        f"{course.class_type.title} · {consumed}/{course.sessions_total}"
+        f"{course.class_type.title} · {progress}"
     )

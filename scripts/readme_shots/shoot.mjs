@@ -21,7 +21,7 @@ async function open(student, viewport, scheme = 'dark') {
   return ctx;
 }
 
-async function shot(ctx, name, url, { click, height } = {}) {
+async function shot(ctx, name, url, { click, tab, focus, height } = {}) {
   const page = await ctx.newPage();
   if (height) await page.setViewportSize({ width: page.viewportSize().width, height });
   await page.goto(BASE + url);
@@ -30,6 +30,12 @@ async function shot(ctx, name, url, { click, height } = {}) {
     await page.locator('button', { hasText: click }).first().click();
     await page.waitForLoadState('networkidle');
   }
+  if (tab) {
+    await page.getByRole('tab', { name: tab }).click();
+    await page.waitForLoadState('networkidle');
+  }
+  if (focus) await page.getByText(focus, { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  if (focus) await page.mouse.wheel(0, -110);
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${OUT}/${name}.png` });
   console.log(name);
@@ -52,6 +58,8 @@ await shot(ctx, 'coach-reports', '/reports');
 await shot(ctx, 'coach-followups', '/followups', { click: 'سرنخ‌ها', height: 700 });
 await shot(ctx, 'coach-programs', '/plans?tab=packages', { height: 700 });
 await shot(ctx, 'coach-builder', '/plans/workout/1', { height: 1150 });
+await shot(ctx, 'coach-nutrition', '/plans/nutrition/1', { height: 1150 });
+await shot(ctx, 'coach-compare', '/students/1', { tab: 'بدن', focus: 'نمودار مقایسه‌ای', height: 820 });
 await ctx.close();
 
 // Student
@@ -62,6 +70,7 @@ await shot(ctx, 'student-course', '/courses/1');
 await shot(ctx, 'student-programs', '/programs');
 await shot(ctx, 'student-request', '/request');
 await shot(ctx, 'student-workout', '/programs/workout/1', { height: 1000 });
+await shot(ctx, 'student-nutrition', '/programs/nutrition/1', { height: 1000 });
 await shot(ctx, 'student-progress', '/progress', { height: 1000 });
 await ctx.close();
 

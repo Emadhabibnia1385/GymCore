@@ -7,20 +7,21 @@ them; an exercise's picture is the coach's teaching material, open to any signed
 from __future__ import annotations
 
 from datetime import date
-from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.api.web_deps import current_person, current_session, require_admin
+from app.api.web_deps import current_person, current_session, pdf_response, require_admin
+from app.copy import workouts_texts as W
 from app.core import clock
 from app.core.jalali import format_jalali
 from app.db.session import get_db
-from app.models import Exercise, Person, WebSession, Workout, WorkoutSection
+from app.models import Exercise, ExerciseRecord, Person, Role, WebSession, Workout, WorkoutSection
 from app.services import exercises as exercises_service
 from app.services import pictures, workout_pdf
+from app.services import records as records_service
 from app.services import workouts as workouts_service
 
 admin = APIRouter(prefix="/api/admin", tags=["workouts"], dependencies=[Depends(require_admin)])
@@ -204,7 +205,10 @@ def _row(workout: Workout, items: int) -> dict:
     }
 
 
-def workout_view(db: Session, workout: Workout) -> WorkoutView:
+def workout_view(db: Session, workout: Workout, worked_out: bool = False) -> WorkoutView:
+    """`worked_out` fills in the 1RM and weights the coach left to the student's records;
+    the builder gets them empty, so saving never freezes them."""
+    known = records_service.Figures(workout) if worked_out else None
     return WorkoutView(
         today=clock.today().isoformat(),
         days=[
@@ -216,9 +220,13 @@ def workout_view(db: Session, workout: Workout) -> WorkoutView:
             ItemOut(
                 id=i.id, section=i.section, exercise=_exercise(i.exercise) if i.exercise else None,
                 pair=_exercise(i.pair) if i.pair else None, name=i.name, amount=i.amount,
-                pair_amount=i.pair_amount, speed=i.speed, one_rm=i.one_rm, note=i.note,
+                pair_amount=i.pair_amount, speed=i.speed, note=i.note,
+                one_rm=known.one_rm(i) if known else i.one_rm,
                 sets=[
-                    SetLine(**{key: getattr(s, key) for key in workouts_service.SET_FIELDS})
+                    SetLine(**{
+                        **{key: getattr(s, key) for key in workouts_service.SET_FIELDS},
+                        **({"weight": known.weight(i, s)} if known else {}),
+                    })
                     for s in i.sets
                 ],
             )
@@ -304,14 +312,7 @@ def delete_workout(workout_id: int, db: Session = Depends(get_db)) -> Saved:
 
 
 def _pdf(workout: Workout) -> Response:
-    name = quote(workout_pdf.filename(workout))
-    return Response(
-        workout_pdf.render(workout), media_type="application/pdf",
-        headers={
-            "Content-Disposition": f"inline; filename=\"program.pdf\"; filename*=UTF-8''{name}",
-            "Cache-Control": "private, no-store",
-        },
-    )
+    return pdf_response(workout_pdf.render(workout), workout_pdf.filename(workout))
 
 
 @admin.get("/workouts/{workout_id}/pdf", operation_id="workout_pdf")
@@ -338,7 +339,7 @@ def tick(
 ) -> WorkoutView:
     workout = _mine(db, workout_id, person)
     workouts_service.tick(db, workout, body.item_id, body.done)
-    return workout_view(db, workout)
+    return workout_view(db, workout, worked_out=True)
 
 
 @public.get("/me/workouts/{workout_id}/pdf", operation_id="me_workout_pdf")
@@ -352,4 +353,70 @@ def my_workout_file(
 def my_workout(
     workout_id: int, person: Person = Depends(current_person), db: Session = Depends(get_db)
 ) -> WorkoutView:
-    return workout_view(db, _mine(db, workout_id, person))
+    return workout_view(db, _mine(db, workout_id, person), worked_out=True)
+
+
+# --- records ---
+
+
+class RecordIn(BaseModel):
+    exercise_id: int
+    weight: float
+    reps: int
+    recorded_on: date | None = None
+
+
+class RecordView(BaseModel):
+    id: int
+    exercise_id: int
+    exercise: str
+    weight: float
+    reps: int
+    one_rm: float
+    date: str
+    by_student: bool
+
+
+def _record(row: ExerciseRecord) -> RecordView:
+    return RecordView(
+        id=row.id, exercise_id=row.exercise_id, exercise=row.exercise.name, weight=row.weight,
+        reps=row.reps, one_rm=round(records_service.one_rm(row.weight, row.reps), 1),
+        date=format_jalali(row.recorded_on), by_student=row.by_student,
+    )
+
+
+@admin.get(
+    "/students/{person_id}/records", response_model=list[RecordView], operation_id="records_list"
+)
+def list_records(person_id: int, db: Session = Depends(get_db)) -> list[RecordView]:
+    return [_record(r) for r in records_service.history(db, person_id)]
+
+
+@admin.post(
+    "/students/{person_id}/records", response_model=RecordView, operation_id="record_add"
+)
+def add_record(person_id: int, body: RecordIn, db: Session = Depends(get_db)) -> RecordView:
+    person = db.get(Person, person_id)
+    if person is None or person.role != Role.CLIENT:
+        raise HTTPException(status_code=404, detail="موردی پیدا نشد")
+    return _record(records_service.add(db, person_id, **body.model_dump()))
+
+
+@admin.delete("/records/{record_id}", response_model=Saved, operation_id="record_delete")
+def delete_record(record_id: int, db: Session = Depends(get_db)) -> Saved:
+    records_service.delete(db, record_id)
+    return Saved(message=W.RECORD_DELETED)
+
+
+@public.get("/me/records", response_model=list[RecordView], operation_id="me_records")
+def my_records(
+    person: Person = Depends(current_person), db: Session = Depends(get_db)
+) -> list[RecordView]:
+    return [_record(r) for r in records_service.history(db, person.id)]
+
+
+@public.post("/me/records", response_model=RecordView, operation_id="me_record_add")
+def add_my_record(
+    body: RecordIn, person: Person = Depends(current_person), db: Session = Depends(get_db)
+) -> RecordView:
+    return _record(records_service.add(db, person.id, **body.model_dump(), by_student=True))

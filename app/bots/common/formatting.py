@@ -27,6 +27,16 @@ def format_course_detail(
     show_history: bool = True,
     show_financial: bool = True,
 ) -> str:
+    if course.is_term:
+        lines = [
+            f"🏷 {course.class_type.title}",
+            f"📌 {texts.LABEL_STATUS}: {course_status_label(course.status)}",
+            f"📅 {texts.LABEL_START}: {format_jalali(course.start_date)}",
+            f"🏁 {texts.LABEL_END}: {format_jalali(course.end_date)}",
+        ]
+        if show_financial:
+            lines += _financial_lines(db, course)
+        return "\n".join(lines)
     consumed = courses_service.consumed_sessions(db, course.id)
     remaining = courses_service.remaining_sessions(db, course)
     # The allowance caps excused absences, so it is what carries the /N — unless
@@ -61,15 +71,21 @@ def format_course_detail(
 
     # Money is the coach's business — shown on the admin card, hidden from clients.
     if show_financial:
-        balance = payments_service.course_balance(db, course)
-        lines.append("")
-        lines.append(f"— {texts.LABEL_FINANCIAL} —")
-        lines.append(f"💰 {texts.LABEL_TUITION}: {money(balance['tuition'])}")
-        if balance["gym_fee"]:
-            lines.append(f"🏟 {texts.LABEL_GYM_FEE}: {money(balance['gym_fee'])}")
-        lines.append(f"💵 {texts.LABEL_PAID}: {money(balance['paid'])}")
-        lines.append(f"🧾 {texts.LABEL_OUTSTANDING}: {money(balance['outstanding'])}")
+        lines += _financial_lines(db, course)
     return "\n".join(lines)
+
+
+def _financial_lines(db: Session, course: Course) -> list[str]:
+    balance = payments_service.course_balance(db, course)
+    lines = [
+        "", f"— {texts.LABEL_FINANCIAL} —",
+        f"💰 {texts.LABEL_TUITION}: {money(balance['tuition'])}",
+    ]
+    if balance["gym_fee"]:
+        lines.append(f"🏟 {texts.LABEL_GYM_FEE}: {money(balance['gym_fee'])}")
+    lines.append(f"💵 {texts.LABEL_PAID}: {money(balance['paid'])}")
+    lines.append(f"🧾 {texts.LABEL_OUTSTANDING}: {money(balance['outstanding'])}")
+    return lines
 
 
 def format_attendance_report(db: Session, course: Course) -> str | None:
@@ -97,6 +113,8 @@ _NOTE_IN_LABEL = 24  # characters of the coach's note that tell two programs apa
 def program_icon(assignment: PlanAssignment) -> str:
     if assignment.workout is not None:
         return "🏋️"
+    if assignment.nutrition is not None:
+        return "🥗"
     if assignment.file_kind in _PROGRAM_ICONS:
         return _PROGRAM_ICONS[assignment.file_kind]
     return "📎" if assignment.platform_file_id or assignment.file_path else "📝"

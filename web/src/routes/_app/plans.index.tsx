@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { PlansPage, type PlansSearch, type PlansTab } from "@/features/plans";
 import { requireRole } from "@/shared/guards";
 
-const TABS: readonly PlansTab[] = ["build", "send", "packages", "bank", "types"];
+const TABS: readonly PlansTab[] = ["build", "nutrition", "send", "packages", "bank", "types"];
 
 export const Route = createFileRoute("/_app/plans/")({
 	validateSearch: (raw: Record<string, unknown>): PlansSearch => ({

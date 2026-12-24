@@ -141,6 +141,8 @@ def build(db: Session, jy: int | None = None) -> dict:
             "title": class_names.get(course.class_type_id, "—"), "active_courses": 0, "income": 0,
         })
         row["active_courses"] += 1
+        if course.is_term:
+            continue  # no sessions to run out of; the student list shows its days
         remaining = schedule_service.summary(db, course)["remaining"]
         if remaining <= ENDING_SOON:
             ending.append({

@@ -16,10 +16,12 @@ export type StudentRow = {
 	class_title: string | null;
 	total: number | null;
 	owing: number;
+	/** Of a remote student's term; negative once it has ended, null without one. */
+	days_left: number | null;
 };
 export type StudentList = { in_person: number; online: number; rows: StudentRow[] };
 
-export type Program = { id: number; title: string; type_title: string; date: string; iso: string; note: string | null; kind: string | null; has_file: boolean; workout_id: number | null };
+export type Program = { id: number; title: string; type_title: string; date: string; iso: string; note: string | null; kind: string | null; has_file: boolean; workout_id: number | null; nutrition_id: number | null };
 export type PackageSummary = { id: number; title: string; description: string | null; items: number };
 export type StudentStats = {
 	present: number;

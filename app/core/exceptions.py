@@ -24,3 +24,7 @@ class AuthError(DomainError):
 
 class ConflictError(DomainError):
     """Operation conflicts with existing state (e.g. duplicate phone)."""
+
+
+class UnavailableError(DomainError):
+    """Something outside GymCore did not answer; trying again later may work."""

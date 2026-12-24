@@ -92,6 +92,8 @@ def attendance_sheet(
         }
         if not slots and not paid_days:
             continue
+        if course.is_term:  # a remote student never attends
+            continue
         if not slots and course.status != CourseStatus.ACTIVE:
             continue
         columns.append(SheetColumn(

@@ -34,4 +34,5 @@ KEY_NOTIFY_ON_ATTENDANCE = "notify_on_attendance"
 KEY_SITE_TITLE = "site_title"  # the web panel's browser-tab title
 KEY_BRAND_VERSION = "brand_version"  # bumped when a logo changes, so browsers refetch it
 KEY_WEB_REGISTRATION = "web_registration_open"  # may a student sign up on the web panel
+KEY_FOOD_LIBRARY = "food_library"  # «last food read:day it was looked at»; not edited by hand
 KEY_COURSE_END_MESSAGE = "course_end_message"  # sent when a course's last session is recorded

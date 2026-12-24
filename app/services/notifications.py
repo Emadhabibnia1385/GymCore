@@ -89,7 +89,13 @@ def notify_person_file(
     person: Person, content: bytes, filename: str, caption: str, instead: list[str]
 ) -> None:
     """Send a file to every bot account of this person; where it fails, the words `instead`."""
-    targets = person_targets(person)
+    send_file(person_targets(person), content, filename, caption, instead)
+
+
+def send_file(
+    targets: list[tuple[Platform, str]], content: bytes, filename: str, caption: str,
+    instead: list[str],
+) -> None:
     if not enabled or not targets:
         return
 

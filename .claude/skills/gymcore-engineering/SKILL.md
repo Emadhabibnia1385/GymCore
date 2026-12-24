@@ -85,7 +85,7 @@ app/
   admin/         in-bot admin panel, one module per section
   notifications/ queued/idempotent notifications + worker + the coach's digest
   api/           FastAPI: /health, /health/ready, optional webhook
-migrations/      Alembic (head: 0023)
+migrations/      Alembic (head: 0024)
 tests/           pytest with fakes — never touches the network
 deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```
@@ -93,7 +93,7 @@ deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 **Services** (`app/services/`): `persons` · `identities` · `classes` ·
 `courses` · `attendance` · `schedule` · `payments` · `finance` · `plans` ·
 `packages` · `crm` · `contact_links` · `settings` · `auth` · `notifications` ·
-`stats` · `bootstrap`.
+`stats` · `bootstrap` · `nutrition` · `meals` · `foods` · `food_lookup`.
 
 **Admin sections** (`app/admin/`), routed by `panel.py::SECTIONS`:
 `students` · `classes` · `courses` · `attend` · `plans` · `pkg` (packages) ·

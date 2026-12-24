@@ -470,7 +470,10 @@ class RenewalCandidate:
 
 def course_end_date(db: Session, course: Course) -> date | None:
     """The day a course ended: its last effective attendance date. A MOVED date
-    was vacated (the session went elsewhere), so it is not a session that happened."""
+    was vacated (the session went elsewhere), so it is not a session that happened.
+    A term ended on its last day."""
+    if course.is_term:
+        return min(course.end_date, local_today())
     effective = courses_service.effective_status_map(db, course.id)
     dates = [day for day, status in effective.items() if status != AttendanceStatus.MOVED]
     return max(dates) if dates else None

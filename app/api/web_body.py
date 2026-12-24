@@ -67,6 +67,7 @@ class MeasurementView(Sizes):
 
 
 class Progress(BaseModel):
+    name: str
     profile: ProfileView
     measurements: list[MeasurementView]  # oldest first
 
@@ -84,10 +85,12 @@ def _measurement(row: BodyMeasurement) -> MeasurementView:
     )
 
 
-def _progress(db: Session, person_id: int) -> Progress:
+def _progress(db: Session, person: Person) -> Progress:
+    person_id = person.id
     row = body_service.profile(db, person_id)
     fields = {key: getattr(row, key, None) for key in ProfileIn.model_fields}
     return Progress(
+        name=person.name,
         profile=ProfileView(**fields, age=body_service.age(fields["birth_date"])),
         measurements=[_measurement(m) for m in body_service.measurements(db, person_id)],
     )
@@ -109,13 +112,14 @@ def _student(db: Session, person_id: int) -> Person:
 
 @admin.get("/students/{person_id}/body", response_model=Progress, operation_id="body_get")
 def get_body(person_id: int, db: Session = Depends(get_db)) -> Progress:
-    return _progress(db, _student(db, person_id).id)
+    return _progress(db, _student(db, person_id))
 
 
 @admin.put("/students/{person_id}/body", response_model=Progress, operation_id="body_save")
 def save_body(person_id: int, body: ProfileIn, db: Session = Depends(get_db)) -> Progress:
-    body_service.save_profile(db, _student(db, person_id).id, **body.model_dump())
-    return _progress(db, person_id)
+    person = _student(db, person_id)
+    body_service.save_profile(db, person.id, **body.model_dump())
+    return _progress(db, person)
 
 
 @admin.post(
@@ -183,7 +187,7 @@ def remove_body_photo(
 def my_body(
     person: Person = Depends(current_person), db: Session = Depends(get_db)
 ) -> Progress:
-    return _progress(db, person.id)
+    return _progress(db, person)
 
 
 @student.get("/measurements/{measurement_id}/photos/{slot}", operation_id="me_body_photo")

@@ -71,6 +71,22 @@ def create(
     return class_type
 
 
+REMOTE_KEY = "remote"
+
+
+def remote_type(db: Session) -> ClassType:
+    """What remote students' terms are filed under, made on first use.
+
+    Switched off, so nobody is offered it as a class to sign up for.
+    """
+    found = get_by_key(db, REMOTE_KEY)
+    if found is None:
+        found = create(db, "دورهٔ غیرحضوری", key=REMOTE_KEY)
+        found.active = False
+        db.commit()
+    return found
+
+
 def update(
     db: Session,
     class_type_id: int,

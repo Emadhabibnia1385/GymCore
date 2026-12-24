@@ -32,6 +32,7 @@ class RosterRow:
     packages: int
     class_title: str | None = None  # the active course's class
     total: int | None = None  # sessions bought on the active course
+    days_left: int | None = None  # of a remote student's term; negative once it has ended
     owing: int = 0  # what the student still owes across every course
 
 
@@ -40,6 +41,14 @@ def _owing(db: Session, person_id: int) -> int:
         payments_service.course_balance(db, course)["outstanding"]
         for course in db.scalars(courses_service.list_stmt(person_id))
     )
+
+
+def _days_left(term: Course | None) -> int | None:
+    """Closed early counts as ended, however many days were left."""
+    if term is None:
+        return None
+    left = courses_service.days_left(term)
+    return min(left, -1) if term.status == CourseStatus.FINISHED else left
 
 
 def list_students(
@@ -51,8 +60,11 @@ def list_students(
         programs = len(plans_service.list_assignments(db, person_id=person.id))
         packages = len(packages_service.list_for_person(db, person.id))
         if person.student_type == StudentType.ONLINE:
+            term = next((c for c in db.scalars(courses_service.list_stmt(person.id))
+                         if c.is_term), None)
             rows.append(((3, 0), RosterRow(
                 person, "online", None, programs, packages, owing=_owing(db, person.id),
+                days_left=_days_left(term),
             )))
             continue
         active = courses_service.active_course(db, person.id)

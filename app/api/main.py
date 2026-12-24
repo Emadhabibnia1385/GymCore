@@ -31,6 +31,7 @@ from app.api import (
     web_config,
     web_crm,
     web_manage,
+    web_nutrition,
     web_period,
     web_programs,
     web_reports,
@@ -44,6 +45,7 @@ from app.core.exceptions import (
     ConflictError,
     DomainError,
     NotFoundError,
+    UnavailableError,
     ValidationError,
 )
 from app.core.logging import setup_logging
@@ -85,12 +87,15 @@ app.include_router(web_avatar.router)
 app.include_router(web_workouts.admin)
 app.include_router(web_workouts.public)
 app.include_router(web_body.admin)
+app.include_router(web_nutrition.router)
+app.include_router(web_nutrition.public)
 app.include_router(web_body.student)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
 
 _DOMAIN_STATUS = {
     NotFoundError: 404, ValidationError: 422, ConflictError: 409, AuthError: 403,
+    UnavailableError: 503,
 }
 
 

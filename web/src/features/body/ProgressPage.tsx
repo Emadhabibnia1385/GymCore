@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState, PageHeader, PageSkeleton, SectionCard } from "@nyxon/nasim";
+import { myRecordsQuery, RecordList } from "@/features/workouts";
 import { t } from "@/strings";
 import { myBodyQuery } from "./api";
 import { ProfileFacts, ProgressView } from "./ProgressView";
@@ -13,7 +14,14 @@ export function ProgressPage() {
 		<div className="flex flex-col gap-6">
 			<PageHeader title={t.body.title} description={t.body.hint} />
 			<ProgressView data={data} base="/api/me" />
+			<MyRecords />
 			<SectionCard title={t.body.profile}><ProfileFacts profile={data.profile} /></SectionCard>
 		</div>
 	);
+}
+
+/** The student's own records; they add one from the exercise in their program. */
+function MyRecords() {
+	const { data } = useQuery(myRecordsQuery);
+	return data?.length ? <SectionCard title={t.workouts.record.mine}><RecordList records={data} /></SectionCard> : null;
 }

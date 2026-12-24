@@ -10,7 +10,7 @@ below therefore reduce the history to the latest event per session date.
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
 from sqlalchemy import Select, select
 from sqlalchemy import delete as sa_delete
@@ -31,6 +31,8 @@ from app.models import (
 from app.services import classes as classes_service
 from app.services import persons as persons_service
 from app.services import schedule
+
+MAX_TERM_DAYS = 731
 
 
 def get(db: Session, course_id: int) -> Course:
@@ -176,6 +178,62 @@ def create(
     return get(db, course.id)
 
 
+def create_term(
+    db: Session, client_id: int, start_date: date, end_date: date,
+    tuition: int = 0, note: str | None = None,
+) -> Course:
+    """A remote student's course: a span of days with a fee, and no sessions."""
+    persons_service.get(db, client_id)
+    _check_term(start_date, end_date)
+    if tuition < 0:
+        raise ValidationError("مبلغ نمی‌تواند منفی باشد")
+    course = Course(
+        client_id=client_id, class_type_id=classes_service.remote_type(db).id,
+        sessions_total=0, tuition=tuition, start_date=start_date, end_date=end_date,
+        note=(note or "").strip()[:500] or None,
+    )
+    db.add(course)
+    db.commit()
+    return get(db, course.id)
+
+
+def _check_term(start_date: date, end_date: date) -> None:
+    if end_date <= start_date:
+        raise ValidationError("تاریخ پایان باید بعد از شروع باشد")
+    if end_date - start_date > timedelta(days=MAX_TERM_DAYS):
+        raise ValidationError("دوره حداکثر دو سال است؛ تاریخ پایان را بررسی کن")
+
+
+def set_end_date(db: Session, course_id: int, end_date: date) -> Course:
+    """Move a term's last day; a finished term given more days runs again."""
+    course = get(db, course_id)
+    if not course.is_term:
+        raise ValidationError("این دوره جلسه‌ای است و تاریخ پایان ندارد")
+    _check_term(course.start_date, end_date)
+    course.end_date = end_date
+    if end_date >= clock.today() and course.status == CourseStatus.FINISHED:
+        course.status = CourseStatus.ACTIVE
+    db.commit()
+    db.refresh(course)
+    return course
+
+
+def days_left(course: Course) -> int | None:
+    """Days until a term's last day, negative once it has passed; None for sessions."""
+    return (course.end_date - clock.today()).days if course.end_date else None
+
+
+def finish_ended_terms(db: Session) -> int:
+    """Close the terms whose last day has passed."""
+    done = db.execute(
+        sa_update(Course)
+        .where(Course.status == CourseStatus.ACTIVE, Course.end_date < clock.today())
+        .values(status=CourseStatus.FINISHED)
+    )
+    db.commit()
+    return done.rowcount
+
+
 def set_weekdays(db: Session, course_id: int, weekdays: str | None) -> Course:
     """Change the weekly training pattern (reshapes the derived grid only)."""
     course = get(db, course_id)
@@ -232,6 +290,8 @@ def set_allowed_absence(db: Session, course_id: int, allowed_absence: int) -> Co
 
 def set_status(db: Session, course_id: int, status: CourseStatus) -> Course:
     course = get(db, course_id)
+    if status == CourseStatus.ACTIVE and course.is_term and course.end_date < clock.today():
+        raise ValidationError("مهلت این دوره گذشته؛ تاریخ پایانش را جلو ببر یا تمدیدش کن")
     course.status = status
     db.commit()
     db.refresh(course)
@@ -284,6 +344,8 @@ def renew(
     paid sessions roll into the new course as carried credit when `carry_credit`.
     """
     old = get(db, course_id)
+    if old.is_term:
+        return _renew_term(db, old, tuition, start_date)
     carried = remaining_sessions(db, old) if carry_credit else 0
     if allowed_absence is None:
         allowed_absence = old.allowed_absence
@@ -322,3 +384,17 @@ def renew(
         old.status = CourseStatus.FINISHED
         db.commit()
     return new_course
+
+
+def _renew_term(db: Session, old: Course, tuition: int, start_date: date | None) -> Course:
+    """The same number of days again, from the day after the old term if it still runs."""
+    start = max(start_date or clock.today(), old.end_date + timedelta(days=1))
+    if old.status == CourseStatus.FINISHED:  # closed early or long over: from the day asked for
+        start = start_date or clock.today()
+    new = create_term(
+        db, old.client_id, start, start + (old.end_date - old.start_date), tuition, old.note
+    )
+    if old.status != CourseStatus.FINISHED:
+        old.status = CourseStatus.FINISHED
+        db.commit()
+    return new

@@ -52,3 +52,18 @@ export const deleteWorkout = (id: number) => send<Message>("DELETE", `/api/admin
 
 export const myWorkoutQuery = (id: number) => queryOptions({ queryKey: ["me", "workout", id], queryFn: () => apiFetch<Workout>(`/api/me/workouts/${id}`) });
 export const tickItem = (id: number, itemId: number, done: boolean) => send<Workout>("PUT", `/api/me/workouts/${id}/tick`, { item_id: itemId, done });
+
+export type ExerciseRecord = { id: number; exercise_id: number; exercise: string; weight: number; reps: number; one_rm: number; date: string; by_student: boolean };
+export type RecordBody = { exercise_id: number; weight: number; reps: number; recorded_on: string };
+/** Newest first, so the first one of an exercise is the one that counts. */
+export const recordsQuery = (person: number) => queryOptions({ queryKey: ["admin", "records", person], queryFn: () => apiFetch<ExerciseRecord[]>(`/api/admin/students/${person}/records`) });
+export const myRecordsQuery = queryOptions({ queryKey: ["me", "records"], queryFn: () => apiFetch<ExerciseRecord[]>("/api/me/records") });
+export const addRecord = (person: number, body: RecordBody) => send<ExerciseRecord>("POST", `/api/admin/students/${person}/records`, body);
+export const addMyRecord = (body: RecordBody) => send<ExerciseRecord>("POST", "/api/me/records", body);
+export const deleteRecord = (id: number) => send<Message>("DELETE", `/api/admin/records/${id}`);
+
+export function newestOf(records: readonly ExerciseRecord[]): Map<number, ExerciseRecord> {
+	const newest = new Map<number, ExerciseRecord>();
+	for (const row of records) if (!newest.has(row.exercise_id)) newest.set(row.exercise_id, row);
+	return newest;
+}

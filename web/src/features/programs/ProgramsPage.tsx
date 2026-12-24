@@ -71,7 +71,7 @@ export function ProgramsPage() {
 							<li key={program.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
 								<div className="flex items-start justify-between gap-2">
 									<span className="flex min-w-0 items-start gap-2">
-										<span className="text-2xl" aria-hidden>{program.workout_id ? "🏋️" : (KIND_ICON[program.kind ?? ""] ?? "📝")}</span>
+										<span className="text-2xl" aria-hidden>{program.workout_id ? "🏋️" : program.nutrition_id ? "🥗" : (KIND_ICON[program.kind ?? ""] ?? "📝")}</span>
 										<span className="flex min-w-0 flex-col">
 											<span className="font-semibold">{program.title}</span>
 											<span className="text-xs text-muted">{program.type_title}</span>
@@ -84,7 +84,8 @@ export function ProgramsPage() {
 								</div>
 								{program.note ? <p className="whitespace-pre-line text-sm text-muted">{program.note}</p> : null}
 								{program.workout_id ? <Link to="/programs/workout/$id" params={{ id: String(program.workout_id) }} className="inline-flex min-h-11 items-center justify-center rounded-field bg-accent px-4 font-medium text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background">{t.workouts.view.open}</Link> : null}
-								{program.has_file || program.workout_id ? <SendButton send={() => sendProgram(program.id)} /> : null}
+								{program.nutrition_id ? <Link to="/programs/nutrition/$id" params={{ id: String(program.nutrition_id) }} className="inline-flex min-h-11 items-center justify-center rounded-field bg-accent px-4 font-medium text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background">{t.nutrition.open}</Link> : null}
+								{program.has_file || program.workout_id || program.nutrition_id ? <SendButton send={() => sendProgram(program.id)} /> : null}
 							</li>
 						))}
 					</ul>
