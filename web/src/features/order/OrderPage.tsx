@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, ErrorState, Notice, NumberField, PageHeader, PageSkeleton, SectionCard, SelectField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
-import { PictureStrip } from "@/features/banners";
+import { BannerSlider, slidesQuery } from "@/features/banners";
 import { Appear } from "@/shared/Appear";
 import { FilePick } from "@/shared/FilePick";
 import { formatToman } from "@/shared/format";
@@ -22,6 +22,7 @@ export type OrderTab = "online" | "class";
 /** Everything a student can start here: a course for sale, or a class arranged with the coach. */
 export function OrderPage({ tab: asked, onTab }: { tab?: OrderTab; onTab: (tab: OrderTab) => void }) {
 	const { data, isPending, isError, refetch } = useQuery(orderFormQuery);
+	const slides = useQuery(slidesQuery("ORDER")).data ?? [];
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 	// With nothing for sale there is nothing to choose between.
@@ -30,7 +31,7 @@ export function OrderPage({ tab: asked, onTab }: { tab?: OrderTab; onTab: (tab: 
 	return (
 		<div className="flex flex-col gap-4">
 			<PageHeader title={o.title} description={online ? o.hint : t.request.hint} />
-			<PictureStrip />
+			{slides.length ? <BannerSlider slides={slides} place="ORDER" /> : null}
 			{online ? <ScrollChips label={o.title} value={tab} onChange={(value) => onTab(value as OrderTab)} options={(["online", "class"] as const).map((value) => ({ value, label: o.tabs[value] }))} /> : null}
 			<Appear id={tab} className="flex flex-col gap-4">{tab === "online" ? <Form form={data} /> : <ClassRequest />}</Appear>
 		</div>

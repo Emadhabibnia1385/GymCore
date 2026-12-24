@@ -1,1 +1,0 @@
-import{t as e}from"./courses-LICb9Dee.js";var t=e;export{t as component};
