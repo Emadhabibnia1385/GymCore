@@ -5,6 +5,7 @@ import { fill, t } from "@/strings";
 import { SET_FIELDS, type Exercise, type SetField, type SetLine } from "./api";
 import { type DraftItem, itemName } from "./draft";
 import { ExercisePicture } from "./ExercisePicture";
+import { VideoLink } from "./VideoLink";
 
 const b = t.workouts.build;
 const LABEL: Record<SetField, string> = { sets: b.sets, reps: b.reps, intensity: b.intensity, weight: b.weight, tempo: b.tempo, rest: b.restSet };
@@ -47,14 +48,14 @@ export function ItemEditor({ item, number, isFirst, isLast, exercises, byId, onC
 				<span className="flex size-7 shrink-0 items-center justify-center rounded-field bg-accent text-sm font-bold text-accent-foreground tabular-nums">{formatNumber(number)}</span>
 				<div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
 					{item.exercise ? <ExercisePicture exercise={item.exercise} size="md" /> : null}
-					{item.exercise ? <span className="min-w-0 font-semibold" dir="auto">{item.exercise.name}</span> : (
+					{item.exercise ? <VideoLink name={item.exercise.name} /> : (
 						<div className="min-w-0 flex-1"><TextField label={b.cardioName} value={item.name ?? ""} onChange={(value) => set({ name: value })} maxLength={150} isRequired /></div>
 					)}
 					{item.pair ? (
 						<>
 							<span className="text-sm text-muted">{b.supersetMark}</span>
 							<ExercisePicture exercise={item.pair} size="md" />
-							<span className="min-w-0 font-semibold" dir="auto">{item.pair.name}</span>
+							<VideoLink name={item.pair.name} />
 						</>
 					) : null}
 				</div>

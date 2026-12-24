@@ -6,6 +6,7 @@ import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { createExercise, deleteExercise, exercisesQuery, patchExercise, setExerciseImage, type Exercise } from "./api";
 import { ExercisePicture } from "./ExercisePicture";
+import { videoUrl } from "./video";
 
 const b = t.workouts.bank;
 const PICTURES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
@@ -65,8 +66,8 @@ export function ExercisesTab() {
 				rowActions={(row) => (
 					<RowActions
 						label={fill(t.workouts.actionsOf, { name: row.name })}
-						items={[{ id: "edit", label: t.common.edit }, { id: "toggle", label: row.active ? b.turnOff : b.turnOn }, ...(row.used ? [] : [{ id: "remove", label: t.common.delete, tone: "danger" as const }])]}
-						onAction={(action) => (action === "edit" ? setEditing(row) : action === "toggle" ? toggle.mutate(row) : setRemoving(row))}
+						items={[{ id: "edit", label: t.common.edit }, { id: "video", label: t.workouts.videoOpen }, { id: "toggle", label: row.active ? b.turnOff : b.turnOn }, ...(row.used ? [] : [{ id: "remove", label: t.common.delete, tone: "danger" as const }])]}
+						onAction={(action) => (action === "edit" ? setEditing(row) : action === "video" ? window.open(videoUrl(row.name), "_blank", "noopener") : action === "toggle" ? toggle.mutate(row) : setRemoving(row))}
 					/>
 				)}
 			/>

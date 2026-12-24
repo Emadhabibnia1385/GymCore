@@ -83,10 +83,13 @@ The coach writes a training program inside the panel, on a page of its own:
 
 - **Four sections** — warm-up, main, core and cardio — with sets, reps, intensity, weight, tempo and rest per
   row, supersets, 1RM and a note for each exercise. A program can be copied to another student.
+- **One row per student** — the list shows each student once; opening one shows all of their programs.
 - **Exercise bank** — every exercise with its picture or animated GIF; upload one, or a whole folder at once
   (the file name becomes the exercise name).
 - **One press sends it**: it opens on the student's programs page and goes to their Telegram and Bale chats as a
-  branded A4 PDF named «student - title - date». Saving a sent program updates the student's page.
+  branded landscape A4 PDF named «student - title - date», with the starting weekday and date and a picture per exercise,
+  cardio included, its rows sized to fit one page. Saving a sent program updates the student's page.
+- **How-to videos** — tapping an exercise's name, in the PDF or in the panel, searches YouTube for it.
 - Ready-made files (PDF, photo, video) are still sent from the tab beside it.
 - **Body and progress** — on each student's profile: age, height, goal, injuries, measurements with a chart, and
   up to three photos per measurement that only the coach and that student can open.

@@ -62,7 +62,7 @@ function Builder({ workout }: { workout: Workout }) {
 			<PageHeader
 				title={workout.person_name}
 				description={draft.title}
-				backHref="/plans"
+				backHref={`/plans/student/${workout.person_id}`}
 				meta={<StatusChip size="sm" tone={workout.sent ? "success" : "warning"} label={workout.sent ? t.workouts.sent : t.workouts.draft} />}
 				actions={
 					<div className="flex flex-wrap gap-2">

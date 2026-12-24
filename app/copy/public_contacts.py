@@ -7,7 +7,7 @@ PUBLIC_CONTACTS = (
     {"key": "website", "label": "mahdisarmad.ir", "url": "https://mahdisarmad.ir/"},
     {"key": "instagram", "label": "@mahdisarmad", "url": "https://www.instagram.com/mahdisarmad"},
     {"key": "telegram", "label": "@mahdisarmadcoach", "url": "https://t.me/mahdisarmadcoach"},
-    {"key": "phone", "label": "0930 556 0950", "url": "tel:+989305560950"},
+    {"key": "phone", "label": "0915 205 0950", "url": "tel:+989152050950"},
 )
 CONTACT_NAMES = {
     "website": "سایت", "instagram": "اینستاگرام", "telegram": "تلگرام", "phone": "تلفن",

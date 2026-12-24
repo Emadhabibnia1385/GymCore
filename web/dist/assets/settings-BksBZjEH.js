@@ -1,0 +1,1 @@
+import{t as e}from"./config-niaSS9TZ.js";var t=e;export{t as component};

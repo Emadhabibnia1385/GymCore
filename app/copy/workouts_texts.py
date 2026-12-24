@@ -24,7 +24,7 @@ HEAD_DATE = "📅 {date}"
 SECTION = {
     "WARMUP": "🔥 گرم‌کردن",
     "MAIN": "💪 تمرین اصلی",
-    "CORE": "🧱 شکم",
+    "CORE": "🧱 میان‌تنه / اصلاحی",
     "CARDIO": "🏃 هوازی",
 }
 LINE_ONE_RM = "1RM: {v}"
@@ -59,14 +59,14 @@ FIELDS = {
 # --- the program as a PDF ---
 PDF_FILE = "{name} - {title} - {date}.pdf"
 PDF_HEAD = "برنامهٔ تمرینی"
-PDF_STUDENT = "شاگرد"
-PDF_DATE = "تاریخ"
+PDF_STUDENT = "ورزشکار"
+PDF_DATE = "روز و تاریخ شروع"
 PDF_GOAL = "هدف"
 PDF_SECTION = {
-    "WARMUP": "گرم‌کردن", "MAIN": "تمرین اصلی", "CORE": "شکم و میان‌تنه", "CARDIO": "هوازی",
+    "WARMUP": "گرم‌کردن", "MAIN": "تمرین اصلی", "CORE": "میان‌تنه / اصلاحی", "CARDIO": "هوازی",
 }
 PDF_COLUMNS = {
-    "sets": "ست", "reps": "تکرار", "intensity": "شدت", "weight": "وزنه",
+    "one_rm": "1RM", "intensity": "شدت", "sets": "ست", "reps": "تکرار", "weight": "وزنه",
     "tempo": "تمپو", "rest": "استراحت",
 }
 PDF_SUPERSET = "سوپرست"
@@ -75,6 +75,10 @@ PDF_SPEED = "سرعت / سطح"
 PDF_REST_BETWEEN = "استراحت بین حرکت‌ها"
 PDF_NOTE = "یادداشت مربی"
 PDF_GUIDE = "راهنما"
+PDF_VIDEO_HINT = "ویدیوی آموزشی: روی نام هر حرکت بزن تا در یوتیوب باز شود"
+# The same search as the panel's (web/src/features/workouts/video.ts).
+VIDEO_SEARCH = "https://www.youtube.com/results?search_query={query}"
+VIDEO_QUERY = "{name} exercise"
 PDF_GUIDE_LINES = {
     "intensity": "شدت: درصدی از سنگین‌ترین وزنه‌ای که یک بار می‌زنی",
     "tempo": "تمپو: ثانیهٔ پایین‌آوردن، مکث، بالابردن، مکث",

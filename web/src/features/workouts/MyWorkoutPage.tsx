@@ -7,6 +7,7 @@ import { fill, t } from "@/strings";
 import { exerciseImage, myWorkoutQuery, SECTIONS, SET_FIELDS, tickItem, type Exercise, type Workout, type WorkoutItem } from "./api";
 import { itemName } from "./draft";
 import { ExercisePicture } from "./ExercisePicture";
+import { VideoLink } from "./VideoLink";
 
 const v = t.workouts.view;
 const b = t.workouts.build;
@@ -89,6 +90,7 @@ function withTick(workout: Workout, item: number, done: boolean): Workout {
 
 function Item({ item, done, onTick, onZoom }: { item: WorkoutItem; done: boolean; onTick: (done: boolean) => void; onZoom: (exercise: Exercise) => void }) {
 	const name = itemName(item);
+	const movements = [item.exercise?.name ?? item.name, item.pair?.name].filter((one): one is string => Boolean(one));
 	const pictures = [item.exercise, item.pair].filter((one): one is Exercise => Boolean(one?.image));
 	const minutes = [item.amount, item.pair_amount].filter(Boolean).join(" + ");
 	const facts = [minutes && { label: b.minutes, value: minutes }, item.speed && { label: b.speed, value: item.speed }, item.one_rm && { label: b.oneRm, value: item.one_rm }].filter((fact) => Boolean(fact)) as { label: string; value: string }[];
@@ -97,7 +99,11 @@ function Item({ item, done, onTick, onZoom }: { item: WorkoutItem; done: boolean
 		<li className={card({ done })}>
 			<div className="flex items-center gap-3">
 				<button type="button" role="checkbox" aria-checked={done} aria-label={fill(v.tick, { name })} className={check({ done })} onClick={() => onTick(!done)}><span aria-hidden>✓</span></button>
-				<h3 className="min-w-0 flex-1 font-semibold" dir="auto">{name}</h3>
+				<h3 className="flex min-w-0 flex-1 flex-col items-start" dir="auto">
+					{movements.map((one, index) => (
+						<span key={one} className="flex max-w-full items-center gap-2">{index > 0 ? <span className="text-muted">+</span> : null}<VideoLink name={one} /></span>
+					))}
+				</h3>
 			</div>
 			{pictures.length > 0 ? (
 				<div className={pictures.length > 1 ? "grid grid-cols-2 gap-2" : undefined}>

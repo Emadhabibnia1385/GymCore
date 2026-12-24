@@ -2,6 +2,7 @@
 # ruff: noqa: E501  (request bodies read best on one line)
 
 import io
+import re
 
 import pytest
 from fastapi.testclient import TestClient
@@ -15,7 +16,7 @@ from app.models import Platform, Workout, WorkoutItem, WorkoutSet
 from app.services import auth as auth_service
 from app.services import exercises as exercises_service
 from app.services import identities as identities_service
-from app.services import notifications, web_auth
+from app.services import notifications, web_auth, workout_pdf
 from app.services import persons as persons_service
 from app.services import plans as plans_service
 from app.services import workouts as workouts_service
@@ -222,3 +223,37 @@ def test_deleting_a_student_takes_their_programs(db, coach):
     db.expire_all()
     persons_service.delete(db, student.id)
     assert db.query(Workout).count() == 0 and db.query(WorkoutSet).count() == 0
+
+
+def test_every_name_in_the_pdf_opens_its_videos_and_cardio_words_find_a_picture(db, coach):
+    student = persons_service.create(db, name="سارا")
+    made, press, fly, _ = _built(db, coach, student)
+    bike = coach.post("/api/admin/exercises", json={"name": "Bicycle"}).json()["id"]
+    coach.post(f"/api/admin/exercises/{bike}/image", files={"file": ("a.gif", _gif(), "image/gif")})
+    body = _body(press, fly)
+    body["items"][2]["name"] = "bicycle "
+    coach.put(f"/api/admin/workouts/{made}", json=body)
+    db.expire_all()
+    workout = db.get(Workout, made)
+    file = workout_pdf.render(workout)
+    for name in ("Bench Press", "Cable Fly", "bicycle"):
+        assert workout_pdf.video_url(name).encode() in file
+    assert b"/MediaBox [0 0 841.89 595.28]" in file  # A4 on its side, as the coach chose
+    assert b"/Subtype /Image" in file  # only the bank's «Bicycle» has a picture
+
+
+@pytest.mark.parametrize("landscape", [False, True])
+def test_a_usual_program_fits_one_page_and_a_huge_one_loses_nothing(db, coach, landscape):
+    student = persons_service.create(db, name="سارا")
+    made, press, fly, _ = _built(db, coach, student)
+
+    def pages(count):
+        line = {"section": "MAIN", "exercise_id": press, "pair_id": fly, "sets": [{"reps": "12"}] * 2}
+        coach.put(f"/api/admin/workouts/{made}", json=_body(press, fly, items=[line] * count))
+        db.expire_all()
+        file = workout_pdf.render(db.get(Workout, made), landscape=landscape)
+        assert file.count(workout_pdf.video_url("Cable Fly").encode()) == count
+        return len(re.findall(rb"/Type /Page\b", file))
+
+    assert pages(12) == 1
+    assert pages(45) > 1
