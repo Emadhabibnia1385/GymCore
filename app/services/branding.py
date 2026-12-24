@@ -1,5 +1,6 @@
 """The web panel's identity: its name, its browser-tab title, and two logos.
 
+- the slogan, the contacts and the faint background the PDFs are drawn with;
 - a wide logo (login page and the menu's header) and a square icon (browser tab, the icon
   installed on a phone);
 - stored as processed PNGs under `<upload_dir>/brand/`. An upload is never kept as sent:
@@ -23,6 +24,7 @@ from pathlib import Path
 from PIL import Image, ImageOps, UnidentifiedImageError
 from sqlalchemy.orm import Session, object_session
 
+from app.copy.workouts_texts import CONTACT_NAMES
 from app.core.config import get_settings
 from app.core.exceptions import ValidationError
 from app.core.phone import normalize_phone
@@ -33,36 +35,55 @@ from app.models.setting import (
     KEY_HIDDEN_SECTIONS,
     KEY_LOGIN_TEXT,
     KEY_LOGIN_TITLE,
+    KEY_PDF_BACK,
     KEY_PUBLIC_CONTACTS,
     KEY_SITE_TITLE,
+    KEY_SLOGAN,
 )
 from app.services import contact_links
 from app.services import settings as settings_service
 
-KINDS = ("wide", "icon")
+KINDS = ("wide", "icon", "pdf")  # «pdf» is a picture only for the background of a PDF
 _ALLOWED = {"PNG", "JPEG", "WEBP"}
 MAX_BYTES = 5 * 1024 * 1024
 _MAX_SIDE = 4096
 _WIDE_MAX = (800, 240)
+_PDF_MAX = (1200, 1200)
 _ICON_SIZES = {"512": 512, "192": 192, "180": 180}
 _NAME_MAX = 60
 _TITLE_MAX = 80
+MAX_CONTACTS = 8  # what the foot of a PDF has room for
+# What is faint behind a PDF: the logo (or name), the coach's own words, his own picture, nothing.
+BACKS = ("brand", "text", "image", "none")
 _BLACK = (0, 0, 0, 255)  # the splash colour a maskable icon sits on
 LIME = "#b2f828"  # the product's own accent
 # Pages of a student's menu the coach may take out; the first page always stays.
 SECTIONS = ("order", "courses", "programs", "payments", "progress", "calories")
-# The kinds of contact shown to strangers, in the order they are shown, and where a handle leads.
+# The kinds of contact shown to strangers, and where a handle leads.
 CONTACT_KINDS = {
     "website": "https://", "instagram": "https://instagram.com/", "telegram": "https://t.me/",
     "bale": "https://ble.ir/", "phone": "tel:", "email": "mailto:",
+    "whatsapp": "https://wa.me/", "eitaa": "https://eitaa.com/", "rubika": "https://rubika.ir/",
+    "youtube": "https://youtube.com/@", "aparat": "https://aparat.com/",
+    "linkedin": "https://linkedin.com/in/", "address": "", "other": "https://",
 }
 
 
 @dataclass(frozen=True)
 class Contact:
     kind: str
-    label: str
-    url: str
+    title: str  # «تلگرام», or the coach's own word
+    label: str  # «@name», the number, the address
+    url: str  # empty for a postal address
+
+
+@dataclass(frozen=True)
+class Back:
+    """The faint mark behind a PDF."""
+
+    kind: str = "brand"
+    text: str = ""
+    strength: int = 2  # 1 barely there, 3 clear
 
 
 @dataclass(frozen=True)
@@ -77,6 +98,9 @@ class Brand:
     login_text: str
     hidden: tuple[str, ...]
     contacts: tuple[Contact, ...]
+    slogan: str
+    back: Back
+    back_image: bool
 
 
 @dataclass(frozen=True)
@@ -88,6 +112,9 @@ class Look:
     wide: Path | None
     icon: Path | None
     contacts: tuple[Contact, ...]
+    slogan: str = ""
+    back: Back = Back()
+    back_image: Path | None = None
 
 
 def _dir() -> Path:
@@ -116,6 +143,9 @@ def get(db: Session) -> Brand:
             if key in SECTIONS
         ),
         contacts=public_contacts(db),
+        slogan=settings_service.get_value(db, KEY_SLOGAN),
+        back=_back(db),
+        back_image=_file("pdf.png").is_file(),
     )
 
 
@@ -129,37 +159,57 @@ def _kind_of(url: str) -> str:
         return "email"
     host = re.sub(r"^https?://(www\.)?", "", url.lower()).split("/")[0]
     known = {"instagram.com": "instagram", "t.me": "telegram", "ble.ir": "bale"}
-    # A link to some other network is not the coach's website.
-    other = (
-        "wa.me", "linkedin.com", "youtube.com", "x.com", "aparat.com", "eitaa.com", "rubika.ir",
-    )
-    return known.get(host, "" if host in other else "website")
+    known |= {
+        "wa.me": "whatsapp", "linkedin.com": "linkedin", "youtube.com": "youtube",
+        "aparat.com": "aparat", "eitaa.com": "eitaa", "rubika.ir": "rubika", "x.com": "other",
+    }
+    return known.get(host, "website")
 
 
 def _label(kind: str, url: str) -> str:
     if kind in ("phone", "email"):
         return url.split(":", 1)[1]
+    if kind == "whatsapp":
+        rest = url.split("wa.me/")[-1].strip("/")
+        return f"+{rest}" if rest.isdigit() else rest
     rest = re.sub(r"^https?://(www\.)?", "", url).strip("/")
-    return rest if kind == "website" else f"@{rest.split('/')[-1].split('?')[0]}"
+    return rest if kind in ("website", "other") else f"@{rest.split('/')[-1].split('?')[0]}"
+
+
+def _rows(db: Session) -> list[dict]:
+    saved = settings_service.get_value(db, KEY_PUBLIC_CONTACTS)
+    if not saved:
+        found: dict[str, str] = {}
+        for link in contact_links.list_active(db):
+            found.setdefault(_kind_of(link.url), link.url)
+        return [{"kind": k, "title": "", "url": found[k]} for k in CONTACT_KINDS if k in found]
+    rows = json.loads(saved)
+    if isinstance(rows, dict):  # as it was first kept: {kind: url}
+        return [{"kind": k, "title": "", "url": rows[k]} for k in CONTACT_KINDS if rows.get(k)]
+    return rows
 
 
 def public_contacts(db: Session) -> tuple[Contact, ...]:
-    saved = settings_service.get_value(db, KEY_PUBLIC_CONTACTS)
-    if saved:
-        urls = json.loads(saved)
-    else:
-        urls = {}
-        for link in contact_links.list_active(db):
-            urls.setdefault(_kind_of(link.url), link.url)
     return tuple(
-        Contact(kind, _label(kind, urls[kind]), urls[kind])
-        for kind in CONTACT_KINDS if urls.get(kind)
+        Contact(
+            row["kind"], row["title"] or CONTACT_NAMES[row["kind"]],
+            row["url"] if row["kind"] == "address" else _label(row["kind"], row["url"]),
+            "" if row["kind"] == "address" else row["url"],
+        )
+        for row in _rows(db)[:MAX_CONTACTS]
     )
 
 
 def _contact_url(kind: str, typed: str) -> str:
     """«@name», «example.com» and «0912…» are as good as a whole address."""
-    typed = typed.strip()
+    typed = " ".join(typed.split())
+    if kind == "address":
+        return typed[:120]
+    if kind == "whatsapp" and "/" not in typed:
+        number = re.sub(r"\D", "", normalize_phone(typed))
+        typed = "98" + number[1:] if number.startswith("0") else number
+        if not 8 <= len(typed) <= 15:
+            raise ValidationError("شمارهٔ واتساپ درست نیست")
     if kind == "phone":
         number = normalize_phone(typed.removeprefix("tel:"))
         if not 4 <= len(number) <= 16:
@@ -171,7 +221,7 @@ def _contact_url(kind: str, typed: str) -> str:
             raise ValidationError("ایمیل درست نیست")
         return "mailto:" + typed
     if not re.match(r"https?://", typed):
-        if "/" in typed or kind == "website":
+        if "/" in typed or kind in ("website", "other"):
             typed = "https://" + typed
         else:
             typed = CONTACT_KINDS[kind] + typed.lstrip("@")
@@ -181,13 +231,44 @@ def _contact_url(kind: str, typed: str) -> str:
     return typed
 
 
-def set_contacts(db: Session, typed: dict[str, str]) -> None:
-    """Exactly these are shown from now on; a blank one is not shown."""
-    urls = {
-        kind: _contact_url(kind, typed[kind])
-        for kind in CONTACT_KINDS if typed.get(kind, "").strip()
-    }
-    settings_service.set_value(db, KEY_PUBLIC_CONTACTS, json.dumps(urls))
+def set_contacts(db: Session, rows: list[dict]) -> None:
+    """Exactly these are shown from now on, in this order; a blank one is dropped."""
+    kept = []
+    for row in rows:
+        if row["kind"] not in CONTACT_KINDS:
+            raise ValidationError("نوع راه ارتباطی نامعتبر است")
+        if row["value"].strip():
+            url = _contact_url(row["kind"], row["value"])
+            kept.append({"kind": row["kind"], "title": " ".join(row["title"].split()), "url": url})
+    if len(kept) > MAX_CONTACTS:
+        raise ValidationError(f"حداکثر {MAX_CONTACTS} راه ارتباطی جا می‌شود")
+    settings_service.set_value(db, KEY_PUBLIC_CONTACTS, json.dumps(kept, ensure_ascii=False))
+
+
+# --- the slogan and the background of a PDF ---
+
+
+def set_slogan(db: Session, slogan: str) -> None:
+    settings_service.set_value(db, KEY_SLOGAN, " ".join(slogan.split()))
+
+
+def _back(db: Session) -> Back:
+    saved = settings_service.get_value(db, KEY_PDF_BACK)
+    return Back(**json.loads(saved)) if saved else Back()
+
+
+def set_back(db: Session, kind: str, text: str, strength: int) -> None:
+    text = " ".join(text.split())
+    if kind not in BACKS or not 1 <= strength <= 3:
+        raise ValidationError("پس‌زمینهٔ PDF نامعتبر است")
+    if kind == "text" and not text:
+        raise ValidationError("متن پس‌زمینه را بنویس")
+    if kind == "image" and not _file("pdf.png").is_file():
+        raise ValidationError("اول عکس پس‌زمینه را بارگذاری کن")
+    settings_service.set_value(
+        db, KEY_PDF_BACK,
+        json.dumps({"kind": kind, "text": text, "strength": strength}, ensure_ascii=False),
+    )
 
 
 # --- the colour and the pages ---
@@ -230,10 +311,14 @@ def look_of(row: object) -> Look:
     db = object_session(row)
     if db is None:
         return Look("GymCore", on_black(LIME), None, None, ())
+    return look(db)
+
+
+def look(db: Session) -> Look:
     brand = get(db)
     return Look(
         brand.name, on_black(brand.accent), logo_path("wide"), logo_path("icon", "192"),
-        brand.contacts,
+        brand.contacts, brand.slogan, brand.back, logo_path("pdf"),
     )
 
 
@@ -289,6 +374,9 @@ def save_logo(db: Session, kind: str, content: bytes) -> None:
     image = _open(content)
     if kind == "wide":
         _save(ImageOps.contain(image, _WIDE_MAX, Image.Resampling.LANCZOS), "wide.png")
+    elif kind == "pdf":
+        image.thumbnail(_PDF_MAX, Image.Resampling.LANCZOS)
+        _save(image, "pdf.png")
     else:
         for label, side in _ICON_SIZES.items():
             _save(_square(image, side), f"icon-{label}.png")
@@ -299,7 +387,9 @@ def save_logo(db: Session, kind: str, content: bytes) -> None:
 def remove_logo(db: Session, kind: str) -> None:
     if kind not in KINDS:
         raise ValidationError("نوع لوگو نامعتبر است")
-    names = ["wide.png"] if kind == "wide" else [
+    if kind == "pdf" and _back(db).kind == "image":
+        set_back(db, "brand", "", _back(db).strength)
+    names = [f"{kind}.png"] if kind != "icon" else [
         *(f"icon-{label}.png" for label in _ICON_SIZES), "icon-maskable-512.png",
     ]
     for name in names:
@@ -309,8 +399,8 @@ def remove_logo(db: Session, kind: str) -> None:
 
 def logo_path(kind: str, size: str | None = None) -> Path | None:
     """The stored PNG for a public URL, or None when none is set."""
-    if kind == "wide":
-        name = "wide.png"
+    if kind in ("wide", "pdf"):
+        name = f"{kind}.png"
     elif kind == "icon" and size in (*_ICON_SIZES, "maskable"):
         name = "icon-maskable-512.png" if size == "maskable" else f"icon-{size}.png"
     else:

@@ -1,1 +1,0 @@
-import{t as e}from"./manage-CBi8eGrU.js";var t=e;export{t as component};

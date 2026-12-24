@@ -235,5 +235,5 @@ export const body = {
 
 export const contacts = {
 	label: "راه‌های ارتباط با مربی",
-	kinds: { website: "سایت", instagram: "اینستاگرام", telegram: "تلگرام", bale: "بله", phone: "تماس", email: "ایمیل" },
+	kinds: { website: "سایت", instagram: "اینستاگرام", telegram: "تلگرام", bale: "بله", phone: "تلفن", email: "ایمیل", whatsapp: "واتساپ", eitaa: "ایتا", rubika: "روبیکا", youtube: "یوتیوب", aparat: "آپارات", linkedin: "لینکدین", address: "آدرس", other: "لینک" },
 };

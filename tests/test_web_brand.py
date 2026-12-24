@@ -14,6 +14,7 @@ from app.services import auth as auth_service
 from app.services import branding, web_auth
 from app.services import identities as identities_service
 from app.services import persons as persons_service
+from app.services import settings as settings_service
 
 
 @pytest.fixture()
@@ -147,14 +148,62 @@ def test_strangers_see_the_links_of_the_bots_until_the_coach_says_otherwise(db, 
 
     assert shown()["telegram"] == ("@nyxon_tech", "https://t.me/nyxon_tech")
     assert shown()["website"] == ("nyxon.tech", "https://nyxon.tech/")
-    typed = {"telegram": "@iron_coach", "phone": "۰۹۱۲ ۰۰۰ ۰۰۰۰", "website": "iron.example", "email": "a@iron.example", "instagram": " "}
+    typed = [
+        {"kind": kind, "value": value} for kind, value in (("telegram", "@iron_coach"), ("phone", "۰۹۱۲ ۰۰۰ ۰۰۰۰"),
+        ("website", "iron.example"), ("email", "a@iron.example"), ("instagram", " "))
+    ]
     assert coach.put("/api/admin/brand", json={"contacts": typed}).status_code == 200
     assert shown() == {
         "website": ("iron.example", "https://iron.example"), "telegram": ("@iron_coach", "https://t.me/iron_coach"),
         "phone": ("09120000000", "tel:09120000000"), "email": ("a@iron.example", "mailto:a@iron.example"),
     }
     for bad in ({"website": "javascript:alert(1)"}, {"email": "x"}, {"phone": "12"}, {"instagram": 'https://x"y'}):
-        assert coach.put("/api/admin/brand", json={"contacts": bad}).status_code == 422, bad
+        assert coach.put("/api/admin/brand", json={"contacts": [{"kind": kind, "value": value} for kind, value in bad.items()]}).status_code == 422, bad
+
+
+def test_the_coach_lists_his_own_ways_in_his_own_order(db, coach):
+    rows = [
+        {"kind": "address", "title": "باشگاه", "value": "تهران، خیابان نمونه"}, {"kind": "phone", "title": "پذیرش", "value": "09120000000"},
+        {"kind": "phone", "value": "02100000000"}, {"kind": "whatsapp", "value": "0912 000 0000"}, {"kind": "eitaa", "value": "@iron"},
+    ]
+    shown = coach.put("/api/admin/brand", json={"contacts": rows}).json()["contacts"]
+    assert [(c["title"], c["label"], c["url"]) for c in shown] == [
+        ("باشگاه", "تهران، خیابان نمونه", ""), ("پذیرش", "09120000000", "tel:09120000000"), ("تلفن", "02100000000", "tel:02100000000"),
+        ("واتساپ", "+989120000000", "https://wa.me/989120000000"), ("ایتا", "@iron", "https://eitaa.com/iron"),
+    ]
+    again = [{"kind": c["kind"], "title": c["title"], "value": c["url"] or c["label"]} for c in shown]
+    assert coach.put("/api/admin/brand", json={"contacts": again}).json()["contacts"] == shown
+    assert coach.put("/api/admin/brand", json={"contacts": rows * 2}).status_code == 422
+    assert coach.put("/api/admin/brand", json={"contacts": [{"kind": "fax", "value": "1"}]}).status_code == 422
+
+
+def test_contacts_kept_the_first_way_still_show(db):
+    settings_service.set_value(db, "public_contacts", '{"phone": "tel:09120000000", "website": "https://iron.example"}')
+    assert [(c.kind, c.title, c.label) for c in branding.public_contacts(db)] == [
+        ("website", "سایت", "iron.example"), ("phone", "تلفن", "09120000000"),
+    ]
+
+
+def test_the_coach_chooses_what_is_behind_a_pdf(db, coach):
+    def put(**back):
+        return coach.put("/api/admin/brand", json={"slogan": " قوی‌تر  از دیروز ", "back": back})
+
+    def drawn():
+        page = coach.get("/api/admin/brand/sample.pdf")
+        assert page.content.startswith(b"%PDF")
+        return page.content
+
+    first = drawn()
+    assert put(kind="text", text="").status_code == 422 and put(kind="image").status_code == 422
+    assert put(kind="none", strength=9).status_code == 422
+    kept = put(kind="text", text="آهن", strength=3).json()
+    assert (kept["slogan"], kept["back"]) == ("قوی‌تر از دیروز", {"kind": "text", "text": "آهن", "strength": 3})
+    assert len(drawn()) != len(first)
+    assert _upload(coach, "pdf", _png(color=(10, 90, 200, 255))).json()["back_image"] is True
+    assert put(kind="image", strength=1).status_code == 200 and drawn()
+    assert coach.delete("/api/admin/brand/logo/pdf").json()["back"]["kind"] == "brand"
+    assert put(kind="none").status_code == 200 and drawn()
+    assert TestClient(app).get("/api/admin/brand/sample.pdf").status_code == 401
 
 
 def test_a_dark_colour_is_lightened_until_it_reads_on_black():

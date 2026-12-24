@@ -1,7 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { ApiError, apiFetch } from "@/shared/api";
 
-export type ContactKind = "website" | "instagram" | "telegram" | "bale" | "phone" | "email";
+export type ContactKind = "website" | "instagram" | "telegram" | "bale" | "phone" | "email" | "whatsapp" | "eitaa" | "rubika" | "youtube" | "aparat" | "linkedin" | "address" | "other";
+/** The faint mark behind a PDF; strength 1 is barely there, 3 is clear. */
+export type PdfBack = { kind: "brand" | "text" | "image" | "none"; text: string; strength: number };
 /** Pages of the student's menu the coach may take out. */
 export type Section = "order" | "courses" | "programs" | "payments" | "progress" | "calories";
 export type Brand = {
@@ -11,12 +13,16 @@ export type Brand = {
 	/** Empty: the panel's own words. */
 	login_title: string; login_text: string;
 	hidden: Section[];
-	contacts: { kind: ContactKind; label: string; url: string }[];
+	/** In the coach's order; a postal address has no url. */
+	contacts: { kind: ContactKind; title: string; label: string; url: string }[];
+	slogan: string;
+	back: PdfBack;
+	back_image: boolean;
 };
-export type LogoKind = "wide" | "icon";
+export type LogoKind = "wide" | "icon" | "pdf";
 
 // What shows until the server answers (and if it can't): the product's own name, in English.
-export const DEFAULT_BRAND: Brand = { name: "GymCore", title: "GymCore", wide: false, icon: false, version: 0, accent: "", login_title: "", login_text: "", hidden: [], contacts: [] };
+export const DEFAULT_BRAND: Brand = { name: "GymCore", title: "GymCore", wide: false, icon: false, version: 0, accent: "", login_title: "", login_text: "", hidden: [], contacts: [], slogan: "", back: { kind: "brand", text: "", strength: 2 }, back_image: false };
 
 // The brand of the last visit, so a gym's own colour is there from the first paint.
 const KEPT = "gymcore-brand";
@@ -47,7 +53,8 @@ export const brandQuery = queryOptions({
 export const logoUrl = (kind: LogoKind, brand: Brand) => `/api/brand/logo/${kind}?v=${brand.version}`;
 export const iconUrl = (size: "192" | "180", brand: Brand) => `/api/brand/icon/${size}?v=${brand.version}`;
 
-export type BrandChange = Partial<Pick<Brand, "name" | "title" | "accent" | "login_title" | "login_text" | "hidden">> & { contacts?: Partial<Record<ContactKind, string>> };
+export type BrandChange = Partial<Pick<Brand, "name" | "title" | "accent" | "login_title" | "login_text" | "hidden" | "slogan" | "back">> & { contacts?: { kind: ContactKind; title: string; value: string }[] };
+export const SAMPLE_PDF = "/api/admin/brand/sample.pdf";
 /** Only what is sent changes. */
 export const saveBrand = (body: BrandChange) =>
 	apiFetch<Brand>("/api/admin/brand", { method: "PUT", body: JSON.stringify(body) });
