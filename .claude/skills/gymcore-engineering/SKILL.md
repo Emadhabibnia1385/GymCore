@@ -63,6 +63,8 @@ every test still passes.
    path, adapted by `BotContext`.
 10. **No user-facing web surface.** Do not add HTML pages, dashboards, forms or
     public API endpoints. `docs_url=None` and `redoc_url=None` stay off.
+    One exception, asked for by the owner: `/api/site/*`, called by the coach's website with `SITE_API_KEY` (`docs/site-forms.md`). Put nothing about one
+    website, form or coach in the code; the website's mapping decides.
 
 ---
 
@@ -85,7 +87,7 @@ app/
   admin/         in-bot admin panel, one module per section
   notifications/ queued/idempotent notifications + worker + the coach's digest
   api/           FastAPI: /health, /health/ready, optional webhook
-migrations/      Alembic (head: 0024)
+migrations/      Alembic (head: 0025)
 tests/           pytest with fakes — never touches the network
 deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```

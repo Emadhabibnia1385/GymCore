@@ -1,0 +1,1 @@
+import{t as e}from"./money-B4116wag.js";var t=e;export{t as component};

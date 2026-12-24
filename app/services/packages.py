@@ -389,6 +389,16 @@ def recipients(db: Session, package_id: int) -> list[PackageAssignment]:
     ))
 
 
+def check_sendable(db: Session, package_id: int) -> ProgramPackage:
+    """The package, or an error when a student would open nothing."""
+    package = get(db, package_id)
+    if not package.active:
+        raise ValidationError(P.SEND_INACTIVE)
+    if not item_counts(db, [package.id])[package.id]:
+        raise ValidationError(P.SEND_EMPTY)
+    return package
+
+
 def assign(
     db: Session,
     package_id: int,
@@ -403,11 +413,7 @@ def assign(
     newly assigned student is notified once. An empty or inactive package is
     refused — the student would open nothing.
     """
-    package = get(db, package_id)
-    if not package.active:
-        raise ValidationError(P.SEND_INACTIVE)
-    if not item_counts(db, [package.id])[package.id]:
-        raise ValidationError(P.SEND_EMPTY)
+    package = check_sendable(db, package_id)
     wanted = list(dict.fromkeys(person_ids))
     if not wanted:
         return []

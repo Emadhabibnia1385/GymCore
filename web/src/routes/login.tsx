@@ -15,10 +15,12 @@ import { Contacts, LoginPoster } from "@/features/brand";
 import { t } from "@/strings";
 
 export const Route = createFileRoute("/login")({
+	// `?order=true` is the address a website can link to: sign up or in, then the order form.
+	validateSearch: (search: Record<string, unknown>): { order?: boolean } => (search.order === true || search.order === "true" ? { order: true } : {}),
 	// Already signed in on this device: straight to the app.
-	beforeLoad: async ({ context }) => {
+	beforeLoad: async ({ context, search }) => {
 		const me = await context.queryClient.fetchQuery(meQuery).catch(() => null);
-		if (me) throw redirect({ to: "/" });
+		if (me) throw redirect({ to: search.order && me.role === "student" ? "/order" : "/" });
 	},
 	component: Login,
 });
@@ -26,12 +28,13 @@ export const Route = createFileRoute("/login")({
 function Login() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
+	const { order = false } = Route.useSearch();
 	const config = useQuery(loginConfigQuery);
-	const [mode, setMode] = useState<"in" | "up">("in");
+	const [mode, setMode] = useState<"in" | "up">(() => (order ? "up" : "in"));
 
 	async function signedIn(me: Me) {
 		queryClient.setQueryData(meQuery.queryKey, me);
-		await navigate({ to: "/" });
+		await navigate({ to: order && me.role === "student" ? "/order" : "/" });
 	}
 	const dev = useMutation({ mutationFn: (who: "coach" | "student") => loginDev(who === "student"), onSuccess: signedIn });
 	const canSignUp = config.data?.registration_open ?? false;
@@ -44,10 +47,13 @@ function Login() {
 			<div className="flex flex-col items-center justify-center gap-8 px-page py-8">
 				<div className="flex w-full max-w-sm flex-col gap-6">
 					<div className="flex flex-col gap-1">
-						<h1 className="text-3xl font-bold">{signingUp ? t.login.welcomeUp : t.login.welcome}</h1>
-						<p className="text-muted">{t.login.hint}</p>
+						<h1 className="text-3xl font-bold">{order ? t.order.loginTitle : signingUp ? t.login.welcomeUp : t.login.welcome}</h1>
+						<p className="text-muted">{order ? t.order.loginHint : t.login.hint}</p>
 					</div>
 					{signingUp ? <RegisterForm onDone={signedIn} /> : <PasswordLoginForm onDone={signedIn} />}
+					{config.data?.orders_open && !order ? (
+						<Button fullWidth size="lg" variant="secondary" onPress={() => { setMode("up"); void navigate({ to: "/login", search: { order: true } }); }}>{t.order.loginAction}</Button>
+					) : null}
 					<div className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-separator after:h-px after:flex-1 after:bg-separator">{t.login.or}</div>
 					{dev.isError ? (
 						<Notice tone="danger" title={t.login.failed} role="alert">

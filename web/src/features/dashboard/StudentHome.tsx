@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { EmptyState, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, StatCard, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
 import { type CourseSummary, CourseSummaryCard, termLeft } from "@/features/courses";
+import { OrdersCard } from "@/features/site";
 import { apiFetch } from "@/shared/api";
 import { formatNumber } from "@/shared/format";
 import { PersonAvatar } from "@/shared/PersonAvatar";
@@ -39,6 +40,8 @@ export function StudentHome() {
 				description={course ? course.class_title : s.subscription}
 				meta={<PersonAvatar id={0} name={data.name} size={44} src={data.avatar ? `/api/me/avatar?v=${data.avatar}` : null} />}
 			/>
+
+			<OrdersCard />
 
 			{data.renew ? (
 				<Notice tone={course ? "warning" : "info"} title={course ? s.renewTitle : s.noSubscription}>

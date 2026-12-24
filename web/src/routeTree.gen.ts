@@ -14,11 +14,15 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
+import { Route as AppCaloriesRouteImport } from './routes/_app/calories'
+import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
 import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
+import { Route as AppOrderRouteImport } from './routes/_app/order'
 import { Route as AppProgressRouteImport } from './routes/_app/progress'
+import { Route as AppRegistrationsRouteImport } from './routes/_app/registrations'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppRequestRouteImport } from './routes/_app/request'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
@@ -61,6 +65,16 @@ const AppAttendanceRoute = AppAttendanceRouteImport.update({
   path: '/attendance',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCaloriesRoute = AppCaloriesRouteImport.update({
+  id: '/calories',
+  path: '/calories',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCatalogRoute = AppCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppClassesRoute = AppClassesRouteImport.update({
   id: '/classes',
   path: '/classes',
@@ -81,9 +95,19 @@ const AppMessagesRoute = AppMessagesRouteImport.update({
   path: '/messages',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOrderRoute = AppOrderRouteImport.update({
+  id: '/order',
+  path: '/order',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProgressRoute = AppProgressRouteImport.update({
   id: '/progress',
   path: '/progress',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppRegistrationsRoute = AppRegistrationsRouteImport.update({
+  id: '/registrations',
+  path: '/registrations',
   getParentRoute: () => AppRoute,
 } as any)
 const AppReportsRoute = AppReportsRouteImport.update({
@@ -177,11 +201,15 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/attendance': typeof AppAttendanceRoute
+  '/calories': typeof AppCaloriesRoute
+  '/catalog': typeof AppCatalogRoute
   '/classes': typeof AppClassesRoute
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
+  '/order': typeof AppOrderRoute
   '/progress': typeof AppProgressRoute
+  '/registrations': typeof AppRegistrationsRoute
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
@@ -204,11 +232,15 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/attendance': typeof AppAttendanceRoute
+  '/calories': typeof AppCaloriesRoute
+  '/catalog': typeof AppCatalogRoute
   '/classes': typeof AppClassesRoute
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
+  '/order': typeof AppOrderRoute
   '/progress': typeof AppProgressRoute
+  '/registrations': typeof AppRegistrationsRoute
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
@@ -234,11 +266,15 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/attendance': typeof AppAttendanceRoute
+  '/_app/calories': typeof AppCaloriesRoute
+  '/_app/catalog': typeof AppCatalogRoute
   '/_app/classes': typeof AppClassesRoute
   '/_app/finance': typeof AppFinanceRoute
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/messages': typeof AppMessagesRoute
+  '/_app/order': typeof AppOrderRoute
   '/_app/progress': typeof AppProgressRoute
+  '/_app/registrations': typeof AppRegistrationsRoute
   '/_app/reports': typeof AppReportsRoute
   '/_app/request': typeof AppRequestRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -265,11 +301,15 @@ export interface FileRouteTypes {
     | '/login'
     | '/account'
     | '/attendance'
+    | '/calories'
+    | '/catalog'
     | '/classes'
     | '/finance'
     | '/followups'
     | '/messages'
+    | '/order'
     | '/progress'
+    | '/registrations'
     | '/reports'
     | '/request'
     | '/settings'
@@ -292,11 +332,15 @@ export interface FileRouteTypes {
     | '/login'
     | '/account'
     | '/attendance'
+    | '/calories'
+    | '/catalog'
     | '/classes'
     | '/finance'
     | '/followups'
     | '/messages'
+    | '/order'
     | '/progress'
+    | '/registrations'
     | '/reports'
     | '/request'
     | '/settings'
@@ -321,11 +365,15 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/account'
     | '/_app/attendance'
+    | '/_app/calories'
+    | '/_app/catalog'
     | '/_app/classes'
     | '/_app/finance'
     | '/_app/followups'
     | '/_app/messages'
+    | '/_app/order'
     | '/_app/progress'
+    | '/_app/registrations'
     | '/_app/reports'
     | '/_app/request'
     | '/_app/settings'
@@ -388,6 +436,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAttendanceRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/calories': {
+      id: '/_app/calories'
+      path: '/calories'
+      fullPath: '/calories'
+      preLoaderRoute: typeof AppCaloriesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/catalog': {
+      id: '/_app/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof AppCatalogRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/classes': {
       id: '/_app/classes'
       path: '/classes'
@@ -416,11 +478,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppMessagesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/order': {
+      id: '/_app/order'
+      path: '/order'
+      fullPath: '/order'
+      preLoaderRoute: typeof AppOrderRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/progress': {
       id: '/_app/progress'
       path: '/progress'
       fullPath: '/progress'
       preLoaderRoute: typeof AppProgressRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/registrations': {
+      id: '/_app/registrations'
+      path: '/registrations'
+      fullPath: '/registrations'
+      preLoaderRoute: typeof AppRegistrationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/reports': {
@@ -548,11 +624,15 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppAttendanceRoute: typeof AppAttendanceRoute
+  AppCaloriesRoute: typeof AppCaloriesRoute
+  AppCatalogRoute: typeof AppCatalogRoute
   AppClassesRoute: typeof AppClassesRoute
   AppFinanceRoute: typeof AppFinanceRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppMessagesRoute: typeof AppMessagesRoute
+  AppOrderRoute: typeof AppOrderRoute
   AppProgressRoute: typeof AppProgressRoute
+  AppRegistrationsRoute: typeof AppRegistrationsRoute
   AppReportsRoute: typeof AppReportsRoute
   AppRequestRoute: typeof AppRequestRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -576,11 +656,15 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppAttendanceRoute: AppAttendanceRoute,
+  AppCaloriesRoute: AppCaloriesRoute,
+  AppCatalogRoute: AppCatalogRoute,
   AppClassesRoute: AppClassesRoute,
   AppFinanceRoute: AppFinanceRoute,
   AppFollowupsRoute: AppFollowupsRoute,
   AppMessagesRoute: AppMessagesRoute,
+  AppOrderRoute: AppOrderRoute,
   AppProgressRoute: AppProgressRoute,
+  AppRegistrationsRoute: AppRegistrationsRoute,
   AppReportsRoute: AppReportsRoute,
   AppRequestRoute: AppRequestRoute,
   AppSettingsRoute: AppSettingsRoute,

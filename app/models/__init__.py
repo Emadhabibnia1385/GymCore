@@ -6,6 +6,7 @@ SQLAlchemy resolves string-based relationships once all classes are loaded.
 
 from app.models.attendance import AttendanceEvent
 from app.models.body import BodyMeasurement, BodyPhoto, BodyProfile, Gender
+from app.models.catalog import OrderQuestion, Product, QuestionKind
 from app.models.channel_identity import ChannelIdentity
 from app.models.class_type import ClassType
 from app.models.contact_link import ContactLink
@@ -32,6 +33,7 @@ from app.models.person import Person
 from app.models.plan_assignment import PlanAssignment
 from app.models.plan_type import PlanType
 from app.models.setting import Setting
+from app.models.site_registration import OrderStatus, SiteIntent, SiteRegistration
 from app.models.web_session import WebCredential, WebLoginRequest, WebSession
 from app.models.workout import (
     Exercise,
@@ -45,6 +47,7 @@ from app.models.workout import (
 
 __all__ = [
     "OPEN_LEAD_STATUSES",
+    "OrderStatus",
     "SESSION_CONSUMING_STATUSES",
     "AttendanceEvent",
     "AttendanceStatus",
@@ -83,6 +86,11 @@ __all__ = [
     "ProgramPackage",
     "Role",
     "Setting",
+    "SiteIntent",
+    "SiteRegistration",
+    "OrderQuestion",
+    "Product",
+    "QuestionKind",
     "StudentType",
     "WebCredential",
     "WebLoginRequest",

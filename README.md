@@ -30,7 +30,7 @@ keeps their courses, programs and attendance, because the same phone number is t
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
 | **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages. |
-| **Student panel** (web) | Students | Their next session, attendance rate, course grid, programs with a daily tick list, body progress, packages, a request for a new course. A student never sees money. |
+| **Student panel** (web) | Students | Their next session, attendance rate, course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, a request for a new course. A student never sees money, except an order they placed on the website. |
 
 Production panel (sign-in required): [gym.nyxon.tech](https://gym.nyxon.tech/). All screenshots below come
 from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
@@ -159,6 +159,16 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
 </p>
 
 The panel is responsive (phone, tablet, desktop), follows the system theme, and installs as a PWA.
+
+### From the coach's website
+
+The forms on the coach's website can make the account: the visitor sees a username, a password and a
+one-time link to the Telegram or Bale bot, then sends the payment receipt from their first page. The coach
+approves it under **«ثبت‌نام‌های سایت»**, which records the payment, opens the package, and starts the online course
+the order paid for. The coach's bot says when a form arrives. One person stays one student: a second form from the
+same phone waits for the coach instead of making another account, and an account made for someone he already has can be
+joined to their file. A student can also order in the panel: the coach keeps one list of courses, prices and questions, and the website reads the same list. There is a
+ready WordPress plugin; see [docs/site-forms.md](docs/site-forms.md).
 
 ## The bot
 
@@ -400,6 +410,7 @@ hardcoded or logged.
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
 | `BACKUP_KEEP`, `BACKUP_BEFORE_UPDATE` | Backup retention, and a copy before every update |
+| `BALE_BOT_USERNAME`, `SITE_API_KEY` | Website forms: the Bale link, and the key the website sends ([docs/site-forms.md](docs/site-forms.md)). An empty key keeps that API closed |
 | `WEB_DEV_LOGIN`, `WEB_COOKIE_SECURE` | Local test login (**never on a server**), and the cookie's `Secure` flag |
 
 ## Docker (optional)
@@ -424,10 +435,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0024`; the chain runs `0001 → 0024`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0025`; the chain runs `0001 → 0025`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
-records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course.
+records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
+`0025` courses for sale, order questions, and orders from the panel or the website.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -520,7 +532,7 @@ tar czf gymcore-uploads-$(date +%F).tar.gz /opt/gymcore/uploads
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
 httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · safe file
-validation (extension + size limits) · ORM-only queries · no public API docs · no debug in production ·
+validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
 no default passwords.
 
 ## Tests

@@ -41,7 +41,7 @@ class Throttled(AuthError):
     """Too many attempts from one client."""
 
 
-class _Window:
+class Window:
     """At most `limit` events per `seconds`, per key."""
 
     def __init__(self, limit: int, seconds: int):
@@ -68,9 +68,9 @@ class _Window:
         self._events.clear()
 
 
-failed_logins = _Window(limit=5, seconds=15 * 60)
-signups = _Window(limit=5, seconds=60 * 60)
-bot_logins = _Window(limit=10, seconds=10 * 60)
+failed_logins = Window(limit=5, seconds=15 * 60)
+signups = Window(limit=5, seconds=60 * 60)
+bot_logins = Window(limit=10, seconds=10 * 60)
 
 
 def normalize_username(raw: str) -> str:

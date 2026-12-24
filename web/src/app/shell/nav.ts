@@ -5,6 +5,9 @@ import PhoneIcon from "~icons/solar/phone-calling-linear";
 import SettingsIcon from "~icons/solar/settings-linear";
 import CheckIcon from "~icons/solar/check-circle-linear";
 import WalletIcon from "~icons/solar/wallet-linear";
+import FireIcon from "~icons/solar/fire-linear";
+import BagIcon from "~icons/solar/bag-check-linear";
+import FormIcon from "~icons/solar/clipboard-list-linear";
 import CartIcon from "~icons/solar/cart-large-2-linear";
 import GiftIcon from "~icons/solar/gift-linear";
 import HomeIcon from "~icons/solar/home-2-linear";
@@ -33,6 +36,7 @@ export function navFor(role: Me["role"]): NavItem[] {
 			{ to: "/finance", label: t.nav.finance, Icon: WalletIcon },
 			{ to: "/reports", label: t.nav.reports, Icon: ChartIcon },
 			{ to: "/followups", label: t.nav.followups, Icon: PhoneIcon },
+			{ to: "/registrations", label: t.nav.registrations, Icon: FormIcon },
 			{ to: "/plans", label: t.nav.plans, Icon: GiftIcon },
 			{ to: "/settings", label: t.nav.settings, Icon: SettingsIcon },
 		];
@@ -41,7 +45,9 @@ export function navFor(role: Me["role"]): NavItem[] {
 		home,
 		{ to: "/courses", label: t.nav.courses, Icon: CalendarIcon },
 		{ to: "/programs", label: t.nav.programs, Icon: GiftIcon },
+		{ to: "/order", label: t.nav.order, Icon: BagIcon },
 		{ to: "/request", label: t.nav.request, Icon: CartIcon },
 		{ to: "/progress", label: t.nav.progress, Icon: ChartIcon },
+		{ to: "/calories", label: t.nav.calories, Icon: FireIcon },
 	];
 }
