@@ -3,8 +3,8 @@
 # --- exercises ---
 EXERCISE_NOT_FOUND = "حرکت پیدا نشد"
 SHARE_GONE = "این برنامه دیگر در دسترس نیست؛ از مربی‌ات بپرس."
-PDF_SHARE = "نسخهٔ متحرک"
-PDF_SHARE_HINT = "اسکن کن یا بزن"
+PDF_SHARE = "نسخهٔ متحرک برنامه"
+PDF_SHARE_HINT = "کد را اسکن کن یا روی لینک بزن"
 EXERCISE_GROUP_UNKNOWN = "این دسته برای حرکت‌ها تعریف نشده است"
 EXERCISE_NAME_REQUIRED = "نام حرکت الزامی است"
 EXERCISE_EXISTS = "حرکتی با این نام قبلاً ثبت شده است"

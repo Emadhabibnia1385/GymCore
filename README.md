@@ -121,7 +121,7 @@ The coach writes a training program inside the panel, on a page of its own:
   their own program). `1RM = weight × (1 + reps / 30)`; a set given as a percentage then gets its weight by itself,
   rounded to 0.5 kg, in the panel, the chat message and the PDF. A weight the coach types always wins.
 - **Start and peak on paper** — a PDF cannot play a GIF, so it prints two pictures of each movement side by side, its
-  start and its peak, cut from the GIF by itself; the coach can put his own picture for either. A QR code (and link) in the
+  start and its peak, cut from the GIF by itself; the coach can put his own picture for either. A QR code and the written link in the
   header opens the same program with its pictures moving, with no sign-in, and names no student; taking the program back
   closes it. It needs `APP_BASE_URL`.
 - **How-to videos** — tapping an exercise's name, in the PDF or in the panel, searches YouTube for it.
