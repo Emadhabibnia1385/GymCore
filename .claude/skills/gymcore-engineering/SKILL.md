@@ -87,7 +87,7 @@ app/
   admin/         in-bot admin panel, one module per section
   notifications/ queued/idempotent notifications + worker + the coach's digest
   api/           FastAPI: /health, /health/ready, optional webhook
-migrations/      Alembic (head: 0029)
+migrations/      Alembic (head: 0030)
 tests/           pytest with fakes — never touches the network
 deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```

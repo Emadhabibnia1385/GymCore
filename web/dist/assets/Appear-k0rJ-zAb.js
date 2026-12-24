@@ -1,1 +1,0 @@
-import{aa as e,ia as t}from"./api-ByR2mFFt.js";var n=e(),r=t();function i(e){let t=(0,n.c)(4),{id:i,className:a,children:o}=e,s=`motion-safe:animate-appear ${a===void 0?``:a}`,c;return t[0]!==o||t[1]!==i||t[2]!==s?(c=(0,r.jsx)(`div`,{className:s,children:o},i),t[0]=o,t[1]=i,t[2]=s,t[3]=c):c=t[3],c}export{i as t};

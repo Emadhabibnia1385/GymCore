@@ -1,0 +1,1 @@
+import{t as e}from"./programs-D2VRGBeq.js";var t=e;export{t as component};

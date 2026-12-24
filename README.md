@@ -120,6 +120,10 @@ The coach writes a training program inside the panel, on a page of its own:
 - **Weights from a record** — record what the student lifted and for how many reps (the coach, or the student from
   their own program). `1RM = weight × (1 + reps / 30)`; a set given as a percentage then gets its weight by itself,
   rounded to 0.5 kg, in the panel, the chat message and the PDF. A weight the coach types always wins.
+- **Start and peak on paper** — a PDF cannot play a GIF, so it prints two pictures of each movement side by side, its
+  start and its peak, cut from the GIF by itself; the coach can put his own picture for either. A QR code (and link) in the
+  header opens the same program with its pictures moving, with no sign-in, and names no student; taking the program back
+  closes it. It needs `APP_BASE_URL`.
 - **How-to videos** — tapping an exercise's name, in the PDF or in the panel, searches YouTube for it.
 - Ready-made files (PDF, photo, video) are still sent from the tab beside it.
 - **Body and progress** — on each student's profile: age, height, goal, injuries, measurements with a chart, and
@@ -478,11 +482,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0029`; the chain runs `0001 → 0029`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0030`; the chain runs `0001 → 0030`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately

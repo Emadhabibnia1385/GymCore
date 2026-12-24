@@ -7,6 +7,7 @@ off, never deleted.
 
 from __future__ import annotations
 
+import secrets
 from collections.abc import Iterable
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from app.models import Exercise, ExerciseRecord, WorkoutItem
 from app.services import pictures
 
 SIDE = 640
+ENDS = ("start", "peak")
 MUSCLES = (
     "CHEST", "BACK", "SHOULDERS", "BICEPS", "TRICEPS", "FOREARMS", "ABS", "GLUTES", "QUADS",
     "HAMSTRINGS", "CALVES", "NECK", "CARDIO", "STRETCH",
@@ -32,6 +34,60 @@ EQUIPMENT = (
 
 def path_of(exercise_id: int) -> Path:
     return get_settings().upload_dir / "exercises" / f"{int(exercise_id)}.webp"
+
+
+def end_path(exercise_id: int, end: str, own: bool) -> Path:
+    """The picture of one end of the movement: the coach's own, or the one cut from the GIF."""
+    kind = "" if own else "-cut"
+    return path_of(exercise_id).with_name(f"{int(exercise_id)}-{end}{kind}.webp")
+
+
+def ends(exercise: Exercise) -> dict[str, Path]:
+    """What paper shows instead of a moving picture: the start and the peak of the movement.
+
+    The coach's own pictures come first. The others are cut from the moving one the first time
+    they are needed. A picture that stands still is its own start, and has no peak.
+    """
+    found: dict[str, Path] = {}
+    picture = path_of(exercise.id)
+    if exercise.image_version and picture.is_file():
+        found["start"] = picture
+        if exercise.moving:
+            cut = {end: end_path(exercise.id, end, own=False) for end in ENDS}
+            if not cut["start"].is_file():
+                _cut(picture, cut)
+            found |= {end: path for end, path in cut.items() if path.is_file()}
+    for end, version in (("start", exercise.own_start), ("peak", exercise.own_peak)):
+        path = end_path(exercise.id, end, own=True)
+        if version and path.is_file():
+            found[end] = path
+    return found
+
+
+def _cut(picture: Path, cut: dict[str, Path]) -> None:
+    images = pictures.ends(picture)
+    # The start is written last: it is the sign that the cutting is done.
+    for end, image in reversed(list(zip(ENDS, images, strict=False))):
+        part = cut[end].with_suffix(f".{secrets.token_hex(4)}")
+        image.save(part, "WEBP", quality=85)
+        part.replace(cut[end])
+
+
+def set_end(db: Session, exercise_id: int, end: str, content: bytes) -> Exercise:
+    exercise = get(db, exercise_id)
+    pictures.save(content, end_path(exercise.id, end, own=True), SIDE)
+    setattr(exercise, f"own_{end}", getattr(exercise, f"own_{end}") + 1)
+    db.commit()
+    return exercise
+
+
+def clear_end(db: Session, exercise_id: int, end: str) -> Exercise:
+    """Back to the picture cut from the moving one."""
+    exercise = get(db, exercise_id)
+    setattr(exercise, f"own_{end}", 0)
+    db.commit()
+    end_path(exercise.id, end, own=True).unlink(missing_ok=True)
+    return exercise
 
 
 def get(db: Session, exercise_id: int) -> Exercise:
@@ -109,6 +165,8 @@ def set_image(db: Session, exercise_id: int, content: bytes) -> Exercise:
     exercise = get(db, exercise_id)
     exercise.moving = pictures.save(content, path_of(exercise.id), SIDE, animated=True)
     exercise.image_version += 1
+    for end in ENDS:
+        end_path(exercise.id, end, own=False).unlink(missing_ok=True)
     db.commit()
     return exercise
 
@@ -128,3 +186,6 @@ def delete(db: Session, exercise_id: int) -> None:
     db.delete(exercise)
     db.commit()
     path_of(exercise_id).unlink(missing_ok=True)
+    for end in ENDS:
+        for own in (True, False):
+            end_path(exercise_id, end, own).unlink(missing_ok=True)

@@ -1,0 +1,1 @@
+import{t as e}from"./courses-33GRpT4C.js";var t=e;export{t as component};

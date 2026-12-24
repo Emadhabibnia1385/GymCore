@@ -9,13 +9,15 @@ from __future__ import annotations
 import io
 from pathlib import Path
 
-from PIL import Image, ImageOps, ImageSequence, UnidentifiedImageError
+from PIL import Image, ImageChops, ImageOps, ImageSequence, ImageStat, UnidentifiedImageError
 
 from app.core.exceptions import ValidationError
 
 MAX_BYTES = 15 * 1024 * 1024
 _MAX_PIXELS = 50_000_000
 _MAX_FRAMES = 120
+_COMPARED = 40  # frames looked at to find the two ends of a movement
+_STANDS_STILL = 1.5  # mean difference (of 255) under which nothing really moved
 _FORMATS = ("PNG", "JPEG", "WEBP", "GIF")
 
 
@@ -51,3 +53,49 @@ def _fit(image: Image.Image, side: int) -> Image.Image:
     upright.thumbnail((side, side), Image.Resampling.LANCZOS)
     upright.info.clear()
     return upright
+
+
+def ends(path: Path) -> list[Image.Image]:
+    """The start and the peak of a moving picture: its two frames furthest apart, the start being
+    the one nearer the first frame. Both cut to the same box around the figure. One if it barely
+    moves."""
+    with Image.open(path) as image:
+        count = getattr(image, "n_frames", 1)
+        frames = []
+        for n in range(0, count, max(1, -(-count // _COMPARED))):
+            image.seek(n)
+            frames.append(_on_white(image))
+    small = [f.convert("L").resize((48, 48), Image.Resampling.BILINEAR) for f in frames]
+
+    def apart(a: int, b: int) -> float:
+        return ImageStat.Stat(ImageChops.difference(small[a], small[b])).mean[0]
+
+    # Frames between two poses are often faint blends of both: solid ink says which are not.
+    ink = [sum(f.histogram()[:90]) for f in small]
+    solid = [n / (max(ink) or 1) for n in ink]
+    size = range(len(frames))
+    pairs = ((apart(a, b) * (solid[a] * solid[b]) ** 2, a, b) for a in size for b in size if a < b)
+    _, a, b = max(pairs, key=lambda pair: pair[0], default=(0, 0, 0))
+    far = apart(a, b)
+    if apart(0, b) < apart(0, a):
+        a, b = b, a
+    chosen = [frames[a], frames[b]] if far >= _STANDS_STILL else [frames[0]]
+    boxes = [box for f in chosen if (box := _figure(f))]
+    if not boxes:
+        return chosen
+    left, top, right, bottom = zip(*boxes, strict=True)
+    edge = 6
+    box = (max(min(left) - edge, 0), max(min(top) - edge, 0),
+           min(max(right) + edge, chosen[0].width), min(max(bottom) + edge, chosen[0].height))
+    return [f.crop(box) for f in chosen]
+
+
+def _on_white(image: Image.Image) -> Image.Image:
+    shown = image.convert("RGBA")
+    page = Image.new("RGBA", shown.size, (255, 255, 255, 255))
+    return Image.alpha_composite(page, shown).convert("RGB")
+
+
+def _figure(image: Image.Image) -> tuple[int, int, int, int] | None:
+    """The box of everything that is not the white page."""
+    return image.convert("L").point(lambda v: 255 if v < 240 else 0).getbbox()

@@ -12,8 +12,7 @@ const blank = tv({
 	variants: { size: { sm: "h-12 w-16", md: "h-20 w-28", lg: "h-24 w-full" } },
 });
 
-export function ExercisePicture({ exercise, size = "sm" }: { exercise: Pick<Exercise, "id" | "image" | "name">; size?: "sm" | "md" | "lg" }) {
-	const src = exerciseImage(exercise);
+export function ExercisePicture({ exercise, size = "sm", src = exerciseImage(exercise) }: { exercise: Pick<Exercise, "id" | "image" | "name">; size?: "sm" | "md" | "lg"; src?: string | null }) {
 	if (!src) return <span aria-hidden className={blank({ size })}>{t.workouts.bank.noPicture}</span>;
 	return <img src={src} alt="" loading="lazy" decoding="async" className={box({ size })} />;
 }
