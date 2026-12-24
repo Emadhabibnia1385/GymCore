@@ -415,3 +415,10 @@ def test_an_invalid_phone_is_kept_for_the_coach_to_read(api, db):
     assert row.claimed_phone is None
     answers = json.loads(row.payload)["answers"]
     assert answers[0] == {"label": S.INVALID_PHONE, "value": "912-12"} and len(answers) == 2
+
+
+def test_a_lead_with_an_invalid_phone_still_tells_the_coach_what_was_typed(api, db, monkeypatch):
+    heard = []
+    monkeypatch.setattr(site_service.notifications, "notify_owner", heard.append)
+    _send(api, intent="LEAD", order=None, person={"name": "سارا", "phone": "912-12"})
+    assert "912-12" in db.query(FollowUp).one().note and "912-12" in heard[0]
