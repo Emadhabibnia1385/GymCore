@@ -13,7 +13,7 @@ export function CourseListPage() {
 		<div className="flex flex-col gap-4">
 			<PageHeader title={t.course.title} />
 			{data.length === 0 ? (
-				<EmptyState title={t.course.none} description={t.course.noneHint} action={{ label: t.course.requestAction, href: "/request" }} />
+				<EmptyState title={t.course.none} description={t.course.noneHint} action={{ label: t.course.requestAction, href: "/order" }} />
 			) : (
 				<ul className="flex flex-col gap-4">
 					{data.map((course) => (

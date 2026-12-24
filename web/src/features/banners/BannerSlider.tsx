@@ -1,11 +1,10 @@
-import { useRouter } from "@tanstack/react-router";
-import type { MouseEvent } from "react";
 import { tv } from "tailwind-variants";
 import PauseIcon from "~icons/solar/pause-bold";
 import PlayIcon from "~icons/solar/play-bold";
 import { SarmadIcon } from "@/features/brand/SarmadIcon";
 import { fill, t } from "@/strings";
 import { type Slide, slideImage } from "./api";
+import { SlideLink } from "./SlideLink";
 import { useSlider } from "./useSlider";
 
 const b = t.banners;
@@ -77,19 +76,8 @@ function Card({ slide, place, hidden, eager }: { slide: Slide; place: "HOME" | "
 			<div className={css.body()}>
 				<p className={css.title()}>{slide.title}</p>
 				{slide.text ? <p className={css.text()}>{slide.text}</p> : null}
-				{slide.link && slide.button ? <Action link={slide.link} label={slide.button} className={css.action()} /> : null}
+				{slide.link && slide.button ? <SlideLink link={slide.link} className={css.action()}>{slide.button}</SlideLink> : null}
 			</div>
 		</li>
 	);
-}
-
-function Action({ link, label, className }: { link: string; label: string; className: string }) {
-	const router = useRouter();
-	if (!link.startsWith("/")) return <a href={link} target="_blank" rel="noopener noreferrer" className={className}>{label}</a>;
-	const open = (event: MouseEvent) => {
-		if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-		event.preventDefault();
-		router.history.push(link);
-	};
-	return <a href={link} onClick={open} className={className}>{label}</a>;
 }

@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/api";
 import { uploadFile } from "@/shared/upload";
 
-export type Place = "HOME" | "LOGIN";
+export type Place = "HOME" | "ORDER" | "LOGIN";
 export type Slide = { id: number; title: string; text: string | null; button: string | null; link: string | null; image: number };
 export type BannerBody = { place: Place; title: string; text: string | null; button: string | null; link: string | null; active: boolean };
 export type Banner = Slide & BannerBody;

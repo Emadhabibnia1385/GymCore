@@ -8,7 +8,7 @@ import { BannerForm } from "./BannerForm";
 
 const b = t.banners;
 
-/** The coach's advertising slides, for the student's first page and the sign-in page. */
+/** The coach's advertising slides, for the student's first page, the order page and the sign-in page. */
 export function BannersPage() {
 	const queryClient = useQueryClient();
 	const { data, isPending, isError, refetch } = useQuery(bannersQuery);
@@ -33,7 +33,7 @@ export function BannersPage() {
 		<div className="flex flex-col gap-4">
 			<PageHeader title={b.title} description={b.hint} backHref="/settings" />
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
-			{(["HOME", "LOGIN"] as const).map((place) => {
+			{(["HOME", "ORDER", "LOGIN"] as const).map((place) => {
 				const rows = data.filter((row) => row.place === place);
 				return (
 					<SectionCard key={place} title={b.places[place]} description={b.placeHints[place]} actions={<Button size="sm" onPress={() => setEditing({ place, row: null })}>{b.add}</Button>}>

@@ -1,0 +1,1 @@
+import{t as e}from"./body-BA-HY-Ay.js";var t=e;export{t as component};

@@ -8,7 +8,6 @@ import WalletIcon from "~icons/solar/wallet-linear";
 import FireIcon from "~icons/solar/fire-linear";
 import BagIcon from "~icons/solar/bag-check-linear";
 import FormIcon from "~icons/solar/clipboard-list-linear";
-import CartIcon from "~icons/solar/cart-large-2-linear";
 import GiftIcon from "~icons/solar/gift-linear";
 import HomeIcon from "~icons/solar/home-2-linear";
 import ChartIcon from "~icons/solar/chart-2-linear";
@@ -43,11 +42,10 @@ export function navFor(role: Me["role"]): NavItem[] {
 	}
 	return [
 		home,
+		{ to: "/order", label: t.nav.order, Icon: BagIcon },
 		{ to: "/courses", label: t.nav.courses, Icon: CalendarIcon },
 		{ to: "/programs", label: t.nav.programs, Icon: GiftIcon },
 		{ to: "/payments", label: t.nav.payments, Icon: WalletIcon },
-		{ to: "/order", label: t.nav.order, Icon: BagIcon },
-		{ to: "/request", label: t.nav.request, Icon: CartIcon },
 		{ to: "/progress", label: t.nav.progress, Icon: ChartIcon },
 		{ to: "/calories", label: t.nav.calories, Icon: FireIcon },
 	];

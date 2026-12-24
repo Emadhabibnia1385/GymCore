@@ -1,0 +1,1 @@
+import{t as e}from"./followups-NRbi20yS.js";var t=e;export{t as component};

@@ -16,7 +16,7 @@ export function CourseRing({ data }: { data: Home }) {
 			<section className="flex h-full flex-col justify-center gap-4 rounded-3xl border border-border bg-surface p-5">
 				<h2 className="text-xl font-bold">{s.noSubscription}</h2>
 				<p className="text-sm text-muted">{s.noSubscriptionHint}</p>
-				<Link to="/request" className={`${button} flex-none bg-accent text-accent-foreground`}>{t.course.requestAction}</Link>
+				<Link to="/order" search={{ tab: "class" }} className={`${button} flex-none bg-accent text-accent-foreground`}>{t.course.requestAction}</Link>
 			</section>
 		);
 	}
@@ -46,7 +46,7 @@ export function CourseRing({ data }: { data: Home }) {
 				</dl>
 			</div>
 			<div className="flex flex-wrap gap-2">
-				{data.renew ? <Link to="/request" className={`${button} bg-accent text-accent-foreground`}>{h.renew}</Link> : null}
+				{data.renew ? <Link to="/order" search={{ tab: "class" }} className={`${button} bg-accent text-accent-foreground`}>{h.renew}</Link> : null}
 				<Link to="/courses/$id" params={{ id: String(course.id) }} className={`${button} border border-border hover:bg-surface-secondary`}>{course.term ? t.nav.courses : s.openCourse}</Link>
 			</div>
 		</section>
