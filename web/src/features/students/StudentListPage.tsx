@@ -40,7 +40,7 @@ function stateOf(row: StudentRow): { tone: StatusTone; label: string } {
 
 type Row = Omit<StudentRow, "id"> & { id: string };
 
-const LIST: ListOptions = { pageSize: 20, pageSizes: [20, 50, 100], sort: { column: "name", direction: "ascending" }, filters: { state: null } };
+const LIST: ListOptions = { pageSize: 20, pageSizes: [20, 50, 100], sort: { column: "name", direction: "ascending" }, filters: { status: null } }; // the tabs choose «status»
 const FILTERS = Object.keys(s.filter) as Filter[];
 const searchText = (row: Row) => `${row.name} ${row.phone ?? ""} ${row.class_title ?? ""}`;
 const original = (row: Row): StudentRow => ({ ...row, id: Number(row.id) });
