@@ -46,6 +46,8 @@ ORDER_STATUS = {
     "APPROVED": "تأیید شد", "REJECTED": "رد شد", "CANCELLED": "لغو شد",
 }
 
+INVALID_PHONE = "شمارهٔ نامعتبر در فرم"
+
 # --- products, questions and orders in the panel ---
 PANEL_FORM = "سفارش در پنل"
 FOLLOW_ORDER = "سفارش تازه در پنل: «{product}»"

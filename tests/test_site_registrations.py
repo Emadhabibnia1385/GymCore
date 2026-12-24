@@ -1,6 +1,7 @@
 """Forms from a website: accounts, orders, the one-time bot link and the key that guards them."""
 
 import io
+import json
 from datetime import timedelta
 
 import pytest
@@ -406,3 +407,11 @@ def test_the_coach_hears_of_a_new_form_but_not_of_an_old_one(db, api, monkeypatc
     _send(api, key="site-2", intent="LEAD", order=None)
     assert S.ARRIVED_NEW in heard[0] and "مینا" in heard[0]
     assert S.ARRIVED_LEAD in heard[1]
+
+
+def test_an_invalid_phone_is_kept_for_the_coach_to_read(api, db):
+    assert _send(api, person={"name": "سارا", "phone": "912-12"}).status_code == 201
+    row = db.query(SiteRegistration).one()
+    assert row.claimed_phone is None
+    answers = json.loads(row.payload)["answers"]
+    assert answers[0] == {"label": S.INVALID_PHONE, "value": "912-12"} and len(answers) == 2

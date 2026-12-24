@@ -106,7 +106,12 @@ def submit(db: Session, source_key: str, data: dict) -> Outcome:
 
 def _new_row(db: Session, source_key: str, data: dict) -> SiteRegistration:
     person, order = data["person"], data.get("order")
-    phone = normalize_phone(person.get("phone") or "")
+    typed = (person.get("phone") or "").strip()
+    phone = normalize_phone(typed)
+    if typed and not is_valid_phone(phone):  # the coach may still make it out, so it is not lost
+        data = {**data, "answers": [
+            {"label": S.INVALID_PHONE, "value": typed}, *(data.get("answers") or [])
+        ]}
     amount = order["amount"] if order else None
     product = catalog.find_product(db, (order or {}).get("product"))
     return SiteRegistration(
