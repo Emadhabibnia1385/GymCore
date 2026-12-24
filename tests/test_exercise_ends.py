@@ -9,6 +9,7 @@ from PIL import Image, ImageDraw
 from app.api.main import app
 from app.core.config import get_settings
 from app.services import exercises, persons, pictures, workout_pdf, workouts
+from app.services.branding import look_of
 from app.services.workouts import ItemDraft
 from tests.test_web_workouts import coach  # noqa: F401
 
@@ -118,7 +119,8 @@ def test_the_code_in_the_header_does_not_move_the_program(db, program, monkeypat
     made, *_ = program
 
     def first_row() -> float:
-        sheet = workout_pdf._Sheet(made, None, 30.0, 1, True, {}, workout_pdf.Figures(made), {})
+        known = workout_pdf.Figures(made)
+        sheet = workout_pdf._Sheet(look_of(made), made, None, 30.0, 1, True, {}, known, {})
         sheet.add_page()
         return sheet.y
 

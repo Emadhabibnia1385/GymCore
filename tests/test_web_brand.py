@@ -11,9 +11,9 @@ from app.api.main import app
 from app.core.config import get_settings
 from app.models import Platform
 from app.services import auth as auth_service
+from app.services import branding, web_auth
 from app.services import identities as identities_service
 from app.services import persons as persons_service
-from app.services import web_auth
 
 
 @pytest.fixture()
@@ -57,12 +57,12 @@ def test_only_the_coach_can_change_the_brand(db, monkeypatch, tmp_path):
 
 
 def test_the_name_and_title_are_set_and_validated(db, coach):
-    ok = coach.put("/api/admin/brand", json={"name": "  Sarmad   Gym ", "title": "Sarmad Gym — پنل"})
-    assert ok.json()["name"] == "Sarmad Gym" and ok.json()["title"] == "Sarmad Gym — پنل"
-    assert coach.put("/api/admin/brand", json={"name": "Sarmad", "title": ""}).json()["title"] == "Sarmad"
+    ok = coach.put("/api/admin/brand", json={"name": "  Iron   Gym ", "title": "Iron Gym — پنل"})
+    assert ok.json()["name"] == "Iron Gym" and ok.json()["title"] == "Iron Gym — پنل"
+    assert coach.put("/api/admin/brand", json={"name": "Iron", "title": ""}).json()["title"] == "Iron"
     assert coach.put("/api/admin/brand", json={"name": "  ", "title": "x"}).status_code == 422
     assert coach.put("/api/admin/brand", json={"name": "x" * 61}).status_code == 422
-    assert TestClient(app).get("/api/brand").json()["name"] == "Sarmad"
+    assert TestClient(app).get("/api/brand").json()["name"] == "Iron"
 
 
 def test_a_wide_logo_is_stored_resized_and_served_to_everyone(db, coach):
@@ -89,12 +89,12 @@ def test_the_manifest_follows_the_brand(db, coach):
     anon = TestClient(app)
     first = anon.get("/api/brand/manifest.webmanifest").json()
     assert first["name"] == "GymCore" and first["icons"][0]["src"] == "/icons/icon-192.png"
-    coach.put("/api/admin/brand", json={"name": "Sarmad", "title": "Sarmad Gym"})
+    coach.put("/api/admin/brand", json={"name": "Iron", "title": "Iron Gym"})
     _upload(coach, "icon", _png(600, 600))
     again = anon.get("/api/brand/manifest.webmanifest")
     assert again.headers["content-type"].startswith("application/manifest+json")
     body = again.json()
-    assert (body["name"], body["short_name"]) == ("Sarmad Gym", "Sarmad")
+    assert (body["name"], body["short_name"]) == ("Iron Gym", "Iron")
     assert [i["src"] for i in body["icons"]][0].startswith("/api/brand/icon/192?v=")
     assert any(i.get("purpose") == "maskable" for i in body["icons"])
 
@@ -124,3 +124,51 @@ def test_a_jpeg_is_accepted_and_stored_as_png(db, coach):
     assert _upload(coach, "wide", _png(400, 120, fmt="JPEG"), "photo.jpg").status_code == 200
     served = TestClient(app).get("/api/brand/logo/wide")
     assert served.content.startswith(b"\x89PNG")
+
+
+def test_what_is_left_out_of_a_change_stays(coach):
+    coach.put("/api/admin/brand", json={"name": "Iron", "title": "Iron"})
+    changed = coach.put("/api/admin/brand", json={"accent": "#1D4ED8", "hidden": ["calories", "home", "payments"]}).json()
+    assert (changed["name"], changed["accent"]) == ("Iron", "#1d4ed8")
+    assert changed["hidden"] == ["payments", "calories"]  # only pages that may go, in the menu's order
+    words = coach.put("/api/admin/brand", json={"login_title": " سلام ", "login_text": "بیا تو"}).json()
+    assert (words["login_title"], words["login_text"], words["accent"]) == ("سلام", "بیا تو", "#1d4ed8")
+    assert coach.put("/api/admin/brand", json={"accent": "#b2f828"}).json()["accent"] == ""  # the product's own
+
+
+@pytest.mark.parametrize("accent", ["red", "#12", "#gggggg", "url(x)"])
+def test_only_a_real_colour_is_taken(coach, accent):
+    assert coach.put("/api/admin/brand", json={"accent": accent}).status_code == 422
+
+
+def test_strangers_see_the_links_of_the_bots_until_the_coach_says_otherwise(db, coach):
+    def shown():
+        return {c["kind"]: (c["label"], c["url"]) for c in TestClient(app).get("/api/brand").json()["contacts"]}
+
+    assert shown()["telegram"] == ("@nyxon_tech", "https://t.me/nyxon_tech")
+    assert shown()["website"] == ("nyxon.tech", "https://nyxon.tech/")
+    typed = {"telegram": "@iron_coach", "phone": "۰۹۱۲ ۰۰۰ ۰۰۰۰", "website": "iron.example", "email": "a@iron.example", "instagram": " "}
+    assert coach.put("/api/admin/brand", json={"contacts": typed}).status_code == 200
+    assert shown() == {
+        "website": ("iron.example", "https://iron.example"), "telegram": ("@iron_coach", "https://t.me/iron_coach"),
+        "phone": ("09120000000", "tel:09120000000"), "email": ("a@iron.example", "mailto:a@iron.example"),
+    }
+    for bad in ({"website": "javascript:alert(1)"}, {"email": "x"}, {"phone": "12"}, {"instagram": 'https://x"y'}):
+        assert coach.put("/api/admin/brand", json={"contacts": bad}).status_code == 422, bad
+
+
+def test_a_dark_colour_is_lightened_until_it_reads_on_black():
+    assert branding.on_black("") == (178, 248, 40)
+    assert branding.on_black("#b2f828") == (178, 248, 40)
+    assert min(branding.on_black("#00007f")) > 60
+
+
+@pytest.mark.parametrize("logos", [[], ["wide", "icon"]])
+def test_a_pdf_wears_the_brand(db, coach, logos):
+    student = persons_service.create(db, name="سارا")
+    coach.put("/api/admin/brand", json={"name": "باشگاه آهن", "accent": "#1d4ed8"})
+    for kind in logos:
+        assert _upload(coach, kind, _png(color=(255, 255, 255, 120))).status_code == 200
+    form = {"gender": "FEMALE", "age": 30, "height_cm": 165, "weight": 60, "training": {"activity": 1.5, "change": 0, "protein": 2, "fat": 25}}
+    plan = coach.post(f"/api/admin/students/{student.id}/nutrition", json=form).json()
+    assert coach.get(f"/api/admin/nutrition/{plan['id']}/pdf").content.startswith(b"%PDF")

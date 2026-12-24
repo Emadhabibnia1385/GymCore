@@ -11,7 +11,7 @@ import {
 	RegisterForm,
 	type Me,
 } from "@/features/auth";
-import { Contacts, LoginPoster } from "@/features/brand";
+import { Contacts, LoginPoster, NyxonCredit } from "@/features/brand";
 import { t } from "@/strings";
 
 export const Route = createFileRoute("/login")({
@@ -69,6 +69,8 @@ function Login() {
 								{t.login.devStudent}
 							</Button>
 						</div>
+					) : config.data && !config.data.bot_username ? (
+						canSignUp ? <Button fullWidth size="lg" variant="secondary" onPress={() => setMode(mode === "up" ? "in" : "up")}>{mode === "up" ? t.login.signIn : t.login.signUp}</Button> : null
 					) : (
 						<BotLoginButton
 							onDone={(me) => void signedIn(me)}
@@ -78,6 +80,7 @@ function Login() {
 					)}
 				</div>
 				<Contacts className="text-muted lg:hidden" />
+				<NyxonCredit />
 			</div>
 		</main>
 	);

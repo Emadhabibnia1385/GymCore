@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { SectionCard, Sparkline } from "@nyxon/nasim";
+import { useSections } from "@/features/brand";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import type { Weight } from "./homeApi";
@@ -13,8 +14,9 @@ function changeText(change: number): string {
 
 /** The latest weight and its line. No green or red: losing is not every student's goal. */
 export function WeightCard({ weight }: { weight: Weight | null }) {
+	const isShown = useSections();
 	return (
-		<SectionCard title={h.weight} className="h-full" actions={<Link to="/progress" className="text-sm text-accent underline">{h.openProgress}</Link>}>
+		<SectionCard title={h.weight} className="h-full" actions={isShown("progress") ? <Link to="/progress" className="text-sm text-accent underline">{h.openProgress}</Link> : undefined}>
 			{weight ? (
 				<div className="flex h-full flex-col justify-between gap-3">
 					<div className="flex flex-col gap-1">

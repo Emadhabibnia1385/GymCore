@@ -21,7 +21,7 @@ places they already are — a **Telegram bot**, a **Bale bot** and a **web panel
 one backend, one database and one set of business rules. A student who moves from Telegram to Bale
 keeps their courses, programs and attendance, because the same phone number is the same person.
 
-> Brand — Mahdi Sarmad · primary green `#B2F828` · black `#000000` · white `#FFFFFF`.
+> Every gym makes it its own: name, logo, colour, contact links, sign-in words, food formula and website are set in the panel.
 > The panel is Persian, right-to-left, light and dark, and installs as an app (PWA).
 
 ## Three ways in
@@ -32,8 +32,7 @@ keeps their courses, programs and attendance, because the same phone number is t
 | **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages. |
 | **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. |
 
-Production panel (sign-in required): [gym.nyxon.tech](https://gym.nyxon.tech/). All screenshots below come
-from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
+All screenshots below come from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
 
 ## The coach panel
 
@@ -134,8 +133,10 @@ The coach writes a training program inside the panel, on a page of its own:
   [Avataaars](https://avataaars.com/) by Pablo Stanley, through [DiceBear](https://github.com/dicebear/dicebear) (MIT).
 - **Comparison chart** — pick two to five measurement dates and get them side by side, every value on its bar, as a
   picture to download and send.
-- **Nutrition** — daily calories, protein, carbs and fat from gender, age, height and weight (Mifflin-St Jeor), with
-  the activity level, percent change, protein factor and fat share the coach sets; a separate rest day if wanted.
+- **Nutrition** — daily calories, protein, carbs and fat from gender, age, height and weight by the coach's own formula, with
+  the activity level, percent change, protein factor and fat share he sets; a separate rest day if wanted. «فرمول و الگوی
+  تغذیه» in the settings holds the formula (Mifflin-St Jeor to begin with; Harris-Benedict, Katch-McArdle or his own
+  figures), the starting figures, his usual meals and standing notes. A plan keeps the formula it was made with.
 - **Weekly meal plan** — on top of those figures the coach writes his own week: seven days, as many meals as he likes
   with their own names and times, foods from his food bank with amounts in his units (or plain words, like a free
   meal), and notes. Each day's calories and macros add up against the target as he types; a day copies onto others,
@@ -193,11 +194,32 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
 
 The panel is responsive (phone, tablet, desktop), follows the system theme, and installs as a PWA.
 
+### Making it your own
+
+Under **«تنظیمات»**:
+
+- **«ظاهر و برند»** — the name, the logos, the main colour (any colour; it is fitted to the light and the dark theme), the
+  words of the sign-in page, the public contact links (sign-in page, shared program, foot of the PDFs) and which
+  pages students see. Until a logo is uploaded the name stands beside GymCore's dumbbell. The PDFs use the same look.
+- **«فرمول و الگوی تغذیه»** — the coach's own formula, starting figures, meals and notes.
+- **«اتصال به وب‌سایت»** — the WordPress plugin to download, the key, and whether forms arrive.
+- The bot's contact buttons, the messages, the classes, the courses on sale and the slides.
+
+<table>
+  <tr>
+    <td width="33%"><img src="./assets/screenshots/coach-appearance.png" alt="The look page: name and logos, main colour, sign-in words, contact links and the pages students see."><br><sub><b>Look and brand</b></sub></td>
+    <td width="33%"><img src="./assets/screenshots/coach-formula.png" alt="The nutrition page: BMR figures for men and women, ready formulas, starting figures, meals and notes."><br><sub><b>Nutrition formula</b></sub></td>
+    <td width="33%"><img src="./assets/screenshots/coach-website.png" alt="The website page: status, plugin download, panel address and key."><br><sub><b>Website connection</b></sub></td>
+  </tr>
+</table>
+
+One small line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
+
 ### Advertising slides
 
 Under **«تنظیمات» → «اسلایدرها»** the coach makes slides for the student's first page, the order page and the login page: a
 picture, a title, a short text, and on the first page a button to a page of the panel or an https link. A slide
-without a picture is drawn in the brand's colour; with no slides, the login page keeps its green poster.
+without a picture is drawn in the brand's colour; with no slides, the login page keeps a poster in the brand's colour.
 Pictures of the order page are designed ones: they are shown above the courses one at a time, whole, with their own words, beside a title and a text
 that stay. The coach edits those two in the settings, in the panel or the bot; `{فصل}` in them
 becomes the season of the day by itself.
@@ -214,8 +236,8 @@ one-time link to the Telegram or Bale bot, then sends the payment receipt from t
 approves it under **«مالی»** or **«ثبت‌نام‌های سایت»**, which records the payment, opens the package, and starts the online course
 the order paid for. The coach's bot says when a form arrives. One person stays one student: a second form from the
 same phone waits for the coach instead of making another account, and an account made for someone he already has can be
-joined to their file. A student can also order in the panel: the coach keeps one list of courses, prices and questions, and the website reads the same list. There is a
-ready WordPress plugin; see [docs/site-forms.md](docs/site-forms.md).
+joined to their file. A student can also order in the panel: the coach keeps one list of courses, prices and questions, and the website reads the same list. «تنظیمات» → «اتصال به وب‌سایت» gives a
+ready WordPress plugin and its key; in WordPress each form's fields are picked from lists, with no code. See [docs/site-forms.md](docs/site-forms.md).
 
 ## The bot
 
@@ -361,7 +383,7 @@ login button or a username and password; admin rights are the bot's own owner wh
 [web/README.md](web/README.md).
 
 `web/dist` is committed — the server has no build tools and serves it as it is (nginx,
-`deploy/nginx/gym.nyxon.tech.conf`). After a change to `web/src`, rebuild before committing:
+`deploy/nginx/gymcore.conf`). After a change to `web/src`, rebuild before committing:
 
 ```bash
 cd web && bun run build
@@ -433,7 +455,7 @@ Services: `gymcore-api`, `gymcore-telegram`, `gymcore-bale`, `gymcore-worker`, a
 ### The web panel on a server
 
 The panel is static files plus `/api`. Add a vhost to your **existing** nginx that serves `web/dist` and
-proxies `/api` to `127.0.0.1:${APP_PORT}` — [deploy/nginx/gym.nyxon.tech.conf](deploy/nginx/gym.nyxon.tech.conf)
+proxies `/api` to `127.0.0.1:${APP_PORT}` — [deploy/nginx/gymcore.conf](deploy/nginx/gymcore.conf)
 is a worked example. GymCore never edits your web server for you. Set `TELEGRAM_BOT_USERNAME` and
 register the domain with BotFather (`/setdomain`) for Telegram's login button.
 
@@ -448,16 +470,16 @@ hardcoded or logged.
 | `APP_DOMAIN` / `APP_BASE_URL` | Webhook mode, and the web panel's public address |
 | `DATABASE_URL` | `postgresql+psycopg://…` (prod) or `sqlite:///./gymcore.db` (dev) |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_OWNER_IDS` | Telegram bot + **comma-separated** numeric admin IDs |
-| `TELEGRAM_BOT_USERNAME` | The bot the web panel's Telegram login talks to |
+| `TELEGRAM_BOT_USERNAME`, `BALE_BOT_USERNAME` | Optional: the bots' names for sign-in and links. Empty: each bot is asked for its own |
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
 | `TELEGRAM_BOT_MODE` / `BALE_BOT_MODE` | `polling` (default, safe) or `webhook` |
-| `SIGNUP_URL` | Plan-order form opened by «سفارش برنامه» |
+| `SIGNUP_URL` | Optional plan-order form opened by «سفارش برنامه»; the setting in the panel comes first. Neither: the panel's own order page |
 | `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`) |
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
 | `BACKUP_KEEP`, `BACKUP_BEFORE_UPDATE` | Backup retention, and a copy before every update |
-| `BALE_BOT_USERNAME`, `SITE_API_KEY` | Website forms: the Bale link, and the key the website sends ([docs/site-forms.md](docs/site-forms.md)). An empty key keeps that API closed |
+| `SITE_API_KEY` | Optional fixed key for website forms, beside the one made in the panel ([docs/site-forms.md](docs/site-forms.md)). With neither, that API is closed |
 | `WEB_DEV_LOGIN`, `WEB_COOKIE_SECURE` | Local test login (**never on a server**), and the cookie's `Secure` flag |
 
 ## Docker (optional)
@@ -482,39 +504,23 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0030`; the chain runs `0001 → 0030`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0031`; the chain runs `0001 → 0031`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
 left in the database with no model behind it and is excluded from autogenerate (see `migrations/env.py`).
-
-### Moving in from the old Laravel panel
-
-`scripts/import_laravel.py` reads a MySQL dump of the coach's old panel and brings its students, profiles,
-exercises, programs, measurements and pictures into GymCore. A person whose phone is already here is matched
-and only their empty fields are filled; everyone else is added. Nobody is messaged, and a second run adds nothing twice.
-
-```bash
-python scripts/import_laravel.py dump.sql --photos photos/                      # trial: reports, writes nothing
-python scripts/import_laravel.py dump.sql --photos photos/ --report out.txt --apply   # back up first
-```
-
-When the phone cannot tell who someone is, `--same OLD_ID=PERSON_ID` joins an old student to a person here; the
-report prints the old ids of everyone without a usable phone.
-
-Passwords, e-mail addresses and rows deleted in the old panel are not brought over.
 
 ### Filling the food bank
 
 «برنامه‌ها» → «تغذیه» shows the bank as a table — calories, protein, carbs, fat and the main unit per food — sortable and
 searchable; tapping a row edits it. Exercises, packages and program types are tables of the same kind.
 
-The bank arrives filled: migration `0024` loads `migrations/seed/foods.csv`, about 2,200 foods from the coach's own
-table and [Mankan](https://www.mankan.me/mag/lib/)'s library, with figures per 100 grams. Each food carries the
+The bank arrives filled: migration `0024` loads `migrations/seed/foods.csv`, about 1,970 foods from
+[Mankan](https://www.mankan.me/mag/lib/)'s library, used with its permission, with figures per 100 grams. Each food carries the
 household measures it is written in (glass, tablespoon, ladle, bowl, piece…) and what one of them weighs, so a plan
 reads «a glass of doogh» and not «245 grams»; grams can still be picked for any food. Kitchen measures are
 approximate, and the coach can correct any of them.
@@ -524,7 +530,9 @@ approximate, and the coach can correct any of them.
 - **By hand**, in the panel (Programs → Nutrition) or while writing a meal. The form can look a food up in Mankan and
   fill in its figures and units, through GymCore's own server, sending nothing but the words typed. Mankan has no API,
   so its pages are read; if they change or do not answer, the figures are typed by hand.
-- **From a table**, a CSV with the columns `name,units,kcal,protein,carbs,fat`, where units are written
+- **His own bank.** «جدول غذا» above the list downloads the bank as a table for Excel, takes one back (a food of the
+  same name is updated), or empties the bank so a coach starts with only his own foods; an emptied bank stops following Mankan.
+- **From the command line**, a CSV with the columns `name,units,kcal,protein,carbs,fat`, where units are written
   `لیوان:245|قاشق غذاخوری:15`, the usual one first. Foods already there are left as they are. Without a file name
   it loads the starting bank, for a database made without migrations:
 
@@ -595,4 +603,5 @@ and notification dedup/retry. The web panel has its own tests: `cd web && bun ru
 
 ## License
 
-Released under the [MIT License](LICENSE) — © 2026 Emad Habibnia.
+Released under the [MIT License](LICENSE) — © 2026 Emad Habibnia. The NYXON name and logo belong to NYXON and are
+not covered by it.

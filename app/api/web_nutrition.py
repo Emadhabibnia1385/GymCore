@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
@@ -14,7 +14,15 @@ from app.copy import nutrition_texts as N
 from app.core.jalali import format_jalali
 from app.db.session import get_db
 from app.models import Food, Gender, NutritionPlan, Person, Platform, Role, WebSession
-from app.services import food_lookup, foods, notifications, nutrition, nutrition_pdf
+from app.services import (
+    food_lookup,
+    food_table,
+    foods,
+    notifications,
+    nutrition,
+    nutrition_pdf,
+    nutrition_rules,
+)
 
 router = APIRouter(prefix="/api/admin", tags=["nutrition"], dependencies=[Depends(require_admin)])
 public = APIRouter(prefix="/api/me", tags=["nutrition"])
@@ -142,6 +150,33 @@ class PlanView(NutritionIn):
     result: Result
 
 
+class LineIn(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    weight: float = Field(ge=-100, le=100)
+    height: float = Field(ge=-100, le=100)
+    age: float = Field(ge=-100, le=100)
+    base: float = Field(ge=-5000, le=5000)
+
+
+class FormulaIn(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    male: LineIn
+    female: LineIn
+    lean_bmr: bool = False
+    lean_protein: bool = True
+
+
+class RulesIn(BaseModel):
+    """The coach's own way: the formula, and what a new plan and a new week start from."""
+
+    model_config = ConfigDict(from_attributes=True)
+    formula: FormulaIn
+    training: DayIn
+    rest: DayIn
+    meals: list[MealIn] = Field(min_length=1, max_length=7)
+    note: str = Field(default="", max_length=1000)
+
+
 class Saved(BaseModel):
     ok: bool = True
     message: str
@@ -158,8 +193,11 @@ def _body(body: NutritionIn) -> nutrition.Body:
     return nutrition.Body(body.gender, body.age, body.height_cm, body.weight, body.body_fat)
 
 
-def _result(body: nutrition.Body, training: nutrition.Day, rest: nutrition.Day | None) -> Result:
-    first, second = nutrition.targets(body, training, rest)
+def _result(
+    body: nutrition.Body, training: nutrition.Day, rest: nutrition.Day | None,
+    formula: nutrition_rules.Formula,
+) -> Result:
+    first, second = nutrition.targets(body, training, rest, formula)
     return Result(
         training=TargetView(**vars(first)), rest=TargetView(**vars(second)) if second else None
     )
@@ -173,7 +211,7 @@ def _view(plan: NutritionPlan) -> PlanView:
         date=format_jalali(plan.made_on), iso=plan.made_on, note=plan.note,
         sent=nutrition.is_sent(plan),
         **vars(body), training=DayIn(**vars(training)), rest=DayIn(**vars(rest)) if rest else None,
-        result=_result(body, training, rest),
+        result=_result(body, training, rest, nutrition.formula_of(plan)),
     )
 
 
@@ -185,9 +223,10 @@ def _student(db: Session, person_id: int) -> Person:
 
 
 @router.post("/nutrition/preview", response_model=Result, operation_id="nutrition_preview")
-def preview(body: NutritionIn) -> Result:
+def preview(body: NutritionIn, db: Session = Depends(get_db)) -> Result:
     """The figures for what is on the form; nothing is stored."""
-    return _result(_body(body), *_days(body))
+    nutrition.check(_body(body), *_days(body))
+    return _result(_body(body), *_days(body), nutrition_rules.get(db).formula)
 
 
 @router.get(
@@ -210,6 +249,50 @@ def save_plan(person_id: int, body: NutritionIn, db: Session = Depends(get_db)) 
 def delete_plan(plan_id: int, db: Session = Depends(get_db)) -> Saved:
     nutrition.delete(db, plan_id)
     return Saved(message=N.DELETED)
+
+
+@router.get("/nutrition-rules", response_model=RulesIn, operation_id="nutrition_rules")
+def get_rules(db: Session = Depends(get_db)) -> RulesIn:
+    return RulesIn.model_validate(nutrition_rules.get(db))
+
+
+@router.put("/nutrition-rules", response_model=RulesIn, operation_id="nutrition_rules_save")
+def save_rules(body: RulesIn, db: Session = Depends(get_db)) -> RulesIn:
+    nutrition.check_day(nutrition.Day(**body.training.model_dump()))
+    nutrition.check_day(nutrition.Day(**body.rest.model_dump()))
+    return RulesIn.model_validate(nutrition_rules.save(db, body.model_dump()))
+
+
+@router.delete("/nutrition-rules", response_model=RulesIn, operation_id="nutrition_rules_reset")
+def reset_rules(db: Session = Depends(get_db)) -> RulesIn:
+    return RulesIn.model_validate(nutrition_rules.reset(db))
+
+
+@router.get("/foods/table", operation_id="foods_table")
+def foods_table(db: Session = Depends(get_db)) -> Response:
+    """The whole bank as a CSV: a backup, and the pattern for the coach's own table."""
+    return Response(
+        food_table.write(db), media_type="text/csv; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="gymcore-foods.csv"'},
+    )
+
+
+@router.post("/foods/table", response_model=Saved, operation_id="foods_table_import")
+def import_foods(file: UploadFile = File(), db: Session = Depends(get_db)) -> Saved:
+    content = file.file.read(food_table.MAX_BYTES + 1)
+    if len(content) > food_table.MAX_BYTES:
+        raise HTTPException(status_code=413, detail=N.TABLE_BAD)
+    done = food_table.read(db, content)
+    text = N.TABLE_DONE.format(added=done.added, changed=done.changed)
+    if done.skipped:
+        text += N.TABLE_SKIPPED.format(n=done.skipped, row=done.first_bad)
+    return Saved(message=text)
+
+
+@router.delete("/foods", response_model=Saved, operation_id="foods_clear")
+def clear_foods(db: Session = Depends(get_db)) -> Saved:
+    foods.clear(db)
+    return Saved(message=N.FOODS_CLEARED)
 
 
 @router.get("/foods", response_model=list[FoodView], operation_id="foods_list")

@@ -11,7 +11,7 @@ trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
 export UPLOAD_DIR="$TMP/uploads"
 "$PY" scripts/readme_shots/seed.py "$TMP/demo.db"
 export DATABASE_URL="sqlite:///$TMP/demo.db" TELEGRAM_OWNER_IDS=111 TELEGRAM_BOT_TOKEN= \
-       WEB_COOKIE_SECURE=false WEB_DEV_LOGIN=true
+       WEB_COOKIE_SECURE=false WEB_DEV_LOGIN=true APP_BASE_URL=https://gym.example.com
 "$PY" -m uvicorn app.api.main:app --port 8815 >"$TMP/api.log" 2>&1 &
 (cd web && bun install --silent && exec bunx vite --port 5173 >"$TMP/web.log" 2>&1) &
 for _ in $(seq 1 60); do

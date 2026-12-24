@@ -243,6 +243,8 @@ export const coach = {
 		messagesHint: "متن پیام‌های ربات برای شاگردان.",
 		contacts: "راه‌های ارتباطی",
 		contactsHint: "دکمه‌هایی که شاگردان در ربات می‌بینند.",
+		addContact: "راه ارتباطی تازه",
+		urlHint: "با https:// یا tel: یا mailto: شروع شود",
 		label: "متن دکمه",
 		url: "آدرس",
 		on: "روشن",

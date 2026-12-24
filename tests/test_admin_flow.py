@@ -416,7 +416,7 @@ def test_admin_edits_a_contact_link(db):
     from app.services import contact_links as links_service
 
     disp, client = make_dispatcher()
-    phone = links_service.get_by_key(db, "phone")
+    phone = links_service.create(db, key="phone", label="تلفن", url="tel:09120000000")
 
     # Open the section, pick the phone link, then change its text and address.
     disp.handle_update(callback_update(1, CHAT, OWNER, "a:contacts"))

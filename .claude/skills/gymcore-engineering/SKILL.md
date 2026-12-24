@@ -1,6 +1,6 @@
 ---
 name: gymcore-engineering
-description: Engineering constitution for GymCore — a bot-first gym-management system for one coach, running entirely inside Telegram and Bale bots on a shared Python backend (FastAPI, SQLAlchemy 2.0, Alembic, Postgres). Read this skill before writing, reviewing, or refactoring ANY code in this repository — including a "quick" one-line change, a single handler, a copy tweak, a migration, or a config edit. Use it whenever the task touches the client bot flow, the in-bot admin panel, courses, the session grid, attendance, payments, programs, contact links, settings, notifications, identity linking, Jalali dates, Persian copy, models or migrations, install.sh or the systemd services. If you are unsure whether this skill applies, it applies.
+description: Engineering constitution for GymCore — a gym-management system for one coach (any coach), with a web panel and Telegram and Bale bots on a shared Python backend (FastAPI, SQLAlchemy 2.0, Alembic, Postgres). Read this skill before writing, reviewing, or refactoring ANY code in this repository — including a "quick" one-line change, a single handler, a copy tweak, a migration, or a config edit. Use it whenever the task touches the client bot flow, the in-bot admin panel, courses, the session grid, attendance, payments, programs, contact links, settings, notifications, identity linking, Jalali dates, Persian copy, models or migrations, install.sh or the systemd services. If you are unsure whether this skill applies, it applies.
 license: MIT
 metadata:
   author: Emad Habibnia
@@ -9,13 +9,14 @@ metadata:
 
 # GymCore — engineering constitution
 
-GymCore is a **bot-first management system** for the personal fitness coach
-Mahdi Sarmad. The entire product — for clients *and* for the coach — is two
+GymCore is a **management system for a personal fitness coach**, whoever that
+is: no coach's name, contact, formula or data is in the code; those are settings
+in the database (`services/branding.py`, `services/nutrition_rules.py`,
+`services/site_connection.py`). It is a web panel (`web/`) and two
 bots (**Telegram** and **Bale**) sharing one backend, one database and one
 business-logic layer.
 
-There is **no web dashboard, no client panel, no `/admin` site**. FastAPI exists
-only as an internal service: a health probe, a brand status page, and an
+FastAPI serves the panel's `/api`, a health probe, a status page and an
 optional webhook receiver. Long polling is the default and needs no public port.
 
 Brand: primary green `#B2F828`, black `#000000`, white `#FFFFFF`.
@@ -61,8 +62,7 @@ every test still passes.
    are thin: parse the callback, call a service, render a keyboard. Logic must
    never be duplicated between the Telegram and Bale paths — there is only one
    path, adapted by `BotContext`.
-10. **No user-facing web surface.** Do not add HTML pages, dashboards, forms or
-    public API endpoints. `docs_url=None` and `redoc_url=None` stay off.
+10. **The web panel is `web/`, on `/api`.** Do not serve HTML pages from FastAPI. `docs_url=None` and `redoc_url=None` stay off.
     One exception, asked for by the owner: `/api/site/*`, called by the coach's website with `SITE_API_KEY` (`docs/site-forms.md`). Put nothing about one
     website, form or coach in the code; the website's mapping decides.
 
@@ -87,7 +87,7 @@ app/
   admin/         in-bot admin panel, one module per section
   notifications/ queued/idempotent notifications + worker + the coach's digest
   api/           FastAPI: /health, /health/ready, optional webhook
-migrations/      Alembic (head: 0030)
+migrations/      Alembic (head: 0031)
 tests/           pytest with fakes — never touches the network
 deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```

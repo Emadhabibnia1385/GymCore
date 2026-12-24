@@ -63,6 +63,8 @@ class NutritionPlan(Base):
     rest_change: Mapped[float | None] = mapped_column(Float)
     rest_protein: Mapped[float | None] = mapped_column(Float)
     rest_fat: Mapped[float | None] = mapped_column(Float)
+    # The coach's formula of that day (services/nutrition_rules.py); NULL is Mifflin-St Jeor.
+    formula: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     note: Mapped[str | None] = mapped_column(String(1000))
     title: Mapped[str | None] = mapped_column(String(150))
     # The seven days, read and written whole (shape: services/meals.py). NULL: figures only.

@@ -107,7 +107,7 @@ def test_settings_keep_their_validation(db, coach):
     assert rows["notify_on_attendance"]["kind"] == "toggle" and rows["signup_url"]["kind"] == "link"
     assert rows["course_end_message"]["kind"] == "long" and rows["low_session_threshold"]["kind"] == "number"
     assert coach.put("/api/admin/settings/low_session_threshold", json={"value": "دو"}).status_code == 422
-    assert coach.put("/api/admin/settings/signup_url", json={"value": "mahdisarmad.ir"}).status_code == 422
+    assert coach.put("/api/admin/settings/signup_url", json={"value": "coach.example"}).status_code == 422
     assert coach.put("/api/admin/settings/card_number", json={"value": ""}).status_code == 422
     assert coach.put("/api/admin/settings/nope", json={"value": "x"}).status_code == 422
     assert coach.put("/api/admin/settings/low_session_threshold", json={"value": "3"}).status_code == 200

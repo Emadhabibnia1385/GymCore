@@ -16,13 +16,13 @@ from sqlalchemy.orm import Session
 from app.api.web_deps import COOKIE, current_session, require_admin
 from app.core import clock
 from app.core.config import get_settings
-from app.core.exceptions import AuthError, ConflictError, ValidationError
+from app.core.exceptions import AuthError, ConflictError, UnavailableError, ValidationError
 from app.core.jalali import JALALI_MONTHS, format_jalali
 from app.db.session import get_db
 from app.models import ChannelIdentity, Person, Platform, WebSession
 from app.models.setting import KEY_WEB_REGISTRATION
 from app.services import avatars as avatars_service
-from app.services import catalog, web_accounts, web_auth, web_link, web_login
+from app.services import bot_names, catalog, web_accounts, web_auth, web_link, web_login
 from app.services import crm as crm_service
 from app.services import finance as finance_service
 from app.services import payments as payments_service
@@ -151,7 +151,7 @@ class AdminDashboard(BaseModel):
 def login_config(db: Session = Depends(get_db)) -> LoginConfig:
     settings = get_settings()
     return LoginConfig(
-        bot_username=settings.telegram_bot_username,
+        bot_username=bot_names.of(Platform.TELEGRAM),
         dev_login=settings.web_dev_login,
         registration_open=settings_service.get_bool(db, KEY_WEB_REGISTRATION, True),
         orders_open=bool(catalog.products(db, only_active=True)),
@@ -214,6 +214,13 @@ def _client(request: Request) -> str:
     return request.client.host if request.client else "unknown"
 
 
+def _telegram_bot() -> str:
+    name = bot_names.of(Platform.TELEGRAM)
+    if not name:
+        raise UnavailableError("ربات تلگرام الان در دسترس نیست؛ با نام کاربری و گذرواژه وارد شو.")
+    return name
+
+
 @router.post("/auth/bot-login", response_model=BotLoginStart, operation_id="auth_bot_login")
 def bot_login_start(request: Request, db: Session = Depends(get_db)) -> BotLoginStart:
     """Begin «log in with the bot»: the person opens the link and approves inside Telegram."""
@@ -221,8 +228,8 @@ def bot_login_start(request: Request, db: Session = Depends(get_db)) -> BotLogin
     if web_accounts.bot_logins.blocked(client):
         raise HTTPException(status_code=429, detail=web_accounts.THROTTLED)
     web_accounts.bot_logins.hit(client)
+    bot = _telegram_bot()
     token, secret = web_login.start(db, request.headers.get("user-agent"), client)
-    bot = get_settings().telegram_bot_username
     return BotLoginStart(
         url=f"https://t.me/{bot}?start={web_login.START_PREFIX}{token}",
         secret=secret,
@@ -271,10 +278,10 @@ def telegram_link_start(
     if web_accounts.bot_logins.blocked(client):
         raise HTTPException(status_code=429, detail=web_accounts.THROTTLED)
     web_accounts.bot_logins.hit(client)
+    bot = _telegram_bot()
     token = web_login.start_link(
         db, session.person_id, request.headers.get("user-agent"), client
     )
-    bot = get_settings().telegram_bot_username
     return TelegramLinkStart(
         url=f"https://t.me/{bot}?start={web_login.LINK_PREFIX}{token}",
         expires_in=int(web_login.TTL.total_seconds()),

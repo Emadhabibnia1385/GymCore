@@ -1,1 +1,0 @@
-import{n as e}from"./config-F4E2KUjj.js";var t=e;export{t as component};

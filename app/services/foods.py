@@ -6,13 +6,14 @@ from __future__ import annotations
 import logging
 from datetime import date
 
+from sqlalchemy import delete as sql_delete
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.copy import nutrition_texts as N
 from app.core.exceptions import ConflictError, NotFoundError
 from app.models import Food
-from app.models.setting import KEY_FOOD_LIBRARY
+from app.models.setting import KEY_FOLLOW_FOODS, KEY_FOOD_LIBRARY
 from app.services import food_lookup, settings
 
 logger = logging.getLogger(__name__)
@@ -58,6 +59,13 @@ def delete(db: Session, food_id: int) -> None:
     db.commit()
 
 
+def clear(db: Session) -> None:
+    """An empty bank for a coach who brings his own foods; the library stops adding to it."""
+    db.execute(sql_delete(Food))
+    settings.set_value(db, KEY_FOLLOW_FOODS, "0")
+    db.commit()
+
+
 def _sound(food: food_lookup.Found) -> bool:
     """Not everything the library says can be true of 100 grams of food."""
     macros = (food.protein or 0) + (food.carbs or 0) + (food.fat or 0)
@@ -69,6 +77,8 @@ def follow_library(db: Session, today: date) -> int:
 
     Only pages after the last one read are opened, so a food the coach deleted stays deleted,
     and a name he already has is left as he wrote it."""
+    if not settings.get_bool(db, KEY_FOLLOW_FOODS, True):
+        return 0
     last_text, _, seen_on = settings.get_value(db, KEY_FOOD_LIBRARY).partition(":")
     if seen_on == today.isoformat():
         return 0

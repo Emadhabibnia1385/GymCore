@@ -6,7 +6,7 @@ import { bodyQuery } from "@/features/body";
 import { download } from "@/shared/download";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { type Day, deleteNutrition, type NutritionPlan, nutritionQuery, previewQuery, type Result, saveNutrition, sendNutrition, type Target, unsendNutrition } from "./api";
+import { type Day, deleteNutrition, type NutritionPlan, nutritionQuery, previewQuery, type Result, rulesQuery, saveNutrition, sendNutrition, type Target, unsendNutrition } from "./api";
 import { CopyDialog } from "./CopyDialog";
 import { type DayDraft, type Draft, startDraft, toBody } from "./form";
 import { MacroBoard } from "./MacroBoard";
@@ -18,11 +18,12 @@ const FIGURES = ["calories", "protein", "carbs", "fat"] as const;
 export function NutritionTab({ person, name }: { person: number; name: string }) {
 	const body = useQuery(bodyQuery(person));
 	const plans = useQuery(nutritionQuery(person));
-	if (body.isError || plans.isError) return <ErrorState onRetry={() => { void body.refetch(); void plans.refetch(); }} />;
-	if (body.isPending || plans.isPending) return <PageSkeleton />;
+	const rules = useQuery(rulesQuery);
+	if (body.isError || plans.isError || rules.isError) return <ErrorState onRetry={() => { void body.refetch(); void plans.refetch(); void rules.refetch(); }} />;
+	if (body.isPending || plans.isPending || rules.isPending) return <PageSkeleton />;
 	return (
 		<div className="flex flex-col gap-4">
-			<Calculator key={person} person={person} name={name} start={startDraft(body.data.profile, body.data.measurements, plans.data[0])} />
+			<Calculator key={person} person={person} name={name} start={startDraft(body.data.profile, body.data.measurements, plans.data[0], rules.data)} />
 			<History person={person} plans={plans.data} />
 		</div>
 	);

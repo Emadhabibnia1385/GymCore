@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useSections } from "@/features/brand";
 import { formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { myPaymentsQuery } from "./api";
@@ -9,7 +10,8 @@ const p = t.pay;
 /** One line on the student's first page when there is something to pay; otherwise nothing. */
 export function PayNotice() {
 	const { data } = useQuery(myPaymentsQuery);
-	if (!data) return null;
+	const isShown = useSections();
+	if (!data || !isShown("payments")) return null;
 	const debt = data.debts.reduce((sum, row) => sum + row.left, 0);
 	const next = data.next.reduce((sum, row) => sum + (row.amount ?? 0), 0);
 	const lines = [debt ? fill(p.homeDebt, { amount: formatToman(debt) }) : null, next ? fill(p.homeNext, { amount: formatToman(next) }) : null].filter(Boolean);

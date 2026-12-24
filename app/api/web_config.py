@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import secrets
+
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlalchemy import select
@@ -16,6 +18,7 @@ from app.models import Person, Role, WebSession
 from app.models.setting import (
     KEY_COURSE_END_MESSAGE,
     KEY_DEFAULT_ALLOWED_ABSENCE,
+    KEY_FOLLOW_FOODS,
     KEY_LOW_SESSION_THRESHOLD,
     KEY_NOTIFY_ON_ATTENDANCE,
     KEY_SIGNUP_URL,
@@ -27,7 +30,7 @@ from app.services import settings as settings_service
 
 router = APIRouter(prefix="/api/admin", tags=["config"], dependencies=[Depends(require_admin)])
 
-_TOGGLES = {KEY_NOTIFY_ON_ATTENDANCE, KEY_WEB_REGISTRATION}
+_TOGGLES = {KEY_NOTIFY_ON_ATTENDANCE, KEY_WEB_REGISTRATION, KEY_FOLLOW_FOODS}
 _NUMBERS = {KEY_DEFAULT_ALLOWED_ABSENCE, KEY_LOW_SESSION_THRESHOLD}
 _LINKS = {KEY_SIGNUP_URL}
 # Messages the coach words himself: shown in a multi-line box.
@@ -88,7 +91,7 @@ def save_setting(key: str, body: SettingIn, db: Session = Depends(get_db)) -> Sa
         if not value.isdigit():
             raise ValidationError("این مقدار باید یک عدد باشد (مثلاً 2)")
     elif kind == "link":
-        if not keyboards.is_button_url(value):
+        if value and not keyboards.is_button_url(value):
             raise ValidationError("این مقدار باید یک لینک کامل باشد که با https:// شروع شود")
     elif not value:
         raise ValidationError("مقدار نباید خالی باشد")
@@ -105,6 +108,11 @@ class LinkView(BaseModel):
     url: str
     icon: str | None
     active: bool
+
+
+class LinkIn(BaseModel):
+    label: str = Field(min_length=1, max_length=120)
+    url: str = Field(pattern=r"^(https?://|tel:|mailto:)\S+$", max_length=500)
 
 
 class LinkPatch(BaseModel):
@@ -124,6 +132,12 @@ def _link(link) -> LinkView:
 @router.get("/contacts", response_model=list[LinkView], operation_id="contacts_list")
 def list_contacts(db: Session = Depends(get_db)) -> list[LinkView]:
     return [_link(link) for link in contact_links_service.list_all(db)]
+
+
+@router.post("/contacts", response_model=LinkView, operation_id="contact_create")
+def create_contact(body: LinkIn, db: Session = Depends(get_db)) -> LinkView:
+    key = f"own-{secrets.token_hex(4)}"
+    return _link(contact_links_service.create(db, key=key, label=body.label, url=body.url))
 
 
 @router.patch("/contacts/{link_id}", response_model=LinkView, operation_id="contact_update")

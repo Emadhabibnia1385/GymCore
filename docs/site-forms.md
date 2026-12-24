@@ -10,18 +10,21 @@ call the same API from its **server** — never from a browser, where the key wo
 
 ## Turning it on
 
+In the panel open «تنظیمات» → «اتصال به وب‌سایت» and press «ساخت کلید». The key is shown once and only its hash
+is kept; a new key ends the old one. Without a key the API is closed (503).
+
 | `.env` | |
 |---|---|
-| `SITE_API_KEY` | `openssl rand -hex 32`. Empty keeps the API closed (503). |
 | `APP_BASE_URL` | The panel's address, for the sign-in link. |
-| `TELEGRAM_BOT_USERNAME`, `BALE_BOT_USERNAME` | For the bot links; an empty one is left out. |
+| `SITE_API_KEY` | Optional: a key fixed on the server (`openssl rand -hex 32`). It works beside the panel's own. |
+| `TELEGRAM_BOT_USERNAME`, `BALE_BOT_USERNAME` | Optional: the bots are asked for their own names. |
 
 The card number students see is the `card_number` setting, as in the bot.
 
 ## `POST /api/site/registrations`
 
 ```http
-Authorization: Bearer <SITE_API_KEY>
+Authorization: Bearer <the key>
 Idempotency-Key: <one fixed value per form entry, 3 to 200 characters>
 Content-Type: application/json
 ```
@@ -102,10 +105,13 @@ and sends the receipt on their first page. The coach's bot tells him when a form
 
 ## WordPress plugin
 
-1. Zip `integrations/wordpress/gymcore-forms` and install it from Plugins → Add New → Upload.
-2. Add the key to `wp-config.php`: `define( 'GYMCORE_FORMS_KEY', '…' );` (or type it in the settings page).
-3. In Settings → GymCore Forms, set the panel's address and the mapping. The page lists the numbers of all
-   forms and fields.
+1. In the panel, «اتصال به وب‌سایت» → «دانلود افزونهٔ وردپرس». Install that zip from Plugins → Add New → Upload.
+2. In Settings → GymCore Forms, type the panel's address and the key. A key in `wp-config.php`
+   (`define( 'GYMCORE_FORMS_KEY', '…' );`) is used instead when it is there.
+3. On the same page, say for each form what it is for and which field holds what: name, mobile, weight, product.
+   The page guesses from the fields' labels; check it and save. No code is needed.
+
+The choices are kept as JSON, which the «پیشرفته» box shows and takes:
 
 ```json
 {
@@ -120,7 +126,7 @@ and sends the receipt on their first page. The coach's bot tells him when a form
 }
 ```
 
-`"catalog": true` in `order` fills the form's product field from the panel's list (kept for five minutes; when
+«دوره و قیمت از پنل خوانده شود» (`"catalog": true` in `order`) fills the form's product field from the panel's list (kept for five minutes; when
 the panel can't be reached, the last list is used). First press «کپی به پنل» on the settings page, which
 copies the forms' courses, prices and questions to the panel.
 

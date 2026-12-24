@@ -38,7 +38,7 @@ keeps the browser signed in for a year of use. Admin rights are the bot's own ow
 ## Shipping a change
 
 `web/dist` is committed: the server has no build tools and serves it as it is (nginx,
-`deploy/nginx/gym.nyxon.tech.conf`). So a change to the panel is:
+`deploy/nginx/gymcore.conf`). So a change to the panel is:
 
 ```bash
 cd web && bun run build && cd .. && git add -A web && git commit && git push

@@ -14,13 +14,13 @@ from app.core.config import get_settings
 from app.core.jalali import season
 from app.models import Platform, Setting
 from app.models.setting import (
-    KEY_BALE_OWNER_CONTACT,
     KEY_BRAND_VERSION,
     KEY_CARD_NUMBER,
     KEY_COACH_NAME,
     KEY_CONTACT_INTRO,
     KEY_COURSE_END_MESSAGE,
     KEY_DEFAULT_ALLOWED_ABSENCE,
+    KEY_FOLLOW_FOODS,
     KEY_GYM_NAME,
     KEY_LOW_SESSION_THRESHOLD,
     KEY_MAIN_INTRO,
@@ -31,7 +31,6 @@ from app.models.setting import (
     KEY_REGISTER_CONTACT_TEXT,
     KEY_SIGNUP_URL,
     KEY_SITE_TITLE,
-    KEY_TELEGRAM_OWNER_CONTACT,
     KEY_WEB_REGISTRATION,
 )
 
@@ -42,7 +41,7 @@ def _defaults() -> dict[str, str]:
         KEY_GYM_NAME: "GymCore",
         KEY_SITE_TITLE: "GymCore",
         KEY_BRAND_VERSION: "0",
-        KEY_COACH_NAME: "مهدی سرمد",
+        KEY_COACH_NAME: "مربی",
         KEY_CARD_NUMBER: "",
         KEY_MAIN_INTRO: (
             "به GymCore خوش آمدی 🟢🏋️\n"
@@ -68,12 +67,9 @@ def _defaults() -> dict[str, str]:
         KEY_SIGNUP_URL: cfg.signup_url,
         KEY_DEFAULT_ALLOWED_ABSENCE: "1",
         KEY_LOW_SESSION_THRESHOLD: str(cfg.low_session_threshold),
-        # Keep in step with the `telegram` / `bale` rows in
-        # services/contact_links.py::_DEFAULT_LINKS — same coach, same handle.
-        KEY_TELEGRAM_OWNER_CONTACT: "https://t.me/MahdiSarmad1",
-        KEY_BALE_OWNER_CONTACT: "https://ble.ir/mahdisarmad",
         KEY_NOTIFY_ON_ATTENDANCE: "1",
         KEY_WEB_REGISTRATION: "1",
+        KEY_FOLLOW_FOODS: "1",
         KEY_ORDER_TITLE: "دورهٔ {فصل} را با ما شروع کن",
         KEY_ORDER_TEXT: "برنامهٔ تمرین و تغذیه برای خودت، با پیگیری مربی",
         # Sent to the student once their course's last paid session is recorded.
@@ -101,6 +97,14 @@ def get_value(db: Session, key: str, default: str = "") -> str:
     if setting is not None:
         return setting.value
     return _defaults().get(key, default)
+
+
+def signup_link(db: Session) -> str:
+    """Where «سفارش برنامه» leads: the coach's own address, else the panel's order page."""
+    cfg = get_settings()
+    base = cfg.app_base_url.rstrip("/")
+    own = get_value(db, KEY_SIGNUP_URL).strip() or cfg.signup_url
+    return own or (f"{base}/login?order=true" if base else "")
 
 
 def order_words(db: Session) -> tuple[str, str]:

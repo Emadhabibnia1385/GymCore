@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { download } from "@/shared/download";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { foodsQuery, getNutrition, nutritionPlanQuery, type NutritionPlan, saveWeek, sendNutrition, sendNutritionToMe, unsendNutrition, weeksQuery } from "./api";
+import { foodsQuery, getNutrition, nutritionPlanQuery, type NutritionPlan, type Rules, rulesQuery, saveWeek, sendNutrition, sendNutritionToMe, unsendNutrition, weeksQuery } from "./api";
 import { CopyDialog } from "./CopyDialog";
 import { DayTotals } from "./DayTotals";
 import { FoodDialog } from "./FoodDialog";
@@ -20,20 +20,21 @@ const w = n.week;
 type Draft = { title: string; note: string; week: Week };
 type Action = "send" | "unsend" | "me" | "download";
 
-const startOf = (plan: NutritionPlan): Draft => ({ title: plan.title, note: plan.note ?? (plan.week ? "" : w.defaultNotes), week: plan.week ?? emptyWeek() });
+const startOf = (plan: NutritionPlan, rules: Rules): Draft => ({ title: plan.title, note: plan.note ?? (plan.week ? "" : rules.note), week: plan.week ?? emptyWeek(rules.meals) });
 
 /** The coach writes one student's week of meals here. */
 export function WeekPage({ id }: { id: number }) {
 	// The draft belongs to this screen: a refetch behind it would throw away what is being typed.
 	const query = useQuery({ ...nutritionPlanQuery(id), refetchOnWindowFocus: false, staleTime: Number.POSITIVE_INFINITY });
-	if (query.isPending) return <PageSkeleton />;
-	if (query.isError) return <ErrorState as="h1" onRetry={() => void query.refetch()} />;
-	return <WeekBuilder key={id} plan={query.data} />;
+	const rules = useQuery(rulesQuery);
+	if (query.isError || rules.isError) return <ErrorState as="h1" onRetry={() => { void query.refetch(); void rules.refetch(); }} />;
+	if (query.isPending || rules.isPending) return <PageSkeleton />;
+	return <WeekBuilder key={id} plan={query.data} rules={rules.data} />;
 }
 
-function WeekBuilder({ plan }: { plan: NutritionPlan }) {
+function WeekBuilder({ plan, rules }: { plan: NutritionPlan; rules: Rules }) {
 	const queryClient = useQueryClient();
-	const [draft, setDraft] = useState(() => startOf(plan));
+	const [draft, setDraft] = useState(() => startOf(plan, rules));
 	const [dirty, setDirty] = useState(false);
 	const [view, setView] = useState<"edit" | "preview">("edit");
 	const [asking, setAsking] = useState<"send" | "unsend" | null>(null);

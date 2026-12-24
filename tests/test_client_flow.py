@@ -3,6 +3,8 @@ order→URL, courses, programs, contact, admin-button visibility / tamper."""
 
 from datetime import date
 
+import pytest
+
 import app.models as models
 from app.bots.common import callbacks as cb
 from app.copy import texts
@@ -10,6 +12,7 @@ from app.models import AttendanceStatus, Platform
 from app.models.setting import KEY_REGISTER_CONTACT_TEXT
 from app.services import attendance as attendance_service
 from app.services import classes as classes_service
+from app.services import contact_links as contact_links_service
 from app.services import courses as courses_service
 from app.services import identities as identities_service
 from app.services import plans as plans_service
@@ -118,7 +121,7 @@ def test_order_button_is_a_plain_url_link_on_both_platforms(db):
         register(disp, 500, user)
         markup = last_markup(client)
         assert not web_app_urls(markup)  # a plain link — never a Mini App
-        assert any("mahdisarmad.ir/signup" in url for url in button_urls(markup))
+        assert any("coach.example/signup" in url for url in button_urls(markup))
 
 
 def test_telegram_menu_buttons_carry_colour_styles(db):
@@ -142,7 +145,15 @@ def test_bale_menu_buttons_have_no_style(db):
             assert "style" not in button
 
 
-def test_my_courses_empty_state_shows_contact_links(db):
+@pytest.fixture()
+def phones(db):
+    """A coach who also wrote his phone and WhatsApp."""
+    links = contact_links_service
+    links.create(db, key="phone", label="تلفن", url="tel:09120000000", icon="📞")
+    links.create(db, key="whatsapp", label="واتساپ", url="https://wa.me/989120000000")
+
+
+def test_my_courses_empty_state_shows_contact_links(db, phones):
     disp, client = make_dispatcher(Platform.TELEGRAM)
     register(disp, 500, 700)
     client.sent.clear()
@@ -162,7 +173,7 @@ def test_my_programs_empty_state_shows_order_button(db):
     markup = last_markup(client)
     order = markup["inline_keyboard"][0][0]  # blue «سفارش برنامه» button
     assert order["style"] == "primary"
-    assert "mahdisarmad.ir/signup" in order["url"]
+    assert "coach.example/signup" in order["url"]
     assert markup["inline_keyboard"][-1][0]["style"] == "danger"  # red back
 
 
@@ -232,7 +243,7 @@ def test_programs_list_and_file_delivery(db):
     assert any(s.get("text") == texts.PROGRAM_SENT for s in client.sent)
 
 
-def test_contact_us_telegram_copy_buttons_alternating_colours(db):
+def test_contact_us_telegram_copy_buttons_alternating_colours(db, phones):
     disp, client = make_dispatcher(Platform.TELEGRAM)
     register(disp, 500, 700)
     client.sent.clear()
@@ -241,22 +252,22 @@ def test_contact_us_telegram_copy_buttons_alternating_colours(db):
     markup = last_markup(client)
     assert all("mailto:" not in u and "tel:" not in u for u in button_urls(markup))
     copies = _copy_values(markup)
-    assert "mahdisarmad59@gmail.com" in copies  # email is tap-to-copy
-    assert any("09152050950" in v for v in copies)  # phone is tap-to-copy
+    assert "info@nyxon.tech" in copies  # email is tap-to-copy
+    assert any("09120000000" in v for v in copies)  # phone is tap-to-copy
     assert any("wa.me" in u for u in button_urls(markup))  # https links are buttons
     rows = markup["inline_keyboard"]
     assert rows[-1][0]["style"] == "danger"  # red back
     assert {b.get("style") for row in rows[:-1] for b in row} == {"primary", "success"}
 
 
-def test_contact_us_bale_keeps_tel_mailto_as_text_no_style(db):
+def test_contact_us_bale_keeps_tel_mailto_as_text_no_style(db, phones):
     disp, client = make_dispatcher(Platform.BALE)
     register(disp, 500, 900)
     client.sent.clear()
     disp.handle_update(callback_update(1, 500, 900, cb.CONTACT))
     body = last_text(client)
-    assert "mahdisarmad59@gmail.com" in body  # email as text
-    assert "09152050950" in body  # phone as text
+    assert "info@nyxon.tech" in body  # email as text
+    assert "09120000000" in body  # phone as text
     markup = last_markup(client)
     assert not _copy_values(markup)  # Bale gets no copy buttons
     for row in markup["inline_keyboard"]:

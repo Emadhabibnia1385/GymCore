@@ -12,6 +12,7 @@ export const audienceQuery = queryOptions({ queryKey: ["admin", "audience"], que
 const send = <T>(method: string, path: string, body?: unknown) => apiFetch<T>(method === "GET" ? path : path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 export const saveSetting = (key: string, value: string) => send<Saved>("PUT", `/api/admin/settings/${key}`, { value });
 export const patchContact = (id: number, body: { label?: string; url?: string; active?: boolean }) => send<Contact>("PATCH", `/api/admin/contacts/${id}`, body);
+export const createContact = (body: { label: string; url: string }) => send<Contact>("POST", "/api/admin/contacts", body);
 export const moveContact = (id: number, direction: -1 | 1) => send<Saved>("POST", `/api/admin/contacts/${id}/move`, { direction });
 export const broadcast = (text: string) => send<{ count: number; message: string }>("POST", "/api/admin/notify/broadcast", { text });
 export const lowSessions = () => send<{ count: number; message: string }>("POST", "/api/admin/notify/low-sessions");

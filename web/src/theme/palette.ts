@@ -1,7 +1,7 @@
 import type { Palette } from "@nyxon/nasim";
 
-// The Sarmad brand: a black page with a lime accent (#B2F828), as on his website.
-// Dark is the brand's own look and the default. Lime on white can't hold the contrast a
+// GymCore's own look: a black page with a lime accent (#B2F828). A gym may choose another accent.
+// Dark is its own look and the default. Lime on white can't hold the contrast a
 // button needs, so the light scheme keeps the same hue but darker; Nasim measures every
 // pair (palette.test.ts), so a colour that stops being readable fails the build.
 export const palette: Palette = {

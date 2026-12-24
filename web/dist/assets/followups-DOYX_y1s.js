@@ -1,0 +1,1 @@
+import{t as e}from"./followups-CnWi-r7u.js";var t=e;export{t as component};

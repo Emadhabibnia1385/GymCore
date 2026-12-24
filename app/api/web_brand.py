@@ -1,11 +1,13 @@
 """The panel's identity over HTTP: a public read (the login page needs it before anyone is
-signed in) and an admin write (the coach sets the name, the title and the logos)."""
+signed in) and an admin write (the coach sets the name, colour, words, contacts and logos)."""
 
 from __future__ import annotations
 
+from typing import Annotated
+
 from fastapi import APIRouter, Depends, File, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.api.web_deps import require_admin
@@ -22,22 +24,41 @@ admin = APIRouter(
 _CACHE = {"Cache-Control": "public, max-age=86400"}
 
 
+class ContactView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    kind: str
+    label: str
+    url: str
+
+
 class BrandView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     name: str
     title: str
     wide: bool
     icon: bool
     version: int
+    accent: str
+    login_title: str
+    login_text: str
+    hidden: list[str]
+    contacts: list[ContactView]
 
 
-class BrandTexts(BaseModel):
-    name: str = Field(max_length=200)
+class BrandIn(BaseModel):
+    """What is left out stays as it is."""
+
+    name: str | None = Field(default=None, max_length=200)
     title: str = Field(default="", max_length=200)
+    accent: str | None = Field(default=None, max_length=7)
+    login_title: str | None = Field(default=None, max_length=120)
+    login_text: str = Field(default="", max_length=300)
+    hidden: list[str] | None = Field(default=None, max_length=20)
+    contacts: dict[str, Annotated[str, Field(max_length=300)]] | None = None
 
 
 def _view(db: Session) -> BrandView:
-    b = branding.get(db)
-    return BrandView(name=b.name, title=b.title, wide=b.wide, icon=b.icon, version=b.version)
+    return BrandView.model_validate(branding.get(db))
 
 
 @public.get("", response_model=BrandView, operation_id="brand_get")
@@ -69,9 +90,18 @@ def icon(size: str) -> FileResponse:
     return FileResponse(path, media_type="image/png", headers=_CACHE)
 
 
-@admin.put("", response_model=BrandView, operation_id="brand_set_texts")
-def set_texts(body: BrandTexts, db: Session = Depends(get_db)) -> BrandView:
-    branding.set_texts(db, body.name, body.title)
+@admin.put("", response_model=BrandView, operation_id="brand_save")
+def save(body: BrandIn, db: Session = Depends(get_db)) -> BrandView:
+    if body.name is not None:
+        branding.set_texts(db, body.name, body.title)
+    if body.accent is not None:
+        branding.set_accent(db, body.accent)
+    if body.login_title is not None:
+        branding.set_login_words(db, body.login_title, body.login_text)
+    if body.hidden is not None:
+        branding.set_hidden(db, body.hidden)
+    if body.contacts is not None:
+        branding.set_contacts(db, body.contacts)
     return _view(db)
 
 
