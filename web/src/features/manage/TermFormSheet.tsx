@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { BottomSheet, Button, FilterChips, Notice, NumberField, TextField } from "@nyxon/nasim";
+import { BottomSheet, Button, FilterChips, Notice, TextField } from "@nyxon/nasim";
 import { useState } from "react";
+import { AmountField } from "@/shared/AmountField";
 import { DatePick, isoDay } from "@/shared/DatePick";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
@@ -48,7 +49,6 @@ function Form({ draft, onClose, onSaved }: { draft: TermDraft; onClose: () => vo
 		setStart(day);
 		if (day && months) setEnd(termEnd(day, months));
 	};
-	const money = { formatOptions: { useGrouping: true }, minValue: 0 } as const;
 	return (
 		<div className="flex flex-col gap-4">
 			{save.isError ? <Notice tone="danger" role="alert">{save.error.message}</Notice> : null}
@@ -60,10 +60,10 @@ function Form({ draft, onClose, onSaved }: { draft: TermDraft; onClose: () => vo
 				</>
 			)}
 			<DatePick label={m.end} value={end} onChange={setEnd} shortcuts={false} />
-			<NumberField label={g.tuition} value={tuition} onChange={setTuition} {...money} />
+			<AmountField label={g.tuition} value={tuition} onChange={setTuition} />
 			{editing ? null : (
 				<>
-					<NumberField label={m.paid} description={m.paidHint} value={paid} onChange={setPaid} reportWhileTyping {...money} />
+					<AmountField label={m.paid} description={m.paidHint} value={paid} onChange={setPaid} />
 					{paid ? <DatePick label={t.money.paymentDate} value={paidAt} onChange={setPaidAt} /> : null}
 					<TextField label={m.note} value={note} onChange={setNote} maxLength={300} />
 				</>

@@ -30,6 +30,7 @@ from app.models.notification import Notification
 from app.models.nutrition import Food, NutritionPlan
 from app.models.package import PackageAssignment, PackageItem, ProgramPackage
 from app.models.payment import Payment
+from app.models.payment_receipt import PaymentReceipt, ReceiptStatus
 from app.models.person import Person
 from app.models.plan_assignment import PlanAssignment
 from app.models.plan_type import PlanType
@@ -79,6 +80,8 @@ __all__ = [
     "PackageItem",
     "Payment",
     "PaymentKind",
+    "PaymentReceipt",
+    "ReceiptStatus",
     "Person",
     "PersonNote",
     "PlanAssignment",

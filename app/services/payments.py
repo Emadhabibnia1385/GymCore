@@ -97,7 +97,10 @@ def record(
     note: str | None = None,
     created_by: str | None = None,
     notify: bool = True,
+    commit: bool = True,
 ) -> Payment:
+    """Without `commit` it is only flushed, for a caller that stores more with it; that
+    caller tells the student itself."""
     person = persons_service.get(db, person_id)
     if amount == 0:
         raise ValidationError("مبلغ پرداخت نمی‌تواند صفر باشد")
@@ -117,6 +120,9 @@ def record(
         created_by=created_by,
     )
     db.add(payment)
+    if not commit:
+        db.flush()
+        return payment
     db.commit()
     db.refresh(payment)
 

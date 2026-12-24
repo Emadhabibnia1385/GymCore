@@ -8,6 +8,7 @@ PY="${PYTHON:-python3}"
 TMP="$(mktemp -d)"
 trap 'kill $(jobs -p) 2>/dev/null; rm -rf "$TMP"' EXIT
 
+export UPLOAD_DIR="$TMP/uploads"
 "$PY" scripts/readme_shots/seed.py "$TMP/demo.db"
 export DATABASE_URL="sqlite:///$TMP/demo.db" TELEGRAM_OWNER_IDS=111 TELEGRAM_BOT_TOKEN= \
        WEB_COOKIE_SECURE=false WEB_DEV_LOGIN=true

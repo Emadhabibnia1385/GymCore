@@ -35,6 +35,7 @@ from app.api import (
     web_crm,
     web_manage,
     web_nutrition,
+    web_payments,
     web_period,
     web_programs,
     web_reports,
@@ -101,6 +102,8 @@ app.include_router(web_catalog.student)
 app.include_router(web_site.site)
 app.include_router(web_site.admin)
 app.include_router(web_site.student)
+app.include_router(web_payments.admin)
+app.include_router(web_payments.student)
 app.include_router(web_banners.public)
 app.include_router(web_banners.admin)
 app.include_router(web_brand.public)

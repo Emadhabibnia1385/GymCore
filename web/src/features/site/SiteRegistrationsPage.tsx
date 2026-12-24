@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Button, EmptyState, ErrorState, PageHeader, PageSkeleton, StatusChip } from "@nyxon/nasim";
 import { useState } from "react";
+import { Appear } from "@/shared/Appear";
 import { formatToman } from "@/shared/format";
 import { ScrollChips } from "@/shared/ScrollChips";
 import { t } from "@/strings";
@@ -19,7 +20,7 @@ export function SiteRegistrationsPage() {
 		<div className="flex flex-col gap-4">
 			<PageHeader title={s.title} description={s.hint} actions={<Link to="/catalog" className="text-sm text-accent underline">{t.catalog.title}</Link>} />
 			<ScrollChips label={s.title} value={tab} onChange={setTab} options={[{ value: "waiting", label: s.waiting }, { value: "all", label: s.all }]} />
-			{isPending ? <PageSkeleton /> : isError ? <ErrorState onRetry={() => void refetch()} /> : data.length === 0 ? <EmptyState title={s.none} /> : (
+			<Appear id={tab}>{isPending ? <PageSkeleton /> : isError ? <ErrorState onRetry={() => void refetch()} /> : data.length === 0 ? <EmptyState title={s.none} /> : (
 				<ul className="flex flex-col gap-3">
 					{data.map((row) => (
 						<li key={row.id} className="flex flex-wrap items-center justify-between gap-3 rounded-field border border-border bg-surface p-4">
@@ -37,7 +38,7 @@ export function SiteRegistrationsPage() {
 						</li>
 					))}
 				</ul>
-			)}
+			)}</Appear>
 			{open !== null ? <RegistrationDialog id={open} onClose={() => setOpen(null)} /> : null}
 		</div>
 	);

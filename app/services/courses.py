@@ -27,6 +27,7 @@ from app.models import (
     CourseStatus,
     Payment,
     PaymentKind,
+    PaymentReceipt,
 )
 from app.services import classes as classes_service
 from app.services import persons as persons_service
@@ -150,6 +151,7 @@ def create(
     travel_declared: bool = False,
     note: str | None = None,
     _carried_credit: int = 0,
+    commit: bool = True,
 ) -> Course:
     persons_service.get(db, client_id)
     classes_service.get(db, class_type_id)
@@ -174,7 +176,7 @@ def create(
         note=note,
     )
     db.add(course)
-    db.commit()
+    db.commit() if commit else db.flush()
     return get(db, course.id)
 
 
@@ -275,6 +277,25 @@ def set_fees(
     return course
 
 
+def next_fees(course: Course) -> tuple[int, int]:
+    """Tuition and gym fee of the period after this one: the agreed ones, or the same again."""
+    if course.next_tuition is None:
+        return course.tuition or 0, course.gym_fee or 0
+    return course.next_tuition, course.next_gym_fee or 0
+
+
+def set_next_fees(db: Session, course_id: int, tuition: int | None, gym_fee: int = 0) -> Course:
+    """The next period's price; None takes it back. This period's own fees stay as agreed."""
+    if (tuition or 0) < 0 or gym_fee < 0:
+        raise ValidationError("مبلغ نمی‌تواند منفی باشد")
+    course = get(db, course_id)
+    course.next_tuition = tuition
+    course.next_gym_fee = None if tuition is None else gym_fee
+    db.commit()
+    db.refresh(course)
+    return course
+
+
 def set_allowed_absence(db: Session, course_id: int, allowed_absence: int) -> Course:
     """Change the course's excused-absence ceiling (0 = no limit).
 
@@ -310,7 +331,8 @@ def delete(db: Session, course_id: int) -> int:
     course = get(db, course_id)
     client_id = course.client_id
     db.execute(sa_delete(AttendanceEvent).where(AttendanceEvent.course_id == course_id))
-    db.execute(sa_update(Payment).where(Payment.course_id == course_id).values(course_id=None))
+    for kept in (Payment, PaymentReceipt):
+        db.execute(sa_update(kept).where(kept.course_id == course_id).values(course_id=None))
     db.delete(course)
     db.commit()
     return client_id
@@ -339,15 +361,17 @@ def renew(
     class_times: str | None = None,
     carry_credit: bool = True,
     note: str | None = None,
+    commit: bool = True,
 ) -> Course:
     """Create a NEW course for the same client, carrying eligible unused sessions.
 
     The previous course is finished (never reset/overwritten); its remaining
     paid sessions roll into the new course as carried credit when `carry_credit`.
+    Without `commit` everything is only flushed, for a caller that stores more with it.
     """
     old = get(db, course_id)
     if old.is_term:
-        return _renew_term(db, old, tuition, start_date)
+        return _renew_term(db, old, tuition, start_date, commit)
     carried = remaining_sessions(db, old) if carry_credit else 0
     if allowed_absence is None:
         allowed_absence = old.allowed_absence
@@ -365,6 +389,7 @@ def renew(
         class_times=class_times if class_times is not None else old.class_times,
         note=note,
         _carried_credit=carried,
+        commit=commit,
     )
     # Coach-cancelled sessions come back as time (carried above) AND as money:
     # one session's cost each is credited onto the new course.
@@ -381,22 +406,24 @@ def renew(
             course_id=new_course.id,
             note="اعتبار جلسات لغوشدهٔ مربی از دورهٔ قبل",
             notify=False,
+            commit=commit,
         )
-    if old.status != CourseStatus.FINISHED:
-        old.status = CourseStatus.FINISHED
-        db.commit()
+    old.status = CourseStatus.FINISHED
+    db.commit() if commit else db.flush()
     return new_course
 
 
-def _renew_term(db: Session, old: Course, tuition: int, start_date: date | None) -> Course:
+def _renew_term(
+    db: Session, old: Course, tuition: int, start_date: date | None, commit: bool
+) -> Course:
     """The same number of days again, from the day after the old term if it still runs."""
     start = max(start_date or clock.today(), old.end_date + timedelta(days=1))
     if old.status == CourseStatus.FINISHED:  # closed early or long over: from the day asked for
         start = start_date or clock.today()
     new = create_term(
-        db, old.client_id, start, start + (old.end_date - old.start_date), tuition, old.note
+        db, old.client_id, start, start + (old.end_date - old.start_date), tuition, old.note,
+        commit=commit,
     )
-    if old.status != CourseStatus.FINISHED:
-        old.status = CourseStatus.FINISHED
-        db.commit()
+    old.status = CourseStatus.FINISHED
+    db.commit() if commit else db.flush()
     return new

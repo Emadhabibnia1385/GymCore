@@ -4,6 +4,7 @@ import { banners, home } from "./banners";
 import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
 import { nutrition } from "./nutrition";
+import { pay } from "./payments";
 import { body, contacts, workouts } from "./workouts";
 
 // Every word the person sees. Screens take their copy from here, never inline.
@@ -19,6 +20,7 @@ export const t = {
 	catalog,
 	order,
 	orders,
+	pay,
 	calories,
 	nutrition,
 	brand: {
@@ -61,6 +63,7 @@ export const t = {
 		registrations: "ثبت‌نام‌های سایت",
 		calories: "کالری روزانه",
 		order: "سفارش دوره",
+		payments: "پرداخت‌ها",
 	},
 	role: { logout: "خروج", install: "نصب برنامه", coach: "مربی", student: "شاگرد" },
 	login: {

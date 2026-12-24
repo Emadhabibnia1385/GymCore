@@ -1,0 +1,1 @@
+import{t as e}from"./manage-CCJDz4Jl.js";var t=e;export{t as component};

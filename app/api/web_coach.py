@@ -27,6 +27,7 @@ from app.services import avatars as avatars_service
 from app.services import courses as courses_service
 from app.services import finance as finance_service
 from app.services import payments as payments_service
+from app.services import receipts as receipts_service
 from app.services import roster as roster_service
 from app.services import schedule as schedule_service
 
@@ -164,6 +165,7 @@ class OwingRow(BaseModel):
     amount: int
     avatar: int = 0
     character: str | None = None
+    reminded: str | None = None  # the last day a reminder went out
 
 
 @router.post("/payments", response_model=Saved, operation_id="payment_record")
@@ -181,6 +183,10 @@ def record_payment(
     return Saved(message="پرداخت ثبت شد.")
 
 
+def _day(moment) -> str | None:
+    return format_jalali(clock.local_date(moment)) if moment else None
+
+
 @router.get("/payments/owing", response_model=list[OwingRow], operation_id="payments_owing")
 def payments_owing(db: Session = Depends(get_db)) -> list[OwingRow]:
     return [
@@ -188,6 +194,7 @@ def payments_owing(db: Session = Depends(get_db)) -> list[OwingRow]:
             person_id=c.client_id, course_id=c.id, student=c.client.name,
             class_title=c.class_type.title, amount=amount,
             avatar=c.client.avatar_version or 0, character=avatars_service.character(c.client),
+            reminded=_day(receipts_service.last_reminded(db, c.id)),
         )
         for c, amount in payments_service.outstanding_courses(db)
     ]

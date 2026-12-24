@@ -1,0 +1,1 @@
+import{t as e}from"./config-B5fjit-x.js";var t=e;export{t as component};

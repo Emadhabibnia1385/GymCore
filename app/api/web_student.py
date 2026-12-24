@@ -1,8 +1,8 @@
 """The student's side of the web panel: their own subscription, courses, session
-grid, programs and packages — and a way to ask the coach for a course.
+grid, programs and packages — and a way to ask the coach for a course. Money is in web_payments.
 
 Everything is scoped to the signed-in person; an id that isn't theirs is a 404, never
-a 403, so ids reveal nothing. A student sees no money, as in the bot. Files and
+a 403, so ids reveal nothing. Files and
 videos are Telegram `file_id`s, and the Bot API can't hand a large file to a
 browser, so «send to my Telegram» asks the bot to deliver them to the chat.
 """

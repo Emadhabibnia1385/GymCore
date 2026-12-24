@@ -267,4 +267,24 @@ banners.save(db, None, BannerPlace.HOME, "دورهٔ زمستان را زودت�
              "تمرین و تغذیهٔ شخصی، با پیگیری هر هفته", "سفارش دوره", "/order")
 banners.save(db, None, BannerPlace.HOME, "وزنت را هر هفته ثبت کن",
              "روند تغییرت را روی نمودار ببین", "پیشرفت من", "/progress")
+
+# an invented card, a price for two next periods, and two receipts waiting for the coach
+import io
+
+from app.models.setting import KEY_CARD_NUMBER
+from app.services import receipts, settings
+from PIL import Image
+
+settings.set_value(db, KEY_CARD_NUMBER, "6037990000000000")
+blank = io.BytesIO()
+Image.new("RGB", (600, 800), "white").save(blank, "PNG")
+for course in receipts.ending(db)[:2]:
+    courses.set_next_fees(db, course.id, course.tuition + 400_000)
+shown = courses.active_course(db, 1)
+courses.set_next_fees(db, shown.id, shown.tuition + 400_000)
+receipts.submit(db, shown.client, shown.id, shown.tuition + 400_000, blank.getvalue(), for_next=True)
+owing = [course for course, _ in payments.outstanding_courses(db)][:2]
+for course in owing:
+    left = payments.course_balance(db, course)["outstanding"]
+    receipts.submit(db, course.client, course.id, left, blank.getvalue())
 print("ok")

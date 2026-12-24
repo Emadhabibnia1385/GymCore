@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { AccountMenu, AppShell, OfflineBanner, ThemeToggle } from "@nyxon/nasim";
@@ -7,13 +7,18 @@ import UserIcon from "~icons/solar/user-circle-linear";
 import LogoutIcon from "~icons/solar/logout-2-linear";
 import { logout, type Me } from "@/features/auth";
 import { BrandMark } from "@/features/brand";
+import { depositsQuery } from "@/features/payments";
 import { useInstall } from "@/features/pwa";
+import { Appear } from "@/shared/Appear";
 import { t } from "@/strings";
 import { navFor } from "./nav";
 import { PhoneTabBar } from "./PhoneTabBar";
 
 export function AppFrame({ me }: { me: Me }) {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
+	// The page on screen, not the address: that one changes while the next page is still loading.
+	const shown = useRouterState({ select: (state) => state.matches.at(-1)?.pathname ?? "" });
+	const waiting = useQuery({ ...depositsQuery, enabled: me.role === "admin", refetchInterval: 60_000 }).data?.length;
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const install = useInstall();
@@ -48,6 +53,7 @@ export function AppFrame({ me }: { me: Me }) {
 					href: to,
 					label,
 					icon: <Icon className="size-6" />,
+					badge: to === "/finance" ? waiting : undefined,
 					isCurrent: to === "/" ? pathname === "/" : pathname.startsWith(to),
 				}))}
 				// Below lg only: on a desktop the bar would hold this one button, so it is gone (index.css).
@@ -70,9 +76,9 @@ export function AppFrame({ me }: { me: Me }) {
 				banner={<OfflineBanner />}
 				contentWidth="full"
 			>
-				<div className="pb-(--nasim-bottom-bar,0px) lg:pb-0">
+				<Appear id={shown} className="pb-(--nasim-bottom-bar,0px) lg:pb-0">
 					<Outlet />
-				</div>
+				</Appear>
 			</AppShell>
 			<PhoneTabBar role={me.role} />
 		</>

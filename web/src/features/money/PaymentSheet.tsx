@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BottomSheet, Button, Notice, NumberField, SelectField, TextField } from "@nyxon/nasim";
+import { BottomSheet, Button, Notice, SelectField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
+import { AmountField } from "@/shared/AmountField";
 import { DatePick, isoDay } from "@/shared/DatePick";
 import { fill, t } from "@/strings";
 import { kindsQuery, recordPayment } from "./api";
@@ -35,7 +36,7 @@ function Form({ target, onClose }: { target: PaymentTarget; onClose: () => void 
 		<div className="flex flex-col gap-4">
 			<p className="text-sm text-muted">{m.paymentHint}</p>
 			{save.isError ? <Notice tone="danger" role="alert">{save.error.message}</Notice> : null}
-			<NumberField label={t.common.amount} value={amount} onChange={setAmount} formatOptions={{ useGrouping: true }} />
+			<AmountField label={t.common.amount} value={amount} onChange={setAmount} allowNegative />
 			<SelectField label={m.paymentKind} value={kind} onChange={setKind} options={kinds.data ?? []} />
 			<DatePick label={m.paymentDate} value={date} onChange={setDate} />
 			<TextField label={t.common.note} value={note} onChange={setNote} maxLength={300} />
