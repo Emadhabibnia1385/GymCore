@@ -351,7 +351,8 @@ class _Sheet(BrandSheet):
             self.set_y(below)
 
     def _share(self, url: str) -> None:
-        """In the black header, beside the wordmark: a code to scan, and the same link to tap."""
+        """In the black header, beside the wordmark: a code to scan, and the same link
+        written out, so that it can be tapped, read or copied."""
         side, x, y = HEAD_H - 3, MARGIN + 70, 1.5
         self.set_fill_color(*WHITE)
         self.rect(x, y, side, side, style="F", round_corners=True, corner_radius=1.2)
@@ -367,9 +368,11 @@ class _Sheet(BrandSheet):
                     self.rect(x + 1.2 + start * dot, y + 1.2 + r * dot, (c - start) * dot, dot,
                               style="F")
                     start = None
-        self.words(W.PDF_SHARE, x + side + 3, 5, 34, 6, 11.5, GREEN, "B", "L")
-        self.words(W.PDF_SHARE_HINT, x + side + 3, 11.3, 34, 5, 8.5, WHITE, align="L")
-        self.link(x, y, side + 37, side, url)
+        left, wide = x + side + 3, 84.0
+        self.words(W.PDF_SHARE, left, 2.4, wide, 5.5, 11, GREEN, "B", "L")
+        self.words(W.PDF_SHARE_HINT, left, 7.9, wide, 5, 8.5, WHITE, align="L")
+        self.words(url.split("://", 1)[-1], left, 13.2, wide, 6, 11.5, GREEN, "BU", "L")
+        self.link(x, y, side + 3 + wide, side, url)
 
     def draw(self) -> None:
         self.add_page()
