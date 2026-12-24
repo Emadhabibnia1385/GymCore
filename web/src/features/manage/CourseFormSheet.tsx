@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BottomSheet, Button, MultiSelect, Notice, NumberField, SelectField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
+import { AmountField } from "@/shared/AmountField";
 import { DatePick, isoDay } from "@/shared/DatePick";
 import { fill, t } from "@/strings";
 import { classesQuery, createCourse, updateCourse } from "./api";
@@ -56,7 +57,6 @@ function Form({ draft, onClose, onSaved }: { draft: CourseDraft; onClose: () => 
 		},
 	});
 	const ready = picked.length > 0 && (editing || (classId !== null && !!sessions && !!start));
-	const money = { formatOptions: { useGrouping: true }, minValue: 0 } as const;
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -68,8 +68,8 @@ function Form({ draft, onClose, onSaved }: { draft: CourseDraft; onClose: () => 
 					<DatePick label={g.startDate} value={start} onChange={setStart} />
 				</>
 			)}
-			<NumberField label={g.tuition} value={tuition} onChange={setTuition} {...money} />
-			<NumberField label={g.gymFee} value={gymFee} onChange={setGymFee} {...money} />
+			<AmountField label={g.tuition} value={tuition} onChange={setTuition} />
+			<AmountField label={g.gymFee} value={gymFee} onChange={setGymFee} />
 			<NumberField label={g.allowedAbsence} description={g.allowedHint} value={allowed} onChange={setAllowed} minValue={0} maxValue={100} />
 			<MultiSelect label={g.weekdays} value={days} onChange={setDays} options={t.weekdays.map((name, index) => ({ value: String(index), label: name }))} />
 			{picked.length > 0 ? (

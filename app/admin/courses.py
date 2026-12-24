@@ -415,16 +415,17 @@ def _pick_class(req: AdminReq, client_id: int) -> None:
 
 
 def _renew_same_terms(req: AdminReq, course_id: int) -> None:
-    """One-tap تمدید: a fresh course with the SAME terms, sessions reset to zero."""
+    """One-tap تمدید: the same terms at the price agreed for the next period, sessions from zero."""
     old = courses_service.get(req.db, course_id)
     credit = courses_service.coach_cancel_credit(req.db, old)
     _send_attendance_report(req.db, old)  # DM the finishing course's record first
+    tuition, gym_fee = courses_service.next_fees(old)
     new_course = courses_service.renew(
         req.db,
         course_id,
         sessions_total=old.sessions_total,
-        tuition=old.tuition,
-        gym_fee=old.gym_fee,
+        tuition=tuition,
+        gym_fee=gym_fee,
         allowed_absence=old.allowed_absence,
         carry_credit=False,
     )

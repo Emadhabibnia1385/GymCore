@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Button, EmptyState, ErrorState, PageHeader, PageSkeleton, StatusChip } from "@nyxon/nasim";
+import { owingQuery } from "@/features/money";
+import { DebtList, EndingList, endingQuery } from "@/features/payments";
+import { Appear } from "@/shared/Appear";
 import { ScrollChips } from "@/shared/ScrollChips";
 import { useState } from "react";
 import { formatNumber } from "@/shared/format";
@@ -10,11 +13,13 @@ import { FollowUpSheet, type FollowUpTarget } from "./FollowUpSheet";
 import { LeadSheet } from "./LeadSheet";
 
 const f = t.follow;
-type Tab = "today" | "renewals" | "leads";
+type Tab = "today" | "renewals" | "debts" | "leads";
 
 export function FollowUpsPage() {
 	const [tab, setTab] = useState<Tab>("today");
 	const summary = useQuery(summaryQuery);
+	const owing = useQuery(owingQuery);
+	const ending = useQuery(endingQuery);
 	const n = (value: number | undefined) => formatNumber(value ?? 0);
 	return (
 		<div className="flex flex-col gap-4">
@@ -25,11 +30,12 @@ export function FollowUpsPage() {
 				onChange={(value) => setTab(value as Tab)}
 				options={[
 					{ value: "today", label: fill(f.tabToday, { n: n(summary.data?.due) }) },
-					{ value: "renewals", label: fill(f.tabRenewals, { n: n(summary.data?.renewals) }) },
+					{ value: "renewals", label: fill(f.tabRenewals, { n: n((summary.data?.renewals ?? 0) + (ending.data?.length ?? 0)) }) },
+					{ value: "debts", label: fill(t.pay.tabDebts, { n: n(owing.data?.length) }) },
 					{ value: "leads", label: fill(f.tabLeads, { n: n(summary.data?.leads) }) },
 				]}
 			/>
-			{tab === "today" ? <Today /> : tab === "renewals" ? <Renewals /> : <Leads />}
+			<Appear id={tab} className="flex flex-col gap-4">{tab === "today" ? <Today /> : tab === "renewals" ? <><EndingList /><Renewals /></> : tab === "debts" ? <DebtList /> : <Leads />}</Appear>
 		</div>
 	);
 }

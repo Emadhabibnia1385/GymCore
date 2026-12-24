@@ -13,6 +13,9 @@ const styles = tv({
 	slots: {
 		root: "group relative isolate overflow-hidden",
 		track: "flex size-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none]",
+		// Every picture keeps its lower third empty for the words, so a crop takes from there, not from a face.
+		image: "absolute inset-0 -z-20 size-full object-cover",
+		shade: "absolute inset-0 -z-10",
 		slide: "relative isolate flex size-full shrink-0 snap-start snap-always flex-col justify-end overflow-hidden",
 		body: "relative flex flex-col items-start",
 		title: "text-balance font-black leading-tight",
@@ -24,8 +27,8 @@ const styles = tv({
 	variants: {
 		// The page decides the box: a wide card on the first page, the whole side of the sign-in page.
 		place: {
-			HOME: { root: "aspect-video rounded-3xl border border-border sm:aspect-[5/2] lg:aspect-auto lg:h-full lg:min-h-80", body: "max-w-xl gap-1.5 p-5 pb-12 lg:p-8 lg:pb-12", title: "text-xl lg:text-3xl", text: "line-clamp-2 text-sm lg:text-base" },
-			LOGIN: { root: "absolute inset-0 -z-10", body: "gap-2 px-6 pb-14 lg:max-w-xl lg:gap-4 lg:px-12 lg:pb-32", title: "text-xl lg:text-5xl", text: "hidden text-lg lg:block" },
+			HOME: { image: "object-top", shade: "bg-linear-to-l from-black/85 via-black/35 to-transparent", root: "aspect-video rounded-3xl border border-border sm:aspect-[5/2] lg:aspect-auto lg:h-full lg:min-h-80", body: "max-w-xl gap-1.5 p-5 pb-12 lg:p-8 lg:pb-12", title: "text-xl lg:text-3xl", text: "line-clamp-2 text-sm lg:text-base" },
+			LOGIN: { image: "object-[50%_20%]", shade: "bg-linear-to-t from-black/90 via-black/40 to-black/10", root: "absolute inset-0 -z-10", body: "gap-2 px-6 pb-14 lg:max-w-xl lg:gap-4 lg:px-12 lg:pb-32", title: "text-xl lg:text-5xl", text: "hidden text-lg lg:block" },
 		},
 		picture: {
 			true: { slide: "bg-black text-white", action: "bg-accent text-accent-foreground" },
@@ -65,8 +68,8 @@ function Card({ slide, place, hidden, eager }: { slide: Slide; place: "HOME" | "
 		<li className={css.slide()} inert={hidden}>
 			{src ? (
 				<>
-					<img src={src} alt="" loading={eager ? "eager" : "lazy"} className="absolute inset-0 -z-20 size-full object-cover" />
-					<div className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/40 to-black/10" />
+					<img src={src} alt="" loading={eager ? "eager" : "lazy"} className={css.image()} />
+					<div className={css.shade()} />
 				</>
 			) : (
 				<SarmadIcon className="absolute -bottom-6 -end-6 -z-10 size-40 opacity-15 lg:size-72" />

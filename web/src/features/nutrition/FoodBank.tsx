@@ -1,47 +1,70 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, ConfirmDialog, ErrorState, Notice, RowActions, SearchBox, SectionCard, TableSkeleton } from "@nyxon/nasim";
-import { useState } from "react";
+import { Button, ConfirmDialog, type DataColumn, ListPage, Notice, RowActions } from "@nyxon/nasim";
+import { type ListOptions, useListState, useLocalList } from "@nyxon/nasim/list";
+import { useMemo, useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { deleteFood, foodsQuery } from "./api";
 import { FoodDialog } from "./FoodDialog";
-import { describeFood, findFoods } from "./foodText";
+import { sameText } from "./foodText";
 import type { Food } from "./week";
 
 const f = t.nutrition.food;
-const SHOWN = 20;
+type Row = Omit<Food, "id"> & { id: string; status: "full" | "blank" };
 
-/** The coach's own food table. */
+const LIST: ListOptions = { pageSize: 20, pageSizes: [20, 50, 100], sort: { column: "name", direction: "ascending" }, filters: { status: null } };
+/** With and without its half-spaces, so «نان‌ سنگک» is found however it is typed. */
+const searchText = (row: Row) => `${row.name} ${row.name.replaceAll("\u200c", " ")} ${sameText(row.name)}`;
+const figure = (value: number | null) => (value === null ? f.unknown : formatNumber(value));
+const COLUMNS: DataColumn<Row>[] = [
+	{ id: "name", header: f.name, isRowHeader: true, allowsSorting: true, cell: (row) => <bdi className="font-medium">{row.name}</bdi> },
+	{ id: "kcal", header: t.nutrition.names.calories, align: "end", allowsSorting: true, cardSummary: true, cell: (row) => figure(row.kcal) },
+	{ id: "protein", header: t.nutrition.names.protein, align: "end", allowsSorting: true, cell: (row) => figure(row.protein) },
+	{ id: "carbs", header: t.nutrition.names.carbs, align: "end", allowsSorting: true, cell: (row) => figure(row.carbs) },
+	{ id: "fat", header: t.nutrition.names.fat, align: "end", allowsSorting: true, cell: (row) => figure(row.fat) },
+	{ id: "unit", header: f.firstUnit, cardSummary: true, cell: (row) => (row.units[0] ? fill(f.unitIs, { unit: row.units[0].name, n: formatNumber(row.units[0].grams) }) : f.unknown) },
+];
+
+/** The coach's own food table: every figure in its column, a tap on a row edits it. */
 export function FoodBank() {
 	const queryClient = useQueryClient();
 	const query = useQuery(foodsQuery);
-	const [text, setText] = useState("");
 	const [editing, setEditing] = useState<Food | "new" | null>(null);
-	const [removing, setRemoving] = useState<Food | null>(null);
-	const remove = useMutation({ mutationFn: (food: Food) => deleteFood(food.id), onSuccess: async () => { setRemoving(null); await queryClient.invalidateQueries({ queryKey: foodsQuery.queryKey }); } });
-	const found = text.trim() ? findFoods(query.data ?? [], text, Number.POSITIVE_INFINITY) : (query.data ?? []);
+	const [removing, setRemoving] = useState<Row | null>(null);
+	const list = useListState(LIST);
+	const all = useMemo<Row[]>(() => (query.data ?? []).map((food) => ({ ...food, id: String(food.id), status: food.kcal === null ? "blank" : "full" })), [query.data]);
+	const { rows, total } = useLocalList(all, list.params, { searchText });
+	const remove = useMutation({ mutationFn: (row: Row) => deleteFood(Number(row.id)), onSuccess: async () => { setRemoving(null); await queryClient.invalidateQueries({ queryKey: foodsQuery.queryKey }); } });
+	const edit = (id: string) => setEditing(query.data?.find((food) => String(food.id) === id) ?? null);
+	const blank = all.filter((row) => row.status === "blank").length;
 	return (
-		<SectionCard title={f.bank} description={f.bankHint} actions={<Button size="sm" variant="secondary" onPress={() => setEditing("new")}>{f.add}</Button>}>
-			{query.isError ? <ErrorState onRetry={() => void query.refetch()} /> : query.isPending ? <TableSkeleton /> : (
-				<div className="flex flex-col gap-4">
-					<SearchBox label={f.search} value={text} onChange={setText} />
-					{found.length === 0 ? <p className="text-sm text-muted">{query.data.length === 0 ? f.empty : f.notFound}</p> : (
-						<ul className="flex flex-col">
-							{found.slice(0, SHOWN).map((food) => (
-								<li key={food.id} className="flex items-center justify-between gap-3 border-t border-separator py-2 first:border-t-0">
-									<span className="flex min-w-0 flex-col"><bdi className="font-medium">{food.name}</bdi><span className="text-xs text-muted">{describeFood(food)}</span></span>
-									<RowActions label={fill(t.workouts.actionsOf, { name: food.name })} items={[{ id: "edit", label: t.common.edit }, { id: "remove", label: t.common.delete, tone: "danger" }]} onAction={(id) => (id === "edit" ? setEditing(food) : setRemoving(food))} />
-								</li>
-							))}
-						</ul>
-					)}
-					{found.length > SHOWN ? <p className="text-sm text-muted">{fill(f.more, { n: formatNumber(found.length - SHOWN) })}</p> : null}
-				</div>
-			)}
+		<section className="flex flex-col gap-4">
+			<div className="flex flex-col gap-1">
+				<h2 className="text-lg font-semibold">{f.bank}</h2>
+				<p className="text-sm text-muted">{f.bankHint}</p>
+			</div>
+			<ListPage
+				list={list}
+				label={f.bank}
+				search={f.search}
+				columns={COLUMNS}
+				rows={query.data ? rows : undefined}
+				total={total}
+				isPending={query.isPending}
+				isError={query.isError}
+				refetch={() => query.refetch()}
+				tabs={[{ id: "all", label: f.all, count: all.length }, { id: "full", label: f.withFigures, count: all.length - blank }, { id: "blank", label: f.blank, count: blank }]}
+				actions={<Button onPress={() => setEditing("new")}>{f.add}</Button>}
+				emptyTitle={f.empty}
+				onRowAction={edit}
+				rowActions={(row) => (
+					<RowActions label={fill(t.workouts.actionsOf, { name: row.name })} items={[{ id: "edit", label: t.common.edit }, { id: "remove", label: t.common.delete, tone: "danger" }]} onAction={(id) => (id === "edit" ? edit(row.id) : setRemoving(row))} />
+				)}
+			/>
 			{editing ? <FoodDialog food={editing === "new" ? null : editing} onClose={() => setEditing(null)} /> : null}
 			<ConfirmDialog isOpen={removing !== null} onOpenChange={(isOpen) => !isOpen && setRemoving(null)} tone="danger" title={fill(f.removeTitle, { name: removing?.name ?? "" })} description={f.removeBody} confirmLabel={t.manage.deleteGo} isPending={remove.isPending} onConfirm={() => { if (removing) remove.mutate(removing); }}>
 				{remove.isError ? <Notice tone="danger" role="alert">{remove.error.message}</Notice> : null}
 			</ConfirmDialog>
-		</SectionCard>
+		</section>
 	);
 }

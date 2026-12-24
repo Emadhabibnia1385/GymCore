@@ -15,6 +15,7 @@ from app.models import (
     Course,
     Notification,
     Payment,
+    PaymentReceipt,
     Person,
     PlanAssignment,
     Platform,
@@ -183,13 +184,18 @@ def delete(db: Session, person_id: int) -> None:
     courses → notifications → identities → the person.
     """
     from app.services import body as body_service
+    from app.services import receipts as receipts_service
     from app.services import site_registrations as site_service
 
     person = get(db, person_id)
-    photos = body_service.photo_files(db, person_id) + site_service.receipt_files(db, person_id)
+    photos = [
+        *body_service.photo_files(db, person_id), *site_service.receipt_files(db, person_id),
+        *receipts_service.files(db, person_id),
+    ]
     course_ids = list(db.scalars(select(Course.id).where(Course.client_id == person_id)))
     if course_ids:
         db.execute(sa_delete(AttendanceEvent).where(AttendanceEvent.course_id.in_(course_ids)))
+    db.execute(sa_delete(PaymentReceipt).where(PaymentReceipt.person_id == person_id))
     db.execute(sa_delete(Payment).where(Payment.person_id == person_id))
     db.execute(sa_delete(PlanAssignment).where(PlanAssignment.person_id == person_id))
     db.execute(sa_delete(Course).where(Course.client_id == person_id))

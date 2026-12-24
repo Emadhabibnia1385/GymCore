@@ -77,6 +77,26 @@ by itself when it ends. Later payments are recorded from the student's profile.
   </tr>
 </table>
 
+### Payments, from the card to the books
+
+The student pays the coach's card outside the panel; everything around it is in one place:
+
+- **The student's «پرداخت‌ها» page** shows the card number to copy, what is still owed for each course, the price of the
+  next period, and the receipts sent so far. They write the amount and send a picture of the receipt.
+- **«مالی» opens on the transfers waiting** — for a course, or an order from the site or the panel — with the picture, the
+  amount written and the amount expected. Approving records one payment; refusing sends the reason. The menu shows how many wait.
+- **The next period has its own price.** Courses near their end are listed (a term in its last 7 days, or few sessions
+  left); the coach sets the price before the course is over and the student is told, with the card number. The
+  current course keeps its price. Approving a receipt for the next period opens it, and unused sessions move along.
+- **Debtors** get a reminder with one press, at most once a day for a course.
+
+Amounts are whole Toman. A gym that kept them in thousands (6000 for six million) is converted once with
+`scripts/amounts_to_toman.py` (a trial without `--apply`; back up first).
+
+<p align="center">
+  <img src="./assets/screenshots/student-payments.png" width="100%" alt="The student's payments page: the coach's card number, the debt of a course with a button to send a receipt, the next period's price, receipts and recorded payments.">
+</p>
+
 ## Building a program
 
 <p align="center">
@@ -89,7 +109,9 @@ The coach writes a training program inside the panel, on a page of its own:
   row, supersets, 1RM and a note for each exercise. A program can be copied to another student.
 - **One row per student** — the list shows each student once; opening one shows all of their programs.
 - **Exercise bank** — every exercise with its picture or animated GIF; upload one, or a whole folder at once
-  (the file name becomes the exercise name).
+  (the file name becomes the exercise name). `migrations/seed/exercises.csv` lists 3399 exercises of
+  [liftmanual.com](https://liftmanual.com), used with the site's permission; `scripts/import_exercises.py` adds those the bank
+  lacks (`--pictures DIR` for their pictures, which are not in this repository; `--apply` to write).
 - **One press sends it**: it opens on the student's programs page and goes to their Telegram and Bale chats as a
   branded landscape A3 PDF named «student - title - date», with the starting weekday and date and a picture per exercise,
   cardio included, its rows sized to fit one page. Saving a sent program updates the student's page.
@@ -173,8 +195,8 @@ without a picture is drawn in the brand's colour; with no slides, the login page
 ### From the coach's website
 
 The forms on the coach's website can make the account: the visitor sees a username, a password and a
-one-time link to the Telegram or Bale bot, then sends the payment receipt from their first page. The coach
-approves it under **«ثبت‌نام‌های سایت»**, which records the payment, opens the package, and starts the online course
+one-time link to the Telegram or Bale bot, then sends the payment receipt from their payments page. The coach
+approves it under **«مالی»** or **«ثبت‌نام‌های سایت»**, which records the payment, opens the package, and starts the online course
 the order paid for. The coach's bot says when a form arrives. One person stays one student: a second form from the
 same phone waits for the coach instead of making another account, and an account made for someone he already has can be
 joined to their file. A student can also order in the panel: the coach keeps one list of courses, prices and questions, and the website reads the same list. There is a
@@ -445,11 +467,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0027`; the chain runs `0001 → 0027`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0028`; the chain runs `0001 → 0028`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -472,6 +494,9 @@ report prints the old ids of everyone without a usable phone.
 Passwords, e-mail addresses and rows deleted in the old panel are not brought over.
 
 ### Filling the food bank
+
+«برنامه‌ها» → «تغذیه» shows the bank as a table — calories, protein, carbs, fat and the main unit per food — sortable and
+searchable; tapping a row edits it. Exercises, packages and program types are tables of the same kind.
 
 The bank arrives filled: migration `0024` loads `migrations/seed/foods.csv`, about 2,200 foods from the coach's own
 table and [Mankan](https://www.mankan.me/mag/lib/)'s library, with figures per 100 grams. Each food carries the

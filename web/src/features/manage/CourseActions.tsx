@@ -4,7 +4,9 @@ import { Button, ConfirmDialog, Notice } from "@nyxon/nasim";
 import { useState } from "react";
 import type { CourseDetail } from "@/features/courses";
 import { PaymentSheet, type PaymentTarget } from "@/features/money";
-import { t } from "@/strings";
+import { NextPriceSheet, type PriceTarget } from "@/features/payments";
+import { formatToman } from "@/shared/format";
+import { fill, t } from "@/strings";
 import { deleteCourse, renewCourse, setCourseStatus } from "./api";
 import { CourseFormSheet, type CourseDraft } from "./CourseFormSheet";
 import { type TermDraft, TermFormSheet } from "./TermFormSheet";
@@ -38,6 +40,8 @@ export function CourseActions({ course }: { course: CourseDetail }) {
 			await navigate({ to: "/students/$id", params: { id: String(course.client_id) } });
 		},
 	});
+	const [price, setPrice] = useState<PriceTarget | null>(null);
+	const nextPrice = course.next_tuition == null ? null : course.next_tuition + (course.next_gym_fee ?? 0);
 	const active = course.status === "ACTIVE";
 	const error = status.error ?? renew.error ?? remove.error;
 
@@ -54,6 +58,7 @@ export function CourseActions({ course }: { course: CourseDetail }) {
 				)}
 				<Button variant="secondary" onPress={() => setAsk("renew")}>{g.renew}</Button>
 			</div>
+			<Button variant="secondary" onPress={() => setPrice({ courseId: course.id, name: course.client_name, tuition: course.next_tuition ?? course.tuition ?? 0, gymFee: course.next_gym_fee ?? course.gym_fee ?? 0, term: course.term })}>{nextPrice === null ? t.pay.setPrice : fill(t.pay.nextPrice, { amount: formatToman(nextPrice) })}</Button>
 			<Button variant="danger-soft" onPress={() => setAsk("delete")}>{g.deleteCourse}</Button>
 
 			<ConfirmDialog isOpen={ask === "finish"} onOpenChange={(open) => !open && setAsk(null)} title={g.finishTitle} description={course.term ? g.term.finishBody : g.finishBody} confirmLabel={g.finishGo} isPending={status.isPending} onConfirm={() => status.mutate("FINISHED", { onSuccess: () => setAsk(null) })} />
@@ -61,6 +66,7 @@ export function CourseActions({ course }: { course: CourseDetail }) {
 			<ConfirmDialog isOpen={ask === "delete"} onOpenChange={(open) => !open && setAsk(null)} tone="danger" title={g.deleteCourseTitle} description={course.term ? g.term.deleteBody : g.deleteCourseBody} confirmLabel={g.deleteGo} isPending={remove.isPending} onConfirm={() => remove.mutate()} />
 			<CourseFormSheet draft={draft} onClose={() => setDraft(null)} />
 			<TermFormSheet draft={term} onClose={() => setTerm(null)} />
+			<NextPriceSheet target={price} onClose={() => setPrice(null)} />
 			<PaymentSheet target={payment} onClose={() => setPayment(null)} />
 		</div>
 	);

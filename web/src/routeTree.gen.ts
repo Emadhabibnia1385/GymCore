@@ -22,6 +22,7 @@ import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
 import { Route as AppOrderRouteImport } from './routes/_app/order'
+import { Route as AppPaymentsRouteImport } from './routes/_app/payments'
 import { Route as AppProgressRouteImport } from './routes/_app/progress'
 import { Route as AppRegistrationsRouteImport } from './routes/_app/registrations'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
@@ -104,6 +105,11 @@ const AppMessagesRoute = AppMessagesRouteImport.update({
 const AppOrderRoute = AppOrderRouteImport.update({
   id: '/order',
   path: '/order',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPaymentsRoute = AppPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProgressRoute = AppProgressRouteImport.update({
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
   '/order': typeof AppOrderRoute
+  '/payments': typeof AppPaymentsRoute
   '/progress': typeof AppProgressRoute
   '/registrations': typeof AppRegistrationsRoute
   '/reports': typeof AppReportsRoute
@@ -247,6 +254,7 @@ export interface FileRoutesByTo {
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
   '/order': typeof AppOrderRoute
+  '/payments': typeof AppPaymentsRoute
   '/progress': typeof AppProgressRoute
   '/registrations': typeof AppRegistrationsRoute
   '/reports': typeof AppReportsRoute
@@ -282,6 +290,7 @@ export interface FileRoutesById {
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/messages': typeof AppMessagesRoute
   '/_app/order': typeof AppOrderRoute
+  '/_app/payments': typeof AppPaymentsRoute
   '/_app/progress': typeof AppProgressRoute
   '/_app/registrations': typeof AppRegistrationsRoute
   '/_app/reports': typeof AppReportsRoute
@@ -318,6 +327,7 @@ export interface FileRouteTypes {
     | '/followups'
     | '/messages'
     | '/order'
+    | '/payments'
     | '/progress'
     | '/registrations'
     | '/reports'
@@ -350,6 +360,7 @@ export interface FileRouteTypes {
     | '/followups'
     | '/messages'
     | '/order'
+    | '/payments'
     | '/progress'
     | '/registrations'
     | '/reports'
@@ -384,6 +395,7 @@ export interface FileRouteTypes {
     | '/_app/followups'
     | '/_app/messages'
     | '/_app/order'
+    | '/_app/payments'
     | '/_app/progress'
     | '/_app/registrations'
     | '/_app/reports'
@@ -502,6 +514,13 @@ declare module '@tanstack/react-router' {
       path: '/order'
       fullPath: '/order'
       preLoaderRoute: typeof AppOrderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/payments': {
+      id: '/_app/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof AppPaymentsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/progress': {
@@ -651,6 +670,7 @@ interface AppRouteChildren {
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppMessagesRoute: typeof AppMessagesRoute
   AppOrderRoute: typeof AppOrderRoute
+  AppPaymentsRoute: typeof AppPaymentsRoute
   AppProgressRoute: typeof AppProgressRoute
   AppRegistrationsRoute: typeof AppRegistrationsRoute
   AppReportsRoute: typeof AppReportsRoute
@@ -684,6 +704,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFollowupsRoute: AppFollowupsRoute,
   AppMessagesRoute: AppMessagesRoute,
   AppOrderRoute: AppOrderRoute,
+  AppPaymentsRoute: AppPaymentsRoute,
   AppProgressRoute: AppProgressRoute,
   AppRegistrationsRoute: AppRegistrationsRoute,
   AppReportsRoute: AppReportsRoute,

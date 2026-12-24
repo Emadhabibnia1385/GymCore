@@ -2,12 +2,11 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { AreaChart, BarTable, Button, EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard, StaticTable, StatusChip, TrendChip } from "@nyxon/nasim";
 import { useState } from "react";
 import { yTicks } from "@/features/dashboard/chart";
+import { DebtList, Deposits, EndingList } from "@/features/payments";
 import { formatNumber, formatToman } from "@/shared/format";
-import { PersonAvatar } from "@/shared/PersonAvatar";
 import { fill, t } from "@/strings";
 import { owingQuery, periodQuery, yearQuery, type Line, type Period, type PeriodQuery } from "./api";
 import { ExpenseSheet } from "./ExpenseSheet";
-import { PaymentSheet, type PaymentTarget } from "./PaymentSheet";
 import { type Mode, PeriodBar } from "./PeriodBar";
 
 const m = t.money;
@@ -17,7 +16,6 @@ const lines = (rows: Line[]) => rows.map((line) => ({ key: line.key, label: line
 export function FinancePage() {
 	const [mode, setMode] = useState<Mode>("month");
 	const [query, setQuery] = useState<PeriodQuery>({});
-	const [payment, setPayment] = useState<PaymentTarget | null>(null);
 	const [expenseOpen, setExpenseOpen] = useState(false);
 	const report = useQuery({ ...periodQuery(query), placeholderData: keepPreviousData });
 	const jy = report.data?.jy ?? 0;
@@ -37,6 +35,7 @@ export function FinancePage() {
 		<div className="flex flex-col gap-4">
 			<PageHeader title={m.title} description={data.label} actions={<Button size="sm" onPress={() => setExpenseOpen(true)}>{m.recordExpense}</Button>} />
 
+			<Deposits />
 			<PeriodBar mode={mode} onMode={setMode} data={data} query={query} onQuery={setQuery} />
 
 			<div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
@@ -47,47 +46,25 @@ export function FinancePage() {
 			</div>
 
 			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-				<SectionCard title={m.owing} description={m.owingHint}>
-					{owing.data && owing.data.length > 0 ? (
-						<ul className="flex flex-col gap-2">
-							{owing.data.map((row) => (
-								<li key={row.course_id}>
-									<button
-										type="button"
-										className="flex min-h-14 w-full items-center justify-between gap-3 rounded-field border border-border bg-surface p-3 text-start outline-none hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent"
-										onClick={() => setPayment({ personId: row.person_id, courseId: row.course_id, name: row.student, course: row.class_title })}
-									>
-										<span className="flex min-w-0 items-center gap-3">
-											<PersonAvatar id={row.person_id} name={row.student} src={row.avatar ? `/api/admin/students/${row.person_id}/avatar?v=${row.avatar}` : null} character={row.character} />
-											<span className="flex min-w-0 flex-col">
-												<span className="truncate font-medium">{row.student}</span>
-												<span className="truncate text-xs text-muted">{row.class_title}</span>
-											</span>
-										</span>
-										<StatusChip size="sm" tone="danger" label={formatToman(row.amount)} />
-									</button>
-								</li>
-							))}
-						</ul>
-					) : (
-						<EmptyState title={m.owingNone} />
-					)}
-				</SectionCard>
+				<SectionCard title={m.owing}><DebtList /></SectionCard>
 
-				<SectionCard title={m.expensesOfPeriod}>
-					{data.expense_rows.length > 0 ? (
-						<StaticTable
-							caption={m.expensesOfPeriod}
-							columns={[m.date, m.category, m.amount]}
-							rows={data.expense_rows.map((row) => ({
-								id: String(row.id),
-								cells: [row.date, `${row.category_label}${row.note ? ` · ${row.note}` : ""}`, row.amount < 0 ? <StatusChip key="c" size="sm" tone="warning" label={`${m.correctionMark} ${formatToman(row.amount)}`} /> : formatToman(row.amount)],
-							}))}
-						/>
-					) : (
-						<EmptyState title={m.expensesNone} />
-					)}
-				</SectionCard>
+				<div className="flex min-w-0 flex-col gap-4">
+					<EndingList />
+					<SectionCard title={m.expensesOfPeriod}>
+						{data.expense_rows.length > 0 ? (
+							<StaticTable
+								caption={m.expensesOfPeriod}
+								columns={[m.date, m.category, m.amount]}
+								rows={data.expense_rows.map((row) => ({
+									id: String(row.id),
+									cells: [row.date, `${row.category_label}${row.note ? ` · ${row.note}` : ""}`, row.amount < 0 ? <StatusChip key="c" size="sm" tone="warning" label={`${m.correctionMark} ${formatToman(row.amount)}`} /> : formatToman(row.amount)],
+								}))}
+							/>
+						) : (
+							<EmptyState title={m.expensesNone} />
+						)}
+					</SectionCard>
+				</div>
 
 				<SectionCard title={m.incomeByKind}>
 					<BarTable title={m.incomeByKind} hideTitle labelHeader={m.kind} valueHeaders={[m.amount]} empty={m.none} rows={lines(data.income_by_kind)} />
@@ -116,7 +93,6 @@ export function FinancePage() {
 				</div>
 			) : null}
 
-			<PaymentSheet target={payment} onClose={() => setPayment(null)} />
 			<ExpenseSheet isOpen={expenseOpen} onClose={() => setExpenseOpen(false)} />
 		</div>
 	);

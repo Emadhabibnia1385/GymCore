@@ -201,6 +201,8 @@ class AdminCourseDetail(CourseDetail):
     gym_fee: int
     paid: int
     outstanding: int
+    next_tuition: int | None  # the price agreed for the next period
+    next_gym_fee: int | None
     payments: list[PaymentRow]
     notes: int
 
@@ -216,6 +218,7 @@ def course(course_id: int, db: Session = Depends(get_db)) -> AdminCourseDetail:
     return AdminCourseDetail(
         **course_detail(db, found).model_dump(), tuition=found.tuition, gym_fee=found.gym_fee,
         paid=balance["paid"], outstanding=balance["outstanding"],
+        next_tuition=found.next_tuition, next_gym_fee=found.next_gym_fee,
         payments=[
             PaymentRow(
                 id=p.id, amount=p.amount, date=format_jalali(p.paid_at), kind=p.kind.value,

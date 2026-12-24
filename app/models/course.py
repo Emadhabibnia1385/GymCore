@@ -36,6 +36,9 @@ class Course(Base):
     # Amounts are stored in Toman as integers (no floating point for money).
     tuition: Mapped[int] = mapped_column(BigInteger, default=0)
     gym_fee: Mapped[int] = mapped_column(BigInteger, default=0)
+    # The price agreed for the period after this one; NULL until the coach sets it.
+    next_tuition: Mapped[int | None] = mapped_column(BigInteger)
+    next_gym_fee: Mapped[int | None] = mapped_column(BigInteger)
     # Number of excused (allowed) absences included in this course's terms.
     allowed_absence: Mapped[int] = mapped_column(default=0)
     # Client declared upcoming travel/leave (affects coach planning, not billing).

@@ -1,0 +1,1 @@
+import{t as e}from"./followups-DxQMSak2.js";var t=e;export{t as component};

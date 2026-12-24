@@ -8,6 +8,13 @@
 	--color-protein: #00b894;
 	--color-carbs: #257de0;
 	--color-fat: #f47230;
+	--animate-appear: appear 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	@keyframes appear {
+		from {
+			opacity: 0;
+			transform: translateY(0.75rem);
+		}
+	}
 }
 
 /* From lg up the sidebar carries the logo, the menu, the account and the theme, so the shell's top bar

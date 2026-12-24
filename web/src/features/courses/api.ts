@@ -47,6 +47,8 @@ export type CourseDetail = CourseSummary & {
 	gym_fee?: number;
 	paid?: number;
 	outstanding?: number;
+	next_tuition?: number | null;
+	next_gym_fee?: number | null;
 	payments?: CoursePayment[];
 	notes?: number;
 };
