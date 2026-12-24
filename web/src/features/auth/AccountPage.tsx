@@ -12,7 +12,7 @@ export function AccountPage() {
 	const { data: me } = useSuspenseQuery(meQuery);
 	const queryClient = useQueryClient();
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={a.title} description={me.name} />
 			<SectionCard title={t.avatar.title}>
 				<AvatarEditor base="/api/me/avatar" version={me.avatar ?? 0} id={0} name={me.name} onChange={() => void queryClient.invalidateQueries({ queryKey: meQuery.queryKey })} />

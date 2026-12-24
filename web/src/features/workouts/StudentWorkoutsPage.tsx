@@ -43,7 +43,7 @@ export function StudentWorkoutsPage({ id }: { id: number }) {
 	const count = (status: Row["status"]) => all.filter((row) => row.status === status).length;
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={name ?? w.list} description={name && w.list} backHref="/plans" />
 			<ListPage
 				list={list}

@@ -1,5 +1,6 @@
 import { coach } from "./coach";
 import { reports } from "./reports";
+import { banners, home } from "./banners";
 import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
 import { nutrition } from "./nutrition";
@@ -13,6 +14,8 @@ export const t = {
 	body,
 	contacts,
 	site,
+	banners,
+	home,
 	catalog,
 	order,
 	orders,

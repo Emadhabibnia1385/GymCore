@@ -1,0 +1,1 @@
+import{ai as e,vi as t}from"./api-eMwdVBFL.js";function n(n){let{id:r,label:i,"aria-labelledby":a,"aria-label":o,labelElementType:s=`label`}=n;r=t(r);let c=t(),l={};i&&(a=a?`${c} ${a}`:c,l={id:c,htmlFor:s===`label`?r:void 0});let u=e({id:r,"aria-label":o,"aria-labelledby":a});return{labelProps:l,fieldProps:u}}export{n as t};

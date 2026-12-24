@@ -9,3 +9,16 @@
 	--color-carbs: #257de0;
 	--color-fat: #f47230;
 }
+
+/* From lg up the sidebar carries the logo, the menu, the account and the theme, so the shell's top bar
+   would be an empty strip over every page. */
+@media (width >= 64rem) {
+	:has(> #main) > header {
+		display: none;
+	}
+}
+
+/* The menu is the panel's main tool: its words are a step larger than the page's text. */
+aside nav a {
+	font-size: 1.125rem;
+}

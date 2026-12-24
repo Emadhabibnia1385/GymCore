@@ -34,7 +34,7 @@ export function FinancePage() {
 	const kept = data.income > 0 ? Math.round((data.net / data.income) * 100) : null;
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={m.title} description={data.label} actions={<Button size="sm" onPress={() => setExpenseOpen(true)}>{m.recordExpense}</Button>} />
 
 			<PeriodBar mode={mode} onMode={setMode} data={data} query={query} onQuery={setQuery} />
@@ -46,7 +46,7 @@ export function FinancePage() {
 				<StatCard label={m.owing} value={formatToman(owed)} hint={fill(t.reports.kpi.owingHint, { n: formatNumber(owing.data?.length ?? 0) })} />
 			</div>
 
-			<div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 				<SectionCard title={m.owing} description={m.owingHint}>
 					{owing.data && owing.data.length > 0 ? (
 						<ul className="flex flex-col gap-2">
@@ -99,7 +99,7 @@ export function FinancePage() {
 			</div>
 
 			{year.data ? (
-				<div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+				<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 					<SectionCard title={fill(m.chartOf, { label: data.label })}>
 						<PeriodChart data={data} />
 					</SectionCard>

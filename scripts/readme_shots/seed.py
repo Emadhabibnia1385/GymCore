@@ -250,4 +250,13 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import demo_workouts
 
 demo_workouts.fill(db, 1, 2)
+
+# the coach's slides; without a picture they are drawn in the brand's colour
+from app.models import BannerPlace
+from app.services import banners
+
+banners.save(db, None, BannerPlace.HOME, "دورهٔ زمستان را زودتر شروع کن",
+             "تمرین و تغذیهٔ شخصی، با پیگیری هر هفته", "سفارش دوره", "/order")
+banners.save(db, None, BannerPlace.HOME, "وزنت را هر هفته ثبت کن",
+             "روند تغییرت را روی نمودار ببین", "پیشرفت من", "/progress")
 print("ok")

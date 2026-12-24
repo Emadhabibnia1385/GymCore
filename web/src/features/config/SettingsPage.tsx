@@ -24,11 +24,12 @@ export function SettingsPage() {
 	const error = toggle.error ?? activate.error ?? move.error;
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={s.title} description={s.hint} />
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				{[
+					{ to: "/banners", title: t.banners.title, hint: t.banners.settingsHint },
 					{ to: "/classes", title: t.nav.classes, hint: s.classesHint },
 					{ to: "/catalog", title: t.catalog.title, hint: t.catalog.settingsHint },
 					{ to: "/messages", title: t.nav.messages, hint: s.messagesHint },
@@ -39,7 +40,7 @@ export function SettingsPage() {
 					</Link>
 				))}
 			</div>
-			<BrandCard />
+			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 			<SectionCard title={s.title}>
 				<ul className="flex flex-col gap-2">
 					{settings.data.map((row) => (
@@ -59,7 +60,8 @@ export function SettingsPage() {
 					))}
 				</ul>
 			</SectionCard>
-
+			<div className="flex min-w-0 flex-col gap-4">
+			<BrandCard />
 			<SectionCard title={s.contacts} description={s.contactsHint}>
 				<ul className="flex flex-col gap-2">
 					{contacts.data.map((row, index) => (
@@ -77,6 +79,8 @@ export function SettingsPage() {
 					))}
 				</ul>
 			</SectionCard>
+			</div>
+			</div>
 
 			<SettingSheet setting={editing} onClose={() => setEditing(null)} />
 			<ContactSheet contact={link} onClose={() => setLink(null)} />

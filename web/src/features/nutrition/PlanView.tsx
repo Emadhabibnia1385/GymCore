@@ -13,7 +13,7 @@ const amount = new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 2 });
 /** The plan as its student sees it; the coach's preview is this same view. */
 export function PlanView({ plan }: { plan: NutritionPlan }) {
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			{plan.week ? <WeekView week={plan.week} plan={plan} /> : null}
 			{plan.note ? <SectionCard title={n.coachNote}><p className="whitespace-pre-line leading-7">{plan.note}</p></SectionCard> : null}
 			<SectionCard title={n.result} description={n.boardHint}>
@@ -40,7 +40,7 @@ function WeekView({ week, plan }: { week: Week; plan: NutritionPlan }) {
 	const day = week.days[index]!;
 	return (
 		<SectionCard title={n.week.title} description={n.week.pickDay}>
-			<div className="flex flex-col gap-6">
+			<div className="flex flex-col gap-4">
 				<WeekBars week={week} result={plan.result} day={index} onDay={setIndex} />
 				<div className="flex flex-col gap-4" aria-live="polite">
 					<div className="flex flex-wrap items-center gap-2">

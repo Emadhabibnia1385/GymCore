@@ -47,7 +47,7 @@ export function ReportsPage() {
 	const counted = a.present + a.absent_allowed + a.absent_unauthorized;
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader
 				title={r.title}
 				description={r.hint}
@@ -75,7 +75,7 @@ export function ReportsPage() {
 				<YearArea report={data} />
 			</SectionCard>
 
-			<div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+			<div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
 				<SectionCard title={r.attendance.title}>
 					<div className="flex flex-col gap-4">
 						{counted + a.cancelled + a.holiday === 0 ? (
@@ -127,7 +127,7 @@ export function ReportsPage() {
 					<NewStudents report={data} />
 				</SectionCard>
 
-				<div className="flex flex-col gap-6">
+				<div className="flex flex-col gap-4">
 					<SectionCard title={r.debtors.title}>
 						{data.debtors.length === 0 ? <EmptyState title={r.debtors.none} /> : <PersonRows rows={data.debtors.map((row) => ({ ...row, aside: formatToman(row.amount), danger: true }))} />}
 					</SectionCard>

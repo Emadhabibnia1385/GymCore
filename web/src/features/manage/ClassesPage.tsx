@@ -23,7 +23,7 @@ export function ClassesPage() {
 	const error = add.error ?? rename.error ?? toggle.error ?? remove.error;
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={g.classes} description={g.classesHint} />
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
 			<SectionCard title={g.addClass}>

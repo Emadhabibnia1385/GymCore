@@ -1,0 +1,1 @@
+import{n as e}from"./config-D4zGhZCC.js";var t=e;export{t as component};

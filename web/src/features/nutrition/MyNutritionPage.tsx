@@ -13,7 +13,7 @@ export function MyNutritionPage({ id }: { id: number }) {
 	const plan = query.data;
 	const program = plan.program_id;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader
 				title={plan.title}
 				description={plan.date}

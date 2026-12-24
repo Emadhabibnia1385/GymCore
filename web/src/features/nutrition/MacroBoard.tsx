@@ -49,7 +49,7 @@ function Board({ target }: { target: Target }) {
 	const stateOf = (macro: Macro) => (picked === null ? "rest" : picked === macro ? "on" : "off");
 	const value = useCountUp(front ? front.kcal : target.calories);
 	return (
-		<div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
+		<div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)]">
 			<div className="relative mx-auto aspect-square w-full max-w-68">
 				<svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden>
 					<circle cx="60" cy="60" r="50" className="fill-none stroke-surface-secondary [stroke-width:13]" />

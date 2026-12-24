@@ -1,140 +1,115 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { EmptyState, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, StatCard, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
-import { type CourseSummary, CourseSummaryCard, termLeft } from "@/features/courses";
+import { EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatusChip, type StatusTone } from "@nyxon/nasim";
+import { BannerSlider, slidesQuery } from "@/features/banners";
 import { OrdersCard } from "@/features/site";
-import { apiFetch } from "@/shared/api";
+import { CardLink } from "@/shared/CardLink";
 import { formatNumber } from "@/shared/format";
 import { PersonAvatar } from "@/shared/PersonAvatar";
 import { fill, t } from "@/strings";
+import { CourseRing } from "./CourseRing";
+import { type Home, type HomeProgram, homeQuery } from "./homeApi";
+import { QuickLinks } from "./QuickLinks";
+import { TrainingCard } from "./TrainingCard";
+import { WeightCard } from "./WeightCard";
 
-type Program = { id: number; title: string; type_title: string; date: string };
-type Home = {
-	name: string;
-	avatar: number | null;
-	active_course: CourseSummary | null;
-	programs: number;
-	packages: number;
-	rate: number | null;
-	renew: boolean;
-	upcoming: { iso: string; date: string; weekday: string; time: string }[];
-	recent: { iso: string; date: string; weekday: string; status: string; label: string; session_no: number | null }[];
-	latest_programs: Program[];
-};
-const homeQuery = queryOptions({ queryKey: ["me", "home"], queryFn: () => apiFetch<Home>("/api/me/home") });
 const s = t.student;
 const TONES: Record<string, StatusTone> = { PRESENT: "success", ABSENT_UNAUTHORIZED: "danger", ABSENT_ALLOWED: "info", COACH_CANCELLED: "info", HOLIDAY: "neutral", MOVED: "info" };
-const linkButton = "inline-flex min-h-10 items-center rounded-field px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent";
 
 export function StudentHome() {
 	const { data, isPending, isError, refetch } = useQuery(homeQuery);
+	// Adverts never hold the page up, and never break it.
+	const slides = useQuery(slidesQuery("HOME")).data ?? [];
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
-	const course = data.active_course;
-	const next = data.upcoming[0];
+	const classes = data.active_course !== null && !data.active_course.term;
 
 	return (
-		<div className="flex flex-col gap-6">
-			<PageHeader
-				title={fill(s.hello, { name: data.name })}
-				description={course ? course.class_title : s.subscription}
-				meta={<PersonAvatar id={0} name={data.name} size={44} src={data.avatar ? `/api/me/avatar?v=${data.avatar}` : null} />}
-			/>
-
+		<div className="flex flex-col gap-4">
+			<div className="flex items-center gap-3">
+				<PersonAvatar id={0} name={data.name} size={52} src={data.avatar ? `/api/me/avatar?v=${data.avatar}` : null} />
+				<PageHeader title={fill(s.hello, { name: data.name })} description={data.today} />
+			</div>
 			<OrdersCard />
-
-			{data.renew ? (
-				<Notice tone={course ? "warning" : "info"} title={course ? s.renewTitle : s.noSubscription}>
-					<span className="flex flex-wrap items-center gap-3">
-						<span>{course?.term ? fill(s.renewTermBody, { left: termLeft(course) }) : course ? fill(s.renewBody, { n: formatNumber(course.remaining) }) : s.noSubscriptionHint}</span>
-						<Link to="/request" className={`${linkButton} bg-accent text-accent-foreground`}>{t.course.requestAction}</Link>
-					</span>
-				</Notice>
-			) : null}
-
-			{course && !course.term ? (
-				<div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-					<StatCard label={t.course.remainingLabel} value={formatNumber(course.remaining)} hint={fill(t.course.used, { used: formatNumber(course.consumed), total: formatNumber(course.total) })} />
-					<StatCard className="col-span-2 xl:col-span-1" label={s.next} value={next ? `${next.weekday} ${next.date}` : "—"} hint={next?.time || course.schedule} />
-					<StatCard label={s.rate} value={data.rate === null ? "—" : `${formatNumber(data.rate)}٪`} hint={s.rateHint} />
-					<StatCard label={t.course.allowance} value={course.allowed_absence > 0 ? fill(t.course.allowanceOf, { used: formatNumber(course.absent_allowed), max: formatNumber(course.allowed_absence) }) : formatNumber(course.absent_allowed)} />
-				</div>
-			) : null}
-
-			{course?.term ? <CourseSummaryCard course={course} /> : course ? (
-				<SectionCard
-					title={s.progress}
-					actions={<Link to="/courses/$id" params={{ id: String(course.id) }} className="text-sm text-accent underline">{s.openCourse}</Link>}
-				>
-					<UsageBar warningAt={101} dangerAt={101} label={t.course.sessions} used={course.consumed} total={course.total} valueText={fill(t.course.used, { used: formatNumber(course.consumed), total: formatNumber(course.total) })} />
-				</SectionCard>
-			) : (
-				<EmptyState title={s.noSubscription} description={s.noSubscriptionHint} action={{ label: t.course.requestAction, href: "/request" }} />
-			)}
-
-			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-				<div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-					{course && !course.term ? (
-						<>
-							<SectionCard title={s.upcoming}>
-								{data.upcoming.length === 0 ? (
-									<EmptyState title={s.noUpcoming} />
-								) : (
-									<ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-										{data.upcoming.map((slot, index) => (
-											<li key={slot.iso} className={`flex items-center justify-between gap-3 rounded-field border p-3 ${index === 0 ? "border-accent bg-accent/10" : "border-border"}`}>
-												<span className="flex flex-col">
-													<span className="font-medium">{slot.weekday}</span>
-													<span className="text-xs text-muted tabular-nums">{slot.date}</span>
-												</span>
-												<span className="text-sm tabular-nums text-muted">{slot.time || "—"}</span>
-											</li>
-										))}
-									</ul>
-								)}
-							</SectionCard>
-							<SectionCard title={s.recent}>
-								{data.recent.length === 0 ? (
-									<EmptyState title={s.noRecent} />
-								) : (
-									<ul className="flex flex-col gap-2">
-										{data.recent.map((slot) => (
-											<li key={slot.iso} className="flex items-center justify-between gap-3 rounded-field border border-border p-3">
-												<span className="flex flex-col">
-													<span className="font-medium">{slot.weekday}</span>
-													<span className="text-xs text-muted tabular-nums">{slot.date}</span>
-												</span>
-												<StatusChip size="sm" tone={TONES[slot.status] ?? "neutral"} label={slot.session_no ? `${slot.label} · ${fill(t.course.sessionNo, { n: slot.session_no })}` : slot.label} />
-											</li>
-										))}
-									</ul>
-								)}
-							</SectionCard>
-						</>
-					) : null}
-				</div>
-
-				<SectionCard title={s.library} description={s.libraryHint} actions={<Link to="/programs" className="text-sm text-accent underline">{s.all}</Link>}>
-					<div className="flex flex-col gap-3">
-						<p className="text-sm text-muted">{fill(s.counts, { programs: formatNumber(data.programs), packages: formatNumber(data.packages) })}</p>
-						{data.latest_programs.length === 0 ? (
-							<EmptyState title={s.noPrograms} />
-						) : (
-							<ul className="flex flex-col gap-2">
-								{data.latest_programs.map((program) => (
-									<li key={program.id} className="flex items-center justify-between gap-3 rounded-field border border-border p-3">
-										<span className="flex min-w-0 flex-col">
-											<span className="truncate font-medium">{program.title}</span>
-											<span className="truncate text-xs text-muted">{program.type_title}</span>
-										</span>
-										<span className="shrink-0 text-xs text-muted tabular-nums">{program.date}</span>
-									</li>
-								))}
-							</ul>
-						)}
-					</div>
-				</SectionCard>
+			<div className={slides.length ? "grid grid-cols-1 gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>
+				{slides.length ? <div className="min-w-0 lg:col-span-2"><BannerSlider slides={slides} place="HOME" /></div> : null}
+				<CourseRing data={data} />
+				{slides.length ? null : <TrainingCard training={data.training} week={data.week} />}
+			</div>
+			<QuickLinks />
+			<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+				{slides.length ? <div className="min-w-0 lg:col-span-2"><TrainingCard training={data.training} week={data.week} /></div> : null}
+				<WeightCard weight={data.weight} />
+				{slides.length ? null : <div className="min-w-0 lg:col-span-2"><Programs data={data} /></div>}
+			</div>
+			<div className={classes && slides.length ? "grid grid-cols-1 items-start gap-4 lg:grid-cols-3" : "grid grid-cols-1 items-start gap-4 lg:grid-cols-2"}>
+				{classes ? <Sessions data={data} /> : null}
+				{slides.length ? <Programs data={data} /> : null}
 			</div>
 		</div>
 	);
+}
+
+function Sessions({ data }: { data: Home }) {
+	return (
+		<>
+			<SectionCard title={s.upcoming}>
+				{data.upcoming.length === 0 ? <p className="text-muted">{s.noUpcoming}</p> : (
+					<ul className="flex flex-col gap-2">
+						{data.upcoming.slice(0, 4).map((slot, index) => (
+							<Row key={slot.iso} title={slot.weekday} detail={slot.date} strong={index === 0}><span className="tabular-nums">{slot.time || "—"}</span></Row>
+						))}
+					</ul>
+				)}
+			</SectionCard>
+			<SectionCard title={s.recent}>
+				{data.recent.length === 0 ? <p className="text-muted">{s.noRecent}</p> : (
+					<ul className="flex flex-col gap-2">
+						{data.recent.slice(0, 4).map((slot) => (
+							<Row key={slot.iso} title={slot.weekday} detail={slot.date}>
+								<StatusChip size="sm" tone={TONES[slot.status] ?? "neutral"} label={slot.session_no ? `${slot.label} · ${fill(t.course.sessionNo, { n: formatNumber(slot.session_no) })}` : slot.label} />
+							</Row>
+						))}
+					</ul>
+				)}
+			</SectionCard>
+		</>
+	);
+}
+
+function Row({ title, detail, strong, children }: { title: string; detail: string; strong?: boolean; children: React.ReactNode }) {
+	return (
+		<li className={`flex items-center justify-between gap-3 rounded-field border px-3 py-2 ${strong ? "border-accent bg-accent/10" : "border-border"}`}>
+			<span className="flex flex-col">
+				<span className="font-medium">{title}</span>
+				<span className="text-xs text-muted tabular-nums">{detail}</span>
+			</span>
+			{children}
+		</li>
+	);
+}
+
+function Programs({ data }: { data: Home }) {
+	return (
+		<SectionCard title={s.library} description={fill(s.counts, { programs: formatNumber(data.programs), packages: formatNumber(data.packages) })} actions={<Link to="/programs" className="text-sm text-accent underline">{s.all}</Link>}>
+			{data.latest_programs.length === 0 ? <EmptyState title={s.noPrograms} /> : (
+				<ul className="flex flex-col gap-2">{data.latest_programs.map((program) => <li key={program.id}><Program program={program} /></li>)}</ul>
+			)}
+		</SectionCard>
+	);
+}
+
+function Program({ program }: { program: HomeProgram }) {
+	const body = (
+		<>
+			<span className="flex min-w-0 flex-col">
+				<span className="truncate font-medium">{program.title}</span>
+				<span className="truncate text-xs text-muted">{program.type_title}</span>
+			</span>
+			<span className="shrink-0 text-xs text-muted tabular-nums">{program.date}</span>
+		</>
+	);
+	if (program.workout_id) return <CardLink to="/programs/workout/$id" params={{ id: String(program.workout_id) }}>{body}</CardLink>;
+	if (program.nutrition_id) return <CardLink to="/programs/nutrition/$id" params={{ id: String(program.nutrition_id) }}>{body}</CardLink>;
+	return <CardLink to="/programs">{body}</CardLink>;
 }

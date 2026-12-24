@@ -28,7 +28,7 @@ export function ProgramsPage() {
 	const fresh = newest.filter((program) => daysSince(program.iso) <= FRESH_DAYS).length;
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={p.title} description={p.hint} />
 			{nothing ? (
 				<EmptyState title={p.none} description={p.noneHint} />
@@ -42,7 +42,7 @@ export function ProgramsPage() {
 
 			{packages.data.length > 0 ? (
 				<SectionCard title={p.packages} description={p.packagesHint}>
-					<ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+					<ul className="grid grid-cols-1 gap-3 *:only:col-span-full md:grid-cols-2 xl:grid-cols-3">
 						{packages.data.map((pkg) => (
 							<li key={pkg.id}>
 								<Link to="/programs/$id" params={{ id: String(pkg.id) }} className="flex h-full flex-col gap-2 rounded-2xl border border-border bg-surface p-4 outline-none transition-colors hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent">
@@ -66,7 +66,7 @@ export function ProgramsPage() {
 					{types.length > 1 ? (
 						<ScrollChips label={p.singles} value={type} onChange={setType} options={[{ value: "all", label: `${p.allTypes} (${formatNumber(newest.length)})` }, ...types.map((name) => ({ value: name, label: `${name} (${formatNumber(newest.filter((program) => program.type_title === name).length)})` }))]} />
 					) : null}
-					<ul className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+					<ul className="grid grid-cols-1 gap-3 *:only:col-span-full md:grid-cols-2 xl:grid-cols-3">
 						{shown.map((program) => (
 							<li key={program.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-surface p-4">
 								<div className="flex items-start justify-between gap-2">

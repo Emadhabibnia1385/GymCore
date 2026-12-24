@@ -10,7 +10,7 @@ export function CourseListPage() {
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={t.course.title} />
 			{data.length === 0 ? (
 				<EmptyState title={t.course.none} description={t.course.noneHint} action={{ label: t.course.requestAction, href: "/request" }} />

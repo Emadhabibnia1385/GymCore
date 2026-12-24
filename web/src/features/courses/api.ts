@@ -20,6 +20,8 @@ export type CourseSummary = {
 	end: string | null;
 	end_iso: string | null;
 	days_left: number | null;
+	/** The whole length of such a course, in days. */
+	days_total: number | null;
 	total: number;
 	consumed: number;
 	remaining: number;

@@ -48,7 +48,7 @@ export function ProgressView({ data, base, onEdit, onDelete, action }: Props) {
 	if (!size) return <SectionCard title={b.measurements} actions={action}><EmptyState title={b.none} description={b.noneHint} /></SectionCard>;
 	const newest = [...rows].reverse();
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
 				{(["weight", "waist", "chest", "biceps"] as const).filter((one) => measured.includes(one)).map((one) => <Latest key={one} size={one} rows={rows} />)}
 			</div>

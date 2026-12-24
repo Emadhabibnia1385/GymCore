@@ -22,7 +22,7 @@ function Texts({ brand }: { brand: Brand }) {
 	const save = useMutation({ mutationFn: () => saveTexts({ name, title }), onSuccess: (next) => queryClient.setQueryData(brandQuery.queryKey, next) });
 	return (
 		<SectionCard title={b.title} description={b.hint}>
-			<div className="flex flex-col gap-6">
+			<div className="flex flex-col gap-4">
 				<div className="flex flex-col gap-4">
 					{save.isError ? <Notice tone="danger" role="alert">{save.error.message}</Notice> : null}
 					{save.isSuccess ? <Notice tone="success" role="status">{t.common.saved}</Notice> : null}

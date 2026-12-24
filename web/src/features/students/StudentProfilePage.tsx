@@ -51,7 +51,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 		setPayment({ personId: data.id, courseId: latest?.id ?? null, name: data.name, course: latest?.class_title ?? t.money.noCourse });
 	};
 	const courseList = (list: typeof data.courses) => (
-		<ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+		<ul className="grid grid-cols-1 gap-4 *:only:col-span-full xl:grid-cols-2">
 			{list.map((item) => (
 				<li key={item.id} className="flex flex-col gap-2">
 					<CourseSummaryCard course={item} level={3} />
@@ -64,7 +64,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 	);
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader
 				title={data.name}
 				backHref="/students"
@@ -104,7 +104,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 				<StatCard label={p.since} value={stats.since ?? "—"} hint={fill(p.coursesCount, { n: formatNumber(stats.courses) })} />
 			</div>
 
-			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+			<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
 				<div className="min-w-0 lg:col-span-2">
 					<Tabs
 						label={data.name}
@@ -113,7 +113,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 								id: "overview",
 								label: p.tabOverview,
 								content: (
-									<div className="flex flex-col gap-6 pt-4">
+									<div className="flex flex-col gap-4 pt-4">
 										{remote && stats.present + absences === 0 ? null : <SectionCard title={p.sessionsTitle}>
 											<KeyValueList
 												layout="grid"
@@ -138,7 +138,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 								id: "courses",
 								label: `${p.courses} (${formatNumber(data.courses.length)})`,
 								content: (
-									<div className="flex flex-col gap-6 pt-4">
+									<div className="flex flex-col gap-4 pt-4">
 										{data.courses.length === 0 ? <EmptyState title={p.noCourses} /> : null}
 										{active.length > 0 ? courseList(active) : null}
 										{others.length > 0 ? (
@@ -218,7 +218,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 					/>
 				</div>
 
-				<div className="flex flex-col gap-6">
+				<div className="flex flex-col gap-4">
 					<SectionCard title={p.contact}>
 						<KeyValueList
 							items={[

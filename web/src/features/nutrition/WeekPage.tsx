@@ -66,7 +66,7 @@ function WeekBuilder({ plan }: { plan: NutritionPlan }) {
 	const shown: NutritionPlan = { ...plan, title: draft.title, note: draft.note.trim() || null, week: isEmpty(cleaned(draft.week)) ? null : cleaned(draft.week) };
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader
 				title={plan.name}
 				description={`${draft.title} · ${plan.date}`}

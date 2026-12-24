@@ -11,7 +11,7 @@ export function ProgressPage() {
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={t.body.title} description={t.body.hint} />
 			<ProgressView data={data} base="/api/me" />
 			<MyRecords />

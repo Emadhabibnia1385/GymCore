@@ -47,7 +47,7 @@ export function AdminDashboard() {
 	];
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader
 				title={d.title}
 				description={data.today_label}
@@ -67,11 +67,21 @@ export function AdminDashboard() {
 				<StatCard label={d.owingTitle} value={formatToman(data.owing.total)} hint={data.owing.count ? fill(t.reports.kpi.owingHint, { n: formatNumber(data.owing.count) }) : d.owingNone} />
 			</div>
 
-			<div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-				<div className="min-w-0 xl:col-span-2">
+			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
+				<div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
 					<TodayCard />
+					<YearChart year={data.year_label} months={data.months} />
+					{report && report.ending_soon.length > 0 ? (
+						<SectionCard title={d.ending} actions={<Link to="/reports" className="text-sm text-accent underline">{d.more}</Link>}>
+							<ul className="flex flex-col gap-2">
+								{report.ending_soon.slice(0, 4).map((row) => (
+									<Row key={row.course_id} to="/courses/$id" params={{ id: String(row.course_id) }} title={row.student} detail={row.class_title} aside={fill(d.endingLeft, { n: formatNumber(row.remaining) })} />
+								))}
+							</ul>
+						</SectionCard>
+					) : null}
 				</div>
-				<div className="flex flex-col gap-6">
+				<div className="flex flex-col gap-4">
 					<SectionCard title={d.attention}>
 						{todo.every((row) => row.count === 0) ? (
 							<EmptyState title={d.attentionNone} />
@@ -94,14 +104,6 @@ export function AdminDashboard() {
 						<StatCard label={d.students} value={formatNumber(data.totals.clients)} />
 						<StatCard label={d.activeCourses} value={formatNumber(data.totals.active_courses)} />
 					</div>
-				</div>
-			</div>
-
-			<div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-				<div className="min-w-0 xl:col-span-2">
-					<YearChart year={data.year_label} months={data.months} />
-				</div>
-				<div className="flex flex-col gap-6">
 					<SectionCard title={d.owingTitle} description={data.owing.count ? fill(d.owingHint, { count: formatNumber(data.owing.count), total: formatToman(data.owing.total) }) : undefined} actions={<Link to="/finance" className="text-sm text-accent underline">{d.openOwing}</Link>}>
 						{!report || report.debtors.length === 0 ? (
 							<EmptyState title={d.owingNone} />
@@ -113,15 +115,6 @@ export function AdminDashboard() {
 							</ul>
 						)}
 					</SectionCard>
-					{report && report.ending_soon.length > 0 ? (
-						<SectionCard title={d.ending} actions={<Link to="/reports" className="text-sm text-accent underline">{d.more}</Link>}>
-							<ul className="flex flex-col gap-2">
-								{report.ending_soon.slice(0, 4).map((row) => (
-									<Row key={row.course_id} to="/courses/$id" params={{ id: String(row.course_id) }} title={row.student} detail={row.class_title} aside={fill(d.endingLeft, { n: formatNumber(row.remaining) })} />
-								))}
-							</ul>
-						</SectionCard>
-					) : null}
 				</div>
 			</div>
 		</div>

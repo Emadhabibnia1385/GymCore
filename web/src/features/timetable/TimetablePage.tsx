@@ -44,7 +44,7 @@ export function TimetablePage() {
 	const total = data.reduce((sum, day) => sum + day.entries.length, 0);
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={w.title} description={w.hint} meta={<span className="text-sm text-muted">{`${formatNumber(total)} ${w.sessions}`}</span>} />
 			{total === 0 ? (
 				<EmptyState title={w.noClass} />
