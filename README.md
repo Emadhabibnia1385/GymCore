@@ -216,7 +216,7 @@ Under **«تنظیمات»**:
   </tr>
 </table>
 
-One small line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
+One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
 ### Advertising slides
 

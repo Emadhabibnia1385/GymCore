@@ -1,5 +1,5 @@
 /** Making the panel one's own: its look, its website and the coach's nutrition rules. */
-export const credit = { text: "طراحی و توسعه داده شده توسط تیم نیکسون", name: "نیکسون" };
+export const credit = { text: "طراحی و توسعه داده شده توسط تیم", name: "نیکسون" };
 
 export const appearance = {
 	title: "ظاهر و برند",
