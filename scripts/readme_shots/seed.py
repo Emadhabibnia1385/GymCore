@@ -250,4 +250,21 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import demo_workouts
 
 demo_workouts.fill(db, 1, 2)
+
+# without a photo a student is drawn as an athlete, by the gender on their file
+from app.models import Gender
+from app.services import body
+
+men = {"علی رستمی", "رضا کاظمی", "امیر توکلی", "کیان ملکی"}
+for p in db.query(Person).filter(Person.student_type.isnot(None), Person.phone.isnot(None)).all():
+    body.set_gender(db, p.id, Gender.MALE if p.name in men else Gender.FEMALE)
+
+# the coach's slides; without a picture they are drawn in the brand's colour
+from app.models import BannerPlace
+from app.services import banners
+
+banners.save(db, None, BannerPlace.HOME, "دورهٔ زمستان را زودتر شروع کن",
+             "تمرین و تغذیهٔ شخصی، با پیگیری هر هفته", "سفارش دوره", "/order")
+banners.save(db, None, BannerPlace.HOME, "وزنت را هر هفته ثبت کن",
+             "روند تغییرت را روی نمودار ببین", "پیشرفت من", "/progress")
 print("ok")

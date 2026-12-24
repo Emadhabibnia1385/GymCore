@@ -9,7 +9,7 @@ import { NutritionTab } from "./NutritionTab";
 export function NutritionPicker({ person }: { person: Picked | null }) {
 	const [student, setStudent] = useState(person);
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<SectionCard title={t.nutrition.title} description={t.nutrition.hint}>
 				<StudentPicker value={student} onChange={setStudent} />
 			</SectionCard>

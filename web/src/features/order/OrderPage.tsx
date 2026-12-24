@@ -18,7 +18,7 @@ export function OrderPage() {
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={o.title} description={o.hint} />
 			{data.products.length === 0 ? <EmptyState title={o.none} description={o.noneHint} action={{ label: t.course.requestAction, href: "/request" }} /> : <Form form={data} />}
 		</div>

@@ -20,12 +20,14 @@ from app.core.exceptions import DomainError, NotFoundError
 from app.core.jalali import format_jalali
 from app.db.session import get_db
 from app.models import AttendanceStatus, Course, CourseStatus, Person, Platform
+from app.services import avatars as avatars_service
 from app.services import classes as classes_service
 from app.services import courses as courses_service
 from app.services import crm as crm_service
 from app.services import packages as packages_service
 from app.services import plans as plans_service
 from app.services import schedule as schedule_service
+from app.services import student_home as home_service
 
 router = APIRouter(prefix="/api/me", tags=["student"])
 
@@ -56,6 +58,7 @@ class CourseSummary(BaseModel):
     end: str | None
     end_iso: str | None
     days_left: int | None
+    days_total: int | None  # the whole term
     total: int
     consumed: int
     remaining: int
@@ -126,9 +129,33 @@ class RecentSlot(BaseModel):
     session_no: int | None
 
 
+class TrainingView(BaseModel):
+    workout_id: int
+    title: str
+    done: int  # exercises ticked today
+    total: int
+
+
+class DayView(BaseModel):
+    iso: str
+    weekday: str
+    trained: bool
+    planned: bool
+    today: bool
+
+
+class WeightView(BaseModel):
+    latest: float
+    date: str
+    change: float | None  # since the first weighing drawn
+    points: list[float]
+
+
 class Home(BaseModel):
+    today: str
     name: str
     avatar: int | None = None
+    character: str | None = None  # the drawing shown without a photo
     active_course: CourseSummary | None
     programs: int
     packages: int
@@ -137,6 +164,9 @@ class Home(BaseModel):
     upcoming: list[UpcomingSlot] = []
     recent: list[RecentSlot] = []
     latest_programs: list[ProgramView] = []
+    training: TrainingView | None = None
+    week: list[DayView] = []
+    weight: WeightView | None = None
 
 
 class ClassOption(BaseModel):
@@ -175,6 +205,7 @@ def course_summary(db: Session, course: Course) -> CourseSummary:
         end=format_jalali(course.end_date) if course.end_date else None,
         end_iso=course.end_date.isoformat() if course.end_date else None,
         days_left=courses_service.days_left(course),
+        days_total=(course.end_date - course.start_date).days if course.end_date else None,
         total=stats["total"],
         consumed=stats["consumed"],
         remaining=stats["remaining"],
@@ -254,6 +285,25 @@ def _should_renew(course: CourseSummary | None) -> bool:
     return course.days_left <= RENEW_DAYS if course.term else course.remaining <= RENEW_AT
 
 
+def _training(db: Session, person_id: int) -> TrainingView | None:
+    found = home_service.training(db, person_id)
+    return found and TrainingView(
+        workout_id=found.workout.id, title=found.workout.title,
+        done=found.done, total=found.total,
+    )
+
+
+def _weight(db: Session, person_id: int) -> WeightView | None:
+    rows = home_service.weights(db, person_id)
+    if not rows:
+        return None
+    points = [weight for _, weight in rows]
+    return WeightView(
+        latest=points[-1], date=format_jalali(rows[-1][0]), points=points,
+        change=round(points[-1] - points[0], 1) if len(points) > 1 else None,
+    )
+
+
 @router.get("/home", response_model=Home, operation_id="me_home")
 def home(person: Person = Depends(current_person), db: Session = Depends(get_db)) -> Home:
     active = courses_service.active_course(db, person.id)
@@ -263,9 +313,12 @@ def home(person: Person = Depends(current_person), db: Session = Depends(get_db)
     attended = counts["present"] if counts else 0
     counted = attended + counts["absent_allowed"] + counts["absent_unauthorized"] if counts else 0
     assignments = plans_service.list_assignments(db, person_id=person.id, only_active=True)
+    today = clock.today()
     return Home(
+        today=f"{schedule_service.weekday_name(today)} {format_jalali(today)}",
         name=person.name,
         avatar=person.avatar_version or None,
+        character=avatars_service.character(person),
         active_course=summary,
         programs=len(assignments),
         packages=len(packages_service.list_for_person(db, person.id)),
@@ -274,6 +327,13 @@ def home(person: Person = Depends(current_person), db: Session = Depends(get_db)
         upcoming=upcoming,
         recent=recent,
         latest_programs=[program_view(a) for a in assignments[:3]],
+        training=_training(db, person.id),
+        week=[
+            DayView(iso=d.day.isoformat(), weekday=schedule_service.weekday_name(d.day),
+                    trained=d.trained, planned=d.planned, today=d.day == today)
+            for d in home_service.week(db, person.id, active)
+        ],
+        weight=_weight(db, person.id),
     )
 
 

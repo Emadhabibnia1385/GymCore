@@ -5,6 +5,7 @@ SQLAlchemy resolves string-based relationships once all classes are loaded.
 """
 
 from app.models.attendance import AttendanceEvent
+from app.models.banner import Banner, BannerPlace
 from app.models.body import BodyMeasurement, BodyPhoto, BodyProfile, Gender
 from app.models.catalog import OrderQuestion, Product, QuestionKind
 from app.models.channel_identity import ChannelIdentity
@@ -89,6 +90,8 @@ __all__ = [
     "SiteIntent",
     "SiteRegistration",
     "OrderQuestion",
+    "Banner",
+    "BannerPlace",
     "Product",
     "QuestionKind",
     "StudentType",

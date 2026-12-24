@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
+import { Route as AppBannersRouteImport } from './routes/_app/banners'
 import { Route as AppCaloriesRouteImport } from './routes/_app/calories'
 import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
@@ -63,6 +64,11 @@ const AppAccountRoute = AppAccountRouteImport.update({
 const AppAttendanceRoute = AppAttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBannersRoute = AppBannersRouteImport.update({
+  id: '/banners',
+  path: '/banners',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCaloriesRoute = AppCaloriesRouteImport.update({
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/attendance': typeof AppAttendanceRoute
+  '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
   '/catalog': typeof AppCatalogRoute
   '/classes': typeof AppClassesRoute
@@ -232,6 +239,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/attendance': typeof AppAttendanceRoute
+  '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
   '/catalog': typeof AppCatalogRoute
   '/classes': typeof AppClassesRoute
@@ -266,6 +274,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/attendance': typeof AppAttendanceRoute
+  '/_app/banners': typeof AppBannersRoute
   '/_app/calories': typeof AppCaloriesRoute
   '/_app/catalog': typeof AppCatalogRoute
   '/_app/classes': typeof AppClassesRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/account'
     | '/attendance'
+    | '/banners'
     | '/calories'
     | '/catalog'
     | '/classes'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/account'
     | '/attendance'
+    | '/banners'
     | '/calories'
     | '/catalog'
     | '/classes'
@@ -365,6 +376,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/account'
     | '/_app/attendance'
+    | '/_app/banners'
     | '/_app/calories'
     | '/_app/catalog'
     | '/_app/classes'
@@ -434,6 +446,13 @@ declare module '@tanstack/react-router' {
       path: '/attendance'
       fullPath: '/attendance'
       preLoaderRoute: typeof AppAttendanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/banners': {
+      id: '/_app/banners'
+      path: '/banners'
+      fullPath: '/banners'
+      preLoaderRoute: typeof AppBannersRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/calories': {
@@ -624,6 +643,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppAttendanceRoute: typeof AppAttendanceRoute
+  AppBannersRoute: typeof AppBannersRoute
   AppCaloriesRoute: typeof AppCaloriesRoute
   AppCatalogRoute: typeof AppCatalogRoute
   AppClassesRoute: typeof AppClassesRoute
@@ -656,6 +676,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppAttendanceRoute: AppAttendanceRoute,
+  AppBannersRoute: AppBannersRoute,
   AppCaloriesRoute: AppCaloriesRoute,
   AppCatalogRoute: AppCatalogRoute,
   AppClassesRoute: AppClassesRoute,

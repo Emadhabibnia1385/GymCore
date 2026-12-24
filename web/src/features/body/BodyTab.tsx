@@ -23,7 +23,7 @@ export function BodyTab({ id }: { id: number }) {
 	if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
 	const data = query.data;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<SectionCard title={b.profile} actions={<Button size="sm" variant="secondary" onPress={() => setProfileOpen(true)}>{b.edit}</Button>}>
 				<ProfileFacts profile={data.profile} />
 			</SectionCard>

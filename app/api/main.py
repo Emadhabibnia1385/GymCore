@@ -25,6 +25,7 @@ from app.api import web as web_api
 from app.api import (
     web_admin,
     web_avatar,
+    web_banners,
     web_body,
     web_brand,
     web_calories,
@@ -100,6 +101,8 @@ app.include_router(web_catalog.student)
 app.include_router(web_site.site)
 app.include_router(web_site.admin)
 app.include_router(web_site.student)
+app.include_router(web_banners.public)
+app.include_router(web_banners.admin)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
 

@@ -49,15 +49,17 @@ export function CatalogPage() {
 	const done = (fresh: Catalog) => { store(fresh); setEditing(null); };
 	const title = editing?.kind === "questions" ? (editing.row ? c.editQuestion : c.addQuestion) : editing?.row ? c.editProduct : c.addProduct;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={c.title} description={c.hint} />
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
+			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 			<SectionCard title={c.products} description={c.productsHint} actions={<Button size="sm" onPress={() => setEditing({ kind: "products", row: null })}>{c.addProduct}</Button>}>
 				{list("products", products, c.noProducts, (id) => setEditing({ kind: "products", row: data.products.find((row) => row.id === id) ?? null }))}
 			</SectionCard>
 			<SectionCard title={c.questions} description={c.questionsHint} actions={<Button size="sm" onPress={() => setEditing({ kind: "questions", row: null })}>{c.addQuestion}</Button>}>
 				{list("questions", questions, c.noQuestions, (id) => setEditing({ kind: "questions", row: data.questions.find((row) => row.id === id) ?? null }))}
 			</SectionCard>
+			</div>
 			<BottomSheet isOpen={editing !== null} onOpenChange={(open) => !open && setEditing(null)} title={title}>
 				{editing?.kind === "products" ? <ProductForm key={editing.row?.id ?? 0} row={editing.row} onDone={done} /> : editing ? <QuestionForm key={editing.row?.id ?? 0} row={editing.row} onDone={done} /> : null}
 			</BottomSheet>

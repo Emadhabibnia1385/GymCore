@@ -37,7 +37,7 @@ export function PackagePage({ id }: { id: number }) {
 	const candidates = (students.data?.rows ?? []).filter((row) => !already.has(String(row.id)));
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={data.title} description={data.description ?? undefined} backHref="/plans" meta={data.active ? undefined : <StatusChip size="sm" tone="neutral" label={p.inactive} />} />
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
 

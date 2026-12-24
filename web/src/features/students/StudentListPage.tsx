@@ -55,7 +55,7 @@ const COLUMNS: DataColumn<Row>[] = [
 		allowsSorting: true,
 		cell: (row) => (
 			<span className="flex items-center gap-3">
-				<PersonAvatar id={Number(row.id)} name={row.name} src={row.avatar ? `/api/admin/students/${row.id}/avatar?v=${row.avatar}` : null} />
+				<PersonAvatar id={Number(row.id)} name={row.name} src={row.avatar ? `/api/admin/students/${row.id}/avatar?v=${row.avatar}` : null} character={row.character} />
 				<span className="flex min-w-0 flex-col">
 					<span className="truncate font-semibold">{row.name}</span>
 					<bdi className="text-xs text-muted" dir="ltr">{row.phone ?? "—"}</bdi>

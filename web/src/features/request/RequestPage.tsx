@@ -65,7 +65,7 @@ export function RequestPage() {
 
 	if (send.isSuccess) {
 		return (
-			<div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+			<div className="mx-auto flex w-full max-w-xl flex-col gap-4">
 				<PageHeader title={r.title} />
 				<Notice tone="success" title={r.sentTitle} role="status">{send.data.message}</Notice>
 				<SectionCard title={r.nextTitle}>
@@ -77,10 +77,10 @@ export function RequestPage() {
 	}
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={r.title} description={r.hint} />
-			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-				<div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
+			<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+				<div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
 					<SectionCard title={r.classType} description={r.classHint}>
 						<div role="radiogroup" aria-label={r.classType} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
 							{[{ id: null, title: r.anyClass }, ...(classes.data ?? [])].map((option) => {

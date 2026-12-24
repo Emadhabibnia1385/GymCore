@@ -20,7 +20,7 @@ export function CaloriesPage() {
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={c.title} description={c.hint} />
 			<Calculator start={data} />
 		</div>
@@ -59,12 +59,12 @@ function Results({ data }: { data: Result }) {
 	const perDay = (value: number) => fill(c.perDay, { n: formatNumber(value) });
 	const grams = (value: number) => fill(c.grams, { n: formatNumber(value) });
 	return (
-		<div role="status" className="flex flex-col gap-6">
+		<div role="status" className="flex flex-col gap-4">
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
 				<StatCard label={c.maintain} value={perDay(data.maintain)} />
 				<StatCard label={c.bmr} value={perDay(data.bmr)} />
 			</div>
-			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+			<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
 				<SectionCard title={c.loss}>{data.loss.some((value) => value !== null) ? <Paces values={data.loss} show={perDay} /> : <p className="text-sm">{c.noLoss}</p>}</SectionCard>
 				<SectionCard title={c.gain}><Paces values={data.gain} show={perDay} /></SectionCard>
 			</div>

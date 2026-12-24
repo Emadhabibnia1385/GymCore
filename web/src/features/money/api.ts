@@ -8,7 +8,7 @@ export type MonthView = {
 };
 export type YearView = { jy: number; rows: { jm: number; label: string; income: number; expenses: number; net: number }[]; income: number; expenses: number; net: number };
 export type ExpenseRow = { id: number; amount: number; date: string; category: string; category_label: string; note: string | null };
-export type Owing = { person_id: number; course_id: number; student: string; class_title: string; amount: number };
+export type Owing = { person_id: number; course_id: number; student: string; class_title: string; amount: number; avatar: number; character: string | null };
 export type Option = { value: string; label: string };
 export type Saved = { ok: boolean; message: string };
 

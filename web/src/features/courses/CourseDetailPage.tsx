@@ -26,7 +26,7 @@ export function CourseDetailPage({ role, id, backHref }: { role: "admin" | "stud
 	const next = data.slots.find((slot) => slot.status === null && slot.iso >= today);
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader
 				title={data.class_title}
 				description={data.client_name}
@@ -51,7 +51,7 @@ export function CourseDetailPage({ role, id, backHref }: { role: "admin" | "stud
 				<StatCard label={c.outstanding} value={(data.outstanding ?? 0) > 0 ? formatToman(data.outstanding ?? 0) : c.settled} />
 			</div>
 
-			<div className={data.term ? "grid grid-cols-1 items-start gap-6 xl:grid-cols-2" : "grid grid-cols-1 items-start gap-6 xl:grid-cols-3"}>
+			<div className={data.term ? "grid grid-cols-1 items-start gap-4 xl:grid-cols-2" : "grid grid-cols-1 items-start gap-4 xl:grid-cols-3"}>
 				{data.term ? null : <div className="min-w-0 xl:col-span-2">
 					<SectionCard title={c.grid} description={t.attend.hint}>
 						<div className="flex flex-col gap-4">
@@ -61,7 +61,7 @@ export function CourseDetailPage({ role, id, backHref }: { role: "admin" | "stud
 					</SectionCard>
 				</div>}
 
-				<div className={data.term ? "contents" : "flex flex-col gap-6"}>
+				<div className={data.term ? "contents" : "flex flex-col gap-4"}>
 					{data.term ? null : <SectionCard title={c.info}>
 						<KeyValueList
 							items={[
@@ -96,7 +96,7 @@ export function CourseDetailPage({ role, id, backHref }: { role: "admin" | "stud
 function StudentView({ data, backHref }: { data: CourseDetail; backHref: string }) {
 	if (data.term) {
 		return (
-			<div className="flex flex-col gap-6">
+			<div className="flex flex-col gap-4">
 				<PageHeader title={data.class_title} backHref={backHref} />
 				<CourseSummaryCard course={data} />
 			</div>
@@ -105,7 +105,7 @@ function StudentView({ data, backHref }: { data: CourseDetail; backHref: string 
 	const today = isoDay(0);
 	const next = data.slots.find((slot) => slot.status === null && slot.iso >= today);
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={data.class_title} backHref={backHref} meta={<StatusChip size="sm" tone={data.status === "ACTIVE" ? "success" : data.status === "PAUSED" ? "warning" : "neutral"} label={data.status_label} />} />
 			<div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
 				<StatCard label={c.remainingLabel} value={formatNumber(data.remaining)} hint={fill(c.used, { used: formatNumber(data.consumed), total: formatNumber(data.total) })} />

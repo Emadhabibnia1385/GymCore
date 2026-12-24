@@ -47,18 +47,25 @@ export function AppFrame({ me }: { me: Me }) {
 				nav={navFor(me.role).map(({ to, label, Icon }) => ({
 					href: to,
 					label,
-					icon: <Icon className="size-5" />,
+					icon: <Icon className="size-6" />,
 					isCurrent: to === "/" ? pathname === "/" : pathname.startsWith(to),
 				}))}
+				// Below lg only: on a desktop the bar would hold this one button, so it is gone (index.css).
 				topbar={<ThemeToggle lightLabel={t.theme.light} darkLabel={t.theme.dark} />}
+				navDensity="comfortable"
 				sidebarFooter={
+					<div className="flex items-center gap-2">
+					<div className="min-w-0 flex-1">
 					<AccountMenu
 						name={me.name}
-						avatarSrc={me.avatar ? `/api/me/avatar?v=${me.avatar}` : undefined}
+						avatarSrc={me.avatar ? `/api/me/avatar?v=${me.avatar}` : (me.character ?? undefined)}
 						description={me.role === "admin" ? t.role.coach : t.role.student}
 						items={items}
 						onAction={(id) => (id === "logout" ? void signOut() : void install?.())}
 					/>
+					</div>
+					<ThemeToggle className="max-lg:hidden" lightLabel={t.theme.light} darkLabel={t.theme.dark} />
+					</div>
 				}
 				banner={<OfflineBanner />}
 				contentWidth="full"

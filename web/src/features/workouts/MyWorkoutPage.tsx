@@ -48,7 +48,7 @@ export function MyWorkoutPage({ id }: { id: number }) {
 	const picture = zoomed ? exerciseImage(zoomed) : null;
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={workout.title} description={workout.date} backHref="/programs" actions={<Button size="sm" variant="secondary" onPress={() => window.open(`/api/me/workouts/${id}/pdf`, "_blank", "noopener")}>{v.pdf}</Button>} />
 			<div className="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:bg-surface">
 				<UsageBar warningAt={101} dangerAt={101} label={v.today} used={done.size} total={total} valueText={done.size === total && total > 0 ? v.allDone : fill(v.progress, { n: formatNumber(done.size), total: formatNumber(total) })} />

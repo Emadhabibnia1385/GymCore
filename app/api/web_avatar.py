@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.web_deps import current_session, require_admin
@@ -22,6 +22,27 @@ router = APIRouter(prefix="/api", tags=["avatar"])
 
 class Avatar(BaseModel):
     version: int  # 0: none
+
+
+class Pick(BaseModel):
+    character: str | None = Field(max_length=20)  # a key from /avatars; null lets the gender decide
+
+
+class Picked(BaseModel):
+    character: str | None  # the drawing's address
+
+
+@router.get("/avatars", operation_id="avatar_characters", dependencies=[Depends(current_session)])
+def characters() -> dict[str, list[str]]:
+    return avatars_service.characters()
+
+
+@router.put("/me/avatar", response_model=Picked, operation_id="my_avatar_pick")
+def pick_my_avatar(
+    body: Pick, session: WebSession = Depends(current_session), db: Session = Depends(get_db)
+) -> Picked:
+    person = avatars_service.pick(db, session.person_id, body.character)
+    return Picked(character=avatars_service.character(person))
 
 
 def _picture(person: Person) -> FileResponse:
@@ -95,3 +116,13 @@ async def set_student_avatar(
 def remove_student_avatar(person_id: int, db: Session = Depends(get_db)) -> Avatar:
     _student(db, person_id)
     return Avatar(version=avatars_service.remove(db, person_id).avatar_version)
+
+
+@router.put(
+    "/admin/students/{person_id}/avatar", response_model=Picked,
+    operation_id="student_avatar_pick", dependencies=[Depends(require_admin)],
+)
+def pick_student_avatar(person_id: int, body: Pick, db: Session = Depends(get_db)) -> Picked:
+    _student(db, person_id)
+    person = avatars_service.pick(db, person_id, body.character)
+    return Picked(character=avatars_service.character(person))

@@ -20,7 +20,7 @@ export function NutritionTab({ person, name }: { person: number; name: string })
 	if (body.isError || plans.isError) return <ErrorState onRetry={() => { void body.refetch(); void plans.refetch(); }} />;
 	if (body.isPending || plans.isPending) return <PageSkeleton />;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<Calculator key={person} person={person} name={name} start={startDraft(body.data.profile, body.data.measurements, plans.data[0])} />
 			<History person={person} plans={plans.data} />
 		</div>

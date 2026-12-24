@@ -62,7 +62,7 @@ function Builder({ workout }: { workout: Workout }) {
 	const options = useMemo(() => (exercises.data ?? []).filter((one) => one.active).map((one) => ({ id: String(one.id), label: one.name, image: exerciseImage(one) ?? "" })), [exercises.data]);
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader
 				title={workout.person_name}
 				description={draft.title}

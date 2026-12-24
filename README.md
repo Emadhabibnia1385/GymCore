@@ -30,7 +30,7 @@ keeps their courses, programs and attendance, because the same phone number is t
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
 | **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages. |
-| **Student panel** (web) | Students | Their next session, attendance rate, course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, a request for a new course. A student never sees money, except an order they placed on the website. |
+| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, a request for a new course. A student never sees money, except an order they placed on the website. |
 
 Production panel (sign-in required): [gym.nyxon.tech](https://gym.nyxon.tech/). All screenshots below come
 from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
@@ -100,6 +100,10 @@ The coach writes a training program inside the panel, on a page of its own:
 - Ready-made files (PDF, photo, video) are still sent from the tab beside it.
 - **Body and progress** — on each student's profile: age, height, goal, injuries, measurements with a chart, and
   up to three photos per measurement that only the coach and that student can open.
+- **Athlete avatars** — someone without a photo gets a drawn athlete, a man or a woman by the gender on their file,
+  or picks one of the 40 themselves («حساب کاربری» → «انتخاب آواتار»); the coach can pick for a student too. With
+  no gender and no pick, the first letter of the name is shown. `scripts/avatars/make.mjs` draws them; the faces are
+  [Avataaars](https://avataaars.com/) by Pablo Stanley, through [DiceBear](https://github.com/dicebear/dicebear) (MIT).
 - **Comparison chart** — pick two to five measurement dates and get them side by side, every value on its bar, as a
   picture to download and send.
 - **Nutrition** — daily calories, protein, carbs and fat from gender, age, height and weight (Mifflin-St Jeor), with
@@ -159,6 +163,12 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
 </p>
 
 The panel is responsive (phone, tablet, desktop), follows the system theme, and installs as a PWA.
+
+### Advertising slides
+
+Under **«تنظیمات» → «اسلایدرها»** the coach makes slides for the student's first page and for the login page: a
+picture, a title, a short text, and on the first page a button to a page of the panel or an https link. A slide
+without a picture is drawn in the brand's colour; with no slides, the login page keeps its green poster.
 
 ### From the coach's website
 
@@ -435,11 +445,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0025`; the chain runs `0001 → 0025`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0027`; the chain runs `0001 → 0027`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately

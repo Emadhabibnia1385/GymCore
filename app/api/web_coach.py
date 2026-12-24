@@ -23,6 +23,7 @@ from app.core.jalali import JALALI_MONTHS, format_jalali
 from app.db.session import get_db
 from app.models import AttendanceStatus, Course, ExpenseCategory, PaymentKind, WebSession
 from app.services import attendance as attendance_service
+from app.services import avatars as avatars_service
 from app.services import courses as courses_service
 from app.services import finance as finance_service
 from app.services import payments as payments_service
@@ -161,6 +162,8 @@ class OwingRow(BaseModel):
     student: str
     class_title: str
     amount: int
+    avatar: int = 0
+    character: str | None = None
 
 
 @router.post("/payments", response_model=Saved, operation_id="payment_record")
@@ -184,6 +187,7 @@ def payments_owing(db: Session = Depends(get_db)) -> list[OwingRow]:
         OwingRow(
             person_id=c.client_id, course_id=c.id, student=c.client.name,
             class_title=c.class_type.title, amount=amount,
+            avatar=c.client.avatar_version or 0, character=avatars_service.character(c.client),
         )
         for c, amount in payments_service.outstanding_courses(db)
     ]

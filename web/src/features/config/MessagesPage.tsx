@@ -16,7 +16,7 @@ export function MessagesPage() {
 	const count = formatNumber(audience.data?.count ?? 0);
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={m.title} description={m.hint} />
 			<SectionCard title={m.broadcast} description={fill(m.audience, { n: count })}>
 				<div className="flex flex-col gap-4">

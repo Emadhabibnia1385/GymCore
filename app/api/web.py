@@ -21,6 +21,7 @@ from app.core.jalali import JALALI_MONTHS, format_jalali
 from app.db.session import get_db
 from app.models import ChannelIdentity, Person, Platform, WebSession
 from app.models.setting import KEY_WEB_REGISTRATION
+from app.services import avatars as avatars_service
 from app.services import catalog, web_accounts, web_auth, web_link, web_login
 from app.services import crm as crm_service
 from app.services import finance as finance_service
@@ -49,6 +50,7 @@ class Me(BaseModel):
     role: str  # "admin" | "student"
     username: str | None = None
     avatar: int | None = None  # the photo's version, None without one
+    character: str | None = None  # the drawing shown instead
 
 
 class PasswordLogin(BaseModel):
@@ -376,6 +378,7 @@ def _me(db: Session, person: Person, telegram_user_id: str | None) -> Me:
         role="admin" if admin else "student",
         username=web_accounts.username_of(db, person.id),
         avatar=person.avatar_version or None,
+        character=avatars_service.character(person),
     )
 
 

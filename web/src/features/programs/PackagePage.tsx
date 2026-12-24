@@ -13,7 +13,7 @@ export function PackagePage({ id }: { id: number }) {
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={data.title} description={data.description ?? undefined} backHref="/programs" meta={<StatusChip size="sm" tone="info" label={fill(p.items, { n: formatNumber(data.item_list.length) })} />} />
 			<ol className="grid grid-cols-1 gap-3 lg:grid-cols-2">
 				{data.item_list.map((item, index) => (

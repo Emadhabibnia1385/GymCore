@@ -106,7 +106,12 @@ def submit(db: Session, source_key: str, data: dict) -> Outcome:
 
 def _new_row(db: Session, source_key: str, data: dict) -> SiteRegistration:
     person, order = data["person"], data.get("order")
-    phone = normalize_phone(person.get("phone") or "")
+    typed = (person.get("phone") or "").strip()
+    phone = normalize_phone(typed)
+    if typed and not is_valid_phone(phone):  # the coach may still make it out, so it is not lost
+        data = {**data, "answers": [
+            {"label": S.INVALID_PHONE, "value": typed}, *(data.get("answers") or [])
+        ]}
     amount = order["amount"] if order else None
     product = catalog.find_product(db, (order or {}).get("product"))
     return SiteRegistration(
@@ -134,8 +139,8 @@ def _process(db: Session, row: SiteRegistration, data: dict) -> Outcome:
         db.commit()
         if row.mode != "import":  # an old request is history, not something to do today
             crm_service.add_follow_up(
-                db, clock.today(), lead_id=lead.id, note=S.FOLLOW_LEAD.format(form=form),
-                created_by=_BY,
+                db, clock.today(), lead_id=lead.id, created_by=_BY,
+                note=" · ".join(x for x in (S.FOLLOW_LEAD.format(form=form), _odd_phone(row)) if x),
             )
             _tell_coach(row, S.ARRIVED_LEAD, S.IN_LEADS)
         return Outcome(RECEIVED)
@@ -179,8 +184,15 @@ def _known(db: Session, row: SiteRegistration) -> Person | None:
     return person if person is not None and person.role == Role.CLIENT else None
 
 
+def _odd_phone(row: SiteRegistration) -> str | None:
+    """What was typed as a phone and is not one. A lead's screen has no answers to read it from."""
+    typed = (json.loads(row.payload)["person"].get("phone") or "").strip()
+    return f"{S.INVALID_PHONE}: {typed}" if typed and not row.claimed_phone else None
+
+
 def _tell_coach(row: SiteRegistration, what: str, where: str = S.IN_LIST) -> None:
-    detail = " · ".join(x for x in (row.product or row.form_title, row.claimed_phone) if x)
+    detail = " · ".join(x for x in (
+        row.product or row.form_title, row.claimed_phone or _odd_phone(row)) if x)
     notifications.notify_owner(
         S.ARRIVED.format(what=what, name=row.name, detail=detail or "—", where=where)
     )

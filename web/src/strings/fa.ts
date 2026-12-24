@@ -1,5 +1,6 @@
 import { coach } from "./coach";
 import { reports } from "./reports";
+import { banners, home } from "./banners";
 import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
 import { nutrition } from "./nutrition";
@@ -13,6 +14,8 @@ export const t = {
 	body,
 	contacts,
 	site,
+	banners,
+	home,
 	catalog,
 	order,
 	orders,
@@ -105,8 +108,14 @@ export const t = {
 		change: "تغییر عکس",
 		remove: "حذف عکس",
 		removeTitle: "این عکس حذف شود؟",
-		removeBody: "به‌جایش حرف اول نام نمایش داده می‌شود.",
+		removeBody: "به‌جایش کاراکتر ورزشکار نمایش داده می‌شود؛ اگر جنسیت ثبت نشده باشد، حرف اول نام.",
 		studentTitle: "عکس شاگرد",
+		pick: "انتخاب آواتار",
+		pickTitle: "آواتار ورزشی",
+		pickHint: "یکی را انتخاب کن؛ هر وقت عکس بگذاری، عکس جای آن را می‌گیرد.",
+		auto: "انتخاب خودکار",
+		groups: { FEMALE: "خانم", MALE: "آقا" },
+		one: (group: string, number: string) => `آواتار ${group} ${number}`,
 	},
 	account: {
 		title: "حساب کاربری",

@@ -3,7 +3,7 @@ import { AreaChart, BarTable, Button, EmptyState, ErrorState, PageHeader, PageSk
 import { useState } from "react";
 import { yTicks } from "@/features/dashboard/chart";
 import { formatNumber, formatToman } from "@/shared/format";
-import { TINT, tintStyle } from "@/shared/personColor";
+import { PersonAvatar } from "@/shared/PersonAvatar";
 import { fill, t } from "@/strings";
 import { owingQuery, periodQuery, yearQuery, type Line, type Period, type PeriodQuery } from "./api";
 import { ExpenseSheet } from "./ExpenseSheet";
@@ -34,7 +34,7 @@ export function FinancePage() {
 	const kept = data.income > 0 ? Math.round((data.net / data.income) * 100) : null;
 
 	return (
-		<div className="flex flex-col gap-6">
+		<div className="flex flex-col gap-4">
 			<PageHeader title={m.title} description={data.label} actions={<Button size="sm" onPress={() => setExpenseOpen(true)}>{m.recordExpense}</Button>} />
 
 			<PeriodBar mode={mode} onMode={setMode} data={data} query={query} onQuery={setQuery} />
@@ -46,7 +46,7 @@ export function FinancePage() {
 				<StatCard label={m.owing} value={formatToman(owed)} hint={fill(t.reports.kpi.owingHint, { n: formatNumber(owing.data?.length ?? 0) })} />
 			</div>
 
-			<div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 				<SectionCard title={m.owing} description={m.owingHint}>
 					{owing.data && owing.data.length > 0 ? (
 						<ul className="flex flex-col gap-2">
@@ -54,12 +54,11 @@ export function FinancePage() {
 								<li key={row.course_id}>
 									<button
 										type="button"
-										style={tintStyle(row.person_id)}
 										className="flex min-h-14 w-full items-center justify-between gap-3 rounded-field border border-border bg-surface p-3 text-start outline-none hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent"
 										onClick={() => setPayment({ personId: row.person_id, courseId: row.course_id, name: row.student, course: row.class_title })}
 									>
 										<span className="flex min-w-0 items-center gap-3">
-											<span aria-hidden className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${TINT}`}>{row.student.trim().charAt(0)}</span>
+											<PersonAvatar id={row.person_id} name={row.student} src={row.avatar ? `/api/admin/students/${row.person_id}/avatar?v=${row.avatar}` : null} character={row.character} />
 											<span className="flex min-w-0 flex-col">
 												<span className="truncate font-medium">{row.student}</span>
 												<span className="truncate text-xs text-muted">{row.class_title}</span>
@@ -99,7 +98,7 @@ export function FinancePage() {
 			</div>
 
 			{year.data ? (
-				<div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+				<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 					<SectionCard title={fill(m.chartOf, { label: data.label })}>
 						<PeriodChart data={data} />
 					</SectionCard>

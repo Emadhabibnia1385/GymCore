@@ -1,0 +1,34 @@
+import { Link } from "@tanstack/react-router";
+import BagIcon from "~icons/solar/bag-check-linear";
+import CalculatorIcon from "~icons/solar/calculator-linear";
+import ChartIcon from "~icons/solar/graph-up-linear";
+import ProgramsIcon from "~icons/solar/clipboard-list-linear";
+import { t } from "@/strings";
+
+const h = t.home;
+const LINKS = [
+	{ to: "/programs", label: t.nav.programs, hint: h.quickPrograms, Icon: ProgramsIcon },
+	{ to: "/progress", label: t.nav.progress, hint: h.quickProgress, Icon: ChartIcon },
+	{ to: "/order", label: t.nav.order, hint: h.quickOrder, Icon: BagIcon },
+	{ to: "/calories", label: t.nav.calories, hint: h.quickCalories, Icon: CalculatorIcon },
+] as const;
+
+export function QuickLinks() {
+	return (
+		<nav aria-label={h.quick}>
+			<ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+				{LINKS.map(({ to, label, hint, Icon }) => (
+					<li key={to}>
+						<Link to={to} className="flex h-full items-center gap-3 rounded-2xl border border-border bg-surface p-3 outline-none transition-colors hover:border-accent focus-visible:ring-2 focus-visible:ring-accent lg:p-4">
+							<span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-accent/15 text-accent lg:size-12"><Icon className="size-6" /></span>
+							<span className="flex min-w-0 flex-col">
+								<span className="font-bold leading-snug">{label}</span>
+								<span className="hidden text-sm text-muted sm:block">{hint}</span>
+							</span>
+						</Link>
+					</li>
+				))}
+			</ul>
+		</nav>
+	);
+}
