@@ -3,17 +3,15 @@ signed in) and an admin write (the coach sets the name, colour, words, contacts 
 
 from __future__ import annotations
 
-from typing import Annotated
-
 from fastapi import APIRouter, Depends, File, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.orm import Session
 
 from app.api.web_deps import require_admin
 from app.core.exceptions import NotFoundError
 from app.db.session import get_db
-from app.services import branding
+from app.services import branding, pdf_sheet
 
 public = APIRouter(prefix="/api/brand", tags=["brand"])
 admin = APIRouter(
@@ -27,8 +25,22 @@ _CACHE = {"Cache-Control": "public, max-age=86400"}
 class ContactView(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     kind: str
+    title: str
     label: str
     url: str
+
+
+class ContactIn(BaseModel):
+    kind: str = Field(max_length=20)
+    title: str = Field(default="", max_length=30)
+    value: str = Field(default="", max_length=300)
+
+
+class BackView(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    kind: str = Field(max_length=10)
+    text: str = Field(default="", max_length=60)
+    strength: int = 2
 
 
 class BrandView(BaseModel):
@@ -43,6 +55,9 @@ class BrandView(BaseModel):
     login_text: str
     hidden: list[str]
     contacts: list[ContactView]
+    slogan: str
+    back: BackView
+    back_image: bool
 
 
 class BrandIn(BaseModel):
@@ -54,7 +69,9 @@ class BrandIn(BaseModel):
     login_title: str | None = Field(default=None, max_length=120)
     login_text: str = Field(default="", max_length=300)
     hidden: list[str] | None = Field(default=None, max_length=20)
-    contacts: dict[str, Annotated[str, Field(max_length=300)]] | None = None
+    contacts: list[ContactIn] | None = Field(default=None, max_length=20)
+    slogan: str | None = Field(default=None, max_length=80)
+    back: BackView | None = None
 
 
 def _view(db: Session) -> BrandView:
@@ -101,8 +118,21 @@ def save(body: BrandIn, db: Session = Depends(get_db)) -> BrandView:
     if body.hidden is not None:
         branding.set_hidden(db, body.hidden)
     if body.contacts is not None:
-        branding.set_contacts(db, body.contacts)
+        branding.set_contacts(db, [row.model_dump() for row in body.contacts])
+    if body.slogan is not None:
+        branding.set_slogan(db, body.slogan)
+    if body.back is not None:
+        branding.set_back(db, body.back.kind, body.back.text, body.back.strength)
     return _view(db)
+
+
+@admin.get("/sample.pdf", include_in_schema=False)
+def sample(db: Session = Depends(get_db)) -> Response:
+    """An empty sheet as the PDFs are drawn now, to look at before sending a real one."""
+    return Response(
+        pdf_sheet.sample(branding.look(db)), media_type="application/pdf",
+        headers={"Content-Disposition": "inline; filename=sample.pdf"},
+    )
 
 
 @admin.post("/logo/{kind}", response_model=BrandView, operation_id="brand_upload_logo")

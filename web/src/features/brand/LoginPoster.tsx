@@ -4,16 +4,21 @@ import GlobeIcon from "~icons/solar/global-linear";
 import PhoneIcon from "~icons/solar/phone-calling-linear";
 import LetterIcon from "~icons/solar/letter-linear";
 import ChatIcon from "~icons/solar/chat-round-dots-linear";
+import WhatsAppIcon from "~icons/solar/chat-round-linear";
+import CaseIcon from "~icons/solar/case-linear";
+import LinkIcon from "~icons/solar/link-linear";
+import PinIcon from "~icons/solar/map-point-linear";
+import PlayIcon from "~icons/solar/play-circle-linear";
 import PlainIcon from "~icons/solar/plain-linear";
 import { useQuery } from "@tanstack/react-query";
 import { BannerSlider } from "@/features/banners/BannerSlider";
 import { slidesQuery } from "@/features/banners/api";
 import { t } from "@/strings";
-import { logoUrl } from "./api";
+import { type ContactKind, logoUrl } from "./api";
 import { ProductMark } from "./ProductMark";
 import { useBrand } from "./useBrand";
 
-const ICONS: Record<string, ComponentType<SVGProps<SVGSVGElement>>> = { website: GlobeIcon, instagram: CameraIcon, telegram: PlainIcon, bale: ChatIcon, phone: PhoneIcon, email: LetterIcon };
+const ICONS: Record<ContactKind, ComponentType<SVGProps<SVGSVGElement>>> = { website: GlobeIcon, instagram: CameraIcon, telegram: PlainIcon, bale: ChatIcon, phone: PhoneIcon, email: LetterIcon, whatsapp: WhatsAppIcon, eitaa: ChatIcon, rubika: ChatIcon, youtube: PlayIcon, aparat: PlayIcon, linkedin: CaseIcon, address: PinIcon, other: LinkIcon };
 
 /** The coach's side of the login page: a band on a phone, a full-height poster beside the form on a desktop. */
 export function LoginPoster() {
@@ -41,17 +46,21 @@ export function LoginPoster() {
 	);
 }
 
-/** The gym's logo or name. An uploaded logo is drawn for a dark ground, so on the accent it gets one. */
+/** The gym's logo or name, and its slogan. An uploaded logo is drawn for a dark ground, so on the accent it gets one. */
 function PosterMark({ onAccent }: { onAccent: boolean }) {
 	const brand = useBrand();
-	if (brand.wide) {
-		return <span className={onAccent ? "self-start rounded-2xl bg-black px-4 py-3" : "self-start"}><img src={logoUrl("wide", brand)} alt={brand.name} className="h-9 w-auto max-w-56 object-contain lg:h-14 lg:max-w-xs" /></span>;
-	}
 	return (
-		<span className="flex items-center gap-3 self-start">
-			<ProductMark className="h-6 lg:h-9" />
-			<span className="text-2xl font-black lg:text-4xl">{brand.name}</span>
-		</span>
+		<div className="flex flex-col items-start gap-2 lg:gap-3">
+			{brand.wide ? (
+				<span className={onAccent ? "rounded-2xl bg-black px-4 py-3" : ""}><img src={logoUrl("wide", brand)} alt={brand.name} className="h-9 w-auto max-w-56 object-contain lg:h-14 lg:max-w-xs" /></span>
+			) : (
+				<span className="flex items-center gap-3">
+					<ProductMark className="h-6 lg:h-9" />
+					<span className="text-2xl font-black lg:text-4xl">{brand.name}</span>
+				</span>
+			)}
+			{brand.slogan ? <p className="text-sm font-medium lg:text-lg">{brand.slogan}</p> : null}
+		</div>
 	);
 }
 
@@ -63,13 +72,13 @@ export function Contacts({ className }: { className?: string }) {
 		<nav aria-label={t.contacts.label} className={className}>
 			<ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 lg:justify-start lg:gap-x-7">
 				{contacts.map((link) => {
-					const Icon = ICONS[link.kind];
+					const Icon = ICONS[link.kind] ?? LinkIcon;
 					return (
-						<li key={link.kind}>
-							<a href={link.url} {...(link.url.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} className="inline-flex min-h-11 items-center gap-2 rounded-field text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-current">
-								{Icon ? <Icon className="size-5" aria-hidden /> : null}
-								{t.contacts.kinds[link.kind]}
-							</a>
+						<li key={`${link.kind} ${link.label}`}>
+							{link.url ? <a href={link.url} {...(link.url.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} className="inline-flex min-h-11 items-center gap-2 rounded-field text-sm font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-current">
+								<Icon className="size-5" aria-hidden />
+								{link.title}
+							</a> : <span className="inline-flex min-h-11 items-center gap-2 text-sm"><Icon className="size-5 shrink-0" aria-hidden />{link.label}</span>}
 						</li>
 					);
 				})}

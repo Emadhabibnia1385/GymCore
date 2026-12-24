@@ -102,5 +102,9 @@ UNIT_SECONDS = "{n} ثانیه"
 # The ways to reach the coach at the foot of a PDF.
 CONTACT_NAMES = {
     "website": "سایت", "instagram": "اینستاگرام", "telegram": "تلگرام", "bale": "بله",
-    "phone": "تلفن", "email": "ایمیل",
+    "phone": "تلفن", "email": "ایمیل", "whatsapp": "واتساپ", "eitaa": "ایتا",
+    "rubika": "روبیکا", "youtube": "یوتیوب", "aparat": "آپارات", "linkedin": "لینکدین",
+    "address": "آدرس", "other": "لینک",
 }
+SAMPLE_HEAD, SAMPLE_TITLE = "نمونهٔ سربرگ", "برنامهٔ نمونه"
+SAMPLE_FACTS = [("ورزشکار", "نام شاگرد"), ("تاریخ", "۱۴۰۵/۰۱/۰۱"), ("هدف", "تناسب اندام")]

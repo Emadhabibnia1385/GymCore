@@ -198,9 +198,12 @@ The panel is responsive (phone, tablet, desktop), follows the system theme, and 
 
 Under **«تنظیمات»**:
 
-- **«ظاهر و برند»** — the name, the logos, the main colour (any colour; it is fitted to the light and the dark theme), the
-  words of the sign-in page, the public contact links (sign-in page, shared program, foot of the PDFs) and which
-  pages students see. Until a logo is uploaded the name stands beside GymCore's dumbbell. The PDFs use the same look.
+- **«ظاهر و برند»** — the name, a slogan, the logos, the main colour (any colour; it is fitted to the light and the dark
+  theme), the words of the sign-in page and which pages students see. Up to eight public contacts, in the coach's own
+  order and with his own titles: phones, networks, website, address. Until a logo is uploaded the name stands beside
+  GymCore's dumbbell.
+- **The PDFs** read all of that: logo or name, slogan and colour in the header, the contacts at the foot. What is faint
+  behind the page is chosen too: the logo, a text, a picture or nothing, in three strengths. «دیدن نمونهٔ PDF» shows a sample.
 - **«فرمول و الگوی تغذیه»** — the coach's own formula, starting figures, meals and notes.
 - **«اتصال به وب‌سایت»** — the WordPress plugin to download, the key, and whether forms arrive.
 - The bot's contact buttons, the messages, the classes, the courses on sale and the slides.

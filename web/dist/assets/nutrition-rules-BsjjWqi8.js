@@ -1,1 +1,0 @@
-import{n as e}from"./nutrition-aG_KEyFR.js";var t=e;export{t as component};

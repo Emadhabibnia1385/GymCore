@@ -1,1 +1,0 @@
-import{n as e}from"./config-C7kC_lY_.js";var t=e;export{t as component};
