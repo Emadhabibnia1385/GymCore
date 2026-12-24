@@ -251,6 +251,14 @@ import demo_workouts
 
 demo_workouts.fill(db, 1, 2)
 
+# without a photo a student is drawn as an athlete, by the gender on their file
+from app.models import Gender
+from app.services import body
+
+men = {"علی رستمی", "رضا کاظمی", "امیر توکلی", "کیان ملکی"}
+for p in db.query(Person).filter(Person.student_type.isnot(None), Person.phone.isnot(None)).all():
+    body.set_gender(db, p.id, Gender.MALE if p.name in men else Gender.FEMALE)
+
 # the coach's slides; without a picture they are drawn in the brand's colour
 from app.models import BannerPlace
 from app.services import banners

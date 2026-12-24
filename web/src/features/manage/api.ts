@@ -9,7 +9,7 @@ export const classesQuery = queryOptions({ queryKey: ["admin", "classes"], query
 
 const send = <T>(method: string, path: string, body?: unknown) => apiFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
-export type StudentBody = { name: string; phone: string | null; phone2: string | null; kind: "IN_PERSON" | "ONLINE" };
+export type StudentBody = { name: string; phone: string | null; phone2: string | null; kind: "IN_PERSON" | "ONLINE"; gender: "MALE" | "FEMALE" | null };
 export const createStudent = (body: StudentBody) => send<Created>("POST", "/api/admin/students", body);
 export const updateStudent = (id: number, body: Partial<StudentBody>) => send<Saved>("PATCH", `/api/admin/students/${id}`, body);
 export const deleteStudent = (id: number) => send<Saved>("DELETE", `/api/admin/students/${id}`);

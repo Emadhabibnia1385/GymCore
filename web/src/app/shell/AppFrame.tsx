@@ -58,7 +58,7 @@ export function AppFrame({ me }: { me: Me }) {
 					<div className="min-w-0 flex-1">
 					<AccountMenu
 						name={me.name}
-						avatarSrc={me.avatar ? `/api/me/avatar?v=${me.avatar}` : undefined}
+						avatarSrc={me.avatar ? `/api/me/avatar?v=${me.avatar}` : (me.character ?? undefined)}
 						description={me.role === "admin" ? t.role.coach : t.role.student}
 						items={items}
 						onAction={(id) => (id === "logout" ? void signOut() : void install?.())}

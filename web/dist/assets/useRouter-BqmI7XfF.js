@@ -1,1 +1,0 @@
-import{aa as e,sa as t}from"./api-eMwdVBFL.js";var n=t(e(),1),r=n.createContext(null);function i(e){return n.useContext(r)}export{r as n,i as t};

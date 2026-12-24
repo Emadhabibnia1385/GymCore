@@ -2,6 +2,7 @@
 # ruff: noqa: E501  (request bodies read best on one line)
 
 import io
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -9,8 +10,10 @@ from PIL import Image
 
 from app.api.main import app
 from app.core.config import get_settings
-from app.models import Platform
+from app.models import BodyProfile, Gender, Person, Platform
 from app.services import auth as auth_service
+from app.services import avatars as avatars_service
+from app.services import body as body_service
 from app.services import identities as identities_service
 from app.services import persons as persons_service
 from app.services import web_auth
@@ -89,3 +92,48 @@ def test_the_coach_sets_a_students_photo_and_a_student_cannot(db, coach):
 def test_the_photo_needs_a_signed_in_person(db):
     assert TestClient(app).get("/api/me/avatar").status_code == 401
     assert _send(TestClient(app), "/api/me/avatar", _photo()).status_code == 401
+
+
+def test_without_a_photo_the_athlete_follows_the_gender(db, coach):
+    made = coach.post("/api/admin/students", json={"name": "سارا", "gender": "FEMALE"}).json()["id"]
+    plain = coach.post("/api/admin/students", json={"name": "نیما"}).json()["id"]
+    rows = {r["id"]: r["character"] for r in coach.get("/api/admin/students").json()["rows"]}
+    assert rows[made].startswith("/avatars/female-") and rows[plain] is None  # never guessed
+
+    body_service.save_profile(db, plain, None, None, 180, job="معلم")
+    coach.patch(f"/api/admin/students/{plain}", json={"gender": "MALE"})
+    coach.patch(f"/api/admin/students/{plain}", json={"name": "نیما راد"})  # leaves it as it is
+    profile = coach.get(f"/api/admin/students/{plain}").json()
+    assert profile["gender"] == "MALE" and profile["character"].startswith("/avatars/male-")
+    kept = body_service.profile(db, plain)
+    assert (kept.height_cm, kept.job) == (180, "معلم")
+
+    student = _signed_in(db, persons_service.get(db, plain))
+    same = profile["character"]
+    assert student.get("/api/auth/me").json()["character"] == same
+    assert student.get("/api/me/home").json()["character"] == same
+
+
+def test_every_character_has_its_drawing(db):
+    drawn = Path(__file__).parents[1] / "web" / "public"
+    for gender in Gender:
+        for person_id in range(1, avatars_service.CHARACTERS + 1):
+            person = Person(id=person_id, name="x")
+            person.body_profile = BodyProfile(gender=gender)
+            assert (drawn / avatars_service.character(person).lstrip("/")).is_file()
+
+
+def test_a_picked_character_stays_until_it_is_given_back(db, coach):
+    student = persons_service.create(db, name="سارا")
+    api = _signed_in(db, student)
+    assert len(api.get("/api/avatars").json()["FEMALE"]) == avatars_service.CHARACTERS
+    shown = {"character": "/avatars/female-18.svg"}
+    assert api.put("/api/me/avatar", json={"character": "female-18"}).json() == shown
+    coach.patch(f"/api/admin/students/{student.id}", json={"gender": "MALE"})
+    assert api.get("/api/auth/me").json()["character"] == shown["character"]
+    for bad in ("female-99", "../secret"):
+        assert api.put("/api/me/avatar", json={"character": bad}).status_code == 422
+
+    admin = f"/api/admin/students/{student.id}/avatar"
+    assert coach.put(admin, json={"character": None}).json()["character"].startswith("/avatars/male-")
+    assert api.put(admin, json={"character": "male-1"}).status_code == 403

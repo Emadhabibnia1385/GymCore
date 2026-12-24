@@ -71,7 +71,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 				description={data.phone ?? undefined}
 				meta={
 					<span className="flex flex-wrap items-center gap-2">
-						<PersonAvatar id={data.id} name={data.name} size={40} src={data.avatar ? `/api/admin/students/${data.id}/avatar?v=${data.avatar}` : null} />
+						<PersonAvatar id={data.id} name={data.name} size={40} src={data.avatar ? `/api/admin/students/${data.id}/avatar?v=${data.avatar}` : null} character={data.character} />
 						<StatusChip size="sm" tone="neutral" label={data.kind === "ONLINE" ? t.students.online : t.students.inPerson} />
 						{accounts.map((label) => <StatusChip key={label} size="sm" tone="info" label={label} />)}
 					</span>
@@ -83,7 +83,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 						<Button size="sm" variant="secondary" onPress={pay}>{t.money.recordPayment}</Button>
 						<Link to="/plans" search={{ tab: "build", person: data.id, name: data.name }} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.buildProgram}</Link>
 						<Link to="/plans" search={{ tab: "send", person: data.id, name: data.name }} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.sendProgram}</Link>
-						<Button size="sm" variant="secondary" onPress={() => setEditing({ id: data.id, name: data.name, phone: data.phone ?? "", phone2: data.phone2 ?? "", kind: data.kind })}>{t.manage.editStudent}</Button>
+						<Button size="sm" variant="secondary" onPress={() => setEditing({ id: data.id, name: data.name, phone: data.phone ?? "", phone2: data.phone2 ?? "", kind: data.kind, gender: data.gender })}>{t.manage.editStudent}</Button>
 					</div>
 				}
 			/>
@@ -229,7 +229,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 						/>
 					</SectionCard>
 					<SectionCard title={t.avatar.studentTitle}>
-						<AvatarEditor base={`/api/admin/students/${data.id}/avatar`} version={data.avatar} id={data.id} name={data.name} onChange={() => void queryClient.invalidateQueries({ queryKey: ["admin"] })} />
+						<AvatarEditor base={`/api/admin/students/${data.id}/avatar`} version={data.avatar} character={data.character} id={data.id} name={data.name} onChange={() => void queryClient.invalidateQueries({ queryKey: ["admin"] })} />
 					</SectionCard>
 					<WebAccessCard id={data.id} username={data.username} />
 					{remove.isError ? <Notice tone="danger" role="alert">{remove.error.message}</Notice> : null}

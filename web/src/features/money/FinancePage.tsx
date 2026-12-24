@@ -3,7 +3,7 @@ import { AreaChart, BarTable, Button, EmptyState, ErrorState, PageHeader, PageSk
 import { useState } from "react";
 import { yTicks } from "@/features/dashboard/chart";
 import { formatNumber, formatToman } from "@/shared/format";
-import { TINT, tintStyle } from "@/shared/personColor";
+import { PersonAvatar } from "@/shared/PersonAvatar";
 import { fill, t } from "@/strings";
 import { owingQuery, periodQuery, yearQuery, type Line, type Period, type PeriodQuery } from "./api";
 import { ExpenseSheet } from "./ExpenseSheet";
@@ -54,12 +54,11 @@ export function FinancePage() {
 								<li key={row.course_id}>
 									<button
 										type="button"
-										style={tintStyle(row.person_id)}
 										className="flex min-h-14 w-full items-center justify-between gap-3 rounded-field border border-border bg-surface p-3 text-start outline-none hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent"
 										onClick={() => setPayment({ personId: row.person_id, courseId: row.course_id, name: row.student, course: row.class_title })}
 									>
 										<span className="flex min-w-0 items-center gap-3">
-											<span aria-hidden className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${TINT}`}>{row.student.trim().charAt(0)}</span>
+											<PersonAvatar id={row.person_id} name={row.student} src={row.avatar ? `/api/admin/students/${row.person_id}/avatar?v=${row.avatar}` : null} character={row.character} />
 											<span className="flex min-w-0 flex-col">
 												<span className="truncate font-medium">{row.student}</span>
 												<span className="truncate text-xs text-muted">{row.class_title}</span>

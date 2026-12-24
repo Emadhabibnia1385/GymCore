@@ -13,6 +13,7 @@ export type StudentRow = {
 	packages: number;
 	phone: string | null;
 	avatar: number;
+	character: string | null;
 	class_title: string | null;
 	total: number | null;
 	owing: number;
@@ -54,6 +55,8 @@ export type StudentProfile = {
 	notes: number;
 	username: string | null;
 	avatar: number;
+	gender: "MALE" | "FEMALE" | null;
+	character: string | null;
 	stats: StudentStats;
 	activity: ActivityRow[];
 };

@@ -64,6 +64,16 @@ def save_profile(
     return row
 
 
+def set_gender(db: Session, person_id: int, gender: Gender) -> None:
+    """Only the gender; the rest of the profile stays as it is."""
+    row = profile(db, person_id)
+    if row is None:
+        row = BodyProfile(person_id=person_id)
+        db.add(row)
+    row.gender = gender
+    db.commit()
+
+
 def age(birth_date: date | None) -> int | None:
     if birth_date is None:
         return None

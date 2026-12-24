@@ -23,7 +23,8 @@ from app.api.web_student import (
 from app.core.exceptions import ConflictError, ValidationError
 from app.core.jalali import format_jalali
 from app.db.session import get_db
-from app.models import Course, Person, Platform, Role, StudentType
+from app.models import Course, Gender, Person, Platform, Role, StudentType
+from app.services import avatars as avatars_service
 from app.services import courses as courses_service
 from app.services import crm as crm_service
 from app.services import packages as packages_service
@@ -50,6 +51,7 @@ class StudentRow(BaseModel):
     owing: int = 0
     days_left: int | None = None  # of a remote student's term
     avatar: int = 0
+    character: str | None = None  # the drawing shown without a photo
 
 
 class StudentList(BaseModel):
@@ -107,6 +109,8 @@ class StudentProfile(BaseModel):
     notes: int
     username: str | None
     avatar: int = 0
+    gender: Gender | None = None
+    character: str | None = None  # the drawing shown without a photo
     stats: StudentStats
     activity: list[ActivityRow]
 
@@ -129,6 +133,7 @@ def students(
                 phone=r.person.phone, class_title=r.class_title, total=r.total, owing=r.owing,
                 days_left=r.days_left,
                 avatar=r.person.avatar_version or 0,
+                character=avatars_service.character(r.person),
             )
             for r in rows
         ],
@@ -176,6 +181,8 @@ def student(person_id: int, db: Session = Depends(get_db)) -> StudentProfile:
         notes=crm_service.count_notes(db, person.id),
         username=web_accounts.username_of(db, person.id),
         avatar=person.avatar_version or 0,
+        character=avatars_service.character(person),
+        gender=person.body_profile.gender if person.body_profile else None,
         stats=StudentStats(**vars(overview.stats)),
         activity=[
             ActivityRow(

@@ -20,6 +20,7 @@ from app.core.exceptions import DomainError, NotFoundError
 from app.core.jalali import format_jalali
 from app.db.session import get_db
 from app.models import AttendanceStatus, Course, CourseStatus, Person, Platform
+from app.services import avatars as avatars_service
 from app.services import classes as classes_service
 from app.services import courses as courses_service
 from app.services import crm as crm_service
@@ -154,6 +155,7 @@ class Home(BaseModel):
     today: str
     name: str
     avatar: int | None = None
+    character: str | None = None  # the drawing shown without a photo
     active_course: CourseSummary | None
     programs: int
     packages: int
@@ -316,6 +318,7 @@ def home(person: Person = Depends(current_person), db: Session = Depends(get_db)
         today=f"{schedule_service.weekday_name(today)} {format_jalali(today)}",
         name=person.name,
         avatar=person.avatar_version or None,
+        character=avatars_service.character(person),
         active_course=summary,
         programs=len(assignments),
         packages=len(packages_service.list_for_person(db, person.id)),

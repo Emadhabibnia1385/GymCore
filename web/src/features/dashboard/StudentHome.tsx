@@ -27,7 +27,7 @@ export function StudentHome() {
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="flex items-center gap-3">
-				<PersonAvatar id={0} name={data.name} size={52} src={data.avatar ? `/api/me/avatar?v=${data.avatar}` : null} />
+				<PersonAvatar id={0} name={data.name} size={52} src={data.avatar ? `/api/me/avatar?v=${data.avatar}` : null} character={data.character} />
 				<PageHeader title={fill(s.hello, { name: data.name })} description={data.today} />
 			</div>
 			<OrdersCard />

@@ -9,6 +9,7 @@ export type Home = {
 	today: string;
 	name: string;
 	avatar: number | null;
+	character: string | null;
 	active_course: CourseSummary | null;
 	programs: number;
 	packages: number;

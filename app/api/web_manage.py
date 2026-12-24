@@ -20,7 +20,8 @@ from app.bots.common import formatting
 from app.core import clock
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.db.session import get_db
-from app.models import CourseStatus, PaymentKind, Person, Role, StudentType, WebSession
+from app.models import CourseStatus, Gender, PaymentKind, Person, Role, StudentType, WebSession
+from app.services import body as body_service
 from app.services import classes as classes_service
 from app.services import courses as courses_service
 from app.services import notifications as notify_service
@@ -49,6 +50,7 @@ class StudentIn(BaseModel):
     phone: str | None = Field(default=None, max_length=30)
     phone2: str | None = Field(default=None, max_length=30)
     kind: StudentType = StudentType.IN_PERSON
+    gender: Gender | None = None
 
 
 class StudentPatch(BaseModel):
@@ -56,6 +58,7 @@ class StudentPatch(BaseModel):
     phone: str | None = Field(default=None, max_length=30, description="empty text removes it")
     phone2: str | None = Field(default=None, max_length=30)
     kind: StudentType | None = None
+    gender: Gender | None = Field(default=None, description="nothing leaves it as it is")
 
 
 def _student(db: Session, person_id: int) -> Person:
@@ -72,6 +75,8 @@ def create_student(body: StudentIn, db: Session = Depends(get_db)) -> Created:
     )
     if body.phone2:
         persons_service.update(db, person.id, phone2=body.phone2)
+    if body.gender:
+        body_service.set_gender(db, person.id, body.gender)
     return Created(id=person.id, message="شاگرد اضافه شد.")
 
 
@@ -82,6 +87,8 @@ def update_student(person_id: int, body: StudentPatch, db: Session = Depends(get
         db, person.id, name=body.name, phone=body.phone, phone2=body.phone2,
         student_type=body.kind,
     )
+    if body.gender:
+        body_service.set_gender(db, person.id, body.gender)
     return Saved(message="اطلاعات شاگرد ذخیره شد.")
 
 
