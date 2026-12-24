@@ -9,6 +9,7 @@ from contextlib import contextmanager
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
 
@@ -17,8 +18,14 @@ def _create_engine():
     settings = get_settings()
     kwargs: dict = {"pool_pre_ping": True}
     if settings.database_url.startswith("sqlite"):
-        # SQLite is only used for development/tests.
         kwargs["connect_args"] = {"check_same_thread": False}
+        # Opening the file costs next to nothing, waiting for a pooled connection can stop
+        # the panel: a page of exercise pictures took all 15, and the requests that waited
+        # held every worker thread the others needed to give theirs back.
+        kwargs["poolclass"] = NullPool
+    else:
+        # More than the 40 worker threads can ask for at once, for the same reason.
+        kwargs.update(pool_size=20, max_overflow=40)
     return create_engine(settings.database_url, **kwargs)
 
 
