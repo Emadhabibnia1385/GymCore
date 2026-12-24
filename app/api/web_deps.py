@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from fastapi import Depends, HTTPException, Request
+from urllib.parse import quote
+
+from fastapi import Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from app.db.session import get_db
@@ -34,3 +36,15 @@ def current_person(
     if person is None:
         raise HTTPException(status_code=401, detail="وارد نشده‌ای")
     return person
+
+
+def pdf_response(content: bytes, filename: str, download: bool = False) -> Response:
+    shown = "attachment" if download else "inline"
+    return Response(
+        content, media_type="application/pdf",
+        headers={
+            "Content-Disposition":
+                f"{shown}; filename=\"program.pdf\"; filename*=UTF-8''{quote(filename)}",
+            "Cache-Control": "private, no-store",
+        },
+    )

@@ -1,0 +1,1 @@
+import{i as e,t}from"./api-DrdIzaog.js";async function n(n,r){let i=new FormData;i.set(`file`,r);let a=await fetch(n,{method:`POST`,body:i,credentials:`same-origin`});if(!a.ok){let n=await a.json().catch(()=>null);throw new t(a.status,typeof n?.detail==`string`?n.detail:e.errors.generic)}return await a.json()}export{n as t};

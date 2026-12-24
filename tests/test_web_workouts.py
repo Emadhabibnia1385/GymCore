@@ -238,12 +238,11 @@ def test_every_name_in_the_pdf_opens_its_videos_and_cardio_words_find_a_picture(
     file = workout_pdf.render(workout)
     for name in ("Bench Press", "Cable Fly", "bicycle"):
         assert workout_pdf.video_url(name).encode() in file
-    assert b"/MediaBox [0 0 841.89 595.28]" in file  # A4 on its side, as the coach chose
+    assert b"/MediaBox [0 0 1190.55 841.89]" in file  # A3 on its side, as the coach chose
     assert b"/Subtype /Image" in file  # only the bank's «Bicycle» has a picture
 
 
-@pytest.mark.parametrize("landscape", [False, True])
-def test_a_usual_program_fits_one_page_and_a_huge_one_loses_nothing(db, coach, landscape):
+def test_a_usual_program_fits_one_page_and_a_huge_one_loses_nothing(db, coach):
     student = persons_service.create(db, name="سارا")
     made, press, fly, _ = _built(db, coach, student)
 
@@ -251,7 +250,7 @@ def test_a_usual_program_fits_one_page_and_a_huge_one_loses_nothing(db, coach, l
         line = {"section": "MAIN", "exercise_id": press, "pair_id": fly, "sets": [{"reps": "12"}] * 2}
         coach.put(f"/api/admin/workouts/{made}", json=_body(press, fly, items=[line] * count))
         db.expire_all()
-        file = workout_pdf.render(db.get(Workout, made), landscape=landscape)
+        file = workout_pdf.render(db.get(Workout, made))
         assert file.count(workout_pdf.video_url("Cable Fly").encode()) == count
         return len(re.findall(rb"/Type /Page\b", file))
 

@@ -2,12 +2,14 @@ import { Button, RowActions, SearchPicker, TextAreaField, TextField } from "@nyx
 import { useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { SET_FIELDS, type Exercise, type SetField, type SetLine } from "./api";
+import { SET_FIELDS, type Exercise, type ExerciseRecord, type SetField, type SetLine } from "./api";
 import { type DraftItem, itemName } from "./draft";
 import { ExercisePicture } from "./ExercisePicture";
+import { maxesOf, weightFor } from "./oneRm";
 import { VideoLink } from "./VideoLink";
 
 const b = t.workouts.build;
+const r = t.workouts.record;
 const LABEL: Record<SetField, string> = { sets: b.sets, reps: b.reps, intensity: b.intensity, weight: b.weight, tempo: b.tempo, rest: b.restSet };
 const MAX_SETS = 10;
 const BLANK: SetLine = { sets: null, reps: null, intensity: null, weight: null, tempo: null, rest: null };
@@ -21,6 +23,9 @@ type Props = {
 	isLast: boolean;
 	exercises: ExerciseOption[];
 	byId: Map<number, Exercise>;
+	/** The student's newest record of each exercise. */
+	records: Map<number, ExerciseRecord>;
+	onRecord: (exercise: Exercise) => void;
 	onChange: (item: DraftItem) => void;
 	onMove: (step: -1 | 1) => void;
 	onCopy: () => void;
@@ -28,7 +33,7 @@ type Props = {
 };
 
 /** One exercise of the program: its picture, its figures, and everything that can be done to it. */
-export function ItemEditor({ item, number, isFirst, isLast, exercises, byId, onChange, onMove, onCopy, onRemove }: Props) {
+export function ItemEditor({ item, number, isFirst, isLast, exercises, byId, records, onRecord, onChange, onMove, onCopy, onRemove }: Props) {
 	const [pairing, setPairing] = useState(false);
 	const [more, setMore] = useState(Boolean(item.note || item.one_rm));
 	const timed = item.section === "WARMUP" || item.section === "CARDIO";
@@ -90,7 +95,12 @@ export function ItemEditor({ item, number, isFirst, isLast, exercises, byId, onC
 					<TextField label={b.speed} value={item.speed ?? ""} onChange={(value) => set({ speed: value })} maxLength={60} />
 				</div>
 			) : (
-				<Sets sets={item.sets} onChange={(sets) => set({ sets })} />
+				<>
+					<ul className="flex flex-col gap-1 text-sm">
+						{[item.exercise, item.pair].filter((one): one is Exercise => one !== null).map((one) => <RecordLine key={one.id} exercise={one} named={item.pair !== null} record={records.get(one.id)} onRecord={() => onRecord(one)} />)}
+					</ul>
+					<Sets sets={item.sets} maxes={maxesOf(item, new Map([...records].map(([id, row]) => [id, row.one_rm])))} onChange={(sets) => set({ sets })} />
+				</>
 			)}
 			<div className="flex flex-wrap gap-2">
 				{!timed && item.sets.length < MAX_SETS ? <Button size="sm" variant="secondary" onPress={() => set({ sets: [...item.sets, { ...(item.sets.at(-1) ?? BLANK) }] })}>{b.addSet}</Button> : null}
@@ -98,7 +108,7 @@ export function ItemEditor({ item, number, isFirst, isLast, exercises, byId, onC
 			</div>
 			{more ? (
 				<div className="flex flex-col gap-3">
-					{timed ? null : <div className="sm:w-48"><TextField label={b.oneRm} value={item.one_rm ?? ""} onChange={(value) => set({ one_rm: value })} maxLength={60} /></div>}
+					{timed ? null : <div className="sm:w-80"><TextField label={b.oneRm} description={r.typed} value={item.one_rm ?? ""} onChange={(value) => set({ one_rm: value })} maxLength={60} /></div>}
 					<TextAreaField label={b.itemNote} value={item.note ?? ""} onChange={(value) => set({ note: value })} rows={2} maxLength={1500} />
 				</div>
 			) : null}
@@ -106,7 +116,18 @@ export function ItemEditor({ item, number, isFirst, isLast, exercises, byId, onC
 	);
 }
 
-function Sets({ sets, onChange }: { sets: SetLine[]; onChange: (sets: SetLine[]) => void }) {
+function RecordLine({ exercise, named, record, onRecord }: { exercise: Exercise; named: boolean; record: ExerciseRecord | undefined; onRecord: () => void }) {
+	return (
+		<li className="flex flex-wrap items-center gap-x-3 gap-y-1">
+			{named ? <bdi className="font-medium">{exercise.name}</bdi> : null}
+			<span className="text-muted">{record ? fill(r.known, { max: formatNumber(record.one_rm), kg: formatNumber(record.weight), reps: formatNumber(record.reps), date: record.date }) : r.unknown}</span>
+			<Button size="sm" variant="ghost" aria-label={fill(r.title, { name: exercise.name })} onPress={onRecord}>{record ? r.again : r.add}</Button>
+		</li>
+	);
+}
+
+/** A weight left empty is worked out from the intensity and the 1RM; the box shows it, faint, and stays the coach's to overwrite. */
+function Sets({ sets, maxes, onChange }: { sets: SetLine[]; maxes: (number | null)[]; onChange: (sets: SetLine[]) => void }) {
 	return (
 		<div className="flex flex-col gap-3">
 			{sets.map((line, index) => (
@@ -114,12 +135,13 @@ function Sets({ sets, onChange }: { sets: SetLine[]; onChange: (sets: SetLine[])
 				<div key={index} className="flex items-end gap-2">
 					<div className="grid min-w-0 flex-1 grid-cols-3 gap-2 lg:grid-cols-6">
 						{SET_FIELDS.map((field) => (
-							<TextField key={field} className={index > 0 ? "[&_label]:sr-only" : undefined} label={sets.length > 1 && index > 0 ? fill(b.setOf, { field: LABEL[field], n: formatNumber(index + 1) }) : LABEL[field]} value={line[field] ?? ""} onChange={(value) => onChange(sets.map((one, n) => (n === index ? { ...one, [field]: value } : one)))} maxLength={60} />
+							<TextField key={field} placeholder={field === "weight" ? (weightFor(line.intensity, maxes) ?? undefined) : undefined} className={index > 0 ? "[&_label]:sr-only" : undefined} label={sets.length > 1 && index > 0 ? fill(b.setOf, { field: LABEL[field], n: formatNumber(index + 1) }) : LABEL[field]} value={line[field] ?? ""} onChange={(value) => onChange(sets.map((one, n) => (n === index ? { ...one, [field]: value } : one)))} maxLength={60} />
 						))}
 					</div>
 					{sets.length > 1 ? <Button isIconOnly variant="ghost" aria-label={fill(b.removeSet, { n: formatNumber(index + 1) })} onPress={() => onChange(sets.filter((_, n) => n !== index))}><span aria-hidden>✕</span></Button> : null}
 				</div>
 			))}
+			{sets.some((line) => !line.weight?.trim() && weightFor(line.intensity, maxes)) ? <p className="text-xs text-muted">{r.auto}</p> : null}
 		</div>
 	);
 }

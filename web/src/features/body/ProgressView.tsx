@@ -5,6 +5,7 @@ import { ScrollChips } from "@/shared/ScrollChips";
 import { fill, t } from "@/strings";
 import { type BodyProfile, type Measurement, photoUrl, type Progress, type Size, SIZES } from "./api";
 import { axis } from "./axis";
+import { CompareCard } from "./CompareCard";
 
 const b = t.body;
 const unit = (size: Size) => (size === "weight" ? b.units.weight : b.units.size);
@@ -57,6 +58,7 @@ export function ProgressView({ data, base, onEdit, onDelete, action }: Props) {
 					<SizeChart size={size} rows={rows} />
 				</div>
 			</SectionCard>
+			{rows.length > 1 ? <CompareCard name={data.name} rows={rows} /> : null}
 			<SectionCard title={b.measurements} actions={action}>
 				<ul className="flex flex-col gap-3">
 					{newest.map((row) => (

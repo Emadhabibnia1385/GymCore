@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Button, ConfirmDialog, EmptyState, Notice, ErrorState, KeyValueList, PageHeader, PageSkeleton, SectionCard, StatCard, StaticTable, StatusChip, Tabs } from "@nyxon/nasim";
-import { CourseSummaryCard } from "@/features/courses";
-import { CourseFormSheet, deleteStudent, StudentFormSheet, type CourseDraft, type StudentDraft } from "@/features/manage";
+import { CourseSummaryCard, termLeft } from "@/features/courses";
+import { CourseFormSheet, deleteStudent, StudentFormSheet, TermFormSheet, type CourseDraft, type StudentDraft, type TermDraft } from "@/features/manage";
 import { PaymentSheet, type PaymentTarget } from "@/features/money";
 import { AvatarEditor } from "@/features/avatar";
 import { BodyTab } from "@/features/body";
+import { NutritionTab } from "@/features/nutrition";
+import { RecordsTab } from "@/features/workouts";
 import { PersonAvatar } from "@/shared/PersonAvatar";
 import { ActivityList } from "./ActivityList";
 import { NotesCard } from "./NotesCard";
@@ -23,6 +25,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 	const navigate = useNavigate();
 	const [editing, setEditing] = useState<StudentDraft | null>(null);
 	const [course, setCourse] = useState<CourseDraft | null>(null);
+	const [term, setTerm] = useState<TermDraft | null>(null);
 	const [payment, setPayment] = useState<PaymentTarget | null>(null);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const remove = useMutation({
@@ -41,10 +44,11 @@ export function StudentProfilePage({ id }: { id: number }) {
 	const remaining = active.reduce((sum, course) => sum + course.remaining, 0);
 	const stats = data.stats;
 	const absences = stats.absent_allowed + stats.absent_unauthorized;
-	const newCourse = () => setCourse({ courseId: null, clientId: data.id, classTypeId: null, sessions: 12, tuition: 0, gymFee: 0, allowed: 2, weekdays: [], times: {} });
+	const remote = data.kind === "ONLINE";
+	const newCourse = () => remote ? setTerm({ courseId: null, clientId: data.id, end: null, tuition: 0 }) : setCourse({ courseId: null, clientId: data.id, classTypeId: null, sessions: 12, tuition: 0, gymFee: 0, allowed: 2, weekdays: [], times: {} });
 	const pay = () => {
 		const latest = active[0] ?? data.courses[0];
-		if (latest) setPayment({ personId: data.id, courseId: latest.id, name: data.name, course: latest.class_title });
+		setPayment({ personId: data.id, courseId: latest?.id ?? null, name: data.name, course: latest?.class_title ?? t.money.noCourse });
 	};
 	const courseList = (list: typeof data.courses) => (
 		<ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
@@ -52,7 +56,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 				<li key={item.id} className="flex flex-col gap-2">
 					<CourseSummaryCard course={item} level={3} />
 					<Link to="/courses/$id" params={{ id: String(item.id) }} className="text-sm text-accent underline">
-						{t.course.manage}
+						{item.term ? t.course.manageTerm : t.course.manage}
 					</Link>
 				</li>
 			))}
@@ -76,7 +80,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 					<div className="flex flex-wrap gap-2">
 						{data.phone ? <a href={`tel:${data.phone}`} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.call}</a> : null}
 						<Button size="sm" onPress={newCourse}>{t.manage.addCourse}</Button>
-						{data.courses.length > 0 ? <Button size="sm" variant="secondary" onPress={pay}>{t.money.recordPayment}</Button> : null}
+						<Button size="sm" variant="secondary" onPress={pay}>{t.money.recordPayment}</Button>
 						<Link to="/plans" search={{ tab: "build", person: data.id, name: data.name }} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.buildProgram}</Link>
 						<Link to="/plans" search={{ tab: "send", person: data.id, name: data.name }} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.sendProgram}</Link>
 						<Button size="sm" variant="secondary" onPress={() => setEditing({ id: data.id, name: data.name, phone: data.phone ?? "", phone2: data.phone2 ?? "", kind: data.kind })}>{t.manage.editStudent}</Button>
@@ -85,8 +89,17 @@ export function StudentProfilePage({ id }: { id: number }) {
 			/>
 
 			<div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
-				<StatCard label={p.remaining} value={formatNumber(remaining)} hint={active.length > 0 ? active.map((course) => course.class_title).join("، ") : p.noActive} />
-				<StatCard label={p.rate} value={stats.rate === null ? "—" : `${formatNumber(stats.rate)}٪`} hint={fill(p.rateHint, { p: formatNumber(stats.present), a: formatNumber(absences) })} />
+				{remote ? (
+					<>
+						<StatCard label={t.course.termLeft} value={active[0]?.term ? termLeft(active[0]) : "—"} hint={active[0]?.term ? `${t.course.end}: ${active[0].end}` : p.noActive} />
+						<StatCard label={p.programs} value={formatNumber(data.programs.length + data.packages.length)} />
+					</>
+				) : (
+					<>
+						<StatCard label={p.remaining} value={formatNumber(remaining)} hint={active.length > 0 ? active.map((course) => course.class_title).join("، ") : p.noActive} />
+						<StatCard label={p.rate} value={stats.rate === null ? "—" : `${formatNumber(stats.rate)}٪`} hint={fill(p.rateHint, { p: formatNumber(stats.present), a: formatNumber(absences) })} />
+					</>
+				)}
 				<StatCard label={p.paid} value={formatToman(data.paid)} hint={data.owing > 0 ? fill(p.owesHint, { amount: formatToman(data.owing) }) : p.settled} />
 				<StatCard label={p.since} value={stats.since ?? "—"} hint={fill(p.coursesCount, { n: formatNumber(stats.courses) })} />
 			</div>
@@ -101,7 +114,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 								label: p.tabOverview,
 								content: (
 									<div className="flex flex-col gap-6 pt-4">
-										<SectionCard title={p.sessionsTitle}>
+										{remote && stats.present + absences === 0 ? null : <SectionCard title={p.sessionsTitle}>
 											<KeyValueList
 												layout="grid"
 												items={[
@@ -113,7 +126,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 													{ label: p.cancelled, value: formatNumber(stats.cancelled), numeric: true },
 												]}
 											/>
-										</SectionCard>
+										</SectionCard>}
 										{active.length > 0 ? courseList(active.slice(0, 1)) : null}
 										<SectionCard title={p.activity}>
 											<ActivityList rows={data.activity} />
@@ -139,7 +152,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 							},
 							{
 								id: "money",
-								label: p.money,
+								label: p.tabMoney,
 								content: (
 									<div className="flex flex-col gap-4 pt-4">
 										<KeyValueList
@@ -165,7 +178,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 							},
 							{
 								id: "programs",
-								label: p.programs,
+								label: p.tabPrograms,
 								content: (
 									<div className="pt-4">
 										{data.programs.length === 0 && data.packages.length === 0 ? (
@@ -190,6 +203,8 @@ export function StudentProfilePage({ id }: { id: number }) {
 								),
 							},
 							{ id: "body", label: t.body.tab, content: <div className="pt-4"><BodyTab id={data.id} /></div> },
+							{ id: "records", label: t.workouts.record.tab, content: <div className="pt-4"><RecordsTab person={data.id} /></div> },
+							{ id: "nutrition", label: t.nutrition.tab, content: <div className="pt-4"><NutritionTab person={data.id} name={data.name} /></div> },
 							{
 								id: "notes",
 								label: `${p.tabNotes} (${formatNumber(data.notes)})`,
@@ -225,6 +240,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 			<ConfirmDialog isOpen={confirmDelete} onOpenChange={setConfirmDelete} tone="danger" title={t.manage.deleteStudentTitle} description={t.manage.deleteStudentBody} confirmLabel={t.manage.deleteGo} isPending={remove.isPending} onConfirm={() => remove.mutate()} />
 			<StudentFormSheet draft={editing} onClose={() => setEditing(null)} />
 			<CourseFormSheet draft={course} onClose={() => setCourse(null)} onSaved={(courseId) => courseId && void navigate({ to: "/courses/$id", params: { id: String(courseId) } })} />
+			<TermFormSheet draft={term} onClose={() => setTerm(null)} onSaved={(courseId) => void navigate({ to: "/courses/$id", params: { id: String(courseId) } })} />
 			<PaymentSheet target={payment} onClose={() => setPayment(null)} />
 		</div>
 	);

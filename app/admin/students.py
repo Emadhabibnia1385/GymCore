@@ -239,6 +239,9 @@ def _list(
             continue
         active = courses_service.active_course(req.db, person.id)
         if active is not None:
+            if active.is_term:
+                enriched.append((person, (1, 0), schedule_service.class_schedule_label(active)))
+                continue
             remaining = courses_service.remaining_sessions(req.db, active)
             enriched.append((person, (0, remaining), A.SESSIONS_LEFT.format(n=remaining)))
         elif req.db.scalar(courses_service.list_stmt(person.id, CourseStatus.FINISHED).limit(1)):
@@ -314,10 +317,10 @@ def _profile(req: AdminReq, person_id: int, flash: str | None = None) -> None:
     if active is not None:
         consumed = courses_service.consumed_sessions(req.db, active.id)
         lines.append(f"📚 {A.LABEL_ACTIVE_COURSE}: {active.class_type.title}")
-        lines.append(f"🎟 {A.LABEL_SESSIONS}: {consumed}/{active.sessions_total}")
-        lines.append(
-            f"🗓 {texts.LABEL_TRAINING_DAYS}: {schedule_service.class_schedule_label(active)}"
-        )
+        if not active.is_term:
+            lines.append(f"🎟 {A.LABEL_SESSIONS}: {consumed}/{active.sessions_total}")
+        label = texts.LABEL_END if active.is_term else texts.LABEL_TRAINING_DAYS
+        lines.append(f"🗓 {label}: {schedule_service.class_schedule_label(active)}")
     else:
         lines.append(f"📚 {A.NO_ACTIVE_COURSE}")
     upcoming = crm_service.open_follow_ups(req.db, person.id)
@@ -327,7 +330,7 @@ def _profile(req: AdminReq, person_id: int, flash: str | None = None) -> None:
     lines.append(A.STUDENT_MENU_HINT)
 
     rows: list[list[dict]] = []
-    if active is not None:
+    if active is not None and not active.is_term:
         rows.append([common.button(A.BTN_STUDENT_GRID, "attend", "course", active.id)])
     elif person.student_type == StudentType.ONLINE:
         rows.append([common.button(A.BTN_ASSIGN_PLAN, "plans", "assign", person.id)])

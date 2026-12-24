@@ -31,6 +31,7 @@ from app.models import (
 )
 from app.services import notifications, workout_pdf
 from app.services import plans as plans_service
+from app.services.records import Figures
 
 MAX_ITEMS = 60
 MAX_SETS = 10
@@ -292,29 +293,30 @@ def item_name(item: WorkoutItem) -> str:
     return " + ".join(n for n in names if n)
 
 
-def _set_line(line: WorkoutSet) -> str:
+def _set_line(line: WorkoutSet, weight: str | None) -> str:
     parts = (
-        (W.SET_SETS, line.sets), (W.SET_REPS, line.reps), (W.SET_WEIGHT, line.weight),
+        (W.SET_SETS, line.sets), (W.SET_REPS, line.reps), (W.SET_WEIGHT, weight),
         (W.SET_INTENSITY, line.intensity), (W.SET_TEMPO, line.tempo), (W.SET_REST, line.rest),
     )
     return " · ".join(text.format(v=value) for text, value in parts if value)
 
 
-def _item_block(item: WorkoutItem, number: int) -> str:
+def _item_block(item: WorkoutItem, number: int, known: Figures) -> str:
     lines = [f"{number}. {item_name(item)}"]
     minutes = " + ".join(v for v in (item.amount, item.pair_amount) if v)
     facts = (
-        (W.LINE_ONE_RM, item.one_rm), (W.LINE_MINUTES, minutes), (W.LINE_SPEED, item.speed),
+        (W.LINE_ONE_RM, known.one_rm(item)), (W.LINE_MINUTES, minutes), (W.LINE_SPEED, item.speed),
     )
     extra = " · ".join(text.format(v=value) for text, value in facts if value)
     lines += [f"   {extra}"] if extra else []
-    lines += [f"   ▫️ {_set_line(s)}" for s in item.sets]
+    lines += [f"   ▫️ {_set_line(s, known.weight(item, s))}" for s in item.sets]
     lines += [f"   {item.note}"] if item.note else []
     return "\n".join(lines)
 
 
 def as_messages(workout: Workout) -> list[str]:
     """The whole program as chat messages, split between exercises, never inside one."""
+    known = Figures(workout)
     blocks = [
         W.HEAD.format(title=workout.title) + "\n"
         + W.HEAD_DATE.format(date=format_jalali(workout.program_date))
@@ -322,7 +324,7 @@ def as_messages(workout: Workout) -> list[str]:
     for section in WorkoutSection:
         items = [i for i in workout.items if i.section == section]
         for number, item in enumerate(items, start=1):
-            block = _item_block(item, number)
+            block = _item_block(item, number, known)
             blocks.append(f"{W.SECTION[section.value]}\n{block}" if number == 1 else block)
     if workout.rest_between:
         blocks.append(W.REST_BETWEEN.format(v=workout.rest_between))

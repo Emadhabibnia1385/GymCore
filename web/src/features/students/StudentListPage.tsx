@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button, type DataColumn, ListPage, PageHeader, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
 import { type ListOptions, useListUrlState, useLocalList } from "@nyxon/nasim/list";
 import { useState } from "react";
+import { termLeft } from "@/features/courses";
 import { emptyStudent, StudentFormSheet, type StudentDraft } from "@/features/manage";
 import { formatNumber, formatToman } from "@/shared/format";
 import { PersonAvatar } from "@/shared/PersonAvatar";
@@ -10,22 +11,26 @@ import { fill, t } from "@/strings";
 import { studentsQuery, type StudentRow } from "./api";
 
 const s = t.students;
-type Filter = "all" | "active" | "ending" | "ended" | "none" | "online" | "owing";
+type Filter = "all" | "online" | "inPerson" | "active" | "ending" | "ended" | "none" | "owing";
 
-const ending = (row: StudentRow) => row.state === "active" && (row.remaining ?? 0) <= 2;
+const ENDING_DAYS = 7;
+const running = (row: StudentRow) => row.state === "active" || (row.days_left ?? -1) >= 0;
+const ending = (row: StudentRow) => running(row) && (row.state === "active" ? (row.remaining ?? 0) <= 2 : (row.days_left ?? 0) <= ENDING_DAYS);
 const MATCH: Record<Filter, (row: StudentRow) => boolean> = {
 	all: () => true,
-	active: (row) => row.state === "active",
+	online: (row) => row.kind === "ONLINE",
+	inPerson: (row) => row.kind === "IN_PERSON",
+	active: running,
 	ending,
-	ended: (row) => row.state === "ended",
-	none: (row) => row.state === "none",
-	online: (row) => row.state === "online",
+	ended: (row) => row.state === "ended" || (row.days_left ?? 0) < 0,
+	none: (row) => row.state === "none" || (row.state === "online" && row.days_left === null),
 	owing: (row) => row.owing > 0,
 };
 
 function stateOf(row: StudentRow): { tone: StatusTone; label: string } {
 	if (row.state === "active") return { tone: ending(row) ? "warning" : "success", label: fill(s.sessionsLeft, { n: formatNumber(row.remaining ?? 0) }) };
 	if (row.state === "ended") return { tone: "danger", label: s.ended };
+	if (row.state === "online" && row.days_left !== null) return { tone: row.days_left < 0 ? "danger" : ending(row) ? "warning" : "success", label: termLeft({ status: "ACTIVE", days_left: row.days_left }) };
 	if (row.state === "online") {
 		const parts = [row.programs ? fill(s.programCount, { n: formatNumber(row.programs) }) : "", row.packages ? fill(s.packageCount, { n: formatNumber(row.packages) }) : ""].filter(Boolean);
 		return { tone: parts.length ? "info" : "neutral", label: parts.join(" · ") || s.noProgram };

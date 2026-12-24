@@ -2,6 +2,7 @@ import { coach } from "./coach";
 import { reports } from "./reports";
 import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
+import { nutrition } from "./nutrition";
 import { body, contacts, workouts } from "./workouts";
 
 // Every word the person sees. Screens take their copy from here, never inline.
@@ -16,6 +17,7 @@ export const t = {
 	order,
 	orders,
 	calories,
+	nutrition,
 	brand: {
 		title: "نام و لوگو",
 		hint: "نام سایت، عنوان تب مرورگر و لوگوها؛ در منو و آیکن برنامهٔ نصب‌شده دیده می‌شوند.",
@@ -195,6 +197,7 @@ export const t = {
 		library: "آموزش‌ها و برنامه‌های من",
 		libraryHint: "برنامهٔ غذایی، تمرینی و ویدیوهایی که مربی برایت فرستاده.",
 		renewTitle: "دوره‌ات رو به پایان است",
+		renewTermBody: "{left}؛ برای تمدید به مربی درخواست بده تا هماهنگ کند.",
 		renewBody: "{n} جلسه مانده؛ برای تمدید به مربی درخواست بده تا هماهنگ کند.",
 		next: "جلسهٔ بعدی",
 		rate: "نرخ حضور",
@@ -223,7 +226,7 @@ export const t = {
 		packageCount: "{n} پکیج",
 		noProgram: "بدون برنامه",
 		stat: { all: "همهٔ شاگردان", active: "دورهٔ فعال", ending: "نیازمند تمدید", owing: "بدهکار" },
-		filter: { all: "همه", active: "فعال", ending: "رو به پایان", ended: "تمام‌شده", none: "بدون دوره", online: "غیرحضوری", owing: "بدهکار" },
+		filter: { all: "همه", online: "غیرحضوری", inPerson: "حضوری", active: "دورهٔ فعال", ending: "رو به پایان", ended: "تمام‌شده", none: "بدون دوره", owing: "بدهکار" },
 		col: { name: "شاگرد", course: "کلاس", state: "وضعیت", owing: "بدهی" },
 		progress: "پیشرفت دوره",
 		progressText: "{used} از {total} جلسه",
@@ -277,6 +280,8 @@ export const t = {
 		payments: "آخرین پرداخت‌ها",
 		noPayments: "پرداختی ثبت نشده.",
 		programs: "برنامه‌ها و پکیج‌ها",
+		tabPrograms: "برنامه‌ها",
+		tabMoney: "مالی",
 		noPrograms: "برنامه‌ای ارسال نشده.",
 		date: "تاریخ",
 		amount: "مبلغ",
@@ -294,6 +299,11 @@ export const t = {
 		noneHint: "برای شروع، از «درخواست دوره» استفاده کن تا مربی باهات هماهنگ کند.",
 		requestAction: "درخواست دوره",
 		start: "شروع",
+		end: "پایان",
+		termLeft: "مانده تا پایان",
+		daysLeft: "{n} روز مانده",
+		termToday: "امروز آخرین روز است",
+		termOver: "تمام شده",
 		days: "روزهای کلاس",
 		sessions: "جلسات",
 		used: "{used} از {total} جلسه گذشته",
@@ -322,6 +332,7 @@ export const t = {
 		info: "مشخصات دوره",
 		payments: "پرداخت‌های این دوره",
 		manage: "جدول و مدیریت دوره",
+		manageTerm: "مدیریت دوره",
 	},
 	programs: {
 		title: "برنامه‌ها و پکیج‌ها",

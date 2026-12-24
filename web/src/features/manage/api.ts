@@ -19,6 +19,9 @@ export type CourseBody = {
 	allowed_absence: number; start_date: string; weekdays: number[]; class_times: Record<number, string>;
 };
 export const createCourse = (body: CourseBody) => send<Created>("POST", "/api/admin/courses", body);
+export type TermBody = { client_id: number; start_date: string; end_date: string; tuition: number; paid: number; paid_at: string; note: string | null };
+export const createTerm = (body: TermBody) => send<Created>("POST", "/api/admin/courses/term", body);
+export const updateTerm = (id: number, body: { end_date: string; tuition: number }) => send<unknown>("PATCH", `/api/admin/courses/${id}`, body);
 export const updateCourse = (id: number, body: { tuition: number; gym_fee: number; allowed_absence: number; weekdays: number[]; class_times: Record<number, string> }) =>
 	send<unknown>("PATCH", `/api/admin/courses/${id}`, body);
 export const setCourseStatus = (id: number, status: "ACTIVE" | "FINISHED" | "PAUSED") => send<Saved>("POST", `/api/admin/courses/${id}/status`, { status });

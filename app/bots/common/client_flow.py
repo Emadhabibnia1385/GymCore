@@ -22,7 +22,7 @@ from app.copy import texts
 from app.core.admin_auth import is_owner
 from app.core.config import get_settings
 from app.core.phone import is_valid_phone, normalize_phone
-from app.models import Person, Platform
+from app.models import Course, CourseStatus, Person, Platform
 from app.models.setting import (
     KEY_CONTACT_INTRO,
     KEY_MAIN_INTRO,
@@ -30,7 +30,7 @@ from app.models.setting import (
     KEY_REGISTER_CONTACT_TEXT,
     KEY_SIGNUP_URL,
 )
-from app.services import auth, workout_pdf
+from app.services import auth, nutrition, nutrition_pdf, workout_pdf
 from app.services import contact_links as contact_links_service
 from app.services import courses as courses_service
 from app.services import identities as identities_service
@@ -179,6 +179,16 @@ def order_plan(
     ctx.show(chat_id, body, keyboards.plan_signup(url), message_id)
 
 
+def _whats_left(db: Session, course: Course) -> tuple[str, bool]:
+    """«۸ جلسه», or a term's last day; and whether the course still runs."""
+    if course.is_term:
+        return (
+            schedule_service.class_schedule_label(course), course.status != CourseStatus.FINISHED
+        )
+    remaining = courses_service.remaining_sessions(db, course)
+    return texts.COURSE_SESSIONS_LEFT.format(n=remaining), remaining > 0
+
+
 def my_courses(
     ctx: BotContext, db: Session, chat_id: object, person: Person, message_id: int | None
 ) -> None:
@@ -188,8 +198,7 @@ def my_courses(
         _render_contact_links(ctx, db, chat_id, texts.NO_COURSES, message_id)
         return
     items = [
-        (course.id, course.class_type.title, courses_service.remaining_sessions(db, course))
-        for course in courses
+        (course.id, course.class_type.title, *_whats_left(db, course)) for course in courses
     ]
     ctx.show(chat_id, texts.TITLE_MY_COURSES, keyboards.course_list(items), message_id)
 
@@ -374,7 +383,18 @@ def _deliver_program(ctx: BotContext, assignment, chat_id: object, caption: str)
     from app.bots.common import formatting
 
     if assignment.workout is not None:  # built in the panel: its text is the program
-        _deliver_workout(ctx, assignment.workout, chat_id)
+        workout = assignment.workout
+        _deliver_pdf(
+            ctx, chat_id, workout_pdf.render(workout), workout_pdf.filename(workout),
+            workouts_service.caption(workout), workouts_service.as_messages(workout),
+        )
+        return
+    if assignment.nutrition is not None:
+        plan = assignment.nutrition
+        _deliver_pdf(
+            ctx, chat_id, nutrition.pdf(plan), nutrition_pdf.filename(plan),
+            nutrition.caption(plan), nutrition.as_messages(plan),
+        )
         return
 
     file_caption, follow_up = caption, None
@@ -419,18 +439,18 @@ def _deliver_program(ctx: BotContext, assignment, chat_id: object, caption: str)
     _send_content(ctx, chat_id, texts_after)
 
 
-def _deliver_workout(ctx: BotContext, workout, chat_id: object) -> None:
-    """The program's PDF; where it cannot be sent, the same program in words."""
+def _deliver_pdf(
+    ctx: BotContext, chat_id: object, content: bytes, name: str, caption: str, instead: list[str]
+) -> None:
+    """A program's PDF; where it cannot be sent, the same program in words."""
     try:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "program.pdf"
-            path.write_bytes(workout_pdf.render(workout))
-            ctx.client.send_document_path(
-                chat_id, path, workout_pdf.filename(workout), workouts_service.caption(workout)
-            )
+            path.write_bytes(content)
+            ctx.client.send_document_path(chat_id, path, name, caption)
     except BotApiError:
         logger.warning("program PDF delivery failed; sending its text")
-        _send_content(ctx, chat_id, workouts_service.as_messages(workout))
+        _send_content(ctx, chat_id, instead)
 
 
 def _send_content(ctx: BotContext, chat_id: object, pieces: list[str]) -> None:

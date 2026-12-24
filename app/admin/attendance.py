@@ -272,7 +272,7 @@ def _pick_active(req: AdminReq, page: int = 1) -> None:
     """All active courses, so «ثبت حضور و غیاب» is one tap from the main menu."""
     result = paginate(
         req.db,
-        courses_service.list_stmt(status=CourseStatus.ACTIVE),
+        courses_service.list_stmt(status=CourseStatus.ACTIVE).where(Course.end_date.is_(None)),
         page=page,
         per_page=_PER_PAGE,
     )
@@ -292,7 +292,7 @@ def _pick_course(req: AdminReq, client_id: int) -> None:
     persons_service.get(req.db, client_id)
     courses = [
         c for c in courses_service.list_courses(req.db, client_id=client_id)
-        if c.status != CourseStatus.FINISHED
+        if c.status != CourseStatus.FINISHED and not c.is_term
     ]
     if len(courses) == 1:  # the common case — skip a pointless menu
         _grid(req, courses[0].id)

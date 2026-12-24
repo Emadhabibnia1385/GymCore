@@ -1,3 +1,11 @@
 @import "tailwindcss" source("../src");
 @import "@nyxon/nasim/styles.css";
 @import "./fonts.css";
+
+/* The three macros. One set for both themes: checked for colour-blind readers on white and on
+   black. The PDF (app/services/nutrition_pdf.py) uses the same ones. */
+@theme {
+	--color-protein: #00b894;
+	--color-carbs: #257de0;
+	--color-fat: #f47230;
+}

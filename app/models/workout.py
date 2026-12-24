@@ -21,10 +21,12 @@ from sqlalchemy import (
     Date,
     DateTime,
     Enum,
+    Float,
     ForeignKey,
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
     true,
 )
@@ -155,3 +157,31 @@ class WorkoutCheck(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
+
+
+class ExerciseRecord(Base):
+    """What a student lifted in one exercise: a weight for a number of repetitions.
+
+    The newest one gives the 1RM a program's percentages are turned into kilos with
+    (services/records.py). Written by the coach, or by the student in the panel.
+    """
+
+    __tablename__ = "exercise_records"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    person_id: Mapped[int] = mapped_column(
+        ForeignKey("persons.id", ondelete="CASCADE"), index=True
+    )
+    exercise_id: Mapped[int] = mapped_column(ForeignKey("exercises.id"), index=True)
+    weight: Mapped[float] = mapped_column(Float)  # kg
+    reps: Mapped[int] = mapped_column()
+    recorded_on: Mapped[date] = mapped_column(Date)
+    by_student: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+    person: Mapped[Person] = relationship(
+        backref=backref("exercise_records", cascade="all, delete-orphan")
+    )
+    exercise: Mapped[Exercise] = relationship()

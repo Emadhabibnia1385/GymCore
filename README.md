@@ -46,17 +46,21 @@ Income, expenses and net profit for the month, who still owes, today's classes w
 renew, open leads, courses about to end.
 
 <p align="center">
-  <img src="./assets/screenshots/coach-students.png" width="100%" alt="The student roster as a table with sessions left, course progress and debt, filtered by active, ending, finished, online and debtors.">
+  <img src="./assets/screenshots/coach-students.png" width="100%" alt="The student roster as a table with sessions left, course progress and debt, filtered by online, in person, active, ending, finished and debtors.">
 </p>
 
-The roster, with search and filters: active, ending soon, finished, online, debtors. Each row shows
-sessions left, progress and what the student owes.
+The roster, with search and filters: online, in person, active, ending soon, finished, no course, debtors. Each
+row shows sessions left (days left for an online student), progress and what the student owes.
 
 <p align="center">
   <img src="./assets/screenshots/coach-student.png" width="100%" alt="A student's profile: sessions left, attendance rate, paid amount, member since, contact details, current course and an activity timeline of payments, notes, programs and attendance.">
 </p>
 
 Everything about one student in one place — course, money, programs, notes — and one tap into the session grid.
+
+**Online students get a course too.** It has no sessions or attendance: it runs from one date to another (1, 2, 3, 6
+or 12 months, or any end date), takes its fee and the first payment in the same form, shows the days left, and closes
+by itself when it ends. Later payments are recorded from the student's profile.
 
 <table>
   <tr>
@@ -87,12 +91,32 @@ The coach writes a training program inside the panel, on a page of its own:
 - **Exercise bank** — every exercise with its picture or animated GIF; upload one, or a whole folder at once
   (the file name becomes the exercise name).
 - **One press sends it**: it opens on the student's programs page and goes to their Telegram and Bale chats as a
-  branded landscape A4 PDF named «student - title - date», with the starting weekday and date and a picture per exercise,
+  branded landscape A3 PDF named «student - title - date», with the starting weekday and date and a picture per exercise,
   cardio included, its rows sized to fit one page. Saving a sent program updates the student's page.
+- **Weights from a record** — record what the student lifted and for how many reps (the coach, or the student from
+  their own program). `1RM = weight × (1 + reps / 30)`; a set given as a percentage then gets its weight by itself,
+  rounded to 0.5 kg, in the panel, the chat message and the PDF. A weight the coach types always wins.
 - **How-to videos** — tapping an exercise's name, in the PDF or in the panel, searches YouTube for it.
 - Ready-made files (PDF, photo, video) are still sent from the tab beside it.
 - **Body and progress** — on each student's profile: age, height, goal, injuries, measurements with a chart, and
   up to three photos per measurement that only the coach and that student can open.
+- **Comparison chart** — pick two to five measurement dates and get them side by side, every value on its bar, as a
+  picture to download and send.
+- **Nutrition** — daily calories, protein, carbs and fat from gender, age, height and weight (Mifflin-St Jeor), with
+  the activity level, percent change, protein factor and fat share the coach sets; a separate rest day if wanted.
+- **Weekly meal plan** — on top of those figures the coach writes his own week: seven days, as many meals as he likes
+  with their own names and times, foods from his food bank with amounts in his units (or plain words, like a free
+  meal), and notes. Each day's calories and macros add up against the target as he types; a day copies onto others,
+  and a week can start from any plan written before. It opens on the student's panel, goes to their bots, comes to
+  the coach's own chat, or downloads as a branded landscape A3 PDF: the targets, the week at a glance with a shopping
+  list, then the week's table.
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-nutrition.png" alt="The meal plan builder: a bar for each day against its target, the chosen day's calories and macros, and its meals with foods, amounts and units."><br><sub><b>Weekly meal plan</b> — every day against its target while the coach writes.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-compare.png" alt="The comparison chart: a group of bars for each body measure, one bar per chosen date, with the student's name on top."><br><sub><b>Comparison chart</b> — any dates side by side, saved as a picture.</sub></td>
+  </tr>
+</table>
 
 ## The student panel
 
@@ -114,6 +138,9 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
   </tr>
   <tr>
     <td width="50%"><img src="./assets/screenshots/student-workout.png" alt="A training program with today's progress, a tick for each exercise and its sets."><br><sub><b>Today's workout</b> — pictures, sets and a tick per exercise, kept for each day; PDF download.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/student-nutrition.png" alt="The student's meal plan: a bar for each day of the week and the chosen day's meals with their times and amounts."><br><sub><b>My meal plan</b> — opens on today; PDF download and send to Telegram.</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="./assets/screenshots/student-progress.png" alt="The student's measurements with a weight chart."><br><sub><b>My progress</b> — weight and sizes over time, as the coach records them.</sub></td>
   </tr>
   <tr>
@@ -406,10 +433,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0024`; the chain runs `0001 → 0024`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0025`; the chain runs `0001 → 0025`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
-`0023` the exercise bank, built programs with their ticks, and body measurements, `0024` courses for
-sale, order questions, and orders from the panel or the website.
+`0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
+records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
+`0025` courses for sale, order questions, and orders from the panel or the website.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -430,6 +458,27 @@ When the phone cannot tell who someone is, `--same OLD_ID=PERSON_ID` joins an ol
 report prints the old ids of everyone without a usable phone.
 
 Passwords, e-mail addresses and rows deleted in the old panel are not brought over.
+
+### Filling the food bank
+
+The bank arrives filled: migration `0024` loads `migrations/seed/foods.csv`, about 2,200 foods from the coach's own
+table and [Mankan](https://www.mankan.me/mag/lib/)'s library, with figures per 100 grams. Each food carries the
+household measures it is written in (glass, tablespoon, ladle, bowl, piece…) and what one of them weighs, so a plan
+reads «a glass of doogh» and not «245 grams»; grams can still be picked for any food. Kitchen measures are
+approximate, and the coach can correct any of them.
+
+- **New foods come in by themselves.** Once a day the worker reads the pages Mankan has added since the last look. A
+  food the coach deleted stays deleted, and one he already has is left as he wrote it.
+- **By hand**, in the panel (Programs → Nutrition) or while writing a meal. The form can look a food up in Mankan and
+  fill in its figures and units, through GymCore's own server, sending nothing but the words typed. Mankan has no API,
+  so its pages are read; if they change or do not answer, the figures are typed by hand.
+- **From a table**, a CSV with the columns `name,units,kcal,protein,carbs,fat`, where units are written
+  `لیوان:245|قاشق غذاخوری:15`, the usual one first. Foods already there are left as they are. Without a file name
+  it loads the starting bank, for a database made without migrations:
+
+```bash
+python scripts/import_foods.py foods.csv
+```
 
 ### One human, several records
 

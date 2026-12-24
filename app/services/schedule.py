@@ -27,6 +27,7 @@ from datetime import date, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.jalali import format_jalali
 from app.models import (
     SESSION_CONSUMING_STATUSES,
     AttendanceEvent,
@@ -109,8 +110,10 @@ def class_schedule_label(course: Course) -> str:
     """Training days with each day's time, e.g. «شنبه ۲۰:۰۰، دوشنبه ۱۸:۳۰».
 
     Falls back to the single ``class_time`` for older courses, and shows a bare
-    weekday when a day has no time yet.
+    weekday when a day has no time yet. A term says its last day instead.
     """
+    if course.is_term:
+        return f"تا {format_jalali(course.end_date)}"
     days = parse_weekdays(course.weekdays)
     if not days:
         return "—"
@@ -129,8 +132,10 @@ def course_weekdays(course: Course) -> list[int]:
 
     Older courses (created before the weekly pattern existed) have no pattern
     stored; treating them as "same weekday as the start date" keeps their grid
-    sensible instead of empty.
+    sensible instead of empty. A term has no training days at all.
     """
+    if course.is_term:
+        return []
     days = parse_weekdays(course.weekdays)
     return days or [persian_weekday(course.start_date)]
 

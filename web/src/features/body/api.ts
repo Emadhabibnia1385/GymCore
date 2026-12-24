@@ -16,7 +16,7 @@ export type BodyProfile = {
 	age: number | null;
 };
 export type Measurement = Sizes & { id: number; date: string; iso: string; photos: { slot: number; version: string }[] };
-export type Progress = { profile: BodyProfile; measurements: Measurement[] };
+export type Progress = { name: string; profile: BodyProfile; measurements: Measurement[] };
 
 const send = <T>(method: string, path: string, body?: unknown) => apiFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 

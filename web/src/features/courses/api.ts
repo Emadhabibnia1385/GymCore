@@ -1,5 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/api";
+import { formatNumber } from "@/shared/format";
+import { fill, t } from "@/strings";
 
 export type CourseSummary = {
 	id: number;
@@ -13,6 +15,11 @@ export type CourseSummary = {
 	status_label: string;
 	start: string;
 	schedule: string;
+	/** A remote student's course: days from `start` to `end`, no sessions. */
+	term: boolean;
+	end: string | null;
+	end_iso: string | null;
+	days_left: number | null;
 	total: number;
 	consumed: number;
 	remaining: number;
@@ -53,3 +60,10 @@ export const courseQuery = (role: "admin" | "student", id: number) =>
 		queryKey: [role, "course", id],
 		queryFn: () => apiFetch<CourseDetail>(role === "admin" ? `/api/admin/courses/${id}` : `/api/me/courses/${id}`),
 	});
+
+/** «۱۲ روز مانده», «امروز آخرین روز» or «تمام شده», for a term. */
+export function termLeft(course: Pick<CourseSummary, "status" | "days_left">): string {
+	const left = course.days_left ?? 0;
+	if (course.status === "FINISHED" || left < 0) return t.course.termOver;
+	return left === 0 ? t.course.termToday : fill(t.course.daysLeft, { n: formatNumber(left) });
+}

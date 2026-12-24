@@ -1,12 +1,19 @@
 import { KeyValueList, SectionCard, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import type { CourseSummary } from "./api";
+import { type CourseSummary, termLeft } from "./api";
 
 const c = t.course;
 const TONES: Record<CourseSummary["status"], StatusTone> = { ACTIVE: "success", FINISHED: "neutral", PAUSED: "warning" };
 
 export function CourseSummaryCard({ course, level = 2 }: { course: CourseSummary; level?: 2 | 3 }) {
+	if (course.term) {
+		return (
+			<SectionCard title={course.class_title} level={level} actions={<StatusChip tone={TONES[course.status]} label={course.status_label} />}>
+				<KeyValueList layout="grid" items={[{ label: c.start, value: course.start, numeric: true }, { label: c.end, value: course.end, numeric: true }, { label: c.termLeft, value: termLeft(course) }]} />
+			</SectionCard>
+		);
+	}
 	const allowance =
 		course.allowed_absence > 0
 			? fill(c.allowanceOf, { used: formatNumber(course.absent_allowed), max: formatNumber(course.allowed_absence) })

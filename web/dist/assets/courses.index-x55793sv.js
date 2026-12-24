@@ -1,0 +1,1 @@
+import{t as e}from"./courses-DA2s0Uvr.js";var t=e;export{t as component};

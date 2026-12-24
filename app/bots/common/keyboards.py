@@ -131,19 +131,19 @@ def order_prompt(signup_url: str) -> dict:
     return _inline([[_order_button(signup_url)], [_back_home()]])
 
 
-def course_list(items: list[tuple[int, str, int]]) -> dict:
-    """items: (course_id, class_title, remaining_sessions).
+def course_list(items: list[tuple[int, str, str, bool]]) -> dict:
+    """items: (course_id, class_title, what is left of it, whether anything is).
 
     Two glass buttons per course — the class name (right) and the remaining
     sessions (left) — coloured green while sessions remain and red once the
     course is used up, both opening the same course detail.
     """
     rows = []
-    for course_id, title, remaining in items:
-        style = STYLE_SUCCESS if remaining > 0 else STYLE_DANGER
+    for course_id, title, left, running in items:
+        style = STYLE_SUCCESS if running else STYLE_DANGER
         rows.append([
             button(title, cb.course(course_id), style),
-            button(f"{remaining} جلسه", cb.course(course_id), style),
+            button(left, cb.course(course_id), style),
         ])
     rows.append([_back_home()])
     return _inline(rows)

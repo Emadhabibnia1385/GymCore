@@ -1,7 +1,7 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { EmptyState, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, StatCard, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
-import type { CourseSummary } from "@/features/courses";
+import { type CourseSummary, CourseSummaryCard, termLeft } from "@/features/courses";
 import { OrdersCard } from "@/features/site";
 import { apiFetch } from "@/shared/api";
 import { formatNumber } from "@/shared/format";
@@ -46,13 +46,13 @@ export function StudentHome() {
 			{data.renew ? (
 				<Notice tone={course ? "warning" : "info"} title={course ? s.renewTitle : s.noSubscription}>
 					<span className="flex flex-wrap items-center gap-3">
-						<span>{course ? fill(s.renewBody, { n: formatNumber(course.remaining) }) : s.noSubscriptionHint}</span>
+						<span>{course?.term ? fill(s.renewTermBody, { left: termLeft(course) }) : course ? fill(s.renewBody, { n: formatNumber(course.remaining) }) : s.noSubscriptionHint}</span>
 						<Link to="/request" className={`${linkButton} bg-accent text-accent-foreground`}>{t.course.requestAction}</Link>
 					</span>
 				</Notice>
 			) : null}
 
-			{course ? (
+			{course && !course.term ? (
 				<div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
 					<StatCard label={t.course.remainingLabel} value={formatNumber(course.remaining)} hint={fill(t.course.used, { used: formatNumber(course.consumed), total: formatNumber(course.total) })} />
 					<StatCard className="col-span-2 xl:col-span-1" label={s.next} value={next ? `${next.weekday} ${next.date}` : "—"} hint={next?.time || course.schedule} />
@@ -61,7 +61,7 @@ export function StudentHome() {
 				</div>
 			) : null}
 
-			{course ? (
+			{course?.term ? <CourseSummaryCard course={course} /> : course ? (
 				<SectionCard
 					title={s.progress}
 					actions={<Link to="/courses/$id" params={{ id: String(course.id) }} className="text-sm text-accent underline">{s.openCourse}</Link>}
@@ -74,7 +74,7 @@ export function StudentHome() {
 
 			<div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
 				<div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-					{course ? (
+					{course && !course.term ? (
 						<>
 							<SectionCard title={s.upcoming}>
 								{data.upcoming.length === 0 ? (

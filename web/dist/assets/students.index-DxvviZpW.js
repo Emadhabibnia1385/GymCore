@@ -1,1 +1,0 @@
-import{n as e}from"./students-BUFB2ulC.js";var t=e;export{t as component};

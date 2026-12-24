@@ -1,4 +1,4 @@
-import { Button, DateTimeField } from "@nyxon/nasim";
+import { Button, DateField } from "@nyxon/nasim";
 import { t } from "@/strings";
 
 const c = t.common;
@@ -13,14 +13,7 @@ function isoDay(offset: number): string {
 export function DatePick({ label, value, onChange, shortcuts = true }: { label: string; value: string; onChange: (iso: string) => void; shortcuts?: boolean }) {
 	return (
 		<div className="flex flex-col gap-2">
-			<DateTimeField
-				label={label}
-				value={value ? `${value}T00:00` : ""}
-				onChange={(next: string) => onChange(next.slice(0, 10))}
-				calendarLabel={c.calendar}
-				timeLabel={c.time}
-				clearLabel={c.clearDate}
-			/>
+			<DateField label={label} value={value} onChange={onChange} />
 			{shortcuts ? (
 				<div className="flex gap-2">
 					<Button size="sm" variant="secondary" onPress={() => onChange(isoDay(0))}>{c.today}</Button>

@@ -7,7 +7,8 @@ import { CourseActions } from "@/features/manage";
 import { isoDay } from "@/shared/DatePick";
 import { formatNumber, formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { courseQuery, type CourseDetail, type Slot } from "./api";
+import { courseQuery, type CourseDetail, type Slot, termLeft } from "./api";
+import { CourseSummaryCard } from "./CourseSummaryCard";
 import { SessionTiles } from "./SessionTiles";
 
 const c = t.course;
@@ -35,24 +36,33 @@ export function CourseDetailPage({ role, id, backHref }: { role: "admin" | "stud
 			/>
 
 			<div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
-				<StatCard label={c.remainingLabel} value={formatNumber(data.remaining)} hint={fill(c.used, { used: formatNumber(data.consumed), total: formatNumber(data.total) })} />
-				<StatCard label={c.nextSession} value={next ? `${next.weekday} ${next.date}` : "—"} hint={data.schedule} />
+				{data.term ? (
+					<>
+						<StatCard label={c.termLeft} value={termLeft(data)} />
+						<StatCard label={c.end} value={data.end} hint={`${c.start}: ${data.start}`} />
+					</>
+				) : (
+					<>
+						<StatCard label={c.remainingLabel} value={formatNumber(data.remaining)} hint={fill(c.used, { used: formatNumber(data.consumed), total: formatNumber(data.total) })} />
+						<StatCard label={c.nextSession} value={next ? `${next.weekday} ${next.date}` : "—"} hint={data.schedule} />
+					</>
+				)}
 				<StatCard label={c.paid} value={formatToman(data.paid ?? 0)} hint={fill(c.ofTotal, { total: formatToman((data.tuition ?? 0) + (data.gym_fee ?? 0)) })} />
 				<StatCard label={c.outstanding} value={(data.outstanding ?? 0) > 0 ? formatToman(data.outstanding ?? 0) : c.settled} />
 			</div>
 
-			<div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
-				<div className="min-w-0 xl:col-span-2">
+			<div className={data.term ? "grid grid-cols-1 items-start gap-6 xl:grid-cols-2" : "grid grid-cols-1 items-start gap-6 xl:grid-cols-3"}>
+				{data.term ? null : <div className="min-w-0 xl:col-span-2">
 					<SectionCard title={c.grid} description={t.attend.hint}>
 						<div className="flex flex-col gap-4">
 							<UsageBar warningAt={101} dangerAt={101} label={c.sessions} used={data.consumed} total={data.total} valueText={fill(c.used, { used: formatNumber(data.consumed), total: formatNumber(data.total) })} />
 							<SessionTiles slots={data.slots} today={today} onPick={open} />
 						</div>
 					</SectionCard>
-				</div>
+				</div>}
 
-				<div className="flex flex-col gap-6">
-					<SectionCard title={c.info}>
+				<div className={data.term ? "contents" : "flex flex-col gap-6"}>
+					{data.term ? null : <SectionCard title={c.info}>
 						<KeyValueList
 							items={[
 								{ label: c.days, value: data.schedule },
@@ -61,7 +71,7 @@ export function CourseDetailPage({ role, id, backHref }: { role: "admin" | "stud
 								{ label: c.unauthorized, value: formatNumber(data.absent_unauthorized), numeric: true },
 							]}
 						/>
-					</SectionCard>
+					</SectionCard>}
 					<SectionCard title={t.manage.courseStatus}>
 						<CourseActions course={data} />
 					</SectionCard>
@@ -84,6 +94,14 @@ export function CourseDetailPage({ role, id, backHref }: { role: "admin" | "stud
 }
 
 function StudentView({ data, backHref }: { data: CourseDetail; backHref: string }) {
+	if (data.term) {
+		return (
+			<div className="flex flex-col gap-6">
+				<PageHeader title={data.class_title} backHref={backHref} />
+				<CourseSummaryCard course={data} />
+			</div>
+		);
+	}
 	const today = isoDay(0);
 	const next = data.slots.find((slot) => slot.status === null && slot.iso >= today);
 	return (

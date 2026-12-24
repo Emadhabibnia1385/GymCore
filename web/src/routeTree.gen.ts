@@ -34,9 +34,11 @@ import { Route as AppProgramsIndexRouteImport } from './routes/_app/programs.ind
 import { Route as AppProgramsIdRouteImport } from './routes/_app/programs.$id'
 import { Route as AppStudentsIndexRouteImport } from './routes/_app/students.index'
 import { Route as AppStudentsIdRouteImport } from './routes/_app/students.$id'
+import { Route as AppPlansNutritionIdRouteImport } from './routes/_app/plans.nutrition.$id'
 import { Route as AppPlansPackageIdRouteImport } from './routes/_app/plans.package.$id'
 import { Route as AppPlansStudentIdRouteImport } from './routes/_app/plans.student.$id'
 import { Route as AppPlansWorkoutIdRouteImport } from './routes/_app/plans.workout.$id'
+import { Route as AppProgramsNutritionIdRouteImport } from './routes/_app/programs.nutrition.$id'
 import { Route as AppProgramsWorkoutIdRouteImport } from './routes/_app/programs.workout.$id'
 
 const AppRoute = AppRouteImport.update({
@@ -163,6 +165,11 @@ const AppStudentsIdRoute = AppStudentsIdRouteImport.update({
   path: '/students/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPlansNutritionIdRoute = AppPlansNutritionIdRouteImport.update({
+  id: '/plans/nutrition/$id',
+  path: '/plans/nutrition/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPlansPackageIdRoute = AppPlansPackageIdRouteImport.update({
   id: '/plans/package/$id',
   path: '/plans/package/$id',
@@ -176,6 +183,11 @@ const AppPlansStudentIdRoute = AppPlansStudentIdRouteImport.update({
 const AppPlansWorkoutIdRoute = AppPlansWorkoutIdRouteImport.update({
   id: '/plans/workout/$id',
   path: '/plans/workout/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProgramsNutritionIdRoute = AppProgramsNutritionIdRouteImport.update({
+  id: '/programs/nutrition/$id',
+  path: '/programs/nutrition/$id',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProgramsWorkoutIdRoute = AppProgramsWorkoutIdRouteImport.update({
@@ -209,9 +221,11 @@ export interface FileRoutesByFullPath {
   '/plans/': typeof AppPlansIndexRoute
   '/programs/': typeof AppProgramsIndexRoute
   '/students/': typeof AppStudentsIndexRoute
+  '/plans/nutrition/$id': typeof AppPlansNutritionIdRoute
   '/plans/package/$id': typeof AppPlansPackageIdRoute
   '/plans/student/$id': typeof AppPlansStudentIdRoute
   '/plans/workout/$id': typeof AppPlansWorkoutIdRoute
+  '/programs/nutrition/$id': typeof AppProgramsNutritionIdRoute
   '/programs/workout/$id': typeof AppProgramsWorkoutIdRoute
 }
 export interface FileRoutesByTo {
@@ -239,9 +253,11 @@ export interface FileRoutesByTo {
   '/plans': typeof AppPlansIndexRoute
   '/programs': typeof AppProgramsIndexRoute
   '/students': typeof AppStudentsIndexRoute
+  '/plans/nutrition/$id': typeof AppPlansNutritionIdRoute
   '/plans/package/$id': typeof AppPlansPackageIdRoute
   '/plans/student/$id': typeof AppPlansStudentIdRoute
   '/plans/workout/$id': typeof AppPlansWorkoutIdRoute
+  '/programs/nutrition/$id': typeof AppProgramsNutritionIdRoute
   '/programs/workout/$id': typeof AppProgramsWorkoutIdRoute
 }
 export interface FileRoutesById {
@@ -271,9 +287,11 @@ export interface FileRoutesById {
   '/_app/plans/': typeof AppPlansIndexRoute
   '/_app/programs/': typeof AppProgramsIndexRoute
   '/_app/students/': typeof AppStudentsIndexRoute
+  '/_app/plans/nutrition/$id': typeof AppPlansNutritionIdRoute
   '/_app/plans/package/$id': typeof AppPlansPackageIdRoute
   '/_app/plans/student/$id': typeof AppPlansStudentIdRoute
   '/_app/plans/workout/$id': typeof AppPlansWorkoutIdRoute
+  '/_app/programs/nutrition/$id': typeof AppProgramsNutritionIdRoute
   '/_app/programs/workout/$id': typeof AppProgramsWorkoutIdRoute
 }
 export interface FileRouteTypes {
@@ -303,9 +321,11 @@ export interface FileRouteTypes {
     | '/plans/'
     | '/programs/'
     | '/students/'
+    | '/plans/nutrition/$id'
     | '/plans/package/$id'
     | '/plans/student/$id'
     | '/plans/workout/$id'
+    | '/programs/nutrition/$id'
     | '/programs/workout/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -333,9 +353,11 @@ export interface FileRouteTypes {
     | '/plans'
     | '/programs'
     | '/students'
+    | '/plans/nutrition/$id'
     | '/plans/package/$id'
     | '/plans/student/$id'
     | '/plans/workout/$id'
+    | '/programs/nutrition/$id'
     | '/programs/workout/$id'
   id:
     | '__root__'
@@ -364,9 +386,11 @@ export interface FileRouteTypes {
     | '/_app/plans/'
     | '/_app/programs/'
     | '/_app/students/'
+    | '/_app/plans/nutrition/$id'
     | '/_app/plans/package/$id'
     | '/_app/plans/student/$id'
     | '/_app/plans/workout/$id'
+    | '/_app/programs/nutrition/$id'
     | '/_app/programs/workout/$id'
   fileRoutesById: FileRoutesById
 }
@@ -552,6 +576,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppStudentsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/plans/nutrition/$id': {
+      id: '/_app/plans/nutrition/$id'
+      path: '/plans/nutrition/$id'
+      fullPath: '/plans/nutrition/$id'
+      preLoaderRoute: typeof AppPlansNutritionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/plans/package/$id': {
       id: '/_app/plans/package/$id'
       path: '/plans/package/$id'
@@ -571,6 +602,13 @@ declare module '@tanstack/react-router' {
       path: '/plans/workout/$id'
       fullPath: '/plans/workout/$id'
       preLoaderRoute: typeof AppPlansWorkoutIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/programs/nutrition/$id': {
+      id: '/_app/programs/nutrition/$id'
+      path: '/programs/nutrition/$id'
+      fullPath: '/programs/nutrition/$id'
+      preLoaderRoute: typeof AppProgramsNutritionIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/programs/workout/$id': {
@@ -607,9 +645,11 @@ interface AppRouteChildren {
   AppPlansIndexRoute: typeof AppPlansIndexRoute
   AppProgramsIndexRoute: typeof AppProgramsIndexRoute
   AppStudentsIndexRoute: typeof AppStudentsIndexRoute
+  AppPlansNutritionIdRoute: typeof AppPlansNutritionIdRoute
   AppPlansPackageIdRoute: typeof AppPlansPackageIdRoute
   AppPlansStudentIdRoute: typeof AppPlansStudentIdRoute
   AppPlansWorkoutIdRoute: typeof AppPlansWorkoutIdRoute
+  AppProgramsNutritionIdRoute: typeof AppProgramsNutritionIdRoute
   AppProgramsWorkoutIdRoute: typeof AppProgramsWorkoutIdRoute
 }
 
@@ -637,9 +677,11 @@ const AppRouteChildren: AppRouteChildren = {
   AppPlansIndexRoute: AppPlansIndexRoute,
   AppProgramsIndexRoute: AppProgramsIndexRoute,
   AppStudentsIndexRoute: AppStudentsIndexRoute,
+  AppPlansNutritionIdRoute: AppPlansNutritionIdRoute,
   AppPlansPackageIdRoute: AppPlansPackageIdRoute,
   AppPlansStudentIdRoute: AppPlansStudentIdRoute,
   AppPlansWorkoutIdRoute: AppPlansWorkoutIdRoute,
+  AppProgramsNutritionIdRoute: AppProgramsNutritionIdRoute,
   AppProgramsWorkoutIdRoute: AppProgramsWorkoutIdRoute,
 }
 

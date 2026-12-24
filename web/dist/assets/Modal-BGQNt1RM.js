@@ -1,1 +1,0 @@
-import{b as e,ta as t}from"./api-D13cNa9D.js";import{t as n}from"./Overlay-C33zK5m_.js";var r=t();function i({presentation:t=`responsive`,closeLabel:i=e.common.closeDialog,...a}){return(0,r.jsx)(n,{...a,closeLabel:i,placement:t===`dialog`?`center`:`responsive`})}export{i as t};

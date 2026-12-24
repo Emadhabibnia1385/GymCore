@@ -67,6 +67,8 @@ NOT_FOUND = "موردی پیدا نشد."
 # --- Course detail (client view) ---
 LABEL_STATUS = "وضعیت"
 LABEL_START = "تاریخ شروع"
+LABEL_END = "تاریخ پایان"
+COURSE_SESSIONS_LEFT = "{n} جلسه"
 LABEL_TOTAL = "کل جلسات"
 LABEL_CONSUMED = "جلسات استفاده‌شده"
 LABEL_REMAINING = "جلسات باقی‌مانده"

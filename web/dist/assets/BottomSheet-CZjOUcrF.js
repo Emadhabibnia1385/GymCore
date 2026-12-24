@@ -1,1 +1,0 @@
-import{b as e,ta as t}from"./api-D13cNa9D.js";import{t as n}from"./Overlay-C33zK5m_.js";var r=t();function i({closeLabel:t=e.common.close,...i}){return(0,r.jsx)(n,{...i,closeLabel:t,placement:`bottom`,footerLayout:`stacked`})}export{i as t};

@@ -4,9 +4,10 @@ import { Button, ConfirmDialog, DateField, DecisionBar, ErrorState, Notice, Page
 import { useMemo, useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { exerciseImage, exercisesQuery, saveWorkout, SECTIONS, sendWorkout, unsendWorkout, workoutQuery, type Section, type Workout } from "./api";
+import { addRecord, type Exercise, exerciseImage, exercisesQuery, newestOf, recordsQuery, saveWorkout, SECTIONS, sendWorkout, unsendWorkout, workoutQuery, type Section, type Workout } from "./api";
 import { copyItem, type Draft, type DraftItem, moveItem, newItem, toBody, toDraft } from "./draft";
 import { type ExerciseOption, ItemEditor } from "./ItemEditor";
+import { RecordDialog } from "./RecordDialog";
 
 const b = t.workouts.build;
 
@@ -21,6 +22,9 @@ export function BuilderPage({ id }: { id: number }) {
 function Builder({ workout }: { workout: Workout }) {
 	const queryClient = useQueryClient();
 	const exercises = useQuery(exercisesQuery);
+	const recorded = useQuery(recordsQuery(workout.person_id));
+	const records = useMemo(() => newestOf(recorded.data ?? []), [recorded.data]);
+	const [recording, setRecording] = useState<Exercise | null>(null);
 	const [draft, setDraft] = useState<Draft>(() => toDraft(workout));
 	const [dirty, setDirty] = useState(false);
 	const [asking, setAsking] = useState<"send" | "unsend" | null>(null);
@@ -83,7 +87,7 @@ function Builder({ workout }: { workout: Workout }) {
 			</SectionCard>
 
 			{SECTIONS.map((section) => (
-				<SectionEditor key={section} section={section} items={draft.items} options={options} byId={byId} onItems={changeItems} />
+				<SectionEditor key={section} section={section} items={draft.items} options={options} byId={byId} records={records} onRecord={setRecording} onItems={changeItems} />
 			))}
 
 			<TextAreaField label={b.note} value={draft.note} onChange={(note) => change({ note })} rows={3} maxLength={3000} />
@@ -106,6 +110,7 @@ function Builder({ workout }: { workout: Workout }) {
 				<DecisionBar.Action label={workout.sent ? b.resend : b.send} isDisabled={draft.items.length === 0 || !draft.title.trim() || busy} isPending={publish.isPending} onPress={() => setAsking("send")} />
 			</DecisionBar>
 
+			{recording ? <RecordDialog exercise={recording} save={async (body) => { await addRecord(workout.person_id, body); await queryClient.invalidateQueries({ queryKey: recordsQuery(workout.person_id).queryKey }); }} onClose={() => setRecording(null)} /> : null}
 			<ConfirmDialog isOpen={asking === "send"} onOpenChange={(isOpen) => !isOpen && setAsking(null)} title={fill(b.sendTitle, { name: workout.person_name })} description={b.sendBody} confirmLabel={b.sendGo} isPending={publish.isPending} onConfirm={() => publish.mutate("send")} />
 			<ConfirmDialog isOpen={asking === "unsend"} onOpenChange={(isOpen) => !isOpen && setAsking(null)} tone="danger" title={b.unsend} description={b.unsendBody} confirmLabel={b.unsend} isPending={publish.isPending} onConfirm={() => publish.mutate("unsend")} />
 			<ConfirmDialog isOpen={blocker.status === "blocked"} onOpenChange={(isOpen) => !isOpen && blocker.reset?.()} tone="danger" title={b.leaveTitle} description={b.leaveBody} confirmLabel={b.leaveGo} onConfirm={() => blocker.proceed?.()} />
@@ -118,10 +123,12 @@ type SectionProps = {
 	items: DraftItem[];
 	options: ExerciseOption[];
 	byId: Parameters<typeof ItemEditor>[0]["byId"];
+	records: Parameters<typeof ItemEditor>[0]["records"];
+	onRecord: (exercise: Exercise) => void;
 	onItems: (update: (items: DraftItem[]) => DraftItem[]) => void;
 };
 
-function SectionEditor({ section, items, options, byId, onItems }: SectionProps) {
+function SectionEditor({ section, items, options, byId, records, onRecord, onItems }: SectionProps) {
 	const mine = items.filter((item) => item.section === section);
 	return (
 		<section className="flex flex-col gap-3" aria-labelledby={`section-${section}`}>
@@ -140,6 +147,8 @@ function SectionEditor({ section, items, options, byId, onItems }: SectionProps)
 							isLast={index === mine.length - 1}
 							exercises={options}
 							byId={byId}
+							records={records}
+							onRecord={onRecord}
 							onChange={(changed) => onItems((all) => all.map((one) => (one.key === item.key ? changed : one)))}
 							onMove={(step) => onItems((all) => moveItem(all, item.key, step))}
 							onCopy={() => onItems((all) => all.flatMap((one) => (one.key === item.key ? [one, copyItem(one)] : [one])))}

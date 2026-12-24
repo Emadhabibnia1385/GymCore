@@ -1,1 +1,0 @@
-import{_i as e,ia as t,oa as n}from"./api-D13cNa9D.js";var r=n(t(),1),i=new Map;function a(t,n,a=!0){let o=e();return r.useMemo(()=>{if(n!==void 0)return n;if(!o){if(a&&i.has(t))return i.get(t);try{let e=document.documentElement,n=getComputedStyle(e).getPropertyValue(t).trim()||void 0;return a&&i.set(t,n),n}catch{return}}},[t,n,o,a])}export{a as t};

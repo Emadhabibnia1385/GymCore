@@ -1,1 +1,0 @@
-import{t as e}from"./body-CDelvbyX.js";var t=e;export{t as component};
