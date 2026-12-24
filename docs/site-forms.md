@@ -77,6 +77,8 @@ the amount when approving.
 
 ## What is trusted
 
+- **A number that is not a mobile phone** is kept as the first answer, and is in the coach's bot message and a
+  lead's follow-up, so the coach can still read it.
 - **The phone in a form proves nothing.** A new account is made without it. When it matches a student,
   nothing in that student's file changes until the coach presses «وصل کن».
 - **The bot link is one-time**, for seven days, once in each messenger. The bot names the account and asks
