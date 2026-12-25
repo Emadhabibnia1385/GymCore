@@ -108,7 +108,7 @@ The coach writes a training program inside the panel, on a page of its own:
   row, supersets, 1RM and a note for each exercise. A program can be copied to another student.
 - **One row per student** — the list shows each student once; opening one shows all of their programs.
 - **Exercise bank** — every exercise with its picture or animated GIF; upload one, or a whole folder at once
-  (the file name becomes the exercise name). `migrations/seed/exercises.csv` lists 3399 exercises of
+  (the file name becomes the exercise name). Lists and pickers show a small still picture, so they stay quick on a slow line. `migrations/seed/exercises.csv` lists 3399 exercises of
   [liftmanual.com](https://liftmanual.com), used with the site's permission; `scripts/import_exercises.py` adds those the bank
   lacks (`--pictures DIR` for their pictures, which are not in this repository; `--apply` to write). Each exercise has its
   muscles and equipment: two boxes narrow the bank, and the builder's search, to «triceps» or «without a machine». The

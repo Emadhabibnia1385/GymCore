@@ -1,1 +1,0 @@
-import{aa as e,ia as t}from"./api-DNQcmLKl.js";import{t as n}from"./nutrition-Y6jBYTDM.js";import{o as r}from"./index-CQqt5_nU.js";var i=e(),a=t();function o(){let e=(0,i.c)(2),{id:t}=r.useParams(),o=Number(t),s;return e[0]===o?s=e[1]:(s=(0,a.jsx)(n,{id:o}),e[0]=o,e[1]=s),s}export{o as component};

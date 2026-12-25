@@ -8,7 +8,7 @@ import { FilePick } from "@/shared/FilePick";
 import { download } from "@/shared/download";
 import { clearFoods, deleteFood, FOODS_TABLE, foodsQuery, importFoods } from "./api";
 import { FoodDialog } from "./FoodDialog";
-import { sameText } from "./foodText";
+import { sameText } from "@/shared/search";
 import type { Food } from "./week";
 
 const f = t.nutrition.food;

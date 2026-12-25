@@ -21,6 +21,7 @@ from app.models import Exercise, ExerciseRecord, WorkoutItem
 from app.services import pictures
 
 SIDE = 640
+SMALL_SIDE = 192
 ENDS = ("start", "peak")
 MUSCLES = (
     "CHEST", "BACK", "SHOULDERS", "BICEPS", "TRICEPS", "FOREARMS", "ABS", "GLUTES", "QUADS",
@@ -34,6 +35,20 @@ EQUIPMENT = (
 
 def path_of(exercise_id: int) -> Path:
     return get_settings().upload_dir / "exercises" / f"{int(exercise_id)}.webp"
+
+
+def small_path(exercise: Exercise) -> Path:
+    """The picture for a list: one still frame of a few kilobytes, where a moving picture weighs
+    hundreds. Made the first time it is asked for."""
+    picture = path_of(exercise.id)
+    small = _small(exercise.id)
+    if not small.is_file() or small.stat().st_mtime < picture.stat().st_mtime:
+        pictures.still(picture, small, SMALL_SIDE)
+    return small
+
+
+def _small(exercise_id: int) -> Path:
+    return path_of(exercise_id).with_name(f"{int(exercise_id)}-small.webp")
 
 
 def end_path(exercise_id: int, end: str, own: bool) -> Path:
@@ -165,6 +180,7 @@ def set_image(db: Session, exercise_id: int, content: bytes) -> Exercise:
     exercise = get(db, exercise_id)
     exercise.moving = pictures.save(content, path_of(exercise.id), SIDE, animated=True)
     exercise.image_version += 1
+    _small(exercise.id).unlink(missing_ok=True)
     for end in ENDS:
         end_path(exercise.id, end, own=False).unlink(missing_ok=True)
     db.commit()
@@ -186,6 +202,7 @@ def delete(db: Session, exercise_id: int) -> None:
     db.delete(exercise)
     db.commit()
     path_of(exercise_id).unlink(missing_ok=True)
+    _small(exercise_id).unlink(missing_ok=True)
     for end in ENDS:
         for own in (True, False):
             end_path(exercise_id, end, own).unlink(missing_ok=True)

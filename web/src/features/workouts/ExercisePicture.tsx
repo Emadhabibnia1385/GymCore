@@ -1,6 +1,6 @@
 import { tv } from "tailwind-variants";
 import { t } from "@/strings";
-import { exerciseImage, type Exercise } from "./api";
+import { exerciseImage, exerciseThumb, type Exercise } from "./api";
 
 // The drawings are made on white, so the box stays white in both themes.
 const box = tv({
@@ -12,7 +12,7 @@ const blank = tv({
 	variants: { size: { sm: "h-12 w-16", md: "h-20 w-28", lg: "h-24 w-full" } },
 });
 
-export function ExercisePicture({ exercise, size = "sm", src = exerciseImage(exercise) }: { exercise: Pick<Exercise, "id" | "image" | "name">; size?: "sm" | "md" | "lg"; src?: string | null }) {
+export function ExercisePicture({ exercise, size = "sm", src = size === "sm" ? exerciseThumb(exercise) : exerciseImage(exercise) }: { exercise: Pick<Exercise, "id" | "image" | "name">; size?: "sm" | "md" | "lg"; src?: string | null }) {
 	if (!src) return <span aria-hidden className={blank({ size })}>{t.workouts.bank.noPicture}</span>;
 	return <img src={src} alt="" loading="lazy" decoding="async" className={box({ size })} />;
 }
