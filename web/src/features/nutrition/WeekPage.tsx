@@ -11,7 +11,7 @@ import { DayTotals } from "./DayTotals";
 import { FoodDialog } from "./FoodDialog";
 import { MealEditor } from "./MealEditor";
 import { PlanView } from "./PlanView";
-import { scaleWeek } from "./scale";
+import { offTarget, scaleWeek } from "./scale";
 import { addMeal, changeDay, cleaned, copyDay, daySums, emptyWeek, fromFood, isEmpty, type Item, MAX_MEALS, removeMeal, type Week } from "./week";
 import { targetOf, WeekBars } from "./WeekBars";
 
@@ -109,10 +109,11 @@ function Editor({ plan, draft, onChange }: { plan: NutritionPlan; draft: Draft; 
 	const [index, setIndex] = useState(0);
 	const [adding, setAdding] = useState<number | null>(null); // the meal a new food is for
 	const foods = useMemo(() => new Map((bank.data ?? []).map((food) => [food.name, food])), [bank.data]);
+	const [checking, setChecking] = useState(false); // the sizes were fitted: say how near each day came
 	const { week } = draft;
 	const day = week.days[index]!;
 	const set = (next: Week) => onChange({ week: next });
-	const fitted = (from: Week) => scaleWeek(from, (one) => targetOf(one, plan.result).calories);
+	const fitted = (from: Week) => scaleWeek(from, (one) => targetOf(one, plan.result));
 	const setItems = (m: number, items: Item[]) => set(changeDay(week, index, { meals: day.meals.map((one, k) => (k === m ? items : one)) }));
 	const others = w.days.map((name, to) => ({ name, to })).filter((one) => one.to !== index);
 	return (
@@ -132,8 +133,9 @@ function Editor({ plan, draft, onChange }: { plan: NutritionPlan; draft: Draft; 
 			>
 				<div className="flex flex-col gap-5">
 					<WeekBars week={week} result={plan.result} day={index} onDay={setIndex} />
-					{isEmpty(week) ? null : <div><Button size="sm" variant="secondary" onPress={() => set(fitted(week))}>{w.fitNow}</Button></div>}
+					{isEmpty(week) ? null : <div><Button size="sm" variant="secondary" onPress={() => { set(fitted(week)); setChecking(true); }}>{w.fitNow}</Button></div>}
 					<DayTotals sums={daySums(day)} target={targetOf(day, plan.result)} />
+					{checking && daySums(day).kcal > 0 ? <FitNotice missed={offTarget(day, targetOf(day, plan.result))} /> : null}
 					{plan.result.rest ? <SwitchField label={w.isRest} value={day.rest} onChange={(rest) => set(changeDay(week, index, { rest }))} /> : null}
 				</div>
 			</SectionCard>
@@ -145,6 +147,13 @@ function Editor({ plan, draft, onChange }: { plan: NutritionPlan; draft: Draft; 
 			{adding === null ? null : <FoodDialog food={null} onSaved={(food) => setItems(adding, [...day.meals[adding]!, fromFood(food)])} onClose={() => setAdding(null)} />}
 		</>
 	);
+}
+
+/** Whether the day's foods reach its protein, carbs and fat, and by how much they miss. */
+function FitNotice({ missed }: { missed: ReturnType<typeof offTarget> }) {
+	if (missed.length === 0) return <Notice tone="success" role="status">{w.fitDone}</Notice>;
+	const list = missed.map(({ macro, grams }) => fill(grams > 0 ? w.fitOver : w.fitUnder, { macro: n.names[macro], n: formatNumber(Math.abs(grams)) })).join("، ");
+	return <Notice tone="warning" role="status">{fill(w.fitMissed, { list })}</Notice>;
 }
 
 /** Any week already written, this student's or another's, as the beginning of this one. */

@@ -1,1 +1,0 @@
-import{t as e}from"./useRouter-CtUnMw0E.js";import{la as t,sa as n}from"./api-DNQcmLKl.js";var r=t(n(),1);function i(t){let n=e();return r.useCallback(e=>n.navigate({...e,from:e.from??t?.from}),[t?.from,n])}export{i as t};

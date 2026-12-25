@@ -1,1 +1,0 @@
-import{ia as e,x as t}from"./api-DNQcmLKl.js";import{n}from"./TextField-B4HhX6ei.js";var r=e();function i({closeLabel:e=t.common.close,...i}){return(0,r.jsx)(n,{...i,closeLabel:e,placement:`bottom`,footerLayout:`stacked`})}export{i as t};

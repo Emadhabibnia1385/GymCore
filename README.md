@@ -141,7 +141,9 @@ The coach writes a training program inside the panel, on a page of its own:
   with their own names and times, foods from his food bank with amounts in his units (or plain words, like a free
   meal), and notes. Each day's calories and macros add up against the target as he types; a day copies onto others,
   and a week can start from any plan written before. A plan can be copied to another student, or to the same one's next
-  month: the foods stay, and their amounts are fitted to that student's own calories in steps a kitchen can measure. It opens on the student's panel, goes to their bots, comes to
+  month: the foods stay, and their amounts are fitted to that student's own calories, protein, carbs and fat together, in
+  steps a kitchen can measure. The same button fits the week being written, and names any macro the day's foods cannot
+  bring within 3 grams. It opens on the student's panel, goes to their bots, comes to
   the coach's own chat, or downloads as a branded landscape A3 PDF: the targets, the week at a glance with a shopping
   list, then the week's table.
 

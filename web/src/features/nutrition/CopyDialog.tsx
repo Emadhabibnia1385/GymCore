@@ -31,7 +31,7 @@ export function CopyDialog({ plan, onClose }: { plan: NutritionPlan; onClose: ()
 				made = await saveNutrition(to.id, request);
 			}
 			const { id, result } = made;
-			await saveWeek(id, { title: plan.title, note: plan.note, week: fit && plan.week ? scaleWeek(plan.week, (day) => targetOf(day, result).calories) : plan.week });
+			await saveWeek(id, { title: plan.title, note: plan.note, week: fit && plan.week ? scaleWeek(plan.week, (day) => targetOf(day, result)) : plan.week });
 			return id;
 		},
 		onSuccess: async (id) => {
