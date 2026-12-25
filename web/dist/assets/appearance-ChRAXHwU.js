@@ -1,1 +1,0 @@
-import{k as e}from"./index-CQqt5_nU.js";var t=e;export{t as component};

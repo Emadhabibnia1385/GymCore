@@ -1,6 +1,7 @@
 """A remote student's course: days instead of sessions, with fees and payments as usual."""
 # ruff: noqa: E501
 
+import re
 from datetime import timedelta
 
 import pytest
@@ -63,7 +64,8 @@ def test_a_term_stays_out_of_everything_about_sessions(db, coach, remote):
     assert reports.build(db)["kpis"]["ending_soon"] == 0
     assert coach.get("/api/admin/attendance/sheet").json()["columns"] == []
     for text in (formatting.format_course_detail(db, course), grid.course_button_label(db, course)):
-        assert "0/0" not in text and "جلس" not in text
+        # Not a plain search for "0/0": a date such as 1405/10/01 holds it too.
+        assert not re.search(r"(?<!\d)0/0(?!\d)", text) and "جلس" not in text
     assert client_flow._whats_left(db, course)[1] is True
 
 

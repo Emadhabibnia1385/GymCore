@@ -77,13 +77,15 @@ def test_exercises_are_unique_pictured_and_kept_while_used(db, coach):
     shown = coach.get(f"/api/exercises/{press}/image")
     picture = Image.open(io.BytesIO(shown.content))
     assert (picture.format, picture.width, picture.n_frames) == ("WEBP", 640, 3)  # still moves
+    small = Image.open(io.BytesIO(coach.get(f"/api/exercises/{press}/image?small=true").content))
+    assert (small.format, max(small.size), getattr(small, "n_frames", 1)) == ("WEBP", 192, 1)  # stands still
     assert coach.post(f"/api/admin/exercises/{press}/image", files={"file": ("a.png", b"nope", "image/png")}).status_code == 422
     assert coach.delete(f"/api/admin/exercises/{press}").status_code == 409
     assert coach.patch(f"/api/admin/exercises/{press}", json={"active": False}).json()["active"] is False
     assert next(e for e in coach.get("/api/admin/exercises").json() if e["id"] == press)["used"] == 2
     assert coach.delete(f"/api/admin/workouts/{made}").status_code == 200
     assert coach.delete(f"/api/admin/exercises/{press}").status_code == 200
-    assert not exercises_service.path_of(press).exists()
+    assert not list(exercises_service.path_of(press).parent.glob(f"{press}*"))
     assert TestClient(app).get(f"/api/exercises/{press}/image").status_code == 401
 
 

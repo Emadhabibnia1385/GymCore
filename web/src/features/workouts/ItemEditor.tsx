@@ -6,6 +6,7 @@ import { SET_FIELDS, type Exercise, type ExerciseRecord, type SetField, type Set
 import { type DraftItem, itemName } from "./draft";
 import { ExercisePicture } from "./ExercisePicture";
 import { maxesOf, weightFor } from "./oneRm";
+import { useExerciseSearch } from "./useExerciseSearch";
 import { VideoLink } from "./VideoLink";
 
 const b = t.workouts.build;
@@ -14,14 +15,11 @@ const LABEL: Record<SetField, string> = { sets: b.sets, reps: b.reps, intensity:
 const MAX_SETS = 10;
 const BLANK: SetLine = { sets: null, reps: null, intensity: null, weight: null, tempo: null, rest: null };
 
-export type ExerciseOption = { id: string; label: string; image: string | undefined };
-
 type Props = {
 	item: DraftItem;
 	number: number;
 	isFirst: boolean;
 	isLast: boolean;
-	exercises: ExerciseOption[];
 	byId: Map<number, Exercise>;
 	/** The student's newest record of each exercise. */
 	records: Map<number, ExerciseRecord>;
@@ -33,7 +31,8 @@ type Props = {
 };
 
 /** One exercise of the program: its picture, its figures, and everything that can be done to it. */
-export function ItemEditor({ item, number, isFirst, isLast, exercises, byId, records, onRecord, onChange, onMove, onCopy, onRemove }: Props) {
+export function ItemEditor({ item, number, isFirst, isLast, byId, records, onRecord, onChange, onMove, onCopy, onRemove }: Props) {
+	const search = useExerciseSearch();
 	const [pairing, setPairing] = useState(false);
 	const [more, setMore] = useState(Boolean(item.note || item.one_rm));
 	const timed = item.section === "WARMUP" || item.section === "CARDIO";
@@ -80,7 +79,8 @@ export function ItemEditor({ item, number, isFirst, isLast, exercises, byId, rec
 				<SearchPicker
 					label={b.supersetPick}
 					placeholder={b.addHint}
-					items={exercises}
+					search={search}
+					minLength={1}
 					exclude={item.exercise ? [String(item.exercise.id)] : []}
 					onPick={(row) => {
 						set({ pair: byId.get(Number(row.id)) ?? null });

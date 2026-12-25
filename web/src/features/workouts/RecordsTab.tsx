@@ -3,8 +3,9 @@ import { ConfirmDialog, EmptyState, ErrorState, Notice, PageSkeleton, RowActions
 import { useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { addRecord, deleteRecord, exerciseImage, exercisesQuery, type ExerciseRecord, recordsQuery } from "./api";
+import { addRecord, deleteRecord, type ExerciseRecord, recordsQuery } from "./api";
 import { RecordDialog } from "./RecordDialog";
+import { useExerciseSearch } from "./useExerciseSearch";
 
 const r = t.workouts.record;
 
@@ -12,7 +13,7 @@ const r = t.workouts.record;
 export function RecordsTab({ person }: { person: number }) {
 	const queryClient = useQueryClient();
 	const query = useQuery(recordsQuery(person));
-	const exercises = useQuery(exercisesQuery);
+	const search = useExerciseSearch();
 	const [adding, setAdding] = useState<{ id: number; name: string } | null>(null);
 	const [removing, setRemoving] = useState<ExerciseRecord | null>(null);
 	const refresh = () => queryClient.invalidateQueries({ queryKey: recordsQuery(person).queryKey });
@@ -25,7 +26,8 @@ export function RecordsTab({ person }: { person: number }) {
 				<SearchPicker
 					label={r.pick}
 					placeholder={t.workouts.build.addHint}
-					items={(exercises.data ?? []).filter((one) => one.active).map((one) => ({ id: String(one.id), label: one.name, image: exerciseImage(one) ?? "" }))}
+					search={search}
+					minLength={1}
 					onPick={(row) => setAdding({ id: Number(row.id), name: row.label })}
 				/>
 				{query.data.length === 0 ? <EmptyState title={r.none} /> : <RecordList records={query.data} onAdd={setAdding} onRemove={setRemoving} />}

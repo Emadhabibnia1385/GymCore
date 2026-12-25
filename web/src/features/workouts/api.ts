@@ -42,6 +42,8 @@ export const patchExercise = (id: number, body: { name?: string; active?: boolea
 export const deleteExercise = (id: number) => send<Message>("DELETE", `/api/admin/exercises/${id}`);
 export const setExerciseImage = (id: number, file: File) => uploadFile<Exercise>(`/api/admin/exercises/${id}/image`, file);
 export const exerciseImage = (exercise: Pick<Exercise, "id" | "image">) => (exercise.image ? `/api/exercises/${exercise.id}/image?v=${exercise.image}` : null);
+/** One still frame of a few kilobytes: what a list shows instead of the moving picture. */
+export const exerciseThumb = (exercise: Pick<Exercise, "id" | "image">) => (exercise.image ? `/api/exercises/${exercise.id}/image?small=true&v=${exercise.image}` : null);
 
 /** The two ends of a movement, as the PDF prints them. */
 export const ENDS = ["start", "peak"] as const;

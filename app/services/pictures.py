@@ -7,6 +7,7 @@ stripped of its metadata (a phone writes the place a photo was taken) and saved 
 from __future__ import annotations
 
 import io
+import secrets
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageOps, ImageSequence, ImageStat, UnidentifiedImageError
@@ -46,6 +47,15 @@ def save(content: bytes, path: Path, side: int, animated: bool = False) -> bool:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(buffer.getvalue())
     return moving
+
+
+def still(path: Path, to: Path, side: int) -> None:
+    """The first frame of a kept picture, small and standing still, for lists."""
+    with Image.open(path) as image:
+        small = _fit(image, side)
+    part = to.with_suffix(f".{secrets.token_hex(4)}")
+    small.save(part, "WEBP", quality=80)
+    part.replace(to)
 
 
 def _fit(image: Image.Image, side: int) -> Image.Image:

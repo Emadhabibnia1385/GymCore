@@ -138,20 +138,23 @@ def exercise_end(exercise_id: int, end: End, db: Session = Depends(get_db)) -> F
 _KEPT = {"Cache-Control": "private, max-age=604800"}
 
 
-def _image(exercise: Exercise) -> FileResponse:
+def _image(exercise: Exercise, small: bool = False) -> FileResponse:
     path = exercises_service.path_of(exercise.id)
     if not exercise.image_version or not path.is_file():
         raise HTTPException(status_code=404, detail="عکسی نیست")
+    if small:
+        path = exercises_service.small_path(exercise)
     return FileResponse(path, media_type="image/webp", headers=_KEPT)
 
 
 @public.get("/exercises/{exercise_id}/image", operation_id="exercise_image")
 def exercise_image(
-    exercise_id: int, _: WebSession = Depends(current_session), db: Session = Depends(get_db)
+    exercise_id: int, small: bool = False,
+    _: WebSession = Depends(current_session), db: Session = Depends(get_db),
 ) -> FileResponse:
     exercise = exercises_service.get(db, exercise_id)
     db.close()  # a slow phone must not hold the database while it downloads
-    return _image(exercise)
+    return _image(exercise, small)
 
 
 # --- workouts ---

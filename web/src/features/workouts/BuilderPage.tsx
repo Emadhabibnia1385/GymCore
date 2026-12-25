@@ -4,12 +4,13 @@ import { Button, ConfirmDialog, DateField, DecisionBar, ErrorState, Notice, Page
 import { useMemo, useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { addRecord, type Exercise, exerciseImage, exercisesQuery, newestOf, recordsQuery, saveWorkout, SECTIONS, sendWorkout, unsendWorkout, workoutQuery, type Section, type Workout } from "./api";
+import { addRecord, type Exercise, exercisesQuery, newestOf, recordsQuery, saveWorkout, SECTIONS, sendWorkout, unsendWorkout, workoutQuery, type Section, type Workout } from "./api";
 import { copyItem, type Draft, type DraftItem, moveItem, newItem, toBody, toDraft } from "./draft";
-import { type ExerciseOption, ItemEditor } from "./ItemEditor";
+import { ItemEditor } from "./ItemEditor";
 import { GroupSelects } from "./GroupFilter";
 import { ALL_GROUPS, type Groups, inGroups } from "./groups";
 import { RecordDialog } from "./RecordDialog";
+import { useExerciseSearch } from "./useExerciseSearch";
 
 const b = t.workouts.build;
 
@@ -46,7 +47,8 @@ function Builder({ workout }: { workout: Workout }) {
 		setDraft(toDraft(saved));
 		setDirty(false);
 	};
-	const refreshLists = () => Promise.all(["workouts", "student", "exercises"].map((name) => queryClient.invalidateQueries({ queryKey: ["admin", name] })));
+	// Marked old, not fetched: «ذخیره» would keep turning until the whole bank had come down again.
+	const refreshLists = () => Promise.all(["workouts", "student", "exercises"].map((name) => queryClient.invalidateQueries({ queryKey: ["admin", name], refetchType: "none" })));
 	const save = useMutation({ mutationFn: store, onSuccess: refreshLists });
 	const publish = useMutation({
 		mutationFn: async (action: "send" | "unsend") => {
@@ -61,7 +63,6 @@ function Builder({ workout }: { workout: Workout }) {
 	const busy = save.isPending || publish.isPending;
 	const error = save.error ?? publish.error;
 	const byId = useMemo(() => new Map((exercises.data ?? []).map((one) => [one.id, one])), [exercises.data]);
-	const options = useMemo(() => (exercises.data ?? []).filter((one) => one.active).map((one) => ({ id: String(one.id), label: one.name, image: exerciseImage(one) ?? "" })), [exercises.data]);
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -89,7 +90,7 @@ function Builder({ workout }: { workout: Workout }) {
 			</SectionCard>
 
 			{SECTIONS.map((section) => (
-				<SectionEditor key={section} section={section} items={draft.items} options={options} byId={byId} records={records} onRecord={setRecording} onItems={changeItems} />
+				<SectionEditor key={section} section={section} items={draft.items} byId={byId} records={records} onRecord={setRecording} onItems={changeItems} />
 			))}
 
 			<TextAreaField label={b.note} value={draft.note} onChange={(note) => change({ note })} rows={3} maxLength={3000} />
@@ -123,17 +124,18 @@ function Builder({ workout }: { workout: Workout }) {
 type SectionProps = {
 	section: Section;
 	items: DraftItem[];
-	options: ExerciseOption[];
 	byId: Parameters<typeof ItemEditor>[0]["byId"];
 	records: Parameters<typeof ItemEditor>[0]["records"];
 	onRecord: (exercise: Exercise) => void;
 	onItems: (update: (items: DraftItem[]) => DraftItem[]) => void;
 };
 
-function SectionEditor({ section, items, options, byId, records, onRecord, onItems }: SectionProps) {
+function SectionEditor({ section, items, byId, records, onRecord, onItems }: SectionProps) {
 	const mine = items.filter((item) => item.section === section);
 	const [groups, setGroups] = useState<Groups>(ALL_GROUPS);
-	const offered = useMemo(() => options.filter((one) => { const row = byId.get(Number(one.id)); return row !== undefined && inGroups(row, groups); }), [options, byId, groups]);
+	const fits = (exercise: Exercise) => inGroups(exercise, groups);
+	const search = useExerciseSearch(fits);
+	const offered = useMemo(() => [...byId.values()].filter((one) => one.active && inGroups(one, groups)).length, [byId, groups]);
 	return (
 		<section className="flex flex-col gap-3" aria-labelledby={`section-${section}`}>
 			<div className="flex items-center gap-2">
@@ -149,7 +151,6 @@ function SectionEditor({ section, items, options, byId, records, onRecord, onIte
 							number={index + 1}
 							isFirst={index === 0}
 							isLast={index === mine.length - 1}
-							exercises={options}
 							byId={byId}
 							records={records}
 							onRecord={onRecord}
@@ -166,7 +167,7 @@ function SectionEditor({ section, items, options, byId, records, onRecord, onIte
 			<div className="flex flex-wrap items-end gap-3">
 				<GroupSelects value={groups} onChange={setGroups} />
 				<div className="w-full md:w-96">
-					<SearchPicker label={b.add[section]} placeholder={b.addHint} description={groups === ALL_GROUPS ? undefined : fill(b.offered, { n: formatNumber(offered.length) })} items={offered} onPick={(row) => onItems((all) => [...all, newItem(section, byId.get(Number(row.id)) ?? null, all)])} />
+					<SearchPicker label={b.add[section]} placeholder={b.addHint} description={groups === ALL_GROUPS ? undefined : fill(b.offered, { n: formatNumber(offered) })} search={search} minLength={1} onPick={(row) => onItems((all) => [...all, newItem(section, byId.get(Number(row.id)) ?? null, all)])} />
 				</div>
 				{section === "CARDIO" ? <Button variant="secondary" onPress={() => onItems((all) => [...all, newItem(section, null, all)])}>{b.freeCardio}</Button> : null}
 			</div>
