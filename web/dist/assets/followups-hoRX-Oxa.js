@@ -1,1 +1,0 @@
-import{t as e}from"./followups-BJIOXIMn.js";var t=e;export{t as component};

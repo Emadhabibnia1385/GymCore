@@ -1,1 +1,0 @@
-import{l as e}from"./payments-CYSXrkHI.js";var t=e;export{t as component};

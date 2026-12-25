@@ -1,0 +1,1 @@
+import{Mi as e,n as t}from"./api--Mqhcka1.js";var n=n=>e({queryKey:[`admin`,`reports`,n],queryFn:()=>t(`/api/admin/reports${n?`?year=${n}`:``}`)});export{n as t};
