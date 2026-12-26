@@ -463,7 +463,7 @@ class Insight:
     months: list[tuple[str, int]]
     signals: list[Signal]
     fat: float | None  # estimated from the newest measurement that allows it
-    last_on: date | None  # of a measurement or a report
+    last_on: date | None  # of a report, or of a measurement with more than the weight
     due_on: date | None  # of the next report; None: there is none yet
 
 
@@ -491,7 +491,13 @@ def insight(db: Session, person_id: int) -> Insight:
 
 
 def _last_on(rows: list[BodyMeasurement], reports: list[CheckIn]) -> date | None:
-    days = [m.measured_on for m in rows[-1:]] + [r.day for r in reports[-1:]]
+    """The last full look at the student. A weight alone is not one: whoever steps on the scale
+    every week would otherwise never be asked for the monthly report."""
+    full = (
+        m.measured_on for m in reversed(rows)
+        if any(getattr(m, key) is not None for key in body_service.SIZES if key != "weight")
+    )
+    days = [*([day] if (day := next(full, None)) else []), *(r.day for r in reports[-1:])]
     return max(days, default=None)
 
 

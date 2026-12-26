@@ -1,0 +1,1 @@
+import{t as e}from"./programs-Du0560dA.js";var t=e;export{t as component};

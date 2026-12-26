@@ -225,8 +225,16 @@ def test_the_reminder_is_off_until_turned_on_and_comes_once(db, sara, monkeypatc
     settings_service.set_value(db, KEY_CHECKIN_REMIND, "1")
     assert progress.remind(db) == 1 and progress.remind(db) == 0
     assert "گزارش ماهانه" in db.query(Notification).one().body
-    _measure(db, sara, 5, weight=70)
+    _measure(db, sara, 5, weight=70, waist=75)
     assert progress.remind(db) == 0
+
+
+def test_a_weight_alone_is_not_a_monthly_report(db, sara):
+    _measure(db, sara, 40, weight=70, waist=75)
+    _measure(db, sara, 2, weight=69)
+    assert progress.insight(db, sara.id).last_on == _ago(40)
+    progress.submit(db, sara, {"weight": 69}, {})  # their own report counts, whatever it holds
+    assert progress.insight(db, sara.id).last_on == TODAY
 
 
 # --- the analysis ---

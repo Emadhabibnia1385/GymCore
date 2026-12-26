@@ -1,1 +1,0 @@
-import{t as e}from"./programs-N_DUAodo.js";var t=e;export{t as component};

@@ -55,7 +55,7 @@ SCORE_LOW = "در آخرین گزارش، امتیاز «{field}» {n} از ۵ �
 PAIN = "در آخرین گزارش، درد یا آسیب نوشته شده است: «{text}»"
 STRENGTH_UP = "رکورد «\u2068{name}\u2069» {n}٪ قوی‌تر شده است."
 STRENGTH_DOWN = "رکورد «\u2068{name}\u2069» {n}٪ پایین‌تر آمده است."
-OVERDUE = "از آخرین اندازه‌گیری {days} روز گذشته است."
+OVERDUE = "از آخرین گزارش کامل {days} روز گذشته است."
 
 # --- the facts an analysis is written from ---
 MALE, FEMALE, UNKNOWN = "آقا", "خانم", "نامشخص"

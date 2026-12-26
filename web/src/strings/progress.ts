@@ -82,7 +82,7 @@ export const progress = {
 	send: {
 		cardTitle: "وقت گزارش ماهانه است",
 		cardFirst: "اولین گزارشت را بفرست تا نقطهٔ شروع ثبت شود.",
-		cardLast: "آخرین اندازه‌گیری: {date}",
+		cardLast: "آخرین گزارش: {date}",
 		next: "گزارش بعدی: {date}",
 		open: "ثبت گزارش ماهانه",
 		steps: ["اندازه‌ها", "عکس", "حال و هوا", "چند کلمه"],
@@ -136,7 +136,7 @@ export const progress = {
 		goal: "هدف",
 		percent: "پیشرفت",
 		weight: "وزن",
-		last: "آخرین اندازه‌گیری",
+		last: "آخرین گزارش",
 		filter: { all: "همه", unread: "گزارش تازه", behind: "عقب از هدف", due: "وقت گزارش", noGoal: "بدون هدف" },
 		unread: "گزارش تازه",
 		due: "وقت گزارش",

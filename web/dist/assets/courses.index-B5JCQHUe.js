@@ -1,1 +1,0 @@
-import{t as e}from"./courses-BGH4SIfl.js";var t=e;export{t as component};

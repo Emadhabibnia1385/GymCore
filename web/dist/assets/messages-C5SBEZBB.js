@@ -1,0 +1,1 @@
+import{n as e}from"./config-7sB-ioma.js";var t=e;export{t as component};
