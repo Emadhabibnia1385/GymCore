@@ -411,4 +411,14 @@ score(db, online_people[0], {"training": 2, "food": 2, "sleep": 1, "energy": 2, 
       "این هفته امتحان داشتم و دو جلسه را نرسیدم.")
 score(db, online_people[1], {"training": 5, "food": 4, "sleep": 4, "energy": 4, "stress": 2}, 61.2,
       "وزنه‌ی اسکات را زیاد کردم.")
+
+# a gym past its first days: the getting-started list closed, the worker and the backup alive
+from datetime import UTC, datetime
+
+from app.core.config import get_settings
+from app.services import heartbeat, setup_guide
+
+setup_guide.hide(db)
+heartbeat.beat(heartbeat.WORKER)
+(get_settings().upload_dir / ".last-backup").write_text(datetime.now(UTC).isoformat())
 print("ok")

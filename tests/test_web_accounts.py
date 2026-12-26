@@ -155,3 +155,51 @@ def test_a_telegram_user_can_add_their_own_login_once(db, api):
     ok = api.post("/api/auth/password/set", json={"username": "negar", "password": "my-own-pass1"})
     assert ok.status_code == 200 and ok.json()["username"] == "negar"
     assert api.post("/api/auth/password/set", json={"username": "negar2", "password": "my-own-pass1"}).status_code == 409
+
+
+def _elsewhere(api, password="correct-horse"):
+    """The same account in another browser."""
+    other = TestClient(app)
+    assert other.post("/api/auth/password", json={"username": "sara", "password": password}).status_code == 200
+    return other
+
+
+def test_a_new_password_signs_out_every_other_browser(db, api):
+    _register(api)
+    other = _elsewhere(api)
+    res = api.post("/api/auth/password/change", json={"old_password": "correct-horse", "new_password": "battery-staple"})
+    assert res.status_code == 200
+    assert api.get("/api/auth/me").status_code == 200  # the one that asked stays
+    assert other.get("/api/auth/me").status_code == 401
+
+
+def test_the_coachs_reset_signs_the_student_out_everywhere(db, api):
+    _register(api)
+    person = db.scalar(select(Person).where(Person.name == "سارا"))
+    web_accounts.set_credentials(db, person.id, "sara", "battery-staple")
+    assert api.get("/api/auth/me").status_code == 401
+
+
+def test_a_first_password_signs_nobody_out(db, api):
+    person = persons_service.create(db, name="مینا")
+    api.cookies.set("gc_session", web_auth.start_session(db, person, "900"))
+    assert api.post("/api/auth/password/set", json={"username": "mina", "password": "correct-horse"}).status_code == 200
+    assert api.get("/api/auth/me").status_code == 200
+
+
+def test_signing_out_of_the_other_devices(db, api):
+    _register(api)
+    other = _elsewhere(api)
+    assert api.get("/api/auth/sessions/others").json() == {"count": 1}
+    assert api.post("/api/auth/sessions/end-others").status_code == 200
+    assert api.get("/api/auth/sessions/others").json() == {"count": 0}
+    assert other.get("/api/auth/me").status_code == 401 and api.get("/api/auth/me").status_code == 200
+
+
+def test_a_paused_person_is_out_of_the_browsers_they_are_in(db, api):
+    _register(api)
+    person = db.scalar(select(Person).where(Person.name == "سارا"))
+    persons_service.set_active(db, person.id, False)
+    assert api.get("/api/auth/me").status_code == 401
+    persons_service.set_active(db, person.id, True)
+    assert api.get("/api/auth/me").status_code == 200

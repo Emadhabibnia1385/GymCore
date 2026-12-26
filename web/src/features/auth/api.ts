@@ -30,6 +30,8 @@ export const register = (body: { name: string; username: string; password: strin
 export const loginDev = (student = false) => post<Me>(`/api/auth/dev?student=${student}`);
 export const setPassword = (body: { username: string; password: string }) => post<Me>("/api/auth/password/set", body);
 export const changePassword = (body: { old_password: string; new_password: string }) => post<Done>("/api/auth/password/change", body);
+export const otherDevicesQuery = queryOptions({ queryKey: ["other-devices"], queryFn: () => apiFetch<{ count: number }>("/api/auth/sessions/others"), staleTime: 0 });
+export const endOtherDevices = () => post<Done>("/api/auth/sessions/end-others");
 export const logout = () => post<unknown>("/api/auth/logout");
 
 export type BotLogin = { url: string; secret: string; expires_in: number };

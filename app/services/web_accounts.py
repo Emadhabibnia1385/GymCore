@@ -24,6 +24,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import AuthError, ConflictError, NotFoundError, ValidationError
 from app.models import Person, Role, StudentType, WebCredential
 from app.services import persons as persons_service
+from app.services import web_auth
 
 _hasher = PasswordHasher()
 # Verified against when a username doesn't exist, so a miss takes as long as a hit.
@@ -149,7 +150,10 @@ def authenticate(db: Session, username: str, password: str, client: str = "") ->
 
 
 def set_credentials(db: Session, person_id: int, username: str, password: str) -> WebCredential:
-    """Create or replace a person's login (the coach gives a student access, or resets it)."""
+    """Create or replace a person's login (the coach gives a student access, or resets it).
+
+    A reset signs them out everywhere: it is what one does when somebody else knows the old one.
+    """
     person = db.get(Person, person_id)
     if person is None:
         raise NotFoundError("شخص پیدا نشد")
@@ -158,16 +162,22 @@ def set_credentials(db: Session, person_id: int, username: str, password: str) -
     if _taken(db, username, except_person=person_id):
         raise ConflictError(TAKEN)
     credential = db.scalar(select(WebCredential).where(WebCredential.person_id == person_id))
+    replacing = credential is not None
     if credential is None:
         credential = WebCredential(person_id=person_id, username=username, password_hash="")
         db.add(credential)
     credential.username = username
     credential.password_hash = _hasher.hash(password)
     db.commit()
+    if replacing:
+        web_auth.end_others(db, person_id)
     return credential
 
 
-def change_password(db: Session, person_id: int, old: str, new: str) -> None:
+def change_password(
+    db: Session, person_id: int, old: str, new: str, keep_token: str | None = None
+) -> None:
+    """Also signs out every browser but the one holding `keep_token`."""
     credential = db.scalar(select(WebCredential).where(WebCredential.person_id == person_id))
     if credential is None:
         raise ValidationError("برای این حساب گذرواژه‌ای تعریف نشده")
@@ -177,6 +187,7 @@ def change_password(db: Session, person_id: int, old: str, new: str) -> None:
         raise AuthError("گذرواژهٔ فعلی درست نیست") from None
     credential.password_hash = _hasher.hash(check_password(new, credential.username))
     db.commit()
+    web_auth.end_others(db, person_id, keep_token)
 
 
 def username_of(db: Session, person_id: int) -> str | None:

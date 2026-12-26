@@ -14,7 +14,7 @@ import hmac
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core import admin_auth
@@ -115,6 +115,10 @@ def resolve_session(db: Session, token: str | None) -> WebSession | None:
     now = _now()
     if session is None or _aware(session.expires_at) < now:
         return None
+    # Whoever may no longer sign in is out of the browsers they are already in, too.
+    person = db.get(Person, session.person_id)
+    if person is None or not person.is_active:
+        return None
     if now - _aware(session.last_seen_at) > _SLIDE_EVERY:
         session.last_seen_at = now
         session.expires_at = now + timedelta(days=SESSION_DAYS)
@@ -126,6 +130,26 @@ def end_session(db: Session, token: str | None) -> None:
     if token:
         db.execute(delete(WebSession).where(WebSession.token_hash == _hash(token)))
         db.commit()
+
+
+def _others(person_id: int, token: str | None):
+    kept = _hash(token) if token else ""
+    return WebSession.person_id == person_id, WebSession.token_hash != kept
+
+
+def count_others(db: Session, person_id: int, token: str | None) -> int:
+    """Browsers this person is signed in on besides the one asking."""
+    return db.scalar(
+        select(func.count()).select_from(WebSession)
+        .where(*_others(person_id, token), WebSession.expires_at >= _now())
+    ) or 0
+
+
+def end_others(db: Session, person_id: int, token: str | None = None) -> int:
+    """Sign the person out everywhere but the browser holding `token`; returns how many."""
+    ended = db.execute(delete(WebSession).where(*_others(person_id, token))).rowcount
+    db.commit()
+    return ended
 
 
 def is_admin(db: Session, person_id: int, telegram_user_id: str | None) -> bool:

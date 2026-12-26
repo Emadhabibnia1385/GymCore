@@ -232,3 +232,36 @@ def test_amounts_in_thousands_become_toman_once(db, student):
     assert sum(amounts_to_toman.run(db, apply=True).values()) == 0
     assert courses.get(db, course.id).tuition == 6_000_000
     assert sorted(p.amount for p in db.query(Payment)) == [-500_000, 1_400_000]
+
+
+def test_two_years_of_renewals_leave_one_running_term_and_no_missing_toman(db, coach, sent, monkeypatch):
+    """The faults of a renewal show only after months, so the months are gone through here."""
+    person = persons.create(db, name="سارا", student_type=StudentType.ONLINE)
+    began = clock.today()
+    now = [began]
+    monkeypatch.setattr(clock, "today", lambda: now[0])
+    course = courses.create_term(db, person.id, began, began + timedelta(days=29), 1_000_000)
+    payments.record(db, person.id, 1_000_000, PaymentKind.TUITION, began, course_id=course.id, notify=False)
+    price = 1_000_000
+    for month in range(24):
+        now[0] = course.end_date - timedelta(days=3)
+        price += 50_000
+        receipts.set_next_price(db, course.id, price, 0, tell=False, by="111")
+        row = receipts.submit(db, person, course.id, price, _picture(), for_next=True)
+        assert coach.post(f"/api/admin/deposits/{row.id}/approve", json={"amount": price}).status_code == 200
+        # The coach's second press, or a second phone: refused, and nothing is written twice.
+        assert coach.post(f"/api/admin/deposits/{row.id}/approve", json={"amount": price}).status_code == 409
+        db.expire_all()
+        running = courses.list_courses(db, status=CourseStatus.ACTIVE, client_id=person.id)
+        assert len(running) == 1, month
+        following = running[0]
+        assert following.start_date == course.end_date + timedelta(days=1)  # no day lost, none given twice
+        assert (following.end_date - following.start_date).days == 29
+        assert following.tuition == price and not receipts.debts(db, person.id)
+        course = following
+    assert len(courses.list_courses(db, client_id=person.id)) == 25
+    expected = sum(1_000_000 + 50_000 * n for n in range(25))
+    assert payments.total_paid_person(db, person.id) == expected
+    now[0] = course.end_date + timedelta(days=1)
+    courses.finish_ended_terms(db)
+    assert not courses.list_courses(db, status=CourseStatus.ACTIVE, client_id=person.id)

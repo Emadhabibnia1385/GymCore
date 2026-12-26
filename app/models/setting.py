@@ -48,6 +48,7 @@ KEY_SITE_KEY = "site_key_hash"  # SHA-256 of the key a website sends its forms w
 KEY_CHECKIN_DAYS = "check_in_days"  # days between two monthly reports
 KEY_CHECKIN_REMIND = "check_in_remind"  # ask students for it in the bots; off until turned on
 KEY_COURSE_END_MESSAGE = "course_end_message"  # sent when a course's last session is recorded
+KEY_SETUP_HIDDEN = "setup_guide_hidden"  # the coach closed the getting-started list
 KEY_NET_GOAL = "monthly_net_goal"  # Toman the coach wants left each month; empty: none set
 KEY_INFLATION = "yearly_inflation"  # percent, for the price advice; empty: not used
 KEY_AI_PROVIDER = "ai_provider"  # anthropic | openai (any service that speaks its API)

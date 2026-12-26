@@ -36,6 +36,7 @@ import { Route as AppRegistrationsRouteImport } from './routes/_app/registration
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppRequestRouteImport } from './routes/_app/request'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSystemRouteImport } from './routes/_app/system'
 import { Route as AppTimetableRouteImport } from './routes/_app/timetable'
 import { Route as AppWebsiteRouteImport } from './routes/_app/website'
 import { Route as PCodeRouteImport } from './routes/p.$code'
@@ -190,6 +191,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSystemRoute = AppSystemRouteImport.update({
+  id: '/system',
+  path: '/system',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTimetableRoute = AppTimetableRouteImport.update({
   id: '/timetable',
   path: '/timetable',
@@ -313,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
+  '/system': typeof AppSystemRoute
   '/timetable': typeof AppTimetableRoute
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
@@ -359,6 +366,7 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
+  '/system': typeof AppSystemRoute
   '/timetable': typeof AppTimetableRoute
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
@@ -408,6 +416,7 @@ export interface FileRoutesById {
   '/_app/reports': typeof AppReportsRoute
   '/_app/request': typeof AppRequestRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/system': typeof AppSystemRoute
   '/_app/timetable': typeof AppTimetableRoute
   '/_app/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
@@ -458,6 +467,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/settings'
+    | '/system'
     | '/timetable'
     | '/website'
     | '/p/$code'
@@ -504,6 +514,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/settings'
+    | '/system'
     | '/timetable'
     | '/website'
     | '/p/$code'
@@ -552,6 +563,7 @@ export interface FileRouteTypes {
     | '/_app/reports'
     | '/_app/request'
     | '/_app/settings'
+    | '/_app/system'
     | '/_app/timetable'
     | '/_app/website'
     | '/p/$code'
@@ -771,6 +783,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/system': {
+      id: '/_app/system'
+      path: '/system'
+      fullPath: '/system'
+      preLoaderRoute: typeof AppSystemRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/timetable': {
       id: '/_app/timetable'
       path: '/timetable'
@@ -932,6 +951,7 @@ interface AppRouteChildren {
   AppReportsRoute: typeof AppReportsRoute
   AppRequestRoute: typeof AppRequestRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppSystemRoute: typeof AppSystemRoute
   AppTimetableRoute: typeof AppTimetableRoute
   AppWebsiteRoute: typeof AppWebsiteRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -978,6 +998,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppReportsRoute: AppReportsRoute,
   AppRequestRoute: AppRequestRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppSystemRoute: AppSystemRoute,
   AppTimetableRoute: AppTimetableRoute,
   AppWebsiteRoute: AppWebsiteRoute,
   AppIndexRoute: AppIndexRoute,

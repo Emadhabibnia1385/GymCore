@@ -1,0 +1,12 @@
+[Unit]
+Description=GymCore nightly backup timer
+
+[Timer]
+# 00:30 UTC is 04:00 in Tehran. A server that was off makes it up when it is back.
+OnCalendar=*-*-* 00:30:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+Unit=gymcore-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -11,6 +11,7 @@ import { pay } from "./payments";
 import { progress } from "./progress";
 import { connections } from "./connections";
 import { appearance, credit, rules, website } from "./setup";
+import { setup, system } from "./system";
 import { body, contacts, workouts } from "./workouts";
 
 // Every word the person sees. Screens take their copy from here, never inline.
@@ -29,6 +30,8 @@ export const t = {
 	website,
 	connections,
 	rules,
+	setup,
+	system,
 	site,
 	banners,
 	home,
@@ -125,6 +128,9 @@ export const t = {
 		shortUsername: "نام کاربری حداقل ۳ نویسه باشد",
 		shortPassword: "گذرواژه حداقل ۸ نویسه باشد",
 		needName: "نام را بنویس",
+		forgot: "نام کاربری یا گذرواژه را فراموش کرده‌ام",
+		forgotBody: "مربی می‌تواند از پروندهٔ تو یک گذرواژهٔ تازه بگذارد؛ از یکی از این راه‌ها به او خبر بده.",
+		forgotBot: "اگر تلگرامت به این حساب وصل است، با «ورود با ربات تلگرام» هم می‌توانی وارد شوی و گذرواژه لازم نیست.",
 	},
 	avatar: {
 		title: "عکس پروفایل",
@@ -154,6 +160,11 @@ export const t = {
 		oldPassword: "گذرواژهٔ فعلی",
 		newPassword: "گذرواژهٔ تازه",
 		changeSubmit: "تغییر گذرواژه",
+		changeHint: "بعد از تغییر، از همهٔ دستگاه‌های دیگر خارج می‌شوی.",
+		devices: "دستگاه‌های دیگر",
+		devicesNone: "این حساب فقط روی همین دستگاه باز است.",
+		devicesSome: "این حساب روی {n} دستگاه یا مرورگر دیگر هم باز است. اگر گوشی‌ات گم شده یا جایی خارج‌شدن را یادت رفته، همه را ببند.",
+		devicesEnd: "خروج از دستگاه‌های دیگر",
 		saved: "ذخیره شد.",
 		telegram: {
 			title: "اتصال تلگرام",
@@ -206,11 +217,11 @@ export const t = {
 		dueToday: "پیگیری امروز",
 		renewals: "نیازمند تمدید",
 		openLeads: "سرنخ باز",
-		followUpsHint: "هر کدام در ربات: «📇 پیگیری‌ها»",
 		openAttendance: "همهٔ حضور و غیاب",
 		attention: "نیاز به اقدام",
 		attentionNone: "فعلاً کاری معطل نیست.",
 		vsLast: "نسبت به ماه قبل",
+		vsSame: "نسبت به همین روزهای ماه قبل",
 		attendance: "حضور ۳۰ روز اخیر",
 		attendanceHint: "{p} حاضر از {t} جلسه",
 		ending: "دوره‌های رو به پایان",
@@ -252,7 +263,8 @@ export const t = {
 		inPerson: "حضوری",
 		online: "غیرحضوری",
 		none: "ورزشکاری پیدا نشد.",
-		noneHint: "جست‌وجو را عوض کن یا از ربات ورزشکار تازه اضافه کن.",
+		empty: "هنوز ورزشکاری نداری",
+		emptyHint: "نام و موبایلش کافی است؛ دوره و برنامه را بعد برایش می‌سازی.",
 		sessionsLeft: "{n} جلسه مانده",
 		ended: "دوره تمام شده",
 		noCourse: "بدون دوره",

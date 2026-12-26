@@ -161,7 +161,18 @@ else
   warn "   (BALE_BOT_TOKEN empty — Bale bot service not started)"
 fi
 
+# The nightly backup. BACKUP_DAILY=false in .env leaves it off (a server with its own backups).
+install -m 0644 "$APP_DIR/deploy/systemd/gymcore-backup.service" /etc/systemd/system/
+install -m 0644 "$APP_DIR/deploy/systemd/gymcore-backup.timer"   /etc/systemd/system/
+
 systemctl daemon-reload
+if [[ "$(read_env BACKUP_DAILY | tr 'A-Z' 'a-z')" == "false" ]]; then
+  systemctl disable --now gymcore-backup.timer >/dev/null 2>&1 || true
+  warn "==> BACKUP_DAILY=false — no nightly backup."
+else
+  systemctl enable --now gymcore-backup.timer
+  green "==> Nightly backup is ON (04:00 Tehran, /var/backups/gymcore)."
+fi
 green "==> Starting GymCore services: ${SERVICES[*]}"
 for svc in "${SERVICES[@]}"; do
   systemctl enable "$svc" >/dev/null 2>&1 || true

@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { EmptyState, SectionCard, StatusChip, type StatusTone } from "@nyxon/nasim";
+import { SectionCard, StatusChip, type StatusTone } from "@nyxon/nasim";
 import { useState } from "react";
 import { dayQuery, OutcomeButtons, OutcomeSheet, type Target } from "@/features/attendance";
 import { formatNumber } from "@/shared/format";
@@ -24,7 +24,7 @@ export function TodayCard() {
 			actions={<Link to="/attendance" className="text-sm text-accent underline">{d.openAttendance}</Link>}
 		>
 			{rows.length === 0 ? (
-				<EmptyState title={d.todayNone} />
+				<p className="text-muted">{d.todayNone}</p>
 			) : (
 				<ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
 					{rows.map((row) => (

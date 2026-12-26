@@ -16,7 +16,7 @@ from app.core.logging import setup_logging
 from app.db.init import init_dev_schema
 from app.db.session import session_scope
 from app.models import Platform
-from app.services import bootstrap
+from app.services import bootstrap, heartbeat
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +54,7 @@ def run_bot(platform: Platform) -> None:
             logger.exception("getUpdates failed — retrying")
             time.sleep(_ERROR_BACKOFF_SECONDS)
             continue
+        heartbeat.beat(platform.value.lower())  # the platform answered: the bot is reachable
         for update in updates:
             offset = update["update_id"] + 1
             dispatcher.handle_update(update)

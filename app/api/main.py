@@ -51,6 +51,7 @@ from app.api import (
     web_sheet,
     web_site,
     web_student,
+    web_system,
     web_workouts,
 )
 from app.api import web as web_api
@@ -131,6 +132,7 @@ app.include_router(web_banners.public)
 app.include_router(web_banners.admin)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
+app.include_router(web_system.router)
 app.include_router(web_calendar.router)
 app.include_router(web_api_keys.admin)
 app.include_router(web_api_keys.docs)
