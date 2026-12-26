@@ -131,6 +131,10 @@ action_uninstall() {
     systemctl disable --now "$s" 2>/dev/null || true
     rm -f "/etc/systemd/system/$s.service"
   done
+  for s in gymcore-backup gymcore-update; do
+    systemctl disable --now "$s.timer" 2>/dev/null || true
+    rm -f "/etc/systemd/system/$s.timer" "/etc/systemd/system/$s.service"
+  done
   systemctl daemon-reload
   read -rp "پوشه برنامه و دیتابیس ($APP_DIR) هم پاک شود؟ [yes/no] " d || true
   if [[ "$d" == "yes" ]]; then

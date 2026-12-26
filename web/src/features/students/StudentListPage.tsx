@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { Button, type DataColumn, ListPage, PageHeader, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
+import { Button, type DataColumn, EmptyState, ListPage, PageHeader, StatusChip, type StatusTone, UsageBar } from "@nyxon/nasim";
 import { type ListOptions, useListUrlState, useLocalList } from "@nyxon/nasim/list";
 import { useState } from "react";
 import { termLeft } from "@/features/courses";
@@ -99,7 +99,9 @@ export function StudentListPage() {
 	return (
 		<div className="flex flex-col gap-5">
 			<PageHeader title={s.title} actions={<Button size="sm" onPress={() => setDraft(emptyStudent)}>{t.manage.addStudent}</Button>} />
-			<ListPage
+			{query.data?.rows.length === 0 ? (
+				<EmptyState title={s.empty} description={s.emptyHint} action={{ label: t.manage.addStudent, onPress: () => setDraft(emptyStudent) }} />
+			) : <ListPage
 				list={list}
 				label={s.title}
 				search={s.search}
@@ -113,7 +115,7 @@ export function StudentListPage() {
 				tabs={FILTERS.map((name) => ({ id: name, label: s.filter[name], count: count(name) }))}
 				emptyTitle={s.none}
 				onRowAction={open}
-			/>
+			/>}
 			<StudentFormSheet draft={draft} onClose={() => setDraft(null)} onSaved={(id) => open(String(id))} />
 		</div>
 	);

@@ -130,6 +130,12 @@ def move(db: Session, link_id: int, direction: int) -> None:
         db.commit()
 
 
+def shows_makers(db: Session) -> bool:
+    """Students are still sent to the makers' channels a new install starts with."""
+    makers = {row["url"] for row in _DEFAULT_LINKS}
+    return any(link.url in makers for link in list_active(db))
+
+
 def seed_defaults(db: Session) -> None:
     """Give a new install its first links; one that has any keeps exactly its own."""
     if list_all(db):

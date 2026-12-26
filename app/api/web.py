@@ -107,6 +107,7 @@ class MonthPoint(BaseModel):
     income: int
     expenses: int
     net: int
+    is_future: bool  # not a month without income: it has not come yet
 
 
 class OwingRow(BaseModel):
@@ -336,11 +337,15 @@ def register(
 @router.post("/auth/password/change", response_model=Done, operation_id="auth_password_change")
 def change_password(
     body: PasswordChange,
+    request: Request,
     session: WebSession = Depends(current_session),
     db: Session = Depends(get_db),
 ) -> Done:
     try:
-        web_accounts.change_password(db, session.person_id, body.old_password, body.new_password)
+        web_accounts.change_password(
+            db, session.person_id, body.old_password, body.new_password,
+            keep_token=request.cookies.get(COOKIE),
+        )
     except ValidationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except AuthError as exc:
@@ -364,6 +369,31 @@ def set_password(
     except ValidationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     return _me(db, db.get(Person, session.person_id), session.telegram_user_id)
+
+
+class OtherSessions(BaseModel):
+    count: int
+
+
+@router.get("/auth/sessions/others", response_model=OtherSessions, operation_id="auth_sessions")
+def other_sessions(
+    request: Request, session: WebSession = Depends(current_session), db: Session = Depends(get_db)
+) -> OtherSessions:
+    """How many other browsers this account is signed in on."""
+    return OtherSessions(
+        count=web_auth.count_others(db, session.person_id, request.cookies.get(COOKIE))
+    )
+
+
+@router.post(
+    "/auth/sessions/end-others", response_model=Done, operation_id="auth_sessions_end_others"
+)
+def end_other_sessions(
+    request: Request, session: WebSession = Depends(current_session), db: Session = Depends(get_db)
+) -> Done:
+    """Sign this account out of every other browser: a lost or borrowed phone."""
+    web_auth.end_others(db, session.person_id, request.cookies.get(COOKIE))
+    return Done(message="از دستگاه‌های دیگر خارج شد.")
 
 
 @router.get("/auth/me", response_model=Me, operation_id="auth_me")
@@ -418,7 +448,7 @@ def admin_dashboard(db: Session = Depends(get_db)) -> AdminDashboard:
         months=[
             MonthPoint(
                 month=row.jm, label=JALALI_MONTHS[row.jm - 1], income=row.income,
-                expenses=row.expenses, net=row.net,
+                expenses=row.expenses, net=row.net, is_future=row.jm > jm,
             )
             for row in year
         ],

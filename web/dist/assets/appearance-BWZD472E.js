@@ -1,0 +1,1 @@
+import{k as e}from"./index-DR5lDUT4.js";var t=e;export{t as component};

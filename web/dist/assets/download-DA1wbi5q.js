@@ -1,0 +1,1 @@
+function e(e){let t=document.createElement(`a`);t.href=e,t.download=``,document.body.append(t),t.click(),t.remove()}export{e as t};

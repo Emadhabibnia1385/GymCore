@@ -20,7 +20,7 @@ from app.core.logging import setup_logging
 from app.db.init import init_dev_schema
 from app.db.session import session_scope
 from app.notifications import service
-from app.services import bootstrap, foods, receipts
+from app.services import bootstrap, foods, heartbeat, receipts
 from app.services import courses as courses_service
 
 logger = logging.getLogger(__name__)
@@ -51,6 +51,14 @@ def follow_food_library() -> None:
         logger.exception("reading the food library failed")
 
 
+def rest(seconds: int) -> None:
+    """Sleep until the next cycle, still showing that the worker is alive."""
+    until = time.monotonic() + seconds
+    while (left := until - time.monotonic()) > 0:
+        heartbeat.beat(heartbeat.WORKER)
+        time.sleep(min(left, heartbeat.EVERY))
+
+
 def run_worker() -> None:
     setup_logging()
     init_dev_schema()
@@ -67,7 +75,7 @@ def run_worker() -> None:
         except Exception:
             logger.exception("worker cycle failed")
         follow_food_library()
-        time.sleep(interval)
+        rest(interval)
 
 
 if __name__ == "__main__":

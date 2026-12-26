@@ -42,6 +42,7 @@ from app.api import (
     web_sheet,
     web_site,
     web_student,
+    web_system,
     web_workouts,
 )
 from app.core.config import get_settings
@@ -108,6 +109,7 @@ app.include_router(web_banners.public)
 app.include_router(web_banners.admin)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
+app.include_router(web_system.router)
 
 _DOMAIN_STATUS = {
     NotFoundError: 404, ValidationError: 422, ConflictError: 409, AuthError: 403,

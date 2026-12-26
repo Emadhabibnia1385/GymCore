@@ -95,6 +95,7 @@ def _day_view(db: Session, day: date) -> Day:
                 label=grid.outcome_label(status),
             )
         )
+    rows.sort(key=lambda row: row.time or "99")  # as the day runs; without an hour, last
     today = clock.today()
     return Day(
         iso=day.isoformat(),

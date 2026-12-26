@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { Button, Notice } from "@nyxon/nasim";
+import { Button, Collapsible, Notice } from "@nyxon/nasim";
 import { useState } from "react";
 import {
 	loginConfigQuery,
@@ -51,6 +51,15 @@ function Login() {
 						<p className="text-muted">{order ? t.order.loginHint : t.login.hint}</p>
 					</div>
 					{signingUp ? <RegisterForm onDone={signedIn} /> : <PasswordLoginForm onDone={signedIn} />}
+					{signingUp ? null : (
+						<Collapsible title={t.login.forgot}>
+							<div className="flex flex-col gap-3 text-sm text-muted">
+								<p>{t.login.forgotBody}</p>
+								<Contacts />
+								{config.data?.bot_username ? <p>{t.login.forgotBot}</p> : null}
+							</div>
+						</Collapsible>
+					)}
 					{config.data?.orders_open && !order ? (
 						<Button fullWidth size="lg" variant="secondary" onPress={() => { setMode("up"); void navigate({ to: "/login", search: { order: true } }); }}>{t.order.loginAction}</Button>
 					) : null}

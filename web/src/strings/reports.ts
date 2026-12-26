@@ -19,7 +19,7 @@ export const reports = {
 		average: "میانگین هر پرداخت",
 		ending: "رو به پایان",
 		endingHint: "دوره با ۲ جلسه یا کمتر",
-		vsLast: "نسبت به ماه قبل",
+		vsLast: "این ماه، نسبت به همین روزهای ماه قبل",
 	},
 	chart: {
 		year: "درآمد و هزینهٔ {year}",

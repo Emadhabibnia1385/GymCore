@@ -46,3 +46,4 @@ KEY_PDF_BACK = "pdf_background"  # JSON {kind, text, strength}: what is faint be
 KEY_NUTRITION_RULES = "nutrition_rules"  # JSON; the coach's own calorie formula and limits
 KEY_SITE_KEY = "site_key_hash"  # SHA-256 of the key a website sends its forms with
 KEY_COURSE_END_MESSAGE = "course_end_message"  # sent when a course's last session is recorded
+KEY_SETUP_HIDDEN = "setup_guide_hidden"  # the coach closed the getting-started list

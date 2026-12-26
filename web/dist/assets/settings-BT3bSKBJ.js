@@ -1,0 +1,1 @@
+import{t as e}from"./config-CHBW79KC.js";var t=e;export{t as component};

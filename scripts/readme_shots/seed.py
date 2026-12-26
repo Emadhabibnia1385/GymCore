@@ -287,4 +287,14 @@ owing = [course for course, _ in payments.outstanding_courses(db)][:2]
 for course in owing:
     left = payments.course_balance(db, course)["outstanding"]
     receipts.submit(db, course.client, course.id, left, blank.getvalue())
+
+# a gym past its first days: the getting-started list closed, the worker and the backup alive
+from datetime import UTC, datetime
+
+from app.core.config import get_settings
+from app.services import heartbeat, setup_guide
+
+setup_guide.hide(db)
+heartbeat.beat(heartbeat.WORKER)
+(get_settings().upload_dir / ".last-backup").write_text(datetime.now(UTC).isoformat())
 print("ok")

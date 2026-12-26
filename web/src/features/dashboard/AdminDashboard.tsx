@@ -1,11 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard, TrendChip, UsageBar } from "@nyxon/nasim";
+import { ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard, TrendChip, UsageBar } from "@nyxon/nasim";
 import { depositsQuery } from "@/features/payments";
 import { reportQuery } from "@/features/reports/api";
+import { systemQuery } from "@/features/system";
 import { formatNumber, formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { dashboardQuery } from "./api";
+import { dashboardQuery, setupQuery } from "./api";
+import { SetupCard } from "./SetupCard";
 import { TodayCard } from "./TodayCard";
 import { YearChart } from "./YearChart";
 
@@ -33,6 +35,8 @@ export function AdminDashboard() {
 	// The report adds what the dashboard alone doesn't know: last month, attendance, ending courses.
 	const report = useQuery(reportQuery(null)).data;
 	const deposits = useQuery(depositsQuery).data ?? [];
+	const setup = useQuery(setupQuery).data;
+	const system = useQuery(systemQuery).data;
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 
@@ -47,7 +51,10 @@ export function AdminDashboard() {
 		{ to: "/followups", label: d.renewals, count: data.follow_ups.renewals },
 		{ to: "/followups", label: d.openLeads, count: data.follow_ups.open_leads },
 		{ to: "/reports", label: d.ending, count: k?.ending_soon ?? 0 },
-	];
+		{ to: "/system", label: t.system.problem, count: system?.problems ?? 0 },
+	].filter((row) => row.count > 0);
+	// Before the first student there is nothing to count: only what to do first.
+	const isNew = setup?.shown && data.totals.clients === 0 && data.months.every((row) => row.income === 0 && row.expenses === 0);
 
 	return (
 		<div className="flex flex-col gap-4">
@@ -55,24 +62,42 @@ export function AdminDashboard() {
 				title={d.title}
 				description={data.today_label}
 				actions={
-					<div className="flex flex-wrap gap-2">
+					<div className="flex flex-wrap gap-2 max-lg:hidden">
 						<Link to="/attendance" className="rounded-field bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground">{t.nav.attendance}</Link>
 						<Link to="/students" className="rounded-field border border-border px-3 py-1.5 text-sm hover:bg-surface-secondary">{t.nav.students}</Link>
 						<Link to="/finance" className="rounded-field border border-border px-3 py-1.5 text-sm hover:bg-surface-secondary">{t.nav.finance}</Link>
 					</div>
 				}
 			/>
+			{setup?.shown ? <SetupCard setup={setup} /> : null}
+			{isNew ? null : <>
 
-			<div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-4">
-				<StatCard label={d.income} value={formatToman(data.month.income)} hint={`${data.month.label} · ${fill(d.paymentsHint, { n: formatNumber(data.month.payments) })}`} trend={incomeChange === null ? undefined : <TrendChip change={incomeChange} suffix={d.vsLast} />} />
-				<StatCard label={d.expenses} value={formatToman(data.month.expenses)} hint={data.month.label} trend={expenseChange === null ? undefined : <TrendChip change={expenseChange} isInverse suffix={d.vsLast} />} />
+			{/* The day first: what waits for the coach, then today's classes, then the figures. */}
+			<SectionCard title={d.attention}>
+				{todo.length === 0 ? <p className="text-muted">{d.attentionNone}</p> : (
+					<ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+						{todo.map((row) => (
+							<li key={row.label}>
+								<Link to={row.to} className="flex h-full flex-col gap-1 rounded-field border border-border p-3 outline-none hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent">
+									<span className="text-2xl font-bold tabular-nums">{formatNumber(row.count)}</span>
+									<span className="text-sm text-muted">{row.label}</span>
+								</Link>
+							</li>
+						))}
+					</ul>
+				)}
+			</SectionCard>
+			<TodayCard />
+
+			<div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+				<StatCard label={d.income} value={formatToman(data.month.income)} hint={`${data.month.label} · ${fill(d.paymentsHint, { n: formatNumber(data.month.payments) })}`} trend={incomeChange === null ? undefined : <TrendChip change={incomeChange} suffix={d.vsSame} />} />
+				<StatCard label={d.expenses} value={formatToman(data.month.expenses)} hint={data.month.label} trend={expenseChange === null ? undefined : <TrendChip change={expenseChange} isInverse suffix={d.vsSame} />} />
 				<StatCard label={d.net} value={formatToman(data.month.net)} hint={data.month.label} />
 				<StatCard label={d.owingTitle} value={formatToman(data.owing.total)} hint={data.owing.count ? fill(t.reports.kpi.owingHint, { n: formatNumber(data.owing.count) }) : d.owingNone} />
 			</div>
 
 			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-3">
 				<div className="flex min-w-0 flex-col gap-4 xl:col-span-2">
-					<TodayCard />
 					<YearChart year={data.year_label} months={data.months} />
 					{report && report.ending_soon.length > 0 ? (
 						<SectionCard title={d.ending} actions={<Link to="/reports" className="text-sm text-accent underline">{d.more}</Link>}>
@@ -85,20 +110,9 @@ export function AdminDashboard() {
 					) : null}
 				</div>
 				<div className="flex flex-col gap-4">
-					<SectionCard title={d.attention}>
-						{todo.every((row) => row.count === 0) ? (
-							<EmptyState title={d.attentionNone} />
-						) : (
-							<ul className="flex flex-col gap-2">
-								{todo.filter((row) => row.count > 0).map((row) => (
-									<Row key={row.label} to={row.to} title={row.label} aside={formatNumber(row.count)} />
-								))}
-							</ul>
-						)}
-					</SectionCard>
 					<SectionCard title={d.attendance}>
 						{counted === 0 ? (
-							<EmptyState title={t.reports.attendance.none} />
+							<p className="text-muted">{t.reports.attendance.none}</p>
 						) : (
 							<UsageBar warningAt={101} dangerAt={101} label={fill(d.attendanceHint, { p: formatNumber(attendance!.present), t: formatNumber(counted) })} used={attendance!.present} total={counted} valueText={`${formatNumber(attendance!.rate)}٪`} />
 						)}
@@ -107,19 +121,18 @@ export function AdminDashboard() {
 						<StatCard label={d.students} value={formatNumber(data.totals.clients)} />
 						<StatCard label={d.activeCourses} value={formatNumber(data.totals.active_courses)} />
 					</div>
-					<SectionCard title={d.owingTitle} description={data.owing.count ? fill(d.owingHint, { count: formatNumber(data.owing.count), total: formatToman(data.owing.total) }) : undefined} actions={<Link to="/finance" className="text-sm text-accent underline">{d.openOwing}</Link>}>
-						{!report || report.debtors.length === 0 ? (
-							<EmptyState title={d.owingNone} />
-						) : (
+					{report && report.debtors.length > 0 ? (
+						<SectionCard title={d.owingTitle} description={fill(d.owingHint, { count: formatNumber(data.owing.count), total: formatToman(data.owing.total) })} actions={<Link to="/finance" className="text-sm text-accent underline">{d.openOwing}</Link>}>
 							<ul className="flex flex-col gap-2">
 								{report.debtors.slice(0, 5).map((row) => (
 									<Row key={row.course_id} to="/courses/$id" params={{ id: String(row.course_id) }} title={row.student} detail={row.class_title} aside={formatToman(row.amount)} danger />
 								))}
 							</ul>
-						)}
-					</SectionCard>
+						</SectionCard>
+					) : null}
 				</div>
 			</div>
+			</>}
 		</div>
 	);
 }

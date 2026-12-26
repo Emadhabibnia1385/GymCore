@@ -102,3 +102,40 @@ def test_a_failed_postgres_dump_stops_and_leaves_nothing_behind(tmp_path):
     assert result.returncode != 0
     assert "hunter2" not in result.stdout + result.stderr
     assert not list(backups.glob("*.sql*"))
+
+
+def _with_uploads(tmp_path):
+    app = _app(tmp_path)
+    (app / "uploads" / "body").mkdir(parents=True)
+    (app / "uploads" / "body" / "a.webp").write_bytes(b"one")
+    return app, app / "uploads", tmp_path / "backups"
+
+
+def test_uploaded_files_are_copied_and_a_deleted_one_leaves_after_a_month(tmp_path):
+    app, uploads, backups = _with_uploads(tmp_path)
+    assert _run(app, backups, "daily").returncode == 0
+    copy = backups / "uploads" / "body" / "a.webp"
+    assert copy.read_bytes() == b"one"
+    stamp = uploads / ".last-backup"
+    assert stat.S_IMODE(stamp.stat().st_mode) == 0o644 and "no-files" not in stamp.read_text()
+
+    (uploads / "body" / "a.webp").unlink()
+    (uploads / "b.pdf").write_bytes(b"two")
+    assert _run(app, backups, "daily").returncode == 0
+    gone = backups / "uploads-removed" / "body" / "a.webp"
+    assert not copy.exists() and gone.read_bytes() == b"one"
+    assert (backups / "uploads" / "b.pdf").exists()
+    assert not (backups / "uploads" / ".last-backup").exists()
+
+    month_ago = gone.stat().st_mtime - 31 * 86400
+    os.utime(gone, (month_ago, month_ago))
+    assert _run(app, backups, "daily").returncode == 0
+    assert not gone.exists()
+
+
+def test_a_day_of_updates_does_not_push_out_the_daily_backups(tmp_path):
+    app, backups = _app(tmp_path, extra_env="BACKUP_KEEP=1\n"), tmp_path / "backups"
+    for label in ("daily", "one", "two"):
+        assert _run(app, backups, label).returncode == 0
+    names = sorted(p.name.split("Z-")[1] for p in backups.glob("gymcore-*.gz"))
+    assert names == ["daily.db.gz", "two.db.gz"]
