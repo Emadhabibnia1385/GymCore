@@ -9,7 +9,7 @@ from app.models.banner import Banner, BannerPlace
 from app.models.body import BodyMeasurement, BodyPhoto, BodyProfile, Gender
 from app.models.catalog import OrderQuestion, Product, QuestionKind
 from app.models.channel_identity import ChannelIdentity
-from app.models.check_in import CheckIn
+from app.models.check_in import WeeklyCheckIn
 from app.models.class_type import ClassType
 from app.models.contact_link import ContactLink
 from app.models.course import Course
@@ -68,7 +68,7 @@ __all__ = [
     "BodyProfile",
     "ChannelIdentity",
     "Campaign",
-    "CheckIn",
+    "WeeklyCheckIn",
     "ClassType",
     "ContactLink",
     "Course",

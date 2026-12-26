@@ -10,7 +10,7 @@ from app.copy import growth_texts as G
 from app.core import clock
 from app.core.config import get_settings
 from app.core.exceptions import ConflictError, NotFoundError
-from app.models import BodyMeasurement, CheckIn, Notification, Platform, StudentType
+from app.models import BodyMeasurement, Notification, Platform, StudentType, WeeklyCheckIn
 from app.models.setting import KEY_CHECKIN_DAY, KEY_CHECKIN_ON
 from app.services import auth as auth_service
 from app.services import body, check_ins, courses, identities, persons, retention, web_auth
@@ -42,34 +42,36 @@ def test_a_week_is_written_changed_answered_and_closed(db, student, monkeypatch)
     owner = identities.get_or_create_person(db, Platform.TELEGRAM, "111", "مربی")
     auth_service.sync_owner_role(db, Platform.TELEGRAM, "111", owner)
     coach = _api(db, owner, "111", monkeypatch)
-    assert [m["student"] for m in coach.get("/api/admin/check-ins").json()["missing"]] == ["نگار"]
+    missing = coach.get("/api/admin/weekly-check-ins").json()["missing"]
+    assert [m["student"] for m in missing] == ["نگار"]
 
-    assert me.post("/api/me/check-ins", json={**GOOD, "weight": 70.5}).status_code == 200
+    assert me.post("/api/me/weekly-check-ins", json={**GOOD, "weight": 70.5}).status_code == 200
     row = db.query(BodyMeasurement).one()
     body.save_measurement(db, student.id, row.measured_on, {"weight": 70.5, "waist": 80}, row.id)
-    page = me.post("/api/me/check-ins", json={**GOOD, "food": 1, "weight": 70, "note": "سخت بود"})
-    assert page.json()["current"]["weight"] == 70 and db.query(CheckIn).count() == 1
+    bad = {**GOOD, "food": 1, "weight": 70, "note": "سخت بود"}
+    page = me.post("/api/me/weekly-check-ins", json=bad)
+    assert page.json()["current"]["weight"] == 70 and db.query(WeeklyCheckIn).count() == 1
     db.expire_all()
     row = db.query(BodyMeasurement).one()  # the same weighing, and the waist is still there
     assert (row.weight, row.waist) == (70, 80)
 
-    board = coach.get("/api/admin/check-ins").json()
+    board = coach.get("/api/admin/weekly-check-ins").json()
     assert board["missing"] == [] and board["waiting"][0]["low"] is True
-    url = f"/api/admin/check-ins/{board['waiting'][0]['id']}/reply"
+    url = f"/api/admin/weekly-check-ins/{board['waiting'][0]['id']}/reply"
     assert coach.post(url, json={"text": "  "}).status_code == 422
     assert coach.post(url, json={"text": "وعده‌ها را ساده‌تر کن"}).json()["waiting"] == []
-    assert me.get("/api/me/check-ins").json()["current"]["reply"] == "وعده‌ها را ساده‌تر کن"
-    assert me.post("/api/me/check-ins", json=GOOD).status_code == 409
-    assert me.post("/api/me/check-ins", json={**GOOD, "sleep": 6}).status_code == 422
+    assert me.get("/api/me/weekly-check-ins").json()["current"]["reply"] == "وعده‌ها را ساده‌تر کن"
+    assert me.post("/api/me/weekly-check-ins", json=GOOD).status_code == 409
+    assert me.post("/api/me/weekly-check-ins", json={**GOOD, "sleep": 6}).status_code == 422
     persons.delete(db, student.id)
-    assert db.query(CheckIn).count() == 0
+    assert db.query(WeeklyCheckIn).count() == 0
 
 
 def test_the_change_in_weight_is_against_the_last_one_that_had_it(db, student):
     week = check_ins.week_of()
     for ago, weight in ((3, 72.0), (2, None), (1, 71.2)):
         then = week - timedelta(weeks=ago)
-        db.add(CheckIn(person_id=student.id, week=then, weight=weight, **GOOD))
+        db.add(WeeklyCheckIn(person_id=student.id, week=then, weight=weight, **GOOD))
     db.commit()
     rows = check_ins.of_person(db, student.id)
     assert check_ins.before(db, rows) == {rows[0].id: 72.0, rows[1].id: 72.0}
@@ -111,4 +113,4 @@ def test_an_answered_week_is_not_rewritten(db, student):
     check_ins.reply(db, row.id, "عالی", "111")
     with pytest.raises(ConflictError):
         check_ins.submit(db, student, {**GOOD, "food": 1})
-    assert db.get(CheckIn, row.id).food == 4
+    assert db.get(WeeklyCheckIn, row.id).food == 4

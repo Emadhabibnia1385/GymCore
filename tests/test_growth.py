@@ -382,7 +382,7 @@ def test_a_student_cannot_open_the_coachs_pages(db, coach):
     me = _api(db, _student(db, "نگار", "900"), "900")
     for page in ("settings", "suggestions", "at-risk", "audiences", "campaigns", "codes", "report"):
         assert me.get(f"/api/admin/growth/{page}").status_code == 403
-    assert me.get("/api/admin/check-ins").status_code == 403
+    assert me.get("/api/admin/weekly-check-ins").status_code == 403
 
 
 def test_a_student_who_wants_no_campaigns_gets_none(db, coach, sent):

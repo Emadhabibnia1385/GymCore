@@ -289,7 +289,7 @@ for course in owing:
     receipts.submit(db, course.client, course.id, left, blank.getvalue())
 
 # selling: a code, invites between students, orders that came of them, one campaign and a goal
-from app.models import CheckIn, LostReason
+from app.models import WeeklyCheckIn, LostReason
 from app.models.setting import KEY_CHECKIN_ON, KEY_REFERRAL_ON, KEY_SALES_GOAL
 from app.notifications import service as ledger
 from app.services import campaigns, catalog, check_ins, discounts, site_registrations
@@ -328,7 +328,7 @@ crm.set_lead_status(db, gone.id, LeadStatus.LOST, LostReason.PRICE)
 
 # the weekly check-in: past weeks answered, this week waiting for the coach
 for back in (3, 2, 1):
-    db.add(CheckIn(person_id=1, week=check_ins.week_of(today) - timedelta(weeks=back), training=5 - back % 2,
+    db.add(WeeklyCheckIn(person_id=1, week=check_ins.week_of(today) - timedelta(weeks=back), training=5 - back % 2,
                    food=4, sleep=3, energy=6 - back, stress=back, weight=70.0 + back / 2,
                    reply="عالی پیش می‌روی، همین‌طور ادامه بده.", replied_at=ledger.utcnow()))
 db.commit()

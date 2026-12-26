@@ -16,9 +16,9 @@ from app.models.body import BodyMeasurement
 from app.models.person import Person
 
 
-class CheckIn(Base):
-    __tablename__ = "check_ins"
-    __table_args__ = (UniqueConstraint("person_id", "week", name="uq_check_in_week"),)
+class WeeklyCheckIn(Base):
+    __tablename__ = "weekly_check_ins"
+    __table_args__ = (UniqueConstraint("person_id", "week", name="uq_weekly_check_in_week"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     person_id: Mapped[int] = mapped_column(
@@ -44,7 +44,7 @@ class CheckIn(Base):
     )
 
     person: Mapped[Person] = relationship(
-        backref=backref("check_ins", cascade="all, delete-orphan")
+        backref=backref("weekly_check_ins", cascade="all, delete-orphan")
     )
     # Deleting the measurement only clears the link.
-    measurement: Mapped[BodyMeasurement | None] = relationship(backref=backref("check_ins"))
+    measurement: Mapped[BodyMeasurement | None] = relationship(backref=backref("weekly_check_ins"))

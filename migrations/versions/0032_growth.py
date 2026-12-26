@@ -55,7 +55,7 @@ def upgrade() -> None:
         _created(),
     )
     op.create_table(
-        "check_ins",
+        "weekly_check_ins",
         sa.Column("id", sa.Integer(), primary_key=True),
         sa.Column("person_id", sa.Integer(), sa.ForeignKey("persons.id", ondelete="CASCADE"),
                   nullable=False),
@@ -70,10 +70,10 @@ def upgrade() -> None:
         sa.Column("replied_at", sa.DateTime(timezone=True)),
         sa.Column("replied_by", sa.String(64)),
         _created(),
-        sa.UniqueConstraint("person_id", "week", name="uq_check_in_week"),
+        sa.UniqueConstraint("person_id", "week", name="uq_weekly_check_in_week"),
     )
-    op.create_index("ix_check_ins_person_id", "check_ins", ["person_id"])
-    op.create_index("ix_check_ins_week", "check_ins", ["week"])
+    op.create_index("ix_weekly_check_ins_person_id", "weekly_check_ins", ["person_id"])
+    op.create_index("ix_weekly_check_ins_week", "weekly_check_ins", ["week"])
     with op.batch_alter_table("site_registrations") as table:
         table.add_column(sa.Column("code_id", sa.Integer()))
         table.add_column(sa.Column("discount", sa.BigInteger(), nullable=False,
@@ -96,6 +96,6 @@ def downgrade() -> None:
         table.drop_constraint("fk_site_registrations_code", type_="foreignkey")
         table.drop_column("discount")
         table.drop_column("code_id")
-    op.drop_table("check_ins")
+    op.drop_table("weekly_check_ins")
     op.drop_table("campaigns")
     op.drop_table("discount_codes")

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.api.web_deps import current_person, require_admin
 from app.core.jalali import format_jalali, format_jalali_short
 from app.db.session import get_db
-from app.models import CheckIn, Person, WebSession
+from app.models import Person, WebSession, WeeklyCheckIn
 from app.services import check_ins as service
 
 admin = APIRouter(
@@ -69,14 +69,14 @@ class MyCheckIns(BaseModel):
     history: list[CheckInView]
 
 
-def _view(row: CheckIn) -> dict:
+def _view(row: WeeklyCheckIn) -> dict:
     return {
         **{key: getattr(row, key) for key in (*service.SCORES, "id", "weight", "note", "reply")},
         "week": format_jalali_short(row.week),
     }
 
 
-def _rows(db: Session, rows: list[CheckIn]) -> list[CheckInRow]:
+def _rows(db: Session, rows: list[WeeklyCheckIn]) -> list[CheckInRow]:
     before = service.before(db, rows)
     return [
         CheckInRow(
@@ -90,7 +90,7 @@ def _rows(db: Session, rows: list[CheckIn]) -> list[CheckInRow]:
 
 
 @admin.get(
-    "/check-ins", response_model=Board, operation_id="checkins_board",
+    "/weekly-check-ins", response_model=Board, operation_id="weekly_check_ins_board",
     summary="چک‌این‌های هفتگی: منتظر جواب، جواب‌داده و نفرستاده",
 )
 def board(db: Session = Depends(get_db)) -> Board:
@@ -105,8 +105,8 @@ def board(db: Session = Depends(get_db)) -> Board:
 
 
 @admin.post(
-    "/check-ins/{check_in_id}/reply", response_model=Board, operation_id="checkin_reply",
-    summary="جواب مربی به چک‌این شاگرد",
+    "/weekly-check-ins/{check_in_id}/reply", response_model=Board,
+    operation_id="weekly_check_in_reply", summary="جواب مربی به چک‌این شاگرد",
 )
 def reply(
     check_in_id: int, body: ReplyIn, session: WebSession = Depends(require_admin),
@@ -118,8 +118,8 @@ def reply(
 
 
 @admin.get(
-    "/students/{person_id}/check-ins", response_model=list[CheckInRow],
-    operation_id="student_checkins", summary="چک‌این‌های یک شاگرد",
+    "/students/{person_id}/weekly-check-ins", response_model=list[CheckInRow],
+    operation_id="student_weekly_check_ins", summary="چک‌این‌های یک شاگرد",
 )
 def of_student(person_id: int, db: Session = Depends(get_db)) -> list[CheckInRow]:
     """Newest first, up to half a year."""
@@ -127,7 +127,7 @@ def of_student(person_id: int, db: Session = Depends(get_db)) -> list[CheckInRow
 
 
 @student.get(
-    "/check-ins", response_model=MyCheckIns, operation_id="me_checkins",
+    "/weekly-check-ins", response_model=MyCheckIns, operation_id="me_weekly_check_ins",
     summary="چک‌این‌های من و جواب مربی",
 )
 def mine(person: Person = Depends(current_person), db: Session = Depends(get_db)) -> MyCheckIns:
@@ -143,7 +143,7 @@ def mine(person: Person = Depends(current_person), db: Session = Depends(get_db)
 
 
 @student.post(
-    "/check-ins", response_model=MyCheckIns, operation_id="me_checkin_send",
+    "/weekly-check-ins", response_model=MyCheckIns, operation_id="me_weekly_check_in_send",
     summary="ثبت چک‌این این هفته",
 )
 def send(
