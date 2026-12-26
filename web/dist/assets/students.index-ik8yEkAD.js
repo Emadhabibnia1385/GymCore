@@ -1,1 +1,0 @@
-import{n as e}from"./students-BidGNTez.js";var t=e;export{t as component};

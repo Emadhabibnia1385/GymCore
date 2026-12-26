@@ -1,1 +1,0 @@
-import{n as e}from"./nutrition-B2GNu2EL.js";var t=e;export{t as component};

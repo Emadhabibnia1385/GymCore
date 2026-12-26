@@ -60,7 +60,7 @@ await shot(ctx, 'coach-followups', '/followups', { click: 'سرنخ‌ها', hei
 await shot(ctx, 'coach-programs', '/plans?tab=packages', { height: 700 });
 await shot(ctx, 'coach-builder', '/plans/workout/1', { height: 1150 });
 await shot(ctx, 'coach-nutrition', '/plans/nutrition/1', { height: 1150 });
-await shot(ctx, 'coach-compare', '/students/1', { tab: 'بدن', focus: 'نمودار مقایسه‌ای', height: 820 });
+await shot(ctx, 'coach-compare', '/students/1', { tab: 'پیشرفت', focus: 'نمودار مقایسه‌ای', height: 820 });
 await shot(ctx, 'coach-appearance', '/appearance', { height: 1150 });
 await shot(ctx, 'coach-website', '/website', { height: 1150 });
 await shot(ctx, 'coach-formula', '/nutrition-rules', { height: 1150 });

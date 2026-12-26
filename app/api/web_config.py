@@ -189,11 +189,11 @@ def broadcast(
         db, body.text.strip(), created_by=str(session.telegram_user_id or session.person_id)
     )
     notify_service.dispatch_due(db)
-    return Queued(count=count, message=f"پیام برای {count} شاگرد ارسال شد.")
+    return Queued(count=count, message=f"پیام برای {count} ورزشکار ارسال شد.")
 
 
 @router.post("/notify/low-sessions", response_model=Queued, operation_id="notify_low_sessions")
 def low_sessions(db: Session = Depends(get_db)) -> Queued:
     count = notify_service.generate_reminders(db)
     notify_service.dispatch_due(db)
-    return Queued(count=count, message=f"یادآوری برای {count} شاگرد ارسال شد.")
+    return Queued(count=count, message=f"یادآوری برای {count} ورزشکار ارسال شد.")

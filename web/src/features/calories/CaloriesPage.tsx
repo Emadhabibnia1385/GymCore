@@ -1,7 +1,8 @@
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
-import { Button, ErrorState, Notice, NumberField, PageHeader, PageSkeleton, SectionCard, SelectField, StatCard } from "@nyxon/nasim";
+import { Button, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, SelectField, StatCard } from "@nyxon/nasim";
 import { useState } from "react";
 import { apiFetch } from "@/shared/api";
+import { FigureField } from "@/shared/FigureField";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 
@@ -38,9 +39,9 @@ function Calculator({ start }: { start: Start }) {
 				<div className="flex flex-col gap-4">
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 						<SelectField label={t.body.gender} value={draft.gender} onChange={(value) => set({ gender: value as Gender })} options={[{ value: "MALE", label: t.body.male }, { value: "FEMALE", label: t.body.female }]} />
-						<NumberField label={c.age} value={draft.age ?? undefined} minValue={18} maxValue={100} onChange={(value) => set({ age: value ?? null })} reportWhileTyping hideSteppers />
-						<NumberField label={c.height} value={draft.height_cm ?? undefined} minValue={100} maxValue={250} onChange={(value) => set({ height_cm: value ?? null })} reportWhileTyping hideSteppers />
-						<NumberField label={c.weight} value={draft.weight ?? undefined} minValue={30} maxValue={300} onChange={(value) => set({ weight: value ?? null })} reportWhileTyping formatOptions={{ maximumFractionDigits: 1 }} hideSteppers />
+						<FigureField label={c.age} value={draft.age} min={18} max={100} onChange={(age) => set({ age })} />
+						<FigureField label={c.height} value={draft.height_cm} min={100} max={250} onChange={(height_cm) => set({ height_cm })} />
+						<FigureField label={c.weight} isDecimal value={draft.weight} min={30} max={300} onChange={(weight) => set({ weight })} />
 					</div>
 					<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 						<SelectField label={c.activity} value={draft.activity} onChange={(value) => set({ activity: String(value) })} options={optionsOf(c.activities)} />

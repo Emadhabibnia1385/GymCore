@@ -226,7 +226,7 @@ def _student(db: Session, person_id: int) -> Person:
 
 @admin.get(
     "/progress", response_model=list[BoardView], operation_id="progress_board",
-    summary="وضعیت پیشرفت همهٔ شاگردها",
+    summary="وضعیت پیشرفت همهٔ ورزشکاران",
 )
 def get_board(db: Session = Depends(get_db)) -> list[BoardView]:
     """Every student in training: last measured, due or not, and how the goals go. Those who
@@ -241,7 +241,7 @@ def get_board(db: Session = Depends(get_db)) -> list[BoardView]:
 
 @admin.get(
     "/students/{person_id}/progress", response_model=ProgressPage,
-    operation_id="student_progress", summary="پیشرفت یک شاگرد نسبت به هدفش",
+    operation_id="student_progress", summary="پیشرفت یک ورزشکار نسبت به هدفش",
 )
 def get_progress(person_id: int, db: Session = Depends(get_db)) -> ProgressPage:
     """Goals, monthly reports, signals, strength, training days and analyses of one student."""
@@ -250,7 +250,7 @@ def get_progress(person_id: int, db: Session = Depends(get_db)) -> ProgressPage:
 
 @admin.post(
     "/students/{person_id}/goals", response_model=Saved, operation_id="goal_add",
-    summary="گذاشتن هدف اندازه‌پذیر برای شاگرد",
+    summary="گذاشتن هدف اندازه‌پذیر برای ورزشکار",
 )
 def add_goal(person_id: int, body: GoalIn, db: Session = Depends(get_db)) -> Saved:
     """One measure (weight, waist, biceps…) to reach by a day. Without a start, the newest
@@ -263,7 +263,7 @@ def add_goal(person_id: int, body: GoalIn, db: Session = Depends(get_db)) -> Sav
 
 
 @admin.put(
-    "/goals/{goal_id}", response_model=Saved, operation_id="goal_edit", summary="ویرایش هدف شاگرد"
+    "/goals/{goal_id}", response_model=Saved, operation_id="goal_edit", summary="ویرایش هدف ورزشکار"
 )
 def edit_goal(goal_id: int, body: GoalIn, db: Session = Depends(get_db)) -> Saved:
     """Replace a goal's measure, start, target and due day."""
@@ -276,7 +276,7 @@ def edit_goal(goal_id: int, body: GoalIn, db: Session = Depends(get_db)) -> Save
 
 
 @admin.delete(
-    "/goals/{goal_id}", response_model=Saved, operation_id="goal_delete", summary="حذف هدف شاگرد"
+    "/goals/{goal_id}", response_model=Saved, operation_id="goal_delete", summary="حذف هدف ورزشکار"
 )
 def delete_goal(goal_id: int, db: Session = Depends(get_db)) -> Saved:
     """Remove a goal; the measurements stay."""
@@ -286,7 +286,7 @@ def delete_goal(goal_id: int, db: Session = Depends(get_db)) -> Saved:
 
 @admin.post(
     "/check-ins/{check_in_id}/review", response_model=Saved, operation_id="check_in_review",
-    summary="دیدن گزارش ماهانه و پاسخ به شاگرد",
+    summary="دیدن گزارش ماهانه و پاسخ به ورزشکار",
 )
 def review_check_in(
     check_in_id: int, body: ReplyIn, db: Session = Depends(get_db)
@@ -298,7 +298,7 @@ def review_check_in(
 
 @admin.post(
     "/students/{person_id}/analyses", response_model=AnalysisView, operation_id="analysis_write",
-    summary="تحلیل پیشرفت شاگرد با هوش مصنوعی",
+    summary="تحلیل پیشرفت ورزشکار با هوش مصنوعی",
 )
 def write_analysis(person_id: int, db: Session = Depends(get_db)) -> AnalysisView:
     """Ask the AI for an analysis of the figures: one text for the coach, one for the student.
@@ -308,12 +308,12 @@ def write_analysis(person_id: int, db: Session = Depends(get_db)) -> AnalysisVie
 
 @admin.post(
     "/analyses/{analysis_id}/share", response_model=Saved, operation_id="analysis_share",
-    summary="فرستادن تحلیل برای شاگرد",
+    summary="فرستادن تحلیل برای ورزشکار",
 )
 def share_analysis(analysis_id: int, body: ShareIn, db: Session = Depends(get_db)) -> Saved:
     """Give the student their part of an analysis, in the coach's final words."""
     progress_ai.share(db, analysis_id, body.student_text)
-    return Saved(message="تحلیل برای شاگرد فرستاده شد.")
+    return Saved(message="تحلیل برای ورزشکار فرستاده شد.")
 
 
 @admin.delete(
