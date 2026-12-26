@@ -21,17 +21,25 @@ import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppBannersRouteImport } from './routes/_app/banners'
 import { Route as AppCaloriesRouteImport } from './routes/_app/calories'
 import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
+import { Route as AppChallengesRouteImport } from './routes/_app/challenges'
 import { Route as AppChannelsRouteImport } from './routes/_app/channels'
+import { Route as AppChatRouteImport } from './routes/_app/chat'
 import { Route as AppCheckInRouteImport } from './routes/_app/check-in'
 import { Route as AppCheckInsRouteImport } from './routes/_app/check-ins'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
 import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
+import { Route as AppDoorRouteImport } from './routes/_app/door'
+import { Route as AppDoorScreenRouteImport } from './routes/_app/door-screen'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
+import { Route as AppGroupClassesRouteImport } from './routes/_app/group-classes'
 import { Route as AppGrowthRouteImport } from './routes/_app/growth'
+import { Route as AppHabitsRouteImport } from './routes/_app/habits'
+import { Route as AppHealthRouteImport } from './routes/_app/health'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
 import { Route as AppMonitorRouteImport } from './routes/_app/monitor'
 import { Route as AppNutritionRulesRouteImport } from './routes/_app/nutrition-rules'
 import { Route as AppOrderRouteImport } from './routes/_app/order'
+import { Route as AppPapersRouteImport } from './routes/_app/papers'
 import { Route as AppPaymentsRouteImport } from './routes/_app/payments'
 import { Route as AppProgressRouteImport } from './routes/_app/progress'
 import { Route as AppRegistrationsRouteImport } from './routes/_app/registrations'
@@ -45,16 +53,19 @@ import { Route as AppWebsiteRouteImport } from './routes/_app/website'
 import { Route as PCodeRouteImport } from './routes/p.$code'
 import { Route as AppCoachesIndexRouteImport } from './routes/_app/coaches.index'
 import { Route as AppCoachesIdRouteImport } from './routes/_app/coaches.$id'
+import { Route as AppContractsIdRouteImport } from './routes/_app/contracts.$id'
 import { Route as AppCoursesIndexRouteImport } from './routes/_app/courses.index'
 import { Route as AppCoursesIdRouteImport } from './routes/_app/courses.$id'
 import { Route as AppFinanceIndexRouteImport } from './routes/_app/finance.index'
 import { Route as AppFinanceAnalysisRouteImport } from './routes/_app/finance.analysis'
 import { Route as AppFinancePricingRouteImport } from './routes/_app/finance.pricing'
+import { Route as AppLiveIdRouteImport } from './routes/_app/live.$id'
 import { Route as AppPlansIndexRouteImport } from './routes/_app/plans.index'
 import { Route as AppProgramsIndexRouteImport } from './routes/_app/programs.index'
 import { Route as AppProgramsIdRouteImport } from './routes/_app/programs.$id'
 import { Route as AppStudentsIndexRouteImport } from './routes/_app/students.index'
 import { Route as AppStudentsIdRouteImport } from './routes/_app/students.$id'
+import { Route as AppTrainingIdRouteImport } from './routes/_app/training.$id'
 import { Route as AppPlansNutritionIdRouteImport } from './routes/_app/plans.nutrition.$id'
 import { Route as AppPlansPackageIdRouteImport } from './routes/_app/plans.package.$id'
 import { Route as AppPlansStudentIdRouteImport } from './routes/_app/plans.student.$id'
@@ -121,9 +132,19 @@ const AppCatalogRoute = AppCatalogRouteImport.update({
   path: '/catalog',
   getParentRoute: () => AppRoute,
 } as any)
+const AppChallengesRoute = AppChallengesRouteImport.update({
+  id: '/challenges',
+  path: '/challenges',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppChannelsRoute = AppChannelsRouteImport.update({
   id: '/channels',
   path: '/channels',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppChatRoute = AppChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCheckInRoute = AppCheckInRouteImport.update({
@@ -146,14 +167,39 @@ const AppConnectionsRoute = AppConnectionsRouteImport.update({
   path: '/connections',
   getParentRoute: () => AppRoute,
 } as any)
+const AppDoorRoute = AppDoorRouteImport.update({
+  id: '/door',
+  path: '/door',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDoorScreenRoute = AppDoorScreenRouteImport.update({
+  id: '/door-screen',
+  path: '/door-screen',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppFollowupsRoute = AppFollowupsRouteImport.update({
   id: '/followups',
   path: '/followups',
   getParentRoute: () => AppRoute,
 } as any)
+const AppGroupClassesRoute = AppGroupClassesRouteImport.update({
+  id: '/group-classes',
+  path: '/group-classes',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppGrowthRoute = AppGrowthRouteImport.update({
   id: '/growth',
   path: '/growth',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHabitsRoute = AppHabitsRouteImport.update({
+  id: '/habits',
+  path: '/habits',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHealthRoute = AppHealthRouteImport.update({
+  id: '/health',
+  path: '/health',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMessagesRoute = AppMessagesRouteImport.update({
@@ -174,6 +220,11 @@ const AppNutritionRulesRoute = AppNutritionRulesRouteImport.update({
 const AppOrderRoute = AppOrderRouteImport.update({
   id: '/order',
   path: '/order',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPapersRoute = AppPapersRouteImport.update({
+  id: '/papers',
+  path: '/papers',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPaymentsRoute = AppPaymentsRouteImport.update({
@@ -241,6 +292,11 @@ const AppCoachesIdRoute = AppCoachesIdRouteImport.update({
   path: '/coaches/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppContractsIdRoute = AppContractsIdRouteImport.update({
+  id: '/contracts/$id',
+  path: '/contracts/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppCoursesIndexRoute = AppCoursesIndexRouteImport.update({
   id: '/courses/',
   path: '/courses/',
@@ -266,6 +322,11 @@ const AppFinancePricingRoute = AppFinancePricingRouteImport.update({
   path: '/finance/pricing',
   getParentRoute: () => AppRoute,
 } as any)
+const AppLiveIdRoute = AppLiveIdRouteImport.update({
+  id: '/live/$id',
+  path: '/live/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPlansIndexRoute = AppPlansIndexRouteImport.update({
   id: '/plans/',
   path: '/plans/',
@@ -289,6 +350,11 @@ const AppStudentsIndexRoute = AppStudentsIndexRouteImport.update({
 const AppStudentsIdRoute = AppStudentsIdRouteImport.update({
   id: '/students/$id',
   path: '/students/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTrainingIdRoute = AppTrainingIdRouteImport.update({
+  id: '/training/$id',
+  path: '/training/$id',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPlansNutritionIdRoute = AppPlansNutritionIdRouteImport.update({
@@ -334,17 +400,25 @@ export interface FileRoutesByFullPath {
   '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
   '/catalog': typeof AppCatalogRoute
+  '/challenges': typeof AppChallengesRoute
   '/channels': typeof AppChannelsRoute
+  '/chat': typeof AppChatRoute
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
   '/connections': typeof AppConnectionsRoute
+  '/door': typeof AppDoorRoute
+  '/door-screen': typeof AppDoorScreenRoute
   '/followups': typeof AppFollowupsRoute
+  '/group-classes': typeof AppGroupClassesRoute
   '/growth': typeof AppGrowthRoute
+  '/habits': typeof AppHabitsRoute
+  '/health': typeof AppHealthRoute
   '/messages': typeof AppMessagesRoute
   '/monitor': typeof AppMonitorRoute
   '/nutrition-rules': typeof AppNutritionRulesRoute
   '/order': typeof AppOrderRoute
+  '/papers': typeof AppPapersRoute
   '/payments': typeof AppPaymentsRoute
   '/progress': typeof AppProgressRoute
   '/registrations': typeof AppRegistrationsRoute
@@ -357,11 +431,14 @@ export interface FileRoutesByFullPath {
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
   '/coaches/$id': typeof AppCoachesIdRoute
+  '/contracts/$id': typeof AppContractsIdRoute
   '/courses/$id': typeof AppCoursesIdRoute
   '/finance/analysis': typeof AppFinanceAnalysisRoute
   '/finance/pricing': typeof AppFinancePricingRoute
+  '/live/$id': typeof AppLiveIdRoute
   '/programs/$id': typeof AppProgramsIdRoute
   '/students/$id': typeof AppStudentsIdRoute
+  '/training/$id': typeof AppTrainingIdRoute
   '/coaches/': typeof AppCoachesIndexRoute
   '/courses/': typeof AppCoursesIndexRoute
   '/finance/': typeof AppFinanceIndexRoute
@@ -386,17 +463,25 @@ export interface FileRoutesByTo {
   '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
   '/catalog': typeof AppCatalogRoute
+  '/challenges': typeof AppChallengesRoute
   '/channels': typeof AppChannelsRoute
+  '/chat': typeof AppChatRoute
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
   '/connections': typeof AppConnectionsRoute
+  '/door': typeof AppDoorRoute
+  '/door-screen': typeof AppDoorScreenRoute
   '/followups': typeof AppFollowupsRoute
+  '/group-classes': typeof AppGroupClassesRoute
   '/growth': typeof AppGrowthRoute
+  '/habits': typeof AppHabitsRoute
+  '/health': typeof AppHealthRoute
   '/messages': typeof AppMessagesRoute
   '/monitor': typeof AppMonitorRoute
   '/nutrition-rules': typeof AppNutritionRulesRoute
   '/order': typeof AppOrderRoute
+  '/papers': typeof AppPapersRoute
   '/payments': typeof AppPaymentsRoute
   '/progress': typeof AppProgressRoute
   '/registrations': typeof AppRegistrationsRoute
@@ -410,11 +495,14 @@ export interface FileRoutesByTo {
   '/p/$code': typeof PCodeRoute
   '/': typeof AppIndexRoute
   '/coaches/$id': typeof AppCoachesIdRoute
+  '/contracts/$id': typeof AppContractsIdRoute
   '/courses/$id': typeof AppCoursesIdRoute
   '/finance/analysis': typeof AppFinanceAnalysisRoute
   '/finance/pricing': typeof AppFinancePricingRoute
+  '/live/$id': typeof AppLiveIdRoute
   '/programs/$id': typeof AppProgramsIdRoute
   '/students/$id': typeof AppStudentsIdRoute
+  '/training/$id': typeof AppTrainingIdRoute
   '/coaches': typeof AppCoachesIndexRoute
   '/courses': typeof AppCoursesIndexRoute
   '/finance': typeof AppFinanceIndexRoute
@@ -441,17 +529,25 @@ export interface FileRoutesById {
   '/_app/banners': typeof AppBannersRoute
   '/_app/calories': typeof AppCaloriesRoute
   '/_app/catalog': typeof AppCatalogRoute
+  '/_app/challenges': typeof AppChallengesRoute
   '/_app/channels': typeof AppChannelsRoute
+  '/_app/chat': typeof AppChatRoute
   '/_app/check-in': typeof AppCheckInRoute
   '/_app/check-ins': typeof AppCheckInsRoute
   '/_app/classes': typeof AppClassesRoute
   '/_app/connections': typeof AppConnectionsRoute
+  '/_app/door': typeof AppDoorRoute
+  '/_app/door-screen': typeof AppDoorScreenRoute
   '/_app/followups': typeof AppFollowupsRoute
+  '/_app/group-classes': typeof AppGroupClassesRoute
   '/_app/growth': typeof AppGrowthRoute
+  '/_app/habits': typeof AppHabitsRoute
+  '/_app/health': typeof AppHealthRoute
   '/_app/messages': typeof AppMessagesRoute
   '/_app/monitor': typeof AppMonitorRoute
   '/_app/nutrition-rules': typeof AppNutritionRulesRoute
   '/_app/order': typeof AppOrderRoute
+  '/_app/papers': typeof AppPapersRoute
   '/_app/payments': typeof AppPaymentsRoute
   '/_app/progress': typeof AppProgressRoute
   '/_app/registrations': typeof AppRegistrationsRoute
@@ -465,11 +561,14 @@ export interface FileRoutesById {
   '/p/$code': typeof PCodeRoute
   '/_app/': typeof AppIndexRoute
   '/_app/coaches/$id': typeof AppCoachesIdRoute
+  '/_app/contracts/$id': typeof AppContractsIdRoute
   '/_app/courses/$id': typeof AppCoursesIdRoute
   '/_app/finance/analysis': typeof AppFinanceAnalysisRoute
   '/_app/finance/pricing': typeof AppFinancePricingRoute
+  '/_app/live/$id': typeof AppLiveIdRoute
   '/_app/programs/$id': typeof AppProgramsIdRoute
   '/_app/students/$id': typeof AppStudentsIdRoute
+  '/_app/training/$id': typeof AppTrainingIdRoute
   '/_app/coaches/': typeof AppCoachesIndexRoute
   '/_app/courses/': typeof AppCoursesIndexRoute
   '/_app/finance/': typeof AppFinanceIndexRoute
@@ -497,17 +596,25 @@ export interface FileRouteTypes {
     | '/banners'
     | '/calories'
     | '/catalog'
+    | '/challenges'
     | '/channels'
+    | '/chat'
     | '/check-in'
     | '/check-ins'
     | '/classes'
     | '/connections'
+    | '/door'
+    | '/door-screen'
     | '/followups'
+    | '/group-classes'
     | '/growth'
+    | '/habits'
+    | '/health'
     | '/messages'
     | '/monitor'
     | '/nutrition-rules'
     | '/order'
+    | '/papers'
     | '/payments'
     | '/progress'
     | '/registrations'
@@ -520,11 +627,14 @@ export interface FileRouteTypes {
     | '/website'
     | '/p/$code'
     | '/coaches/$id'
+    | '/contracts/$id'
     | '/courses/$id'
     | '/finance/analysis'
     | '/finance/pricing'
+    | '/live/$id'
     | '/programs/$id'
     | '/students/$id'
+    | '/training/$id'
     | '/coaches/'
     | '/courses/'
     | '/finance/'
@@ -549,17 +659,25 @@ export interface FileRouteTypes {
     | '/banners'
     | '/calories'
     | '/catalog'
+    | '/challenges'
     | '/channels'
+    | '/chat'
     | '/check-in'
     | '/check-ins'
     | '/classes'
     | '/connections'
+    | '/door'
+    | '/door-screen'
     | '/followups'
+    | '/group-classes'
     | '/growth'
+    | '/habits'
+    | '/health'
     | '/messages'
     | '/monitor'
     | '/nutrition-rules'
     | '/order'
+    | '/papers'
     | '/payments'
     | '/progress'
     | '/registrations'
@@ -573,11 +691,14 @@ export interface FileRouteTypes {
     | '/p/$code'
     | '/'
     | '/coaches/$id'
+    | '/contracts/$id'
     | '/courses/$id'
     | '/finance/analysis'
     | '/finance/pricing'
+    | '/live/$id'
     | '/programs/$id'
     | '/students/$id'
+    | '/training/$id'
     | '/coaches'
     | '/courses'
     | '/finance'
@@ -603,17 +724,25 @@ export interface FileRouteTypes {
     | '/_app/banners'
     | '/_app/calories'
     | '/_app/catalog'
+    | '/_app/challenges'
     | '/_app/channels'
+    | '/_app/chat'
     | '/_app/check-in'
     | '/_app/check-ins'
     | '/_app/classes'
     | '/_app/connections'
+    | '/_app/door'
+    | '/_app/door-screen'
     | '/_app/followups'
+    | '/_app/group-classes'
     | '/_app/growth'
+    | '/_app/habits'
+    | '/_app/health'
     | '/_app/messages'
     | '/_app/monitor'
     | '/_app/nutrition-rules'
     | '/_app/order'
+    | '/_app/papers'
     | '/_app/payments'
     | '/_app/progress'
     | '/_app/registrations'
@@ -627,11 +756,14 @@ export interface FileRouteTypes {
     | '/p/$code'
     | '/_app/'
     | '/_app/coaches/$id'
+    | '/_app/contracts/$id'
     | '/_app/courses/$id'
     | '/_app/finance/analysis'
     | '/_app/finance/pricing'
+    | '/_app/live/$id'
     | '/_app/programs/$id'
     | '/_app/students/$id'
+    | '/_app/training/$id'
     | '/_app/coaches/'
     | '/_app/courses/'
     | '/_app/finance/'
@@ -739,11 +871,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCatalogRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/challenges': {
+      id: '/_app/challenges'
+      path: '/challenges'
+      fullPath: '/challenges'
+      preLoaderRoute: typeof AppChallengesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/channels': {
       id: '/_app/channels'
       path: '/channels'
       fullPath: '/channels'
       preLoaderRoute: typeof AppChannelsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/chat': {
+      id: '/_app/chat'
+      path: '/chat'
+      fullPath: '/chat'
+      preLoaderRoute: typeof AppChatRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/check-in': {
@@ -774,6 +920,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConnectionsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/door': {
+      id: '/_app/door'
+      path: '/door'
+      fullPath: '/door'
+      preLoaderRoute: typeof AppDoorRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/door-screen': {
+      id: '/_app/door-screen'
+      path: '/door-screen'
+      fullPath: '/door-screen'
+      preLoaderRoute: typeof AppDoorScreenRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/followups': {
       id: '/_app/followups'
       path: '/followups'
@@ -781,11 +941,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFollowupsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/group-classes': {
+      id: '/_app/group-classes'
+      path: '/group-classes'
+      fullPath: '/group-classes'
+      preLoaderRoute: typeof AppGroupClassesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/growth': {
       id: '/_app/growth'
       path: '/growth'
       fullPath: '/growth'
       preLoaderRoute: typeof AppGrowthRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/habits': {
+      id: '/_app/habits'
+      path: '/habits'
+      fullPath: '/habits'
+      preLoaderRoute: typeof AppHabitsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/health': {
+      id: '/_app/health'
+      path: '/health'
+      fullPath: '/health'
+      preLoaderRoute: typeof AppHealthRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/messages': {
@@ -814,6 +995,13 @@ declare module '@tanstack/react-router' {
       path: '/order'
       fullPath: '/order'
       preLoaderRoute: typeof AppOrderRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/papers': {
+      id: '/_app/papers'
+      path: '/papers'
+      fullPath: '/papers'
+      preLoaderRoute: typeof AppPapersRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/payments': {
@@ -907,6 +1095,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCoachesIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/contracts/$id': {
+      id: '/_app/contracts/$id'
+      path: '/contracts/$id'
+      fullPath: '/contracts/$id'
+      preLoaderRoute: typeof AppContractsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/courses/': {
       id: '/_app/courses/'
       path: '/courses'
@@ -942,6 +1137,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFinancePricingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/live/$id': {
+      id: '/_app/live/$id'
+      path: '/live/$id'
+      fullPath: '/live/$id'
+      preLoaderRoute: typeof AppLiveIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/plans/': {
       id: '/_app/plans/'
       path: '/plans'
@@ -975,6 +1177,13 @@ declare module '@tanstack/react-router' {
       path: '/students/$id'
       fullPath: '/students/$id'
       preLoaderRoute: typeof AppStudentsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/training/$id': {
+      id: '/_app/training/$id'
+      path: '/training/$id'
+      fullPath: '/training/$id'
+      preLoaderRoute: typeof AppTrainingIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/plans/nutrition/$id': {
@@ -1031,17 +1240,25 @@ interface AppRouteChildren {
   AppBannersRoute: typeof AppBannersRoute
   AppCaloriesRoute: typeof AppCaloriesRoute
   AppCatalogRoute: typeof AppCatalogRoute
+  AppChallengesRoute: typeof AppChallengesRoute
   AppChannelsRoute: typeof AppChannelsRoute
+  AppChatRoute: typeof AppChatRoute
   AppCheckInRoute: typeof AppCheckInRoute
   AppCheckInsRoute: typeof AppCheckInsRoute
   AppClassesRoute: typeof AppClassesRoute
   AppConnectionsRoute: typeof AppConnectionsRoute
+  AppDoorRoute: typeof AppDoorRoute
+  AppDoorScreenRoute: typeof AppDoorScreenRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
+  AppGroupClassesRoute: typeof AppGroupClassesRoute
   AppGrowthRoute: typeof AppGrowthRoute
+  AppHabitsRoute: typeof AppHabitsRoute
+  AppHealthRoute: typeof AppHealthRoute
   AppMessagesRoute: typeof AppMessagesRoute
   AppMonitorRoute: typeof AppMonitorRoute
   AppNutritionRulesRoute: typeof AppNutritionRulesRoute
   AppOrderRoute: typeof AppOrderRoute
+  AppPapersRoute: typeof AppPapersRoute
   AppPaymentsRoute: typeof AppPaymentsRoute
   AppProgressRoute: typeof AppProgressRoute
   AppRegistrationsRoute: typeof AppRegistrationsRoute
@@ -1054,11 +1271,14 @@ interface AppRouteChildren {
   AppWebsiteRoute: typeof AppWebsiteRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCoachesIdRoute: typeof AppCoachesIdRoute
+  AppContractsIdRoute: typeof AppContractsIdRoute
   AppCoursesIdRoute: typeof AppCoursesIdRoute
   AppFinanceAnalysisRoute: typeof AppFinanceAnalysisRoute
   AppFinancePricingRoute: typeof AppFinancePricingRoute
+  AppLiveIdRoute: typeof AppLiveIdRoute
   AppProgramsIdRoute: typeof AppProgramsIdRoute
   AppStudentsIdRoute: typeof AppStudentsIdRoute
+  AppTrainingIdRoute: typeof AppTrainingIdRoute
   AppCoachesIndexRoute: typeof AppCoachesIndexRoute
   AppCoursesIndexRoute: typeof AppCoursesIndexRoute
   AppFinanceIndexRoute: typeof AppFinanceIndexRoute
@@ -1082,17 +1302,25 @@ const AppRouteChildren: AppRouteChildren = {
   AppBannersRoute: AppBannersRoute,
   AppCaloriesRoute: AppCaloriesRoute,
   AppCatalogRoute: AppCatalogRoute,
+  AppChallengesRoute: AppChallengesRoute,
   AppChannelsRoute: AppChannelsRoute,
+  AppChatRoute: AppChatRoute,
   AppCheckInRoute: AppCheckInRoute,
   AppCheckInsRoute: AppCheckInsRoute,
   AppClassesRoute: AppClassesRoute,
   AppConnectionsRoute: AppConnectionsRoute,
+  AppDoorRoute: AppDoorRoute,
+  AppDoorScreenRoute: AppDoorScreenRoute,
   AppFollowupsRoute: AppFollowupsRoute,
+  AppGroupClassesRoute: AppGroupClassesRoute,
   AppGrowthRoute: AppGrowthRoute,
+  AppHabitsRoute: AppHabitsRoute,
+  AppHealthRoute: AppHealthRoute,
   AppMessagesRoute: AppMessagesRoute,
   AppMonitorRoute: AppMonitorRoute,
   AppNutritionRulesRoute: AppNutritionRulesRoute,
   AppOrderRoute: AppOrderRoute,
+  AppPapersRoute: AppPapersRoute,
   AppPaymentsRoute: AppPaymentsRoute,
   AppProgressRoute: AppProgressRoute,
   AppRegistrationsRoute: AppRegistrationsRoute,
@@ -1105,11 +1333,14 @@ const AppRouteChildren: AppRouteChildren = {
   AppWebsiteRoute: AppWebsiteRoute,
   AppIndexRoute: AppIndexRoute,
   AppCoachesIdRoute: AppCoachesIdRoute,
+  AppContractsIdRoute: AppContractsIdRoute,
   AppCoursesIdRoute: AppCoursesIdRoute,
   AppFinanceAnalysisRoute: AppFinanceAnalysisRoute,
   AppFinancePricingRoute: AppFinancePricingRoute,
+  AppLiveIdRoute: AppLiveIdRoute,
   AppProgramsIdRoute: AppProgramsIdRoute,
   AppStudentsIdRoute: AppStudentsIdRoute,
+  AppTrainingIdRoute: AppTrainingIdRoute,
   AppCoachesIndexRoute: AppCoachesIndexRoute,
   AppCoursesIndexRoute: AppCoursesIndexRoute,
   AppFinanceIndexRoute: AppFinanceIndexRoute,

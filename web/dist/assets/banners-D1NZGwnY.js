@@ -1,1 +1,0 @@
-import{t as e}from"./banners-Du4Tunek.js";var t=e;export{t as component};

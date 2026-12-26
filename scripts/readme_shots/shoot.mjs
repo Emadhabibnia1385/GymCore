@@ -71,6 +71,10 @@ await shot(ctx, 'coach-website', '/website', { height: 1150 });
 await shot(ctx, 'coach-connections', '/connections', { height: 1450 });
 await shot(ctx, 'coach-formula', '/nutrition-rules', { height: 1150 });
 await shot(ctx, 'coach-system', '/system', { height: 760 });
+await shot(ctx, 'coach-chat', '/chat?c=1', { height: 760 });
+await shot(ctx, 'coach-classes', '/group-classes', { height: 760 });
+await shot(ctx, 'coach-challenges', '/challenges', { height: 760 });
+await shot(ctx, 'coach-papers', '/papers', { height: 760 });
 await ctx.close();
 
 // Student
@@ -95,6 +99,10 @@ await ctx.close();
 ctx = await open(true, phone);
 await shot(ctx, 'mobile-student-home', '/');
 await shot(ctx, 'mobile-student-course', '/courses/1');
+await shot(ctx, 'mobile-student-live', '/live/1');
+await shot(ctx, 'mobile-student-chat', '/chat?c=1');
+await shot(ctx, 'mobile-student-habits', '/habits');
+await shot(ctx, 'mobile-student-classes', '/group-classes');
 await ctx.close();
 
 // Light theme

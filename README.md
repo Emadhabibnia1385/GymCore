@@ -30,7 +30,7 @@ keeps their courses, programs and attendance, because the same phone number is t
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
 | **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, sales and marketing, weekly check-ins, the program builder and exercise bank, body measurements, packages, and an AI assistant that does the panel's work by text or voice. |
-| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. An AI assistant too, once the coach opens it. |
+| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. Live workouts, chat with the coach, habits, challenges, group classes and contracts. An AI assistant too, once the coach opens it. |
 
 All screenshots below come from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
 
@@ -238,6 +238,42 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
   </tr>
   <tr>
     <td colspan="2"><img src="./assets/screenshots/student-request.png" alt="Course request: class cards, preferred days and time, and the steps."><br><sub><b>Order a course: an in-person class</b> — pick a class, preferred days and time; the coach is told.</sub></td>
+  </tr>
+</table>
+
+### Training live, chat, habits and classes
+
+<p align="center">
+  <img src="./assets/readme/showcase-training.png" width="100%" alt="Four phones: a live workout with sets and a rest timer, the chat with the coach, daily habits, and group classes to book.">
+</p>
+
+- **Live workout.** «شروع تمرین» opens the day's program one set at a time, filled with the last weights. Each saved set
+  starts the rest timer, a new record is marked, and a set logged without internet waits on the phone and is sent later.
+  The end shows time, sets, total weight and records; the coach sees every session in the student's profile.
+- **Chat.** A private talk with the coach and groups the coach makes. Text, pictures, and **form videos** (private talk
+  only, up to 20 MB, deleted after 90 days) that the coach answers with a verdict. Someone who joins a group does not see
+  what was said before. The bot tells people only about the first unread message.
+- **Habits and challenges.** Water, steps, stretching or the person's own habit, with a week and a streak. Challenge
+  scores come from real records (training days, steps, habit days), nobody is in one without joining, and only those
+  who joined are in the table. Sleep, food and energy stay in the weekly check-in and are not asked twice.
+- **Health form and contract.** A student answers a short health form, seen only by them and
+  the coach. The coach writes contract texts and sends one; the student signs with their full name and consent. The signed
+  text is frozen with its time and a SHA-256 seal, and has a PDF. The sample text is a start, not legal advice.
+- **Group classes.** A capacity, a cancelling deadline and a waiting list: when someone cancels, the next in line gets the place
+  and a message. Booking takes no session from a course.
+- **QR at the door.** The coach opens «کد ورود» on a tablet; the code changes every 30 seconds. Scanning it records today's
+  course session and booked class, and a photo of an old code does not work.
+
+Chat and habits are **off until the coach turns them on**, so an update changes nothing for a running gym.
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-chat.png" alt="The coach's chats: the list of talks and the open talk with a student."><br><sub><b>Chats</b> — every student and group in one place, with form videos waiting for an answer.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-classes.png" alt="The coach's group classes with their booked places and waiting list."><br><sub><b>Group classes</b> — places, waiting list and who came.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-challenges.png" alt="A challenge with its goal, its dates and its table."><br><sub><b>Challenges</b> — a goal, two dates and a table from real records.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-papers.png" alt="Health forms to read, unsigned contracts and contract texts."><br><sub><b>Health and contracts</b> — what needs reading and who has not signed.</sub></td>
   </tr>
 </table>
 
@@ -646,11 +682,12 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0036`; the chain runs `0001 → 0036`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0044`; the chain runs `0001 → 0044`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted, `0035` monthly reports, goals and analyses, `0036` why a student cancelled or did not renew.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted, `0035` monthly reports, goals and analyses, `0036` why a student cancelled or did not renew, `0040` live workouts and their sets, `0041` chats and groups, `0042` habits and challenges, `0043` health forms and contracts, `0044` group classes.
+There is no `0037`, `0038` or `0039`; `0040` follows `0036`.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -747,7 +784,7 @@ from time to time, or keep the monthly Excel file.
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
 httpOnly cookie and per-visitor throttling · a changed password ends every other sign-in · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · every coach's data in a database of its own, chosen by the address alone · bot tokens of coaches encrypted · no debug in production ·
+validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · every coach's data in a database of its own, chosen by the address alone · bot tokens of coaches encrypted · chats, health forms, signing and the door code closed to API keys and to the AI · no debug in production ·
 no default passwords.
 
 ## Tests

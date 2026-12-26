@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
@@ -9,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.web_deps import current_person, pdf_response, require_admin
 from app.copy import onboarding_texts as T
+from app.core import clock
 from app.core.jalali import format_jalali
 from app.db.session import get_db
 from app.models import Contract, ContractStatus, HealthForm, Person
@@ -114,10 +117,14 @@ class Done(BaseModel):
 _QUESTIONS = [Question(code=code, text=text) for code, text in T.QUESTIONS.items()]
 
 
+def _day(moment: datetime) -> str:
+    return format_jalali(clock.local_date(moment))
+
+
 def _health(row: HealthForm) -> HealthView:
     said = set(row.yes.split())
     return HealthView(
-        id=row.id, date=format_jalali(row.answered_at) if row.answered_at else None,
+        id=row.id, date=_day(row.answered_at) if row.answered_at else None,
         old=service.is_old(row), yes=[q for q in _QUESTIONS if q.code in said],
         **{key: getattr(row, key) for key in (
             "details", "injuries", "medicines", "emergency_name", "emergency_phone", "review")},
@@ -127,7 +134,7 @@ def _health(row: HealthForm) -> HealthView:
 def _contract(row: Contract) -> dict:
     return {
         "id": row.id, "title": row.title, "status": row.status,
-        "date": format_jalali(row.created_at),
+        "date": _day(row.created_at),
         "signed": contract_pdf.signed_line(row) if row.signed_at else None,
     }
 
@@ -204,7 +211,7 @@ def board(db: Session = Depends(get_db)) -> Board:
     return Board(
         to_review=[row(f, "، ".join(q.text for q in _health(f).yes))
                    for f in service.to_review(db)],
-        unanswered=[row(f, format_jalali(f.created_at)) for f in service.still_waiting(db)],
+        unanswered=[row(f, _day(f.created_at)) for f in service.still_waiting(db)],
     )
 
 

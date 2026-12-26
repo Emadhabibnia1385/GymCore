@@ -169,70 +169,70 @@ def my_chats(
     )
 
 
-@student.get("/chats/{chat_id}", response_model=Thread, operation_id="me_chat")
+@student.get("/chats/{talk_id}", response_model=Thread, operation_id="me_chat")
 def my_chat(
-    chat_id: int, before: int | None = None, person: Person = Depends(current_person),
+    talk_id: int, before: int | None = None, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Thread:
-    return _thread(db, service.for_athlete(db, chat_id, person.id), person, False, before)
+    return _thread(db, service.for_athlete(db, talk_id, person.id), person, False, before)
 
 
-@student.post("/chats/{chat_id}/messages", response_model=Thread, operation_id="me_chat_send")
+@student.post("/chats/{talk_id}/messages", response_model=Thread, operation_id="me_chat_send")
 def send(
-    chat_id: int, body: TextIn, person: Person = Depends(current_person),
+    talk_id: int, body: TextIn, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Thread:
-    chat = service.for_athlete(db, chat_id, person.id)
+    chat = service.for_athlete(db, talk_id, person.id)
     service.say(db, chat, person, body.text)
     return _thread(db, chat, person, False)
 
 
-@student.post("/chats/{chat_id}/files", response_model=Thread, operation_id="me_chat_send_file")
+@student.post("/chats/{talk_id}/files", response_model=Thread, operation_id="me_chat_send_file")
 def send_file(
-    chat_id: int, file: UploadFile = File(), text: str = Form(default=""),
+    talk_id: int, file: UploadFile = File(), text: str = Form(default=""),
     kind: str = Form(default="photo"), exercise: str = Form(default="", max_length=200),
     person: Person = Depends(current_person), db: Session = Depends(get_db),
 ) -> Thread:
-    chat = service.for_athlete(db, chat_id, person.id)
+    chat = service.for_athlete(db, talk_id, person.id)
     _send_file(db, chat, person, file, text, kind, exercise, False)
     return _thread(db, chat, person, False)
 
 
-@student.post("/chats/{chat_id}/read", response_model=Done, operation_id="me_chat_read")
+@student.post("/chats/{talk_id}/read", response_model=Done, operation_id="me_chat_read")
 def read(
-    chat_id: int, body: ReadIn, person: Person = Depends(current_person),
+    talk_id: int, body: ReadIn, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Done:
-    service.mark_read(db, service.for_athlete(db, chat_id, person.id), person.id, body.up_to)
+    service.mark_read(db, service.for_athlete(db, talk_id, person.id), person.id, body.up_to)
     return Done(message="")
 
 
-@student.post("/chats/{chat_id}/leave", response_model=Done, operation_id="me_chat_leave")
+@student.post("/chats/{talk_id}/leave", response_model=Done, operation_id="me_chat_leave")
 def leave(
-    chat_id: int, person: Person = Depends(current_person), db: Session = Depends(get_db)
+    talk_id: int, person: Person = Depends(current_person), db: Session = Depends(get_db)
 ) -> Done:
-    service.leave(db, chat_id, person.id)
+    service.leave(db, talk_id, person.id)
     return Done(message=T.LEFT)
 
 
 @student.delete(
-    "/chats/{chat_id}/messages/{message_id}", response_model=Done, operation_id="me_chat_delete"
+    "/chats/{talk_id}/messages/{message_id}", response_model=Done, operation_id="me_chat_delete"
 )
 def take_back(
-    chat_id: int, message_id: int, person: Person = Depends(current_person),
+    talk_id: int, message_id: int, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Done:
-    chat = service.for_athlete(db, chat_id, person.id)
+    chat = service.for_athlete(db, talk_id, person.id)
     service.take_back(db, chat, message_id, person, False)
     return Done(message=T.DELETED)
 
 
-@student.get("/chats/{chat_id}/messages/{message_id}/file", operation_id="me_chat_file")
+@student.get("/chats/{talk_id}/messages/{message_id}/file", operation_id="me_chat_file")
 def my_file(
-    chat_id: int, message_id: int, person: Person = Depends(current_person),
+    talk_id: int, message_id: int, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> FileResponse:
-    chat = service.for_athlete(db, chat_id, person.id)
+    chat = service.for_athlete(db, talk_id, person.id)
     answer = _file(service.message(db, chat, message_id, person.id))
     db.close()  # a slow phone must not hold the database while it downloads
     return answer
@@ -291,9 +291,9 @@ def create_group(
     return _row(service.lines(db, [chat], person.id)[0], True)
 
 
-@admin.get("/chats/groups/{chat_id}", response_model=GroupView, operation_id="chat_group_get")
-def get_group(chat_id: int, db: Session = Depends(get_db)) -> GroupView:
-    chat = service.group(db, chat_id)
+@admin.get("/chats/groups/{talk_id}", response_model=GroupView, operation_id="chat_group_get")
+def get_group(talk_id: int, db: Session = Depends(get_db)) -> GroupView:
+    chat = service.group(db, talk_id)
     people = service.members(db, chat)
     return GroupView(
         title=chat.title, member_ids=[p.id for p in people], members_write=chat.members_write,
@@ -301,72 +301,72 @@ def get_group(chat_id: int, db: Session = Depends(get_db)) -> GroupView:
     )
 
 
-@admin.put("/chats/groups/{chat_id}", response_model=GroupView, operation_id="chat_group_edit")
-def edit_group(chat_id: int, body: GroupIn, db: Session = Depends(get_db)) -> GroupView:
-    service.edit_group(db, chat_id, **body.model_dump())
-    return get_group(chat_id, db)
+@admin.put("/chats/groups/{talk_id}", response_model=GroupView, operation_id="chat_group_edit")
+def edit_group(talk_id: int, body: GroupIn, db: Session = Depends(get_db)) -> GroupView:
+    service.edit_group(db, talk_id, **body.model_dump())
+    return get_group(talk_id, db)
 
 
-@admin.delete("/chats/groups/{chat_id}", response_model=Done, operation_id="chat_group_delete")
-def delete_group(chat_id: int, db: Session = Depends(get_db)) -> Done:
-    service.delete_group(db, chat_id)
+@admin.delete("/chats/groups/{talk_id}", response_model=Done, operation_id="chat_group_delete")
+def delete_group(talk_id: int, db: Session = Depends(get_db)) -> Done:
+    service.delete_group(db, talk_id)
     return Done(message=T.GROUP_DELETED)
 
 
-@admin.get("/chats/{chat_id}", response_model=Thread, operation_id="chat_get")
+@admin.get("/chats/{talk_id}", response_model=Thread, operation_id="chat_get")
 def chat(
-    chat_id: int, before: int | None = None, person: Person = Depends(current_person),
+    talk_id: int, before: int | None = None, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Thread:
-    return _thread(db, service.for_coach(db, chat_id), person, True, before)
+    return _thread(db, service.for_coach(db, talk_id), person, True, before)
 
 
-@admin.post("/chats/{chat_id}/messages", response_model=Thread, operation_id="chat_send")
+@admin.post("/chats/{talk_id}/messages", response_model=Thread, operation_id="chat_send")
 def coach_send(
-    chat_id: int, body: TextIn, person: Person = Depends(current_person),
+    talk_id: int, body: TextIn, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Thread:
-    row = service.for_coach(db, chat_id)
+    row = service.for_coach(db, talk_id)
     service.say(db, row, person, body.text, coach=True)
     return _thread(db, row, person, True)
 
 
-@admin.post("/chats/{chat_id}/files", response_model=Thread, operation_id="chat_send_file")
+@admin.post("/chats/{talk_id}/files", response_model=Thread, operation_id="chat_send_file")
 def coach_send_file(
-    chat_id: int, file: UploadFile = File(), text: str = Form(default=""),
+    talk_id: int, file: UploadFile = File(), text: str = Form(default=""),
     kind: str = Form(default="photo"), person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Thread:
-    row = service.for_coach(db, chat_id)
+    row = service.for_coach(db, talk_id)
     _send_file(db, row, person, file, text, kind, "", True)
     return _thread(db, row, person, True)
 
 
-@admin.post("/chats/{chat_id}/read", response_model=Done, operation_id="chat_read")
+@admin.post("/chats/{talk_id}/read", response_model=Done, operation_id="chat_read")
 def coach_read(
-    chat_id: int, body: ReadIn, person: Person = Depends(current_person),
+    talk_id: int, body: ReadIn, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Done:
-    service.mark_read(db, service.for_coach(db, chat_id), person.id, body.up_to)
+    service.mark_read(db, service.for_coach(db, talk_id), person.id, body.up_to)
     return Done(message="")
 
 
 @admin.delete(
-    "/chats/{chat_id}/messages/{message_id}", response_model=Done, operation_id="chat_delete"
+    "/chats/{talk_id}/messages/{message_id}", response_model=Done, operation_id="chat_delete"
 )
 def coach_take_back(
-    chat_id: int, message_id: int, person: Person = Depends(current_person),
+    talk_id: int, message_id: int, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> Done:
-    service.take_back(db, service.for_coach(db, chat_id), message_id, person, True)
+    service.take_back(db, service.for_coach(db, talk_id), message_id, person, True)
     return Done(message=T.DELETED)
 
 
-@admin.get("/chats/{chat_id}/messages/{message_id}/file", operation_id="chat_file")
+@admin.get("/chats/{talk_id}/messages/{message_id}/file", operation_id="chat_file")
 def coach_file(
-    chat_id: int, message_id: int, person: Person = Depends(current_person),
+    talk_id: int, message_id: int, person: Person = Depends(current_person),
     db: Session = Depends(get_db),
 ) -> FileResponse:
-    answer = _file(service.message(db, service.for_coach(db, chat_id), message_id, person.id))
+    answer = _file(service.message(db, service.for_coach(db, talk_id), message_id, person.id))
     db.close()
     return answer

@@ -1,1 +1,0 @@
-import{p as e}from"./money-CIn-DwIG.js";var t=e;export{t as component};

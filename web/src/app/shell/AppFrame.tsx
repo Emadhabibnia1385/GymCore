@@ -10,6 +10,7 @@ import { logout, type Me } from "@/features/auth";
 import { BrandMark, NyxonCredit, useSections } from "@/features/brand";
 import { depositsQuery } from "@/features/payments";
 import { SubscriptionBanner } from "@/features/platform";
+import { coachWaitingQuery, myWaitingQuery } from "@/features/waiting";
 import { useInstall } from "@/features/pwa";
 import { Appear } from "@/shared/Appear";
 import { t } from "@/strings";
@@ -22,6 +23,14 @@ export function AppFrame({ me }: { me: Me }) {
 	const shown = useRouterState({ select: (state) => state.matches.at(-1)?.pathname ?? "" });
 	const waiting = useQuery({ ...depositsQuery, enabled: me.role === "admin", refetchInterval: 60_000 }).data?.length;
 	const hasAssistant = useQuery({ ...studentStateQuery, enabled: me.role === "student" }).data?.open ?? false;
+	const coach = useQuery({ ...coachWaitingQuery, enabled: me.role === "admin" }).data;
+	const mine = useQuery({ ...myWaitingQuery, enabled: me.role === "student" }).data;
+	const badges: Record<string, number | undefined> = {
+		"/finance": waiting,
+		"/chat": coach ? coach.unread + coach.forms : mine?.unread,
+		"/papers": coach?.health,
+		"/health": mine && Number(mine.health) + mine.contracts.length,
+	};
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const install = useInstall();
@@ -53,11 +62,11 @@ export function AppFrame({ me }: { me: Me }) {
 				// On a phone the logo sits in the middle of the top bar; from lg up it lives atop the sidebar.
 				header={<div className="flex w-full justify-center lg:hidden"><BrandMark /></div>}
 				navLabel={t.nav.label}
-				nav={navFor(me.role, isShown, hasAssistant, me.runs_platform).map(({ to, label, Icon }) => ({
+				nav={navFor(me.role, isShown, hasAssistant, me.runs_platform, mine).map(({ to, label, Icon }) => ({
 					href: to,
 					label,
 					icon: <Icon className="size-6" />,
-					badge: to === "/finance" ? waiting : undefined,
+					badge: badges[to],
 					isCurrent: to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`),
 				}))}
 				// Below lg only: on a desktop the bar would hold this one button, so it is gone (index.css).
