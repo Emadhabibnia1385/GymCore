@@ -22,6 +22,7 @@ from app.models.channel_identity import ChannelIdentity
 from app.models.chat import ChatKind, ChatMember, ChatMessage, Conversation, FormVerdict
 from app.models.check_in import WeeklyCheckIn
 from app.models.class_type import ClassType
+from app.models.coach_page import PageReview, PageSample, SampleStatus
 from app.models.contact_link import ContactLink
 from app.models.course import Course
 from app.models.course_exit import CourseExit, ExitKind, ExitReason, ExitSource
@@ -144,6 +145,9 @@ __all__ = [
     "NotificationStatus",
     "NutritionPlan",
     "OnlineFor",
+    "PageReview",
+    "PageSample",
+    "SampleStatus",
     "MessageSequence",
     "ProgramTemplate",
     "OnlinePayment",

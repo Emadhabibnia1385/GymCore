@@ -1,0 +1,1 @@
+import{i as e}from"./groupclasses-BRFly1XC.js";var t=e;export{t as component};

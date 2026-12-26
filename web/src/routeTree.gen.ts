@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
+import { Route as CRouteImport } from './routes/c'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
@@ -27,6 +28,7 @@ import { Route as AppChatRouteImport } from './routes/_app/chat'
 import { Route as AppCheckInRouteImport } from './routes/_app/check-in'
 import { Route as AppCheckInsRouteImport } from './routes/_app/check-ins'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
+import { Route as AppCoachPageRouteImport } from './routes/_app/coach-page'
 import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
 import { Route as AppDoorRouteImport } from './routes/_app/door'
 import { Route as AppDoorScreenRouteImport } from './routes/_app/door-screen'
@@ -78,6 +80,11 @@ import { Route as AppProgramsWorkoutIdRouteImport } from './routes/_app/programs
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CRoute = CRouteImport.update({
+  id: '/c',
+  path: '/c',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -163,6 +170,11 @@ const AppCheckInsRoute = AppCheckInsRouteImport.update({
 const AppClassesRoute = AppClassesRouteImport.update({
   id: '/classes',
   path: '/classes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCoachPageRoute = AppCoachPageRouteImport.update({
+  id: '/coach-page',
+  path: '/coach-page',
   getParentRoute: () => AppRoute,
 } as any)
 const AppConnectionsRoute = AppConnectionsRouteImport.update({
@@ -408,6 +420,7 @@ const AppProgramsWorkoutIdRoute = AppProgramsWorkoutIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/c': typeof CRoute
   '/login': typeof LoginRoute
   '/welcome': typeof WelcomeRoute
   '/account': typeof AppAccountRoute
@@ -424,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
+  '/coach-page': typeof AppCoachPageRoute
   '/connections': typeof AppConnectionsRoute
   '/door': typeof AppDoorRoute
   '/door-screen': typeof AppDoorScreenRoute
@@ -474,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/programs/workout/$id': typeof AppProgramsWorkoutIdRoute
 }
 export interface FileRoutesByTo {
+  '/c': typeof CRoute
   '/login': typeof LoginRoute
   '/welcome': typeof WelcomeRoute
   '/account': typeof AppAccountRoute
@@ -490,6 +505,7 @@ export interface FileRoutesByTo {
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
+  '/coach-page': typeof AppCoachPageRoute
   '/connections': typeof AppConnectionsRoute
   '/door': typeof AppDoorRoute
   '/door-screen': typeof AppDoorScreenRoute
@@ -543,6 +559,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/c': typeof CRoute
   '/login': typeof LoginRoute
   '/welcome': typeof WelcomeRoute
   '/_app/account': typeof AppAccountRoute
@@ -559,6 +576,7 @@ export interface FileRoutesById {
   '/_app/check-in': typeof AppCheckInRoute
   '/_app/check-ins': typeof AppCheckInsRoute
   '/_app/classes': typeof AppClassesRoute
+  '/_app/coach-page': typeof AppCoachPageRoute
   '/_app/connections': typeof AppConnectionsRoute
   '/_app/door': typeof AppDoorRoute
   '/_app/door-screen': typeof AppDoorScreenRoute
@@ -613,6 +631,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/c'
     | '/login'
     | '/welcome'
     | '/account'
@@ -629,6 +648,7 @@ export interface FileRouteTypes {
     | '/check-in'
     | '/check-ins'
     | '/classes'
+    | '/coach-page'
     | '/connections'
     | '/door'
     | '/door-screen'
@@ -679,6 +699,7 @@ export interface FileRouteTypes {
     | '/programs/workout/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/c'
     | '/login'
     | '/welcome'
     | '/account'
@@ -695,6 +716,7 @@ export interface FileRouteTypes {
     | '/check-in'
     | '/check-ins'
     | '/classes'
+    | '/coach-page'
     | '/connections'
     | '/door'
     | '/door-screen'
@@ -747,6 +769,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/c'
     | '/login'
     | '/welcome'
     | '/_app/account'
@@ -763,6 +786,7 @@ export interface FileRouteTypes {
     | '/_app/check-in'
     | '/_app/check-ins'
     | '/_app/classes'
+    | '/_app/coach-page'
     | '/_app/connections'
     | '/_app/door'
     | '/_app/door-screen'
@@ -816,6 +840,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  CRoute: typeof CRoute
   LoginRoute: typeof LoginRoute
   WelcomeRoute: typeof WelcomeRoute
   PCodeRoute: typeof PCodeRoute
@@ -829,6 +854,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/c': {
+      id: '/c'
+      path: '/c'
+      fullPath: '/c'
+      preLoaderRoute: typeof CRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -948,6 +980,13 @@ declare module '@tanstack/react-router' {
       path: '/classes'
       fullPath: '/classes'
       preLoaderRoute: typeof AppClassesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/coach-page': {
+      id: '/_app/coach-page'
+      path: '/coach-page'
+      fullPath: '/coach-page'
+      preLoaderRoute: typeof AppCoachPageRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/connections': {
@@ -1304,6 +1343,7 @@ interface AppRouteChildren {
   AppCheckInRoute: typeof AppCheckInRoute
   AppCheckInsRoute: typeof AppCheckInsRoute
   AppClassesRoute: typeof AppClassesRoute
+  AppCoachPageRoute: typeof AppCoachPageRoute
   AppConnectionsRoute: typeof AppConnectionsRoute
   AppDoorRoute: typeof AppDoorRoute
   AppDoorScreenRoute: typeof AppDoorScreenRoute
@@ -1368,6 +1408,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCheckInRoute: AppCheckInRoute,
   AppCheckInsRoute: AppCheckInsRoute,
   AppClassesRoute: AppClassesRoute,
+  AppCoachPageRoute: AppCoachPageRoute,
   AppConnectionsRoute: AppConnectionsRoute,
   AppDoorRoute: AppDoorRoute,
   AppDoorScreenRoute: AppDoorScreenRoute,
@@ -1421,6 +1462,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  CRoute: CRoute,
   LoginRoute: LoginRoute,
   WelcomeRoute: WelcomeRoute,
   PCodeRoute: PCodeRoute,

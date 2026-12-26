@@ -1,0 +1,1 @@
+import{n as e}from"./platform-DYtX4XnW.js";var t=e;export{t as component};

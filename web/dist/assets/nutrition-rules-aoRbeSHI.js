@@ -1,0 +1,1 @@
+import{n as e}from"./nutrition-CoYuSC_p.js";var t=e;export{t as component};

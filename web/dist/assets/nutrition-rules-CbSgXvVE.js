@@ -1,1 +1,0 @@
-import{n as e}from"./nutrition-CWDJ7LCk.js";var t=e;export{t as component};

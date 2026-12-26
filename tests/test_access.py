@@ -40,6 +40,8 @@ PUBLIC = {
     "/api/shared/workouts/{code}", "/api/shared/workouts/{code}/exercises/{exercise_id}/image",
     # The result of one payment, by its own secret address: amount and reference only.
     "/api/pay/{token}",
+    # Written to be read by strangers, and 404 until the coach opens it (test_coach_page.py).
+    "/api/coach-page",
 }
 KEYED = "/api/site/"  # the coach's website, with its key; 503 while there is none
 
@@ -153,6 +155,7 @@ ELSEWHERE = {
     # test_training.py, test_chat.py, test_onboarding.py
     "/api/me/training/{training_id}", "/api/me/chats/{talk_id}",
     "/api/me/chats/{talk_id}/messages/{message_id}/file",
+    "/api/me/coach-page/samples/{sample_id}/{side}",  # test_coach_page.py
     "/api/me/contracts/{contract_id}", "/api/me/contracts/{contract_id}/pdf",
 }
 

@@ -37,6 +37,7 @@ from app.api import (
     web_chat,
     web_check_ins,
     web_coach,
+    web_coach_page,
     web_config,
     web_crm,
     web_exits,
@@ -158,6 +159,9 @@ app.include_router(web_payments.student)
 app.include_router(web_gateway.public)
 app.include_router(web_gateway.student)
 app.include_router(web_gateway.admin)
+app.include_router(web_coach_page.public)
+app.include_router(web_coach_page.admin)
+app.include_router(web_coach_page.student)
 app.include_router(web_selling.router)
 app.include_router(web_sms.admin)
 app.include_router(web_sms.student)

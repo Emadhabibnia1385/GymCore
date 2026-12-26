@@ -1,0 +1,1 @@
+import{t as e}from"./assistant-DenLqeUb.js";var t=e;export{t as component};

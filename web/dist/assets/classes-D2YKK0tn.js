@@ -1,0 +1,1 @@
+import{t as e}from"./manage--3em4Chz.js";var t=e;export{t as component};

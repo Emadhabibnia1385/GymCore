@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/api";
+import { uploadFile } from "@/shared/upload";
 
 const send = <T>(method: string, path: string, body?: unknown) => apiFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
@@ -58,3 +59,31 @@ export const editTemplate = (id: number, body: { title: string; note: string }) 
 export const deleteTemplate = (id: number) => send<{ message: string }>("DELETE", `/api/admin/program-templates/${id}`);
 export const applyTemplate = (id: number, person: number) => send<{ message: string; workout_ids: number[] }>("POST", `/api/admin/program-templates/${id}/use`, { person_id: person });
 export const addSamples = () => send<Template[]>("POST", "/api/admin/program-templates/samples");
+
+export type Sample = { id: number; name: string; caption: string; days: number; weight_before: number | null; weight_after: number | null; photos: boolean };
+export type SampleRow = Sample & { person_id: number; person: string; approved: boolean };
+export type Review = { name: string; text: string };
+export type CoachPage = { headline: string; about: string; points: string[]; picture: number; products: { id: number; title: string; price: number; description: string | null }[]; reviews: Review[]; samples: Sample[] };
+export type CoachPageSetup = Pick<CoachPage, "headline" | "about" | "points" | "picture"> & { on: boolean; link: string | null; products: number; reviews: (Review & { id: number; person_id: number; person: string; date: string; shown: boolean })[]; samples: SampleRow[] };
+export type MyPage = { link: string | null; can_review: boolean; review: Review | null; review_shown: boolean; samples: SampleRow[] };
+/** Who is looking decides the address; each one's server side checks what they may see. */
+export type PageBase = "/api/coach-page" | "/api/admin/coach-page" | "/api/me/coach-page";
+export const sampleUrl = (base: PageBase, id: number, side: "before" | "after") => `${base}/samples/${id}/${side}`;
+export const pictureUrl = (base: PageBase, version: number) => `${base}/picture?v=${version}`;
+
+const setup = "/api/admin/coach-page";
+export const coachPageQuery = queryOptions({ queryKey: ["coach-page"], queryFn: () => apiFetch<CoachPage>("/api/coach-page"), retry: false });
+export const coachPageSetupQuery = queryOptions({ queryKey: ["admin", "coach-page"], queryFn: () => apiFetch<CoachPageSetup>(setup) });
+export const saveCoachPage = (body: Pick<CoachPage, "headline" | "about" | "points">) => send<CoachPageSetup>("PUT", setup, body);
+export const switchCoachPage = (on: boolean) => send<CoachPageSetup>("PUT", `${setup}/on`, { on });
+export const setCoachPicture = (file: File) => uploadFile<CoachPageSetup>(`${setup}/picture`, file);
+export const removeCoachPicture = () => send<CoachPageSetup>("DELETE", `${setup}/picture`);
+export const showReview = (id: number, on: boolean) => send<CoachPageSetup>("PUT", `${setup}/reviews/${id}`, { on });
+export const askSample = (body: { before_id: number; after_id: number; caption: string; slot: number | null; weights: boolean }) => send<CoachPageSetup>("POST", `${setup}/samples`, body);
+export const deleteSample = (id: number) => send<CoachPageSetup>("DELETE", `${setup}/samples/${id}`);
+
+export const myPageQuery = queryOptions({ queryKey: ["me", "coach-page"], queryFn: () => apiFetch<MyPage>("/api/me/coach-page") });
+export const saveMyReview = (body: Review & { agree: boolean }) => send<MyPage>("PUT", "/api/me/coach-page/review", body);
+export const deleteMyReview = () => send<MyPage>("DELETE", "/api/me/coach-page/review");
+export const approveSample = (id: number, body: { name: string; agree: boolean }) => send<MyPage>("PUT", `/api/me/coach-page/samples/${id}`, body);
+export const withdrawSample = (id: number) => send<MyPage>("DELETE", `/api/me/coach-page/samples/${id}`);
