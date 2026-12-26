@@ -40,7 +40,7 @@ START = date(2026, 7, 25)
 PATTERN = "0,2,4"
 
 
-def _course(db, sessions_total=6, allowed=2, weekdays=PATTERN, name="شاگرد جدول"):
+def _course(db, sessions_total=6, allowed=2, weekdays=PATTERN, name="ورزشکار جدول"):
     client = persons_service.create(db, name=name, role=Role.CLIENT)
     class_type = classes_service.list_class_types(db, only_active=True)[0]
     course = courses_service.create(
@@ -366,7 +366,7 @@ def _grid_rows(markup):
 
 def test_finished_course_shows_its_whole_grid_on_one_screen(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=12, allowed=2, name="شاگرد تمام‌شده")
+    _, course = _course(db, sessions_total=12, allowed=2, name="ورزشکار تمام‌شده")
     course = _finish_course(db, course, excused=2)
     assert len(schedule_service.build(db, course)) == 14  # two pages of 8 before
 
@@ -386,7 +386,7 @@ def test_finished_course_shows_its_whole_grid_on_one_screen(db):
 
 def test_active_course_grid_still_pages(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=12, name="شاگرد فعال")
+    _, course = _course(db, sessions_total=12, name="ورزشکار فعال")
     disp.handle_update(callback_update(1, CHAT, OWNER, f"a:attend:course:{course.id}"))
     markup = last_markup(client)
     assert len(_grid_rows(markup)) == grid.ROWS_PER_PAGE
@@ -407,7 +407,7 @@ def test_finished_course_longer_than_one_screen_pages_at_the_screen_size(db):
 
 def test_finished_grid_falls_back_to_pages_when_the_platform_refuses_it(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=12, allowed=2, name="شاگرد محدود")
+    _, course = _course(db, sessions_total=12, allowed=2, name="ورزشکار محدود")
     course = _finish_course(db, course, excused=2)
 
     # A platform whose (undocumented) keyboard ceiling is lower than ours.
@@ -464,7 +464,7 @@ def test_admin_menu_has_plans_not_courses(db):
 
 def test_student_profile_is_that_students_menu(db):
     disp, client = make_dispatcher()
-    student, course = _course(db, name="شاگرد منو")
+    student, course = _course(db, name="ورزشکار منو")
     disp.handle_update(callback_update(1, CHAT, OWNER, f"a:students:view:{student.id}"))
     labels = button_texts(last_markup(client))
     assert A.BTN_STUDENT_GRID in labels  # active course → grid is the primary action
@@ -473,7 +473,7 @@ def test_student_profile_is_that_students_menu(db):
     # «حضور و غیاب» is the same screen as «جدول جلسات» — only the grid stays.
     assert A.BTN_ATTENDANCE not in labels
     assert A.BTN_PAUSE not in labels  # student deactivation removed
-    assert "شاگرد منو" in last_text(client)
+    assert "ورزشکار منو" in last_text(client)
 
 
 def test_student_without_a_course_is_offered_one(db):
@@ -487,7 +487,7 @@ def test_student_without_a_course_is_offered_one(db):
 
 def test_admin_records_an_allowed_absence_from_the_grid(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=6, name="شاگرد ثبت")
+    _, course = _course(db, sessions_total=6, name="ورزشکار ثبت")
     slot = schedule_service.build(db, course)[0]
     token = grid.date_token(slot.date)
 
@@ -506,7 +506,7 @@ def test_admin_records_an_allowed_absence_from_the_grid(db):
 
 def test_admin_note_is_staged_then_saved_with_the_outcome(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=4, name="شاگرد یادداشت")
+    _, course = _course(db, sessions_total=4, name="ورزشکار یادداشت")
     token = grid.date_token(schedule_service.build(db, course)[0].date)
 
     disp.handle_update(callback_update(1, CHAT, OWNER, f"a:attend:note:{course.id}:{token}"))
@@ -522,7 +522,7 @@ def test_admin_note_is_staged_then_saved_with_the_outcome(db):
 
 def test_admin_can_record_an_off_schedule_session(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=4, name="شاگرد جبرانی")
+    _, course = _course(db, sessions_total=4, name="ورزشکار جبرانی")
     disp.handle_update(callback_update(1, CHAT, OWNER, f"a:attend:extra:{course.id}"))
     disp.handle_update(message_update(2, CHAT, OWNER, "1405/05/04"))  # 2026-07-26, یک‌شنبه
     token = grid.date_token(date(2026, 7, 26))
@@ -533,7 +533,7 @@ def test_admin_can_record_an_off_schedule_session(db):
 
 def test_exhausted_course_reports_on_the_grid_instead_of_erroring(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=1, name="شاگرد پایان")
+    _, course = _course(db, sessions_total=1, name="ورزشکار پایان")
     slots = schedule_service.build(db, course)
     _record(db, course.id, slots[0].date, AttendanceStatus.PRESENT)  # auto-finishes
 
@@ -547,7 +547,7 @@ def test_exhausted_course_reports_on_the_grid_instead_of_erroring(db):
 
 def test_tampered_grid_callbacks_do_not_crash(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=4, name="شاگرد دستکاری")
+    _, course = _course(db, sessions_total=4, name="ورزشکار دستکاری")
     for data in (
         "a:attend:slot:abc:20260725",
         f"a:attend:slot:{course.id}:99999999",
@@ -565,7 +565,7 @@ def test_day_view_lists_students_with_a_session_that_day(db):
     disp, client = make_dispatcher()
     today = clock.today()
     # A course training on today's weekday, started a while back.
-    on_day = persons_service.create(db, name="شاگرد امروز", role=Role.CLIENT)
+    on_day = persons_service.create(db, name="ورزشکار امروز", role=Role.CLIENT)
     class_type = classes_service.list_class_types(db, only_active=True)[0]
     courses_service.create(
         db, client_id=on_day.id, class_type_id=class_type.id, sessions_total=8,
@@ -573,7 +573,7 @@ def test_day_view_lists_students_with_a_session_that_day(db):
         weekdays=str(schedule_service.persian_weekday(today)),
     )
     # ...and one that trains only on a different weekday.
-    off_day = persons_service.create(db, name="شاگرد روز دیگر", role=Role.CLIENT)
+    off_day = persons_service.create(db, name="ورزشکار روز دیگر", role=Role.CLIENT)
     courses_service.create(
         db, client_id=off_day.id, class_type_id=class_type.id, sessions_total=8,
         start_date=today - timedelta(days=30),
@@ -583,12 +583,12 @@ def test_day_view_lists_students_with_a_session_that_day(db):
     disp.handle_update(callback_update(1, CHAT, OWNER, "a:attend:today"))
     markup = last_markup(client)
     labels = button_texts(markup)
-    assert "شاگرد امروز" in labels
-    assert "شاگرد روز دیگر" not in labels  # not scheduled today
+    assert "ورزشکار امروز" in labels
+    assert "ورزشکار روز دیگر" not in labels  # not scheduled today
     assert A.TODAY in labels  # day navigation is present
     # The student's row is two glass buttons: name + that session's outcome,
     # sharing one target and one colour.
-    row = next(r for r in markup["inline_keyboard"] if r[0]["text"] == "شاگرد امروز")
+    row = next(r for r in markup["inline_keyboard"] if r[0]["text"] == "ورزشکار امروز")
     assert len(row) == 2
     assert row[1]["text"] == grid.PENDING_CELL  # nothing recorded yet
     assert row[0]["callback_data"] == row[1]["callback_data"]
@@ -599,7 +599,7 @@ def test_day_view_lists_students_with_a_session_that_day(db):
     _record(db, course.id, today, AttendanceStatus.PRESENT)
     disp.handle_update(callback_update(2, CHAT, OWNER, "a:attend:today"))
     row = next(
-        r for r in last_markup(client)["inline_keyboard"] if r[0]["text"] == "شاگرد امروز"
+        r for r in last_markup(client)["inline_keyboard"] if r[0]["text"] == "ورزشکار امروز"
     )
     assert row[1]["text"] == grid.outcome_label(AttendanceStatus.PRESENT)
     assert row[0]["style"] == row[1]["style"] == "success"
@@ -647,7 +647,7 @@ def test_client_sees_the_same_grid_read_only(db):
 
 def test_client_cannot_open_another_clients_grid(db):
     disp, client = make_dispatcher()
-    _, course = _course(db, sessions_total=4, name="شاگرد دیگر")
+    _, course = _course(db, sessions_total=4, name="ورزشکار دیگر")
     register(disp, 903, 708)
     disp.handle_update(callback_update(1, 903, 708, cb.schedule(course.id)))
     assert texts.NOT_FOUND in last_text(client)
@@ -657,7 +657,7 @@ def test_client_cannot_open_another_clients_grid(db):
 def test_grid_renders_on_both_platforms(db, platform):
     disp, client = make_dispatcher(platform)
     owner = OWNER if platform == Platform.TELEGRAM else 333
-    _, course = _course(db, sessions_total=4, name=f"شاگرد {platform.value}")
+    _, course = _course(db, sessions_total=4, name=f"ورزشکار {platform.value}")
     disp.handle_update(callback_update(1, CHAT, owner, f"a:attend:course:{course.id}"))
     rows = last_markup(client)["inline_keyboard"]
     assert texts.GRID_TITLE in last_text(client)

@@ -101,7 +101,9 @@ async def send_program(
         db, person_id=person_id, plan_type_id=plan_type_id, coach_note=note.strip() or None,
         file_path=stored, original_filename=original, created_by=_by(session), notify=True,
     )
-    return Created(id=assignment.id, message="برنامه برای شاگرد ثبت شد؛ از «برنامه‌های من» می‌بیند.")
+    return Created(
+        id=assignment.id, message="برنامه برای ورزشکار ثبت شد؛ از «برنامه‌های من» می‌بیند.",
+    )
 
 
 class TextProgramIn(BaseModel):
@@ -125,7 +127,9 @@ def send_text_program(
         title=(body.title or "").strip() or None, coach_note=body.text.strip(),
         created_by=_by(session), notify=True,
     )
-    return Created(id=assignment.id, message="برنامه برای شاگرد ثبت شد؛ از «برنامه‌های من» می‌بیند.")
+    return Created(
+        id=assignment.id, message="برنامه برای ورزشکار ثبت شد؛ از «برنامه‌های من» می‌بیند.",
+    )
 
 
 @router.post(
@@ -135,7 +139,7 @@ def resend_program(assignment_id: int, db: Session = Depends(get_db)) -> Saved:
     from app.bots.common import client_flow
 
     if not client_flow.redeliver(plans_service.get_assignment(db, assignment_id)):
-        raise ConflictError("این شاگرد هنوز ربات را باز نکرده است و برنامه به او نمی‌رسد.")
+        raise ConflictError("این ورزشکار هنوز ربات را باز نکرده است و برنامه به او نمی‌رسد.")
     return Saved(message="برنامه دوباره ارسال شد.")
 
 
@@ -143,7 +147,7 @@ def resend_program(assignment_id: int, db: Session = Depends(get_db)) -> Saved:
 def remove_program(assignment_id: int, db: Session = Depends(get_db)) -> Saved:
     """The student no longer sees it; what was sent stays on record."""
     plans_service.set_active(db, assignment_id, False)
-    return Saved(message="برنامه از فهرست شاگرد برداشته شد.")
+    return Saved(message="برنامه از فهرست ورزشکار برداشته شد.")
 
 
 # --- packages ---
@@ -334,9 +338,9 @@ def assign_package(
     for person_id in body.person_ids:
         person = db.get(Person, person_id)
         if person is None or person.role != Role.CLIENT:
-            raise NotFoundError("شاگرد پیدا نشد")
+            raise NotFoundError("ورزشکار پیدا نشد")
     newly = packages_service.assign(db, package_id, body.person_ids, created_by=_by(session))
-    return Assigned(count=len(newly), message=f"پکیج برای {len(newly)} شاگرد فعال شد.")
+    return Assigned(count=len(newly), message=f"پکیج برای {len(newly)} ورزشکار فعال شد.")
 
 
 @router.post(
@@ -346,4 +350,4 @@ def assign_package(
 )
 def revoke(assignment_id: int, db: Session = Depends(get_db)) -> Saved:
     packages_service.unassign(db, assignment_id)
-    return Saved(message="دسترسی شاگرد به این پکیج برداشته شد.")
+    return Saved(message="دسترسی ورزشکار به این پکیج برداشته شد.")

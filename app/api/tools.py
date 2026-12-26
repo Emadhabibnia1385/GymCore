@@ -216,7 +216,10 @@ def _plain(text: str) -> str:
 
 def search(query: str, side: Side = "coach", limit: int = 15) -> list[Tool]:
     """The tools that speak of these words, in Persian or English, the closest first."""
-    words = _plain(query).split()
+    asked = _plain(query)
+    for said, ours in T.SAME_WORDS.items():
+        asked = asked.replace(said, ours)
+    words = asked.split()
     if not words:
         return []
     scored = []

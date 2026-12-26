@@ -1,0 +1,1 @@
+import{k as e}from"./index-DZnd_0pG.js";var t=e;export{t as component};

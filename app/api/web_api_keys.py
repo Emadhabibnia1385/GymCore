@@ -83,7 +83,7 @@ def create_key(
     if body.person_id is not None:
         student = db.get(Person, body.person_id)
         if student is None or student.role != Role.CLIENT:
-            raise NotFoundError("شاگرد پیدا نشد")
+            raise NotFoundError("ورزشکار پیدا نشد")
         if not student.is_active:
             raise ValidationError(T.KEY_PERSON_OFF)
         person_id, telegram = student.id, None

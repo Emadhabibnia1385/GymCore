@@ -1,1 +1,0 @@
-import{t as e}from"./courses-DD-g-IQb.js";var t=e;export{t as component};

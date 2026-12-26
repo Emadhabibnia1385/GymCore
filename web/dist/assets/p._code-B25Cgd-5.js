@@ -1,0 +1,1 @@
+import{aa as e,oa as t}from"./api-DHdTmtmn.js";import{t as n}from"./workouts-765lDpZ3.js";import{d as r}from"./index-DZnd_0pG.js";var i=t(),a=e();function o(){let e=(0,i.c)(2),t=r.useParams(),o;return e[0]===t.code?o=e[1]:(o=(0,a.jsx)(n,{code:t.code}),e[0]=t.code,e[1]=o),o}export{o as component};

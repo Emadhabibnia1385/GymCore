@@ -252,4 +252,4 @@ def give_web_access(person_id: int, body: WebAccess, db: Session = Depends(get_d
         raise HTTPException(status_code=409, detail=str(exc)) from exc
     except ValidationError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
-    return Done(message="دسترسی پنل برای این شاگرد ساخته شد.")
+    return Done(message="دسترسی پنل برای این ورزشکار ساخته شد.")

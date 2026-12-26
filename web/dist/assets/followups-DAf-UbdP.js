@@ -1,0 +1,1 @@
+import{t as e}from"./followups-B4Wbo-i7.js";var t=e;export{t as component};

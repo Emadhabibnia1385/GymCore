@@ -24,4 +24,7 @@ export function DatePick({ label, value, onChange, shortcuts = true }: { label: 
 	);
 }
 
+/** Today's date so many years back: the limits of a birth date. */
+export const isoYearsAgo = (years: number) => isoDay(-Math.round(years * 365.25));
+
 export { isoDay };

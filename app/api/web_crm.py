@@ -37,7 +37,7 @@ STATUS_LABELS = {
     "NEW": "جدید",
     "CONTACTED": "در تماس",
     "TRIAL": "آزمایشی",
-    "WON": "شاگرد شد",
+    "WON": "ورزشکار شد",
     "LOST": "از دست رفت",
 }
 
@@ -311,7 +311,7 @@ def convert_lead(
     done = crm_service.convert_lead(db, lead_id, student_type=body.kind, created_by=_by(session))
     return Converted(
         person_id=done.person.id, linked=done.linked,
-        message="به شاگرد موجود وصل شد." if done.linked else "سرنخ به شاگرد تبدیل شد.",
+        message="به ورزشکار موجود وصل شد." if done.linked else "سرنخ به ورزشکار تبدیل شد.",
     )
 
 
@@ -337,7 +337,7 @@ class NoteIn(BaseModel):
 def _client(db: Session, person_id: int) -> Person:
     person = db.get(Person, person_id)
     if person is None or person.role != Role.CLIENT:
-        raise NotFoundError("شاگرد پیدا نشد")
+        raise NotFoundError("ورزشکار پیدا نشد")
     return person
 
 
