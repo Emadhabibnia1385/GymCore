@@ -17,7 +17,9 @@ from app.models.setting import (
     KEY_BRAND_VERSION,
     KEY_CARD_NUMBER,
     KEY_CHECKIN_DAY,
+    KEY_CHECKIN_DAYS,
     KEY_CHECKIN_ON,
+    KEY_CHECKIN_REMIND,
     KEY_COACH_NAME,
     KEY_CONTACT_INTRO,
     KEY_COURSE_END_MESSAGE,
@@ -75,6 +77,8 @@ def _defaults() -> dict[str, str]:
         KEY_DEFAULT_ALLOWED_ABSENCE: "1",
         KEY_LOW_SESSION_THRESHOLD: str(cfg.low_session_threshold),
         KEY_NOTIFY_ON_ATTENDANCE: "1",
+        KEY_CHECKIN_DAYS: "30",
+        KEY_CHECKIN_REMIND: "0",
         KEY_WEB_REGISTRATION: "1",
         KEY_FOLLOW_FOODS: "1",
         # Off until the coach turns them on: each one is seen by, or sent to, students.

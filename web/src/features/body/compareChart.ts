@@ -1,5 +1,5 @@
 import { formatNumber } from "@/shared/format";
-import { type Measurement, type Size, SIZES } from "./api";
+import type { Measurement, Size } from "./api";
 
 export const MAX_DATES = 5;
 // The picture is a sheet of paper to save and send: white in both themes, so it cannot take its
@@ -9,8 +9,8 @@ const INK = { paper: "#ffffff", strong: "#191919", soft: "#666666", line: "#e4e4
 const W = 2200;
 const H = 1160;
 const PLOT = { left: 110, right: W - 50, top: 250, bottom: H - 150 };
-/** The body from top to bottom, weight apart at the end. */
-const ORDER: Size[] = [...SIZES.filter((size) => size !== "weight"), "weight"];
+/** The body from top to bottom, weight apart at the end. Nine groups are what the sheet has room for. */
+const ORDER: Size[] = ["chest", "waist", "abdomen", "hip", "thigh", "calf", "biceps", "wrist", "weight"];
 
 /** The measures worth a group: those at least one of the picked days has. */
 export const measuresOf = (rows: readonly Measurement[]) => ORDER.filter((size) => rows.some((row) => row[size] !== null));

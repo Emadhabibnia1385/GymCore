@@ -146,6 +146,16 @@ The coach writes a training program inside the panel, on a page of its own:
   or picks one of the 40 themselves («حساب کاربری» → «انتخاب آواتار»); the coach can pick for a student too. With
   no gender and no pick, the first letter of the name is shown. `scripts/avatars/make.mjs` draws them; the faces are
   [Avataaars](https://avataaars.com/) by Pablo Stanley, through [DiceBear](https://github.com/dicebear/dicebear) (MIT).
+- **Monthly progress** — each student sends a monthly report from «پیشرفت من»: weight and sizes, photos, five scores from 1
+  to 5 (training, food, sleep, energy, calm), what went well, what got in the way, pain, and a question. The coach answers it
+  and sets measurable goals («weight from 80 to 72 by Nowruz»); a chart draws the real figures beside the goal's line, with
+  the percentage of the way, on track or behind, and when it is reached at this pace. Fixed rules read the figures without
+  any AI: weight changing too fast or not at all, waist down at a steady weight, low attendance, poor sleep, pain, stronger
+  lifts. «پیشرفت شاگردها» lists everyone, whoever needs the coach first.
+- **AI analysis** — once an AI key is connected, one press writes an analysis for the coach and a separate text for the
+  student, from the figures alone: no name or phone is sent. The student sees theirs only after the coach edits and sends it.
+- **Monthly reminder** — off until «یادآوری گزارش ماهانه» is switched on in the settings; then the bots ask for the report
+  once each time it falls due (every 30 days unless changed).
 - **Comparison chart** — pick two to five measurement dates and get them side by side, every value on its bar, as a
   picture to download and send.
 - **Nutrition** — daily calories, protein, carbs and fat from gender, age, height and weight by the coach's own formula, with
@@ -166,6 +176,9 @@ The coach writes a training program inside the panel, on a page of its own:
   <tr>
     <td width="50%"><img src="./assets/screenshots/coach-nutrition.png" alt="The meal plan builder: a bar for each day against its target, the chosen day's calories and macros, and its meals with foods, amounts and units."><br><sub><b>Weekly meal plan</b> — every day against its target while the coach writes.</sub></td>
     <td width="50%"><img src="./assets/screenshots/coach-compare.png" alt="The comparison chart: a group of bars for each body measure, one bar per chosen date, with the student's name on top."><br><sub><b>Comparison chart</b> — any dates side by side, saved as a picture.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="./assets/screenshots/coach-progress.png" alt="Every student's progress: whose monthly report waits, who is behind their goal, the percentage of the way and the weight."><br><sub><b>Students' progress</b> — whose report waits and who is falling behind, at a glance.</sub></td>
   </tr>
 </table>
 
@@ -192,7 +205,7 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
     <td width="50%"><img src="./assets/screenshots/student-nutrition.png" alt="The student's meal plan: a bar for each day of the week and the chosen day's meals with their times and amounts."><br><sub><b>My meal plan</b> — opens on today; PDF download and send to Telegram.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="./assets/screenshots/student-progress.png" alt="The student's measurements with a weight chart."><br><sub><b>My progress</b> — weight and sizes over time, as the coach records them.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/student-progress.png" alt="The student's progress: the monthly report, the coach's analysis and the goal's chart."><br><sub><b>My progress</b> — weight and sizes over time, the goal, and the monthly report the student sends.</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="./assets/screenshots/student-request.png" alt="Course request: class cards, preferred days and time, and the steps."><br><sub><b>Order a course: an in-person class</b> — pick a class, preferred days and time; the coach is told.</sub></td>

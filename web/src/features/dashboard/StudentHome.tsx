@@ -5,6 +5,7 @@ import { BannerSlider, slidesQuery } from "@/features/banners";
 import { CheckInCard } from "@/features/checkins";
 import { ReferralCard } from "@/features/growth";
 import { PayNotice } from "@/features/payments";
+import { ReportNotice } from "@/features/progress";
 import { OrdersCard } from "@/features/site";
 import { CardLink } from "@/shared/CardLink";
 import { formatNumber } from "@/shared/format";
@@ -34,6 +35,7 @@ export function StudentHome() {
 				<PageHeader title={fill(s.hello, { name: data.name })} description={data.today} />
 			</div>
 			<PayNotice />
+			<ReportNotice />
 			<OrdersCard />
 			<CheckInCard />
 			<div className={slides.length ? "grid grid-cols-1 gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>

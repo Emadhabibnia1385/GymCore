@@ -10,7 +10,10 @@ export function ScrollChips({ inset = "page", ...props }: ComponentProps<typeof 
 	const box = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		const chosen = box.current?.querySelector<HTMLElement>('[aria-checked="true"], [data-selected="true"], [aria-pressed="true"]');
-		chosen?.scrollIntoView({ inline: "center", block: "nearest" });
+		if (!box.current || !chosen) return;
+		// Sideways only: scrollIntoView would also pull the page down to chips below the fold.
+		const [row, chip] = [box.current.getBoundingClientRect(), chosen.getBoundingClientRect()];
+		box.current.scrollLeft += chip.left + chip.width / 2 - (row.left + row.width / 2);
 	}, [props.value]);
 	return (
 		<div

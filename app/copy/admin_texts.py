@@ -335,6 +335,8 @@ SETTINGS_LABELS = {
     "default_allowed_absence": "غیبت مجاز پیش‌فرض",
     "low_session_threshold": "آستانه هشدار جلسات کم",
     "notify_on_attendance": "اعلان خودکار حضور",
+    "check_in_days": "فاصلهٔ گزارش‌های ماهانه (روز)",
+    "check_in_remind": "یادآوری گزارش ماهانه به ورزشکاران در ربات",
     "web_registration_open": "ثبت‌نام ورزشکار در پنل وب",
     "food_library_follow": "افزودن خودکار غذاهای تازهٔ مانکن به بانک غذا",
 }
