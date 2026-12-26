@@ -13,7 +13,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.copy import system_texts as S
-from app.core.config import get_settings
+from app.core.config import base_settings, get_settings
 from app.models import Notification, NotificationStatus, Person
 from app.services import heartbeat
 
@@ -49,7 +49,7 @@ def last_backup() -> tuple[datetime | None, bool]:
     themselves are root's alone."""
     try:
         when, _, missing = (
-            (get_settings().upload_dir / ".last-backup").read_text().strip().partition(" ")
+            (base_settings().upload_dir / ".last-backup").read_text().strip().partition(" ")
         )
         return datetime.fromisoformat(when), not missing
     except (OSError, ValueError):

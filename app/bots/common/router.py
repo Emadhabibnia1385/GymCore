@@ -13,7 +13,8 @@ from app.admin import panel as admin_panel
 from app.bots.common import callbacks, client_flow, site_link, web_login
 from app.bots.common.context import BotContext
 from app.bots.common.state import ChatState, StateStore
-from app.copy import texts
+from app.copy import platform_texts, texts
+from app.core import tenancy
 from app.db.session import session_scope
 from app.services import auth
 
@@ -71,7 +72,10 @@ class Dispatcher:
                     return
                 state = self.store.get(self.ctx.platform, chat_id)
                 if state is not None and state.flow == "admin":
-                    if auth.is_admin(db, self.ctx.platform, user_id):
+                    if tenancy.current().access != tenancy.OPEN:
+                        self.store.clear(self.ctx.platform, chat_id)
+                        self._read_only(chat_id)
+                    elif auth.is_admin(db, self.ctx.platform, user_id):
                         admin_panel.handle_message(
                             self.ctx, db, chat_id, message, state, user_id, person, self.store
                         )
@@ -109,6 +113,9 @@ class Dispatcher:
                     self.ctx.answer(callback_id, texts.ACCESS_DENIED, alert=True)
                     return
                 self.ctx.answer(callback_id)
+                if tenancy.current().access != tenancy.OPEN:
+                    self._read_only(chat_id)
+                    return
                 if action == callbacks.ADMIN:
                     admin_panel.open_panel(self.ctx, db, chat_id, message_id, user_id, self.store)
                 else:
@@ -131,6 +138,11 @@ class Dispatcher:
             client_flow.route(
                 self.ctx, db, chat_id, user_id, person, message_id, action, rest
             )
+
+    def _read_only(self, chat_id) -> None:
+        """The coach's time is up: the bot serves the athletes, and tells the coach how to renew."""
+        url = f"{tenancy.current().settings.app_base_url}/subscription"
+        self.ctx.send(chat_id, platform_texts.READ_ONLY_BOT.format(url=url))
 
     def _safe_error(self, update: dict) -> None:
         message = update.get("message") or (update.get("callback_query") or {}).get("message") or {}

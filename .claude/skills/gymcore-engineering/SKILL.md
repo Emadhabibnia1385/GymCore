@@ -9,8 +9,8 @@ metadata:
 
 # GymCore — engineering constitution
 
-GymCore is a **management system for a personal fitness coach**, whoever that
-is: no coach's name, contact, formula or data is in the code; those are settings
+GymCore is a **management system for personal fitness coaches**, one per
+installation or many with their own spaces: no coach's name, contact, formula or data is in the code; those are settings
 in the database (`services/branding.py`, `services/nutrition_rules.py`,
 `services/site_connection.py`). It is a web panel (`web/`) and two
 bots (**Telegram** and **Bale**) sharing one backend, one database and one
@@ -67,6 +67,11 @@ every test still passes.
     One exception, asked for by the owner: `/api/site/*`, called by the coach's website with `SITE_API_KEY` (`docs/site-forms.md`). Put nothing about one
     website, form or coach in the code; the website's mapping decides.
 
+11. **One process, many coaches.** With `PLATFORM_DOMAIN` each coach has a database of their own (`docs/platform.md`).
+    Never add a `coach_id`, a module-level cache or a file path shared by coaches: key it by `tenancy.current().id`. Open sessions only through
+    `get_db` / `session_scope`; work outside a request runs inside `tenancy.use(workspace)`. Never read a coach's token or address from
+    `base_settings()`. Tables about accounts and money of the platform go in `app/platform/` + `migrations_platform/`, a coach's in `migrations/`.
+
 ---
 
 ## 2. Where code lives
@@ -88,7 +93,9 @@ app/
   admin/         in-bot admin panel, one module per section
   notifications/ queued/idempotent notifications + worker + the coach's digest
   api/           FastAPI: /health, /health/ready, optional webhook
-migrations/      Alembic (head: 0036)
+  platform/      many coaches: accounts, periods, payments, bots, domains, provision
+migrations/      Alembic (head: 0036), applied to every coach
+migrations_platform/  Alembic of the platform's own tables (head: p001)
 tests/           pytest with fakes — never touches the network
 deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```

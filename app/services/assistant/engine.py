@@ -26,7 +26,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.copy import assistant_texts as T
-from app.core import clock
+from app.core import clock, tenancy
 from app.core.exceptions import (
     ConflictError,
     NotFoundError,
@@ -68,21 +68,22 @@ _QUOTE = "<<<STUDENT_MESSAGE>>>"
 
 # --- one answer at a time for each person ---
 
-_busy: set[int] = set()
+_busy: set[tuple] = set()
 _lock = threading.Lock()
 
 
 @contextmanager
 def turn(person_id: int):
+    who = tenancy.key(person_id)
     with _lock:
-        if person_id in _busy:
+        if who in _busy:
             raise ConflictError(T.ONE_AT_A_TIME)
-        _busy.add(person_id)
+        _busy.add(who)
     try:
         yield
     finally:
         with _lock:
-            _busy.discard(person_id)
+            _busy.discard(who)
 
 
 # --- conversations ---

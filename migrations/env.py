@@ -11,15 +11,18 @@ from alembic import context
 from sqlalchemy import engine_from_config, pool
 
 import app.models  # noqa: F401 — register every table on Base.metadata
-from app.core.config import get_settings
+from app.core.config import base_settings
 from app.db.base import Base
 
 config = context.config
-if config.config_file_name is not None:
+# Handed over by app/platform/provision.py: another coach's database, inside a running service
+# whose logging must stay as it is.
+given = config.attributes.get("connection")
+if config.config_file_name is not None and given is None:
     fileConfig(config.config_file_name)
 
 # Single source of truth for the connection string.
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+config.set_main_option("sqlalchemy.url", base_settings().database_url)
 
 target_metadata = Base.metadata
 
@@ -51,22 +54,29 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def _run(connection) -> None:
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        compare_type=True,
+        include_object=include_object,
+        render_as_batch=True,  # required for SQLite ALTER support
+    )
+    with context.begin_transaction():
+        context.run_migrations()
+
+
 def run_migrations_online() -> None:
+    if given is not None:
+        _run(given)
+        return
     connectable = engine_from_config(
         config.get_section(config.config_ini_section, {}),
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
     with connectable.connect() as connection:
-        context.configure(
-            connection=connection,
-            target_metadata=target_metadata,
-            compare_type=True,
-            include_object=include_object,
-            render_as_batch=True,  # required for SQLite ALTER support
-        )
-        with context.begin_transaction():
-            context.run_migrations()
+        _run(connection)
 
 
 if context.is_offline_mode():

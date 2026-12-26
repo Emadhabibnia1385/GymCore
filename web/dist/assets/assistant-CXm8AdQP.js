@@ -1,1 +1,0 @@
-import{ga as e,ha as t}from"./api-FRFZsMsD.js";import{f as n,p as r}from"./auth-DzrWUVd5.js";import{n as i,r as a}from"./assistant-BKRlF9XN.js";var o=e(),s=t();function c(){let e=(0,o.c)(2),{data:t}=r(n),c;return e[0]===t.role?c=e[1]:(c=t.role===`admin`?(0,s.jsx)(i,{}):(0,s.jsx)(a,{}),e[0]=t.role,e[1]=c),c}export{c as component};

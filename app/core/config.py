@@ -7,6 +7,7 @@ All secrets and environment-specific values are read from `.env`
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -44,6 +45,9 @@ class Settings(BaseSettings):
     app_port: int = 8815
     app_domain: str = ""
     app_base_url: str = ""
+    # Many coaches on one installation: each at <name>.<this domain>, or at a domain of their
+    # own. Empty: one coach, as ever. See docs/platform.md.
+    platform_domain: str = ""
     debug: bool = False
     log_level: str = "INFO"
     timezone: str = "Asia/Tehran"
@@ -92,6 +96,14 @@ class Settings(BaseSettings):
     reminder_inactive_days: int = 10
     reminder_resend_days: int = 3
 
+    @model_validator(mode="after")
+    def _platform_needs_a_secret(self) -> "Settings":
+        """The coaches' bot tokens are encrypted with it."""
+        self.platform_domain = self.platform_domain.strip().lower().strip(".")
+        if self.platform_domain and self.secret_key in ("", DEFAULT_SECRET):
+            raise ValueError("PLATFORM_DOMAIN needs a SECRET_KEY of your own in .env")
+        return self
+
     @property
     def telegram_owner_id_list(self) -> tuple[int, ...]:
         return parse_owner_ids(self.telegram_owner_ids)
@@ -126,6 +138,15 @@ class Settings(BaseSettings):
 
 
 @lru_cache
-def get_settings() -> Settings:
-    """Cached settings accessor — import this, never instantiate Settings directly."""
+def base_settings() -> Settings:
+    """`.env` as it is, for what belongs to the whole installation: the database address, the
+    log level, the platform's domain. Anything about a coach comes from `get_settings`."""
     return Settings()
+
+
+def get_settings() -> Settings:
+    """The settings of the coach the code is running for: `.env` when there is only one, and
+    otherwise their own bots, address, upload folder and secret (core/tenancy.py)."""
+    from app.core import tenancy  # it reads this module
+
+    return tenancy.current().settings

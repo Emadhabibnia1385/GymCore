@@ -35,6 +35,7 @@ PUBLIC = {
     # Ways in: each checks what it is given.
     "/api/auth/telegram", "/api/auth/bot-login", "/api/auth/bot-login/status",
     "/api/auth/password", "/api/auth/register",
+    "/api/welcome", "/api/welcome/check",
     # A shared program's own secret address.
     "/api/shared/workouts/{code}", "/api/shared/workouts/{code}/exercises/{exercise_id}/image",
 }

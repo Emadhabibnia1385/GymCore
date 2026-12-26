@@ -9,6 +9,7 @@ import { studentStateQuery } from "@/features/assistant";
 import { logout, type Me } from "@/features/auth";
 import { BrandMark, NyxonCredit, useSections } from "@/features/brand";
 import { depositsQuery } from "@/features/payments";
+import { SubscriptionBanner } from "@/features/platform";
 import { useInstall } from "@/features/pwa";
 import { Appear } from "@/shared/Appear";
 import { t } from "@/strings";
@@ -52,7 +53,7 @@ export function AppFrame({ me }: { me: Me }) {
 				// On a phone the logo sits in the middle of the top bar; from lg up it lives atop the sidebar.
 				header={<div className="flex w-full justify-center lg:hidden"><BrandMark /></div>}
 				navLabel={t.nav.label}
-				nav={navFor(me.role, isShown, hasAssistant).map(({ to, label, Icon }) => ({
+				nav={navFor(me.role, isShown, hasAssistant, me.runs_platform).map(({ to, label, Icon }) => ({
 					href: to,
 					label,
 					icon: <Icon className="size-6" />,
@@ -76,7 +77,7 @@ export function AppFrame({ me }: { me: Me }) {
 					<ThemeToggle className="max-lg:hidden" lightLabel={t.theme.light} darkLabel={t.theme.dark} />
 					</div>
 				}
-				banner={<OfflineBanner />}
+				banner={<><OfflineBanner /><SubscriptionBanner panel={me.role === "admin" ? me.panel : null} /></>}
 				contentWidth="full"
 			>
 				<Appear id={shown}>

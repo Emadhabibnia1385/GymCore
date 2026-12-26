@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.core import admin_auth
 from app.core.exceptions import AuthError
-from app.models import Person, Platform, Role, WebSession
+from app.models import ChannelIdentity, Person, Platform, Role, WebSession
 from app.services import auth as auth_service
 from app.services import identities as identities_service
 
@@ -163,6 +163,16 @@ def is_admin(db: Session, person_id: int, telegram_user_id: str | None) -> bool:
         return auth_service.is_admin(db, Platform.TELEGRAM, telegram_user_id)
     person = db.get(Person, person_id)
     return person is not None and person.role in (Role.COACH, Role.ADMIN)
+
+
+def is_platform_owner(db: Session, person_id: int, telegram_user_id: str | None) -> bool:
+    """One of the owner accounts in `.env`, by this sign-in or linked to the same person."""
+    if telegram_user_id and admin_auth.is_owner(Platform.TELEGRAM, telegram_user_id):
+        return True
+    return any(
+        admin_auth.is_owner(row.platform, row.platform_user_id)
+        for row in db.scalars(select(ChannelIdentity).where(ChannelIdentity.person_id == person_id))
+    )
 
 
 def _aware(moment: datetime) -> datetime:

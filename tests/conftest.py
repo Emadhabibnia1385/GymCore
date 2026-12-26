@@ -10,7 +10,12 @@ import tempfile
 from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="gymcore-test-"))
-os.environ["DATABASE_URL"] = f"sqlite:///{_TMP.as_posix()}/test.db"
+# An empty throwaway PostgreSQL database may be named instead; its tables are dropped. With
+# `pytest -n`, write {worker} in the name and make one for each: gymcore_gw0, gymcore_gw1…
+os.environ["DATABASE_URL"] = os.environ.get(
+    "TEST_DATABASE_URL", f"sqlite:///{_TMP.as_posix()}/test.db"
+).replace("{worker}", os.environ.get("PYTEST_XDIST_WORKER", "gw0"))
+os.environ["PLATFORM_DOMAIN"] = ""
 os.environ["UPLOAD_DIR"] = (_TMP / "uploads").as_posix()
 os.environ["TELEGRAM_OWNER_IDS"] = "111,222"
 os.environ["BALE_OWNER_IDS"] = "333"
