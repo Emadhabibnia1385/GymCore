@@ -12,6 +12,7 @@ import GiftIcon from "~icons/solar/gift-linear";
 import GrowthIcon from "~icons/solar/megaphone-linear";
 import CheckInIcon from "~icons/solar/chat-round-check-linear";
 import HomeIcon from "~icons/solar/home-2-linear";
+import AssistantIcon from "~icons/solar/chat-round-dots-linear";
 import ChartIcon from "~icons/solar/chart-2-linear";
 import GraphIcon from "~icons/solar/graph-up-linear";
 import UsersIcon from "~icons/solar/users-group-rounded-linear";
@@ -27,8 +28,9 @@ export const PHONE_TABS = 4;
 const home: NavItem = { to: "/", label: t.nav.home, Icon: HomeIcon };
 
 // The menu tree, per role, in one place. A page is added here when it exists; the coach may take a
-// student's page out (all but the first).
-export function navFor(role: Me["role"], isShown: (section: Section) => boolean): NavItem[] {
+// student's page out (all but the first), and the assistant is there for students once he opens it.
+export function navFor(role: Me["role"], isShown: (section: Section) => boolean, hasAssistant = false): NavItem[] {
+	const assistant: NavItem = { to: "/assistant", label: t.nav.assistant, Icon: AssistantIcon };
 	if (role === "admin") {
 		return [
 			home,
@@ -38,6 +40,7 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean)
 			{ to: "/students", label: t.nav.students, Icon: UsersIcon },
 			{ to: "/timetable", label: t.nav.timetable, Icon: CalendarMarkIcon },
 			{ to: "/finance", label: t.nav.finance, Icon: WalletIcon },
+			assistant,
 			{ to: "/reports", label: t.nav.reports, Icon: ChartIcon },
 			{ to: "/monitor", label: t.progress.nav, Icon: GraphIcon },
 			{ to: "/followups", label: t.nav.followups, Icon: PhoneIcon },
@@ -51,5 +54,5 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean)
 	const pages: [Section, NavItem["Icon"]][] = [
 		["order", BagIcon], ["courses", CalendarIcon], ["programs", GiftIcon], ["payments", WalletIcon], ["progress", ChartIcon], ["calories", FireIcon],
 	];
-	return [home, ...pages.filter(([section]) => isShown(section)).map(([section, Icon]) => ({ to: `/${section}`, label: t.nav[section], Icon }))];
+	return [home, ...pages.filter(([section]) => isShown(section)).map(([section, Icon]) => ({ to: `/${section}`, label: t.nav[section], Icon })), ...(hasAssistant ? [assistant] : [])];
 }

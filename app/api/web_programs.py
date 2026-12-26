@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.web_deps import require_admin
-from app.core.exceptions import NotFoundError, ValidationError
+from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.db.session import get_db
 from app.models import Person, Role, WebSession
 from app.services import packages as packages_service
@@ -104,6 +104,50 @@ async def send_program(
     return Created(
         id=assignment.id, message="برنامه برای ورزشکار ثبت شد؛ از «برنامه‌های من» می‌بیند.",
     )
+
+
+class TextProgramIn(BaseModel):
+    person_id: int
+    plan_type_id: int
+    title: str | None = Field(default=None, max_length=150)
+    text: str = Field(min_length=1, max_length=3500)
+
+
+@router.post("/programs/text", response_model=Created, operation_id="program_text")
+def send_text_program(
+    body: TextProgramIn, session: WebSession = Depends(require_admin),
+    db: Session = Depends(get_db),
+) -> Created:
+    """The same as `program_send` without a file, for a caller that sends JSON."""
+    persons_service.get(db, body.person_id)
+    if not body.text.strip():
+        raise ValidationError("برنامه باید فایل یا متن داشته باشد")
+    assignment = plans_service.create_assignment(
+        db, person_id=body.person_id, plan_type_id=body.plan_type_id,
+        title=(body.title or "").strip() or None, coach_note=body.text.strip(),
+        created_by=_by(session), notify=True,
+    )
+    return Created(
+        id=assignment.id, message="برنامه برای ورزشکار ثبت شد؛ از «برنامه‌های من» می‌بیند.",
+    )
+
+
+@router.post(
+    "/programs/{assignment_id}/resend", response_model=Saved, operation_id="program_resend"
+)
+def resend_program(assignment_id: int, db: Session = Depends(get_db)) -> Saved:
+    from app.bots.common import client_flow
+
+    if not client_flow.redeliver(plans_service.get_assignment(db, assignment_id)):
+        raise ConflictError("این ورزشکار هنوز ربات را باز نکرده است و برنامه به او نمی‌رسد.")
+    return Saved(message="برنامه دوباره ارسال شد.")
+
+
+@router.delete("/programs/{assignment_id}", response_model=Saved, operation_id="program_remove")
+def remove_program(assignment_id: int, db: Session = Depends(get_db)) -> Saved:
+    """The student no longer sees it; what was sent stays on record."""
+    plans_service.set_active(db, assignment_id, False)
+    return Saved(message="برنامه از فهرست ورزشکار برداشته شد.")
 
 
 # --- packages ---

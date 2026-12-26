@@ -27,6 +27,7 @@ from app.models import (
     LeadSource,
     PaymentKind,
     Platform,
+    Role,
     StudentType,
 )
 from app.models.crm import LeadStatus
@@ -321,6 +322,17 @@ for n, change in enumerate((-0.6, 0.9, -2.1)):
     progress.save_goal(db, person.id, "weight", 72, today + timedelta(days=60))
     body.save_measurement(db, person.id, today - timedelta(days=20 + 6 * n),
                           {"weight": 78 + change, "waist": 89})
+
+# two keys nobody has: one for an agent that writes, one that only reads
+from app.services import api_keys
+
+coach = db.query(Person).filter(Person.role != Role.CLIENT).first()
+if coach is None:
+    coach = Person(name="مربی نمونه", role=Role.COACH)
+    db.add(coach)
+    db.commit()
+api_keys.create(db, "گزارش هفتگی", coach.id, "111", can_write=False, days=90)
+api_keys.create(db, "Claude Code لپ‌تاپ", coach.id, "111", can_write=True, days=365)
 
 # selling: a code, invites between students, orders that came of them, one campaign and a goal
 from app.models import WeeklyCheckIn, LostReason

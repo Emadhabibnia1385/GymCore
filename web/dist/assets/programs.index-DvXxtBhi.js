@@ -1,1 +1,0 @@
-import{t as e}from"./programs-CtxU_7R_.js";var t=e;export{t as component};

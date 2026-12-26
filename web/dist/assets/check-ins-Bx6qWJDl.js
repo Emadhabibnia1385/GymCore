@@ -1,0 +1,1 @@
+import{i as e}from"./checkins-BV8t--Ee.js";var t=e;export{t as component};

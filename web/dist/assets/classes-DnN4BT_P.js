@@ -1,0 +1,1 @@
+import{t as e}from"./manage-BD_k66_G.js";var t=e;export{t as component};

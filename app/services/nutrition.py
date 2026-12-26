@@ -26,7 +26,7 @@ from app.core import clock
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.jalali import format_jalali
 from app.models import Gender, NutritionPlan, Platform
-from app.services import meals, notifications, nutrition_pdf, nutrition_rules
+from app.services import meal_fit, meals, notifications, nutrition_pdf, nutrition_rules
 from app.services import plans as plans_service
 from app.services.nutrition_rules import MIFFLIN, Formula
 from app.services.schedule import WEEKDAY_NAMES
@@ -186,6 +186,24 @@ def save_week(
     plan.week = None if meals.is_empty(week) else week
     if plan.assignment is not None:
         plan.assignment.title = title_of(plan)
+    db.commit()
+    return plan
+
+
+def day_target(plan: NutritionPlan, day: dict) -> Target:
+    training, rest = targets(body_of(plan), *days_of(plan), formula_of(plan))
+    return rest if rest is not None and day.get("rest") else training
+
+
+def fit_week(db: Session, plan_id: int) -> NutritionPlan:
+    """The same foods in the amounts that meet each day's target."""
+    plan = get(db, plan_id)
+    if plan.week is None:
+        raise ConflictError(N.NO_WEEK)
+    plan.week = {
+        **plan.week,
+        "days": [meal_fit.fit_day(day, day_target(plan, day)) for day in plan.week["days"]],
+    }
     db.commit()
     return plan
 

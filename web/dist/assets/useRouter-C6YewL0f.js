@@ -1,1 +1,0 @@
-import{fa as e,ma as t}from"./api-D6Svmo0l.js";var n=t(e(),1),r=n.createContext(null);function i(e){return n.useContext(r)}export{r as n,i as t};

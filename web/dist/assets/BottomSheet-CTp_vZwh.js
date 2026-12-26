@@ -1,1 +1,0 @@
-import{T as e,la as t}from"./api-D6Svmo0l.js";import{n}from"./TextField-DoZSAvzP.js";var r=t();function i({closeLabel:t=e.common.close,...i}){return(0,r.jsx)(n,{...i,closeLabel:t,placement:`bottom`,footerLayout:`stacked`})}export{i as t};
