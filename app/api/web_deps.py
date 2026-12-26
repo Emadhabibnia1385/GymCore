@@ -26,12 +26,9 @@ ACTOR = "gymcore.actor"
 _PEOPLE_ONLY = (
     "/api/auth/", "/api/admin/api-keys", "/api/admin/site-connection/key",
     "/api/admin/assistant", "/api/me/assistant",
-<<<<<<< HEAD
     "/api/admin/chats", "/api/me/chats", "/api/admin/health", "/api/me/health",
     "/api/me/contracts", "/api/admin/door", "/api/me/door",
-=======
     "/api/platform", "/api/admin/subscription", "/api/admin/channels",
->>>>>>> origin/claude/project-thread-dgcidt
 )
 _RENEWING = "/api/admin/subscription"  # what a coach may still do when their time is up
 # Computed and stored nowhere, though they are sent with POST.

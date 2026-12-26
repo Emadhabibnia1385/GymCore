@@ -264,8 +264,8 @@ def of_coach(db: Session, coach_id: int) -> list[Line]:
 def unread(db: Session, person: Person, coach: bool) -> int:
     if not is_on(db):
         return 0
-    lines = of_coach(db, person.id) if coach else of_athlete(db, person)
-    return sum(1 for line in lines if line.unread)
+    rows = of_coach(db, person.id) if coach else of_athlete(db, person)
+    return sum(1 for line in rows if line.unread)
 
 
 def members(db: Session, row: Conversation) -> list[Person]:
@@ -489,7 +489,7 @@ def excerpt(found: ChatMessage) -> str:
 
 def _quiet(db: Session, row: Conversation, author: Person, coach: bool) -> set[int]:
     """Readers with nothing unread yet: the ones the bot tells. Asked before the message is in."""
-    lines = db.execute(
+    readers = db.execute(
         select(ChatMember.person_id, ChatMember.last_read_id).join(Person)
         .where(ChatMember.conversation_id == row.id, ChatMember.person_id != author.id,
                (Person.role == Role.CLIENT) if coach else (Person.role != Role.CLIENT))
@@ -498,8 +498,8 @@ def _quiet(db: Session, row: Conversation, author: Person, coach: bool) -> set[i
         ChatMessage.conversation_id == row.id, ChatMessage.from_coach.is_(coach),
         ChatMessage.removed.is_(False),
     )) or 0
-    told = {person_id for person_id, read in lines if read >= theirs}
-    if not coach and not lines and theirs == 0:
+    told = {person_id for person_id, read in readers if read >= theirs}
+    if not coach and not readers and theirs == 0:
         told.add(0)  # the coach has never opened it, and this is its first message
     return told
 
