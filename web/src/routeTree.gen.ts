@@ -21,6 +21,7 @@ import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
 import { Route as AppCheckInRouteImport } from './routes/_app/check-in'
 import { Route as AppCheckInsRouteImport } from './routes/_app/check-ins'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
+import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
 import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppGrowthRouteImport } from './routes/_app/growth'
@@ -107,6 +108,11 @@ const AppCheckInsRoute = AppCheckInsRouteImport.update({
 const AppClassesRoute = AppClassesRouteImport.update({
   id: '/classes',
   path: '/classes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConnectionsRoute = AppConnectionsRouteImport.update({
+  id: '/connections',
+  path: '/connections',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFinanceRoute = AppFinanceRouteImport.update({
@@ -262,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
+  '/connections': typeof AppConnectionsRoute
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/growth': typeof AppGrowthRoute
@@ -302,6 +309,7 @@ export interface FileRoutesByTo {
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
+  '/connections': typeof AppConnectionsRoute
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/growth': typeof AppGrowthRoute
@@ -345,6 +353,7 @@ export interface FileRoutesById {
   '/_app/check-in': typeof AppCheckInRoute
   '/_app/check-ins': typeof AppCheckInsRoute
   '/_app/classes': typeof AppClassesRoute
+  '/_app/connections': typeof AppConnectionsRoute
   '/_app/finance': typeof AppFinanceRoute
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/growth': typeof AppGrowthRoute
@@ -389,6 +398,7 @@ export interface FileRouteTypes {
     | '/check-in'
     | '/check-ins'
     | '/classes'
+    | '/connections'
     | '/finance'
     | '/followups'
     | '/growth'
@@ -429,6 +439,7 @@ export interface FileRouteTypes {
     | '/check-in'
     | '/check-ins'
     | '/classes'
+    | '/connections'
     | '/finance'
     | '/followups'
     | '/growth'
@@ -471,6 +482,7 @@ export interface FileRouteTypes {
     | '/_app/check-in'
     | '/_app/check-ins'
     | '/_app/classes'
+    | '/_app/connections'
     | '/_app/finance'
     | '/_app/followups'
     | '/_app/growth'
@@ -592,6 +604,13 @@ declare module '@tanstack/react-router' {
       path: '/classes'
       fullPath: '/classes'
       preLoaderRoute: typeof AppClassesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/connections': {
+      id: '/_app/connections'
+      path: '/connections'
+      fullPath: '/connections'
+      preLoaderRoute: typeof AppConnectionsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/finance': {
@@ -803,6 +822,7 @@ interface AppRouteChildren {
   AppCheckInRoute: typeof AppCheckInRoute
   AppCheckInsRoute: typeof AppCheckInsRoute
   AppClassesRoute: typeof AppClassesRoute
+  AppConnectionsRoute: typeof AppConnectionsRoute
   AppFinanceRoute: typeof AppFinanceRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppGrowthRoute: typeof AppGrowthRoute
@@ -843,6 +863,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCheckInRoute: AppCheckInRoute,
   AppCheckInsRoute: AppCheckInsRoute,
   AppClassesRoute: AppClassesRoute,
+  AppConnectionsRoute: AppConnectionsRoute,
   AppFinanceRoute: AppFinanceRoute,
   AppFollowupsRoute: AppFollowupsRoute,
   AppGrowthRoute: AppGrowthRoute,

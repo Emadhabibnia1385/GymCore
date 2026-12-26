@@ -30,6 +30,7 @@ export function SettingsPage() {
 				{[
 					{ to: "/appearance", title: t.appearance.title, hint: t.appearance.settingsHint },
 					{ to: "/website", title: t.website.title, hint: t.website.settingsHint },
+					{ to: "/connections", title: t.connections.title, hint: t.connections.settingsHint },
 					{ to: "/nutrition-rules", title: t.rules.title, hint: t.rules.settingsHint },
 					{ to: "/banners", title: t.banners.title, hint: t.banners.settingsHint },
 					{ to: "/classes", title: t.nav.classes, hint: s.classesHint },

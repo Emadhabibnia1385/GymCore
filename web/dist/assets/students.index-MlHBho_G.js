@@ -1,0 +1,1 @@
+import{n as e}from"./students-mLAfgtI9.js";var t=e;export{t as component};

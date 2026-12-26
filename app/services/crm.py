@@ -453,12 +453,13 @@ def count_due(db: Session, today: date | None = None) -> int:
     ) or 0
 
 
-def open_follow_ups(db: Session, person_id: int) -> list[FollowUp]:
-    """The student's follow-ups not done yet, soonest first."""
+def open_follow_ups(db: Session, person_id: int | None = None) -> list[FollowUp]:
+    """Follow-ups not done yet, soonest first; of one student if given."""
+    mine = [FollowUp.person_id == person_id] if person_id is not None else []
     return list(
         db.scalars(
             select(FollowUp)
-            .where(FollowUp.person_id == person_id, FollowUp.done.is_(False))
+            .where(FollowUp.done.is_(False), *mine)
             .order_by(FollowUp.due_on, FollowUp.id)
         )
     )

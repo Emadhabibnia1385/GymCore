@@ -1,1 +1,0 @@
-import{ca as e,la as t}from"./api-CFGH1GzY.js";import{n}from"./programs-CC5-Gczx.js";import{c as r}from"./index-DrIR0-E4.js";var i=t(),a=e();function o(){let e=(0,i.c)(2),{id:t}=r.useParams(),o=Number(t),s;return e[0]===o?s=e[1]:(s=(0,a.jsx)(n,{id:o}),e[0]=o,e[1]=s),s}export{o as component};

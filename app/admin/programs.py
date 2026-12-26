@@ -311,20 +311,9 @@ def _client(req: AdminReq, client_id: int, flash: str | None = None) -> None:
 def _resend(req: AdminReq, assignment_id: int) -> None:
     """Re-deliver an existing program to the client on each linked platform."""
     from app.bots.common import client_flow
-    from app.bots.common.client import build_client
-    from app.bots.common.context import make_context
 
     assignment = plans_service.get_assignment(req.db, assignment_id)
-    caption = formatting.format_program_caption(assignment)
-    for identity in assignment.person.identities:
-        client = build_client(identity.platform)
-        if client is None:
-            continue
-        try:
-            ctx = make_context(client)
-            client_flow._deliver_program(ctx, assignment, identity.platform_user_id, caption)
-        finally:
-            client.close()
+    client_flow.redeliver(assignment)
     common.render(req, A.PLAN_RESENT, common.back_home("plans", "client", assignment.person_id))
 
 

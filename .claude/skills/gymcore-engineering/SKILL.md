@@ -63,6 +63,7 @@ every test still passes.
    never be duplicated between the Telegram and Bale paths — there is only one
    path, adapted by `BotContext`.
 10. **The web panel is `web/`, on `/api`.** Do not serve HTML pages from FastAPI. `docs_url=None` and `redoc_url=None` stay off.
+    A route is also a tool for agents (MCP, the assistant): give it an `operation_id` and words, see `docs/api.md`.
     One exception, asked for by the owner: `/api/site/*`, called by the coach's website with `SITE_API_KEY` (`docs/site-forms.md`). Put nothing about one
     website, form or coach in the code; the website's mapping decides.
 
@@ -87,7 +88,7 @@ app/
   admin/         in-bot admin panel, one module per section
   notifications/ queued/idempotent notifications + worker + the coach's digest
   api/           FastAPI: /health, /health/ready, optional webhook
-migrations/      Alembic (head: 0032)
+migrations/      Alembic (head: 0033)
 tests/           pytest with fakes — never touches the network
 deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```

@@ -13,6 +13,7 @@ only if you deliberately enable webhook mode.
 
 from __future__ import annotations
 
+import hmac
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -21,13 +22,15 @@ from sqlalchemy import text
 from starlette.concurrency import run_in_threadpool
 
 from app import __version__
-from app.api import web as web_api
 from app.api import (
+    mcp,
     web_admin,
+    web_api_keys,
     web_avatar,
     web_banners,
     web_body,
     web_brand,
+    web_calendar,
     web_calories,
     web_catalog,
     web_check_ins,
@@ -46,7 +49,8 @@ from app.api import (
     web_student,
     web_workouts,
 )
-from app.core.config import get_settings
+from app.api import web as web_api
+from app.core.config import DEFAULT_SECRET, get_settings
 from app.core.exceptions import (
     AuthError,
     ConflictError,
@@ -77,7 +81,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="GymCore", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None
+    title="GymCore", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None,
+    openapi_url=None,  # /api/openapi.json, for whoever is signed in or has a key
 )
 app.include_router(web_api.router)
 app.include_router(web_student.router)
@@ -114,6 +119,10 @@ app.include_router(web_banners.public)
 app.include_router(web_banners.admin)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
+app.include_router(web_calendar.router)
+app.include_router(web_api_keys.admin)
+app.include_router(web_api_keys.docs)
+app.include_router(mcp.router)
 
 _DOMAIN_STATUS = {
     NotFoundError: 404, ValidationError: 422, ConflictError: 409, AuthError: 403,
@@ -190,8 +199,12 @@ async def webhook(platform: str, secret: str, request: Request):
     this. Telegram's `X-Telegram-Bot-Api-Secret-Token` header is also accepted.
     """
     settings = get_settings()
-    header_secret = request.headers.get("x-telegram-bot-api-secret-token")
-    if secret != settings.secret_key and header_secret != settings.secret_key:
+    header_secret = request.headers.get("x-telegram-bot-api-secret-token", "")
+    expected = settings.secret_key.encode()
+    # A panel whose SECRET_KEY was never set has no webhook: anyone could guess the default.
+    if settings.secret_key in ("", DEFAULT_SECRET) or not any(
+        hmac.compare_digest(given.encode(), expected) for given in (secret, header_secret)
+    ):
         return JSONResponse(status_code=403, content={"detail": "forbidden"})
     resolved = _PLATFORMS.get(platform.lower())
     if resolved is None:

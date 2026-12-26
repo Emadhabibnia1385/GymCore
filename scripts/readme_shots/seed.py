@@ -27,6 +27,7 @@ from app.models import (
     LeadSource,
     PaymentKind,
     Platform,
+    Role,
     StudentType,
 )
 from app.models.crm import LeadStatus
@@ -287,6 +288,17 @@ owing = [course for course, _ in payments.outstanding_courses(db)][:2]
 for course in owing:
     left = payments.course_balance(db, course)["outstanding"]
     receipts.submit(db, course.client, course.id, left, blank.getvalue())
+
+# two keys nobody has: one for an agent that writes, one that only reads
+from app.services import api_keys
+
+coach = db.query(Person).filter(Person.role != Role.CLIENT).first()
+if coach is None:
+    coach = Person(name="مربی نمونه", role=Role.COACH)
+    db.add(coach)
+    db.commit()
+api_keys.create(db, "گزارش هفتگی", coach.id, "111", can_write=False, days=90)
+api_keys.create(db, "Claude Code لپ‌تاپ", coach.id, "111", can_write=True, days=365)
 
 # selling: a code, invites between students, orders that came of them, one campaign and a goal
 from app.models import WeeklyCheckIn, LostReason

@@ -4,6 +4,7 @@ Import order matters only in that each module's dependencies are imported first;
 SQLAlchemy resolves string-based relationships once all classes are loaded.
 """
 
+from app.models.api_key import ApiKey
 from app.models.attendance import AttendanceEvent
 from app.models.banner import Banner, BannerPlace
 from app.models.body import BodyMeasurement, BodyPhoto, BodyProfile, Gender
@@ -58,6 +59,7 @@ from app.models.workout import (
 )
 
 __all__ = [
+    "ApiKey",
     "OPEN_LEAD_STATUSES",
     "OrderStatus",
     "SESSION_CONSUMING_STATUSES",

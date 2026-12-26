@@ -63,16 +63,6 @@ def debts(db: Session, person_id: int) -> list[Debt]:
     return found
 
 
-def _newer(db: Session, course: Course) -> Course | None:
-    """The course of the same class opened after this one: this one has been renewed already."""
-    return db.scalar(
-        select(Course).where(
-            Course.client_id == course.client_id, Course.id > course.id,
-            Course.class_type_id == course.class_type_id,
-        ).order_by(Course.id.desc()).limit(1)
-    )
-
-
 def is_ending(db: Session, course: Course) -> bool:
     """Time to agree on the next period: a running course near its end."""
     if course.status != CourseStatus.ACTIVE:
@@ -98,7 +88,7 @@ def renewable(db: Session, person_id: int) -> list[Course]:
     last = max((c.id for c in rows), default=None)
     return [
         course for course in rows
-        if course.status != CourseStatus.PAUSED and _newer(db, course) is None
+        if course.status != CourseStatus.PAUSED and courses_service.newer(db, course) is None
         and (course.next_tuition is not None or is_ending(db, course)
              or (not running and course.id == last))
     ]
@@ -217,7 +207,7 @@ def _claim(db: Session, row: PaymentReceipt, status: ReceiptStatus, by: str, **m
 def _open_next(db: Session, old: Course) -> Course:
     """The period this money buys: opened now, unless the coach already did. Sessions still
     unused were paid for, so they move along."""
-    newer = _newer(db, old)
+    newer = courses_service.newer(db, old)
     if newer is not None:
         return newer
     tuition, gym_fee = courses_service.next_fees(old)
