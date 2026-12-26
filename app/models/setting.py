@@ -65,3 +65,5 @@ KEY_ASSISTANT_RULES = "assistant_rules"  # the coach's own words to the assistan
 KEY_ASSISTANT_STUDENTS = "assistant_students"  # may students talk to it
 KEY_ASSISTANT_DAILY = "assistant_daily"  # questions a student may ask in a day
 KEY_ASSISTANT_MONTHLY = "assistant_monthly"  # and all students together in 30 days
+KEY_NET_GOAL = "monthly_net_goal"  # Toman the coach wants left each month; empty: none set
+KEY_INFLATION = "yearly_inflation"  # percent, for the price advice; empty: not used

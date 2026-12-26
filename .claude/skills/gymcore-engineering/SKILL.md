@@ -94,7 +94,8 @@ deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```
 
 **Services** (`app/services/`): `persons` · `identities` · `classes` ·
-`courses` · `attendance` · `schedule` · `payments` · `finance` · `plans` ·
+`courses` · `attendance` · `schedule` · `payments` · `finance` ·
+`finance_insights` · `pricing` · `exits` · `plans` ·
 `packages` · `crm` · `contact_links` · `settings` · `auth` · `notifications` ·
 `stats` · `sales` · `discounts` · `campaigns` · `retention` ·
 `check_ins` · `bootstrap` · `nutrition` · `meals` · `foods` · `food_lookup`.

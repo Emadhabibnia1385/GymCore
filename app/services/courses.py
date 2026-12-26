@@ -24,6 +24,7 @@ from app.models import (
     AttendanceEvent,
     AttendanceStatus,
     Course,
+    CourseExit,
     CourseStatus,
     Payment,
     PaymentKind,
@@ -331,7 +332,7 @@ def delete(db: Session, course_id: int) -> int:
     course = get(db, course_id)
     client_id = course.client_id
     db.execute(sa_delete(AttendanceEvent).where(AttendanceEvent.course_id == course_id))
-    for kept in (Payment, PaymentReceipt):
+    for kept in (Payment, PaymentReceipt, CourseExit):
         db.execute(sa_update(kept).where(kept.course_id == course_id).values(course_id=None))
     db.delete(course)
     db.commit()

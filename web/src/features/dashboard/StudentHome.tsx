@@ -4,6 +4,7 @@ import { EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatusCh
 import { BannerSlider, slidesQuery } from "@/features/banners";
 import { CheckInCard } from "@/features/checkins";
 import { ReferralCard } from "@/features/growth";
+import { LeaveCard } from "@/features/insights";
 import { PayNotice } from "@/features/payments";
 import { ReportNotice } from "@/features/progress";
 import { OrdersCard } from "@/features/site";
@@ -38,6 +39,7 @@ export function StudentHome() {
 			<ReportNotice />
 			<OrdersCard />
 			<CheckInCard />
+			<LeaveCard />
 			<div className={slides.length ? "grid grid-cols-1 gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>
 				{slides.length ? <div className="min-w-0 lg:col-span-2"><BannerSlider slides={slides} place="HOME" /></div> : null}
 				<CourseRing data={data} />

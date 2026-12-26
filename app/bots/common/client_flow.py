@@ -17,11 +17,12 @@ from app.bots.common import callbacks as cb
 from app.bots.common import keyboards
 from app.bots.common.client import BotApiError
 from app.bots.common.context import BotContext
+from app.copy import exit_texts as X
 from app.copy import packages_texts as P
 from app.copy import texts
 from app.core.admin_auth import is_owner
 from app.core.phone import is_valid_phone, normalize_phone
-from app.models import Course, CourseStatus, Person, Platform
+from app.models import Course, CourseStatus, ExitKind, ExitReason, Person, Platform
 from app.models.setting import (
     KEY_CONTACT_INTRO,
     KEY_MAIN_INTRO,
@@ -31,6 +32,7 @@ from app.models.setting import (
 from app.services import auth, nutrition, nutrition_pdf, workout_pdf
 from app.services import contact_links as contact_links_service
 from app.services import courses as courses_service
+from app.services import exits as exits_service
 from app.services import identities as identities_service
 from app.services import packages as packages_service
 from app.services import plans as plans_service
@@ -224,15 +226,54 @@ def course_detail(
     # itself, then back to «کلاس‌های من» and «منوی اصلی».
     body = formatting.format_course_detail(db, course, show_history=False, show_financial=False)
     slots = schedule_service.build(db, course)
-    if len(slots) > grid.MAX_ROWS_PER_SCREEN:
+    leave = _exit_row(db, course)
+    if len(slots) + len(leave) > grid.MAX_ROWS_PER_SCREEN:
         # Past ~100 buttons the platforms refuse the whole message: a long course
         # opens its paged grid from a button instead.
-        ctx.show(chat_id, body, keyboards.course_detail_nav(course.id), message_id)
+        ctx.show(chat_id, body, keyboards.course_detail_nav(course.id, leave), message_id)
         return
     rows = grid.client_rows(slots)
+    if leave:
+        rows.append(leave)
     rows.append([keyboards.button(texts.BTN_BACK, cb.COURSES, keyboards.STYLE_DANGER)])
     rows.append([keyboards.home_button()])
     ctx.show(chat_id, body, {"inline_keyboard": rows}, message_id)
+
+
+def _exit_row(db: Session, course: Course) -> list[dict]:
+    """The button to ask for a stop, or to say why there was no next period."""
+    kind = exits_service.question(db, course)
+    if kind is None:
+        return []
+    label = X.BTN_CANCEL if kind == ExitKind.CANCEL else X.BTN_WHY
+    return [keyboards.exit_button(course.id, label)]
+
+
+def exit_question(
+    ctx: BotContext, db: Session, chat_id: object, person: Person, rest: str | None,
+    message_id: int | None,
+) -> None:
+    """'why:<course>' asks for the reason; 'why:<course>:<REASON>' passes it to the coach."""
+    first, _, reason = (rest or "").partition(cb.SEP)
+    course = db.get(Course, cb.parse_int(first or None) or 0)
+    if course is None or course.client_id != person.id:  # clients see only their own
+        ctx.show(chat_id, texts.NOT_FOUND, keyboards.back_to_menu(), message_id)
+        return
+    kind = exits_service.question(db, course)
+    if kind is None:  # an old button: answered already, or the course went on
+        course_detail(ctx, db, chat_id, person, course.id, message_id)
+    elif reason in X.REASONS:
+        exits_service.answer(
+            db, person, course.id, ExitReason(reason), by=ctx.platform.value.lower()
+        )
+        thanks = X.THANKS_CANCEL if kind == ExitKind.CANCEL else X.THANKS_WHY
+        ctx.show(chat_id, thanks, keyboards.back_to_menu(), message_id)
+    else:
+        ask = X.ASK_CANCEL if kind == ExitKind.CANCEL else X.ASK_WHY
+        ctx.show(
+            chat_id, ask.format(title=course.class_type.title),
+            keyboards.exit_reasons(course.id, X.REASONS), message_id,
+        )
 
 
 def course_schedule(
@@ -545,6 +586,8 @@ def route(
             my_courses(ctx, db, chat_id, person, message_id)
         else:
             course_schedule(ctx, db, chat_id, person, course_id, page, message_id)
+    elif action == cb.EXIT:
+        exit_question(ctx, db, chat_id, person, rest, message_id)
     elif action == cb.PROGRAMS:
         assignment_id = cb.parse_int(rest)
         if assignment_id is not None:
