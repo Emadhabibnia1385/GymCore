@@ -1,1 +1,0 @@
-import{t as e}from"./manage-CIwxTCGe.js";var t=e;export{t as component};

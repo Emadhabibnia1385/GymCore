@@ -4,6 +4,7 @@ import { Button, Collapsible, ErrorState, SectionCard, SkeletonRows } from "@nyx
 import { useState } from "react";
 import { myBodyQuery } from "@/features/body/api";
 import { useSections } from "@/features/brand";
+import { mineQuery } from "@/features/checkins/api";
 import { fill, t } from "@/strings";
 import { MyAnalyses } from "./AnalysisCard";
 import { myProgressQuery, type ProgressPage } from "./api";
@@ -22,6 +23,7 @@ const lastLine = (data: ProgressPage) => (data.last_date ? fill(s.cardLast, { da
 export function MyProgress() {
 	const query = useQuery(myProgressQuery);
 	const rows = useQuery(myBodyQuery).data?.measurements ?? [];
+	const weekly = useQuery(mineQuery);
 	const [isSending, setSending] = useState(false);
 	if (query.isPending) return <SkeletonRows />;
 	if (query.isError) return <ErrorState onRetry={() => void query.refetch()} />;
@@ -29,14 +31,14 @@ export function MyProgress() {
 	return (
 		<div className="flex flex-col gap-4">
 			<ThisMonth goals={data.goals} rows={rows} />
-			<SectionCard title={data.is_due ? s.cardTitle : t.progress.report.title} description={data.is_due || !data.due_date ? lastLine(data) : fill(s.next, { date: data.due_date })} actions={<Button size="sm" variant={data.is_due ? "primary" : "secondary"} onPress={() => setSending(true)}>{s.open}</Button>} />
+			<SectionCard title={data.is_due ? s.cardTitle : t.progress.report.title} description={data.is_due || !data.due_date ? lastLine(data) : fill(s.next, { date: data.due_date })} actions={<Button size="sm" isDisabled={weekly.isPending} variant={data.is_due ? "primary" : "secondary"} onPress={() => setSending(true)}>{s.open}</Button>} />
 			<MyAnalyses analyses={data.analyses} />
 			<GoalsCard goals={data.goals} rows={rows} request={data.request} />
 			<SignalsCard signals={data.signals} />
 			<ReportsCard rows={data.check_ins} />
 			{hasHabits(data) ? <Collapsible title={t.progress.now.more}><HabitCharts data={data} /></Collapsible> : null}
 			<FatCard value={data.body_fat} />
-			{isSending ? <CheckInDialog onClose={() => setSending(false)} /> : null}
+			{isSending ? <CheckInDialog week={weekly.data?.current ?? null} onClose={() => setSending(false)} /> : null}
 		</div>
 	);
 }

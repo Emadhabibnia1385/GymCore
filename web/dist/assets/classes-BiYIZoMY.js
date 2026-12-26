@@ -1,0 +1,1 @@
+import{t as e}from"./manage-Db939N6d.js";var t=e;export{t as component};

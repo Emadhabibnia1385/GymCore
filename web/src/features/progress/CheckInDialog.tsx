@@ -3,6 +3,7 @@ import { Collapsible, FilterChips, Modal, Notice, NumberField, TextAreaField, Wi
 import { useState } from "react";
 import { type Size, type Sizes, unitOf } from "@/features/body/api";
 import { PhotoSlot } from "@/features/body/BodyTab";
+import type { CheckIn as WeeklyCheckIn } from "@/features/checkins/api";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { type Scores, SCORES, sendCheckIn, setMyPhoto, type Words, WORDS } from "./api";
@@ -12,12 +13,15 @@ const MAIN: Size[] = ["weight", "waist", "abdomen", "hip", "chest", "biceps", "t
 const MORE: Size[] = ["shoulder", "forearm", "wrist", "calf", "body_fat"];
 const MARKS = [1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: formatNumber(n) }));
 
+// The week asks for stress, where 5 is a lot; the month asks for calm, where 5 is the best.
+const scoresOf = (week: WeeklyCheckIn | null): Scores => ({ training: week?.training ?? null, nutrition: week?.food ?? null, sleep: week?.sleep ?? null, energy: week?.energy ?? null, calm: week ? 6 - week.stress : null });
+
 /** The month's report in four short steps; nothing is sent before the last one. */
-export function CheckInDialog({ onClose }: { onClose: () => void }) {
+export function CheckInDialog({ week, onClose }: { /** This week's check-in: what it says is not asked again. */ week: WeeklyCheckIn | null; onClose: () => void }) {
 	const queryClient = useQueryClient();
-	const [sizes, setSizes] = useState<Partial<Sizes>>({});
+	const [sizes, setSizes] = useState<Partial<Sizes>>(week?.weight ? { weight: week.weight } : {});
 	const [files, setFiles] = useState<Record<number, File>>({});
-	const [scores, setScores] = useState<Scores>({ training: null, nutrition: null, sleep: null, energy: null, calm: null });
+	const [scores, setScores] = useState<Scores>(scoresOf(week));
 	const [words, setWords] = useState<Words>({ win: null, obstacle: null, pain: null, question: null });
 	const [isMissing, setMissing] = useState(false);
 	const send = useMutation({
@@ -42,6 +46,7 @@ export function CheckInDialog({ onClose }: { onClose: () => void }) {
 			validate: () => { setMissing(!hasSize); return hasSize; },
 			content: (
 				<div className="flex flex-col gap-4">
+					{week?.weight ? <Notice tone="info">{s.weekWeight}</Notice> : null}
 					<p className="text-sm text-muted">{s.sizesHint}</p>
 					<Collapsible title={s.howTitle}><ul className="flex list-disc flex-col gap-2 ps-5 text-sm">{s.how.map((line) => <li key={line}>{line}</li>)}</ul></Collapsible>
 					{isMissing ? <Notice tone="danger" role="alert">{s.sizesNeeded}</Notice> : null}
@@ -63,6 +68,7 @@ export function CheckInDialog({ onClose }: { onClose: () => void }) {
 			title: s.steps[2]!,
 			content: (
 				<div className="flex flex-col gap-4">
+					{week ? <Notice tone="info">{s.weekScores}</Notice> : null}
 					<p className="text-sm text-muted">{s.scoresHint}</p>
 					{SCORES.map((score) => (
 						<div key={score} className="flex flex-col gap-2">

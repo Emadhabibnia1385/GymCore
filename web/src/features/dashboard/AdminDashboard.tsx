@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard, TrendChip, UsageBar } from "@nyxon/nasim";
+import { boardQuery } from "@/features/checkins/api";
+import { riskQuery } from "@/features/growth/api";
 import { depositsQuery } from "@/features/payments";
-import { boardQuery } from "@/features/progress";
+import { boardQuery as progressBoardQuery } from "@/features/progress";
 import { reportQuery } from "@/features/reports/api";
 import { formatNumber, formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
@@ -34,7 +36,9 @@ export function AdminDashboard() {
 	// The report adds what the dashboard alone doesn't know: last month, attendance, ending courses.
 	const report = useQuery(reportQuery(null)).data;
 	const deposits = useQuery(depositsQuery).data ?? [];
-	const reports = (useQuery(boardQuery).data ?? []).reduce((sum, row) => sum + row.unread, 0);
+	const reports = (useQuery(progressBoardQuery).data ?? []).reduce((sum, row) => sum + row.unread, 0);
+	const checkIns = useQuery(boardQuery).data?.waiting.length ?? 0;
+	const atRisk = (useQuery(riskQuery).data ?? []).filter((row) => !row.contacted).length;
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 
@@ -49,6 +53,8 @@ export function AdminDashboard() {
 		{ to: "/followups", label: d.dueToday, count: data.follow_ups.due },
 		{ to: "/followups", label: d.renewals, count: data.follow_ups.renewals },
 		{ to: "/followups", label: d.openLeads, count: data.follow_ups.open_leads },
+		{ to: "/check-ins", label: t.checkin.title, count: checkIns },
+		{ to: "/growth", label: t.growth.tabs.risk, count: atRisk },
 		{ to: "/reports", label: d.ending, count: k?.ending_soon ?? 0 },
 	];
 

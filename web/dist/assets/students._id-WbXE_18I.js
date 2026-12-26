@@ -1,0 +1,1 @@
+import{la as e,ua as t}from"./api-D6Svmo0l.js";import{t as n}from"./students-DjWAo8HJ.js";import{s as r}from"./index-C5u7Vj-I.js";var i=t(),a=e();function o(){let e=(0,i.c)(3),{id:t}=r.useParams(),o=Number(t),s=r.useSearch(),c;return e[0]!==o||e[1]!==s.tab?(c=(0,a.jsx)(n,{id:o,tab:s.tab}),e[0]=o,e[1]=s.tab,e[2]=c):c=e[2],c}export{o as component};

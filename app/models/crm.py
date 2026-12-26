@@ -22,7 +22,18 @@ from __future__ import annotations
 import enum
 from datetime import date, datetime
 
-from sqlalchemy import CheckConstraint, Date, DateTime, Enum, ForeignKey, String, Text, false, func
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    Date,
+    DateTime,
+    Enum,
+    ForeignKey,
+    String,
+    Text,
+    false,
+    func,
+)
 from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
 
 from app.db.base import Base
@@ -46,6 +57,18 @@ class LeadStatus(str, enum.Enum):
     TRIAL = "TRIAL"
     WON = "WON"  # registered — the lead now points at a student (person_id)
     LOST = "LOST"
+
+
+class LostReason(str, enum.Enum):
+    """Why a lead did not register."""
+
+    PRICE = "PRICE"
+    TIME = "TIME"
+    DISTANCE = "DISTANCE"
+    COMPETITOR = "COMPETITOR"
+    NO_ANSWER = "NO_ANSWER"
+    NOT_READY = "NOT_READY"
+    OTHER = "OTHER"
 
 
 # Leads still worth chasing; WON and LOST are closed.
@@ -72,6 +95,11 @@ class Lead(Base):
         default=LeadStatus.NEW,
         server_default=LeadStatus.NEW.value,
         index=True,
+    )
+    # What they would pay if they register, in Toman: the coach's guess.
+    value: Mapped[int | None] = mapped_column(BigInteger)
+    lost_reason: Mapped[LostReason | None] = mapped_column(
+        Enum(LostReason, native_enum=False, length=20)
     )
     # What was said, one dated line per entry (services/crm.py::add_lead_note).
     note: Mapped[str | None] = mapped_column(Text)

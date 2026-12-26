@@ -1,1 +1,0 @@
-import{k as e}from"./index-Cz1lmLPG.js";var t=e;export{t as component};

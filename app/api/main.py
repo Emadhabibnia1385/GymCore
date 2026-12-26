@@ -30,9 +30,11 @@ from app.api import (
     web_brand,
     web_calories,
     web_catalog,
+    web_check_ins,
     web_coach,
     web_config,
     web_crm,
+    web_growth,
     web_manage,
     web_nutrition,
     web_payments,
@@ -85,6 +87,10 @@ app.include_router(web_coach.router)
 app.include_router(web_manage.router)
 app.include_router(web_crm.router)
 app.include_router(web_config.router)
+app.include_router(web_growth.admin)
+app.include_router(web_growth.student)
+app.include_router(web_check_ins.admin)
+app.include_router(web_check_ins.student)
 app.include_router(web_period.router)
 app.include_router(web_programs.router)
 app.include_router(web_reports.router)
