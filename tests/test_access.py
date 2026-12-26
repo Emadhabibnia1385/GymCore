@@ -38,6 +38,8 @@ PUBLIC = {
     "/api/welcome", "/api/welcome/check",
     # A shared program's own secret address.
     "/api/shared/workouts/{code}", "/api/shared/workouts/{code}/exercises/{exercise_id}/image",
+    # The result of one payment, by its own secret address: amount and reference only.
+    "/api/pay/{token}",
 }
 KEYED = "/api/site/"  # the coach's website, with its key; 503 while there is none
 

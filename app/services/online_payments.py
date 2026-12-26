@@ -330,7 +330,7 @@ def _tell(db: Session, row: OnlinePayment, opened: Course | None) -> None:
     text = T.PAID.format(title=row.title, amount=row.amount, ref=ref)
     if opened is not None:
         text += receipts.renewed_line(opened)
-    notifications.notify_person(db, row.person, text)
+    notifications.notify_person(db, row.person, text, by_sms=True)
     owner = T.OWNER_PAID.format(name=row.person.name, title=row.title, amount=row.amount, ref=ref)
     if row.warning:
         owner += T.OWNER_LOOK.format(why=row.warning)

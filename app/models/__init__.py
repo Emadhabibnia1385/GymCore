@@ -53,6 +53,7 @@ from app.models.import_link import ImportLink
 from app.models.notification import Notification
 from app.models.nutrition import Food, NutritionPlan
 from app.models.onboarding import Contract, ContractStatus, ContractTemplate, HealthForm
+from app.models.online_payment import OnlineFor, OnlinePayment, OnlineStatus
 from app.models.package import PackageAssignment, PackageItem, ProgramPackage
 from app.models.payment import Payment
 from app.models.payment_receipt import PaymentReceipt, ReceiptStatus
@@ -62,6 +63,7 @@ from app.models.plan_type import PlanType
 from app.models.progress import CheckIn, ProgressAnalysis, ProgressGoal
 from app.models.setting import Setting
 from app.models.site_registration import OrderStatus, SiteIntent, SiteRegistration
+from app.models.sms import SmsMessage, SmsStatus
 from app.models.training import TrainingSession, TrainingSet
 from app.models.web_session import WebCredential, WebLoginRequest, WebSession
 from app.models.workout import (
@@ -140,6 +142,9 @@ __all__ = [
     "NotificationKind",
     "NotificationStatus",
     "NutritionPlan",
+    "OnlineFor",
+    "OnlinePayment",
+    "OnlineStatus",
     "PackageAssignment",
     "PackageItem",
     "Payment",
@@ -163,6 +168,8 @@ __all__ = [
     "BannerPlace",
     "Product",
     "QuestionKind",
+    "SmsMessage",
+    "SmsStatus",
     "StudentType",
     "WebCredential",
     "WebLoginRequest",

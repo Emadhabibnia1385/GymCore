@@ -19,6 +19,7 @@ from app.bots.common.client import build_client
 from app.core import tenancy
 from app.core.config import get_settings
 from app.models import Person, Platform
+from app.services import sms
 
 logger = logging.getLogger(__name__)
 
@@ -61,9 +62,22 @@ def person_targets(person: Person) -> list[tuple[Platform, str]]:
     ]
 
 
-def notify_person(db: Session, person: Person, text: str) -> None:
-    """Send `text` to every bot account linked to this person."""
-    _dispatch(person_targets(person), text)
+def reaches(db: Session, person: Person) -> bool:
+    """Is there any way to write to this person: a bot, or SMS where the coach has it on?"""
+    return bool(person_targets(person)) or sms.reaches(db, person)
+
+
+def notify_person(db: Session, person: Person, text: str, by_sms: bool = False) -> None:
+    """Send `text` to every bot account linked to this person.
+
+    `by_sms` marks what is worth paying a text message for, when they have no bot: money, a new
+    program, the coach's own words. Not every session.
+    """
+    targets = person_targets(person)
+    if targets:
+        _dispatch(targets, text)
+    elif by_sms:
+        sms.queue(db, person, text)
 
 
 def _send_file(

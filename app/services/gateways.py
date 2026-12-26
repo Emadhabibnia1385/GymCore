@@ -15,9 +15,9 @@ from dataclasses import dataclass
 
 import httpx
 
+from app.copy import gateway_texts as T
 from app.core.config import base_settings
 from app.core.exceptions import UnavailableError, ValidationError
-from app.copy import gateway_texts as T
 
 logger = logging.getLogger(__name__)
 

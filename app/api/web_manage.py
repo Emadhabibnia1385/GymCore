@@ -119,9 +119,9 @@ def message_student(person_id: int, body: MessageIn, db: Session = Depends(get_d
     text = body.text.strip()
     if not text:
         raise ValidationError("متن پیام خالی است")
-    if not notify_service.person_targets(person):
+    if not notify_service.reaches(db, person):
         raise ConflictError("این ورزشکار هنوز ربات را باز نکرده است و پیام به او نمی‌رسد.")
-    notify_service.notify_person(db, person, A.COACH_MESSAGE.format(text=text))
+    notify_service.notify_person(db, person, A.COACH_MESSAGE.format(text=text), by_sms=True)
     return Saved(message="پیام ارسال شد.")
 
 

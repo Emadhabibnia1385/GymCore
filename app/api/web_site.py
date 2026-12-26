@@ -23,7 +23,7 @@ from app.core.jalali import format_jalali, parse_jalali
 from app.db.session import get_db
 from app.models import Person, Platform, SiteRegistration, WebSession
 from app.models.setting import KEY_CARD_NUMBER
-from app.services import bot_names, pictures, site_connection, web_accounts
+from app.services import bot_names, online_payments, pictures, site_connection, web_accounts
 from app.services import settings as settings_service
 from app.services import site_registrations as site_service
 from app.services.courses import MAX_TERM_DAYS
@@ -343,6 +343,7 @@ class OrderView(BaseModel):
 
 class Orders(BaseModel):
     card: str | None
+    online: bool = False  # can be paid at the bank
     rows: list[OrderView]
 
 
@@ -351,6 +352,7 @@ def my_orders(person: Person = Depends(current_person), db: Session = Depends(ge
     rows = site_service.orders_of(db, person.id)
     return Orders(
         card=settings_service.get_value(db, KEY_CARD_NUMBER) or None if rows else None,
+        online=online_payments.is_on(db),
         rows=[OrderView(
             id=row.id, product=row.product, amount=row.amount or 0,
             date=_day(row),

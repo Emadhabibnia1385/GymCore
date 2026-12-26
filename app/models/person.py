@@ -41,6 +41,8 @@ class Person(Base):
     note: Mapped[str | None] = mapped_column(String(500))
     # They asked for no campaigns; messages about their own courses still come.
     no_campaigns: Mapped[bool] = mapped_column(default=False, server_default=false())
+    # They asked for no text messages, or the coach did for them.
+    no_sms: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

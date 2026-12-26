@@ -40,6 +40,7 @@ from app.api import (
     web_config,
     web_crm,
     web_exits,
+    web_gateway,
     web_group_classes,
     web_growth,
     web_habits,
@@ -55,6 +56,7 @@ from app.api import (
     web_reports,
     web_sheet,
     web_site,
+    web_sms,
     web_student,
     web_system,
     web_training,
@@ -152,6 +154,11 @@ app.include_router(web_site.admin)
 app.include_router(web_site.student)
 app.include_router(web_payments.admin)
 app.include_router(web_payments.student)
+app.include_router(web_gateway.public)
+app.include_router(web_gateway.student)
+app.include_router(web_gateway.admin)
+app.include_router(web_sms.admin)
+app.include_router(web_sms.student)
 app.include_router(web_banners.public)
 app.include_router(web_banners.admin)
 app.include_router(web_brand.public)

@@ -326,7 +326,8 @@ def accept(
     _apply_body(db, row)
     if row.order_status == OrderStatus.PENDING and row.mode != "import":
         notifications.notify_person(
-            db, person, S.ACCEPTED.format(product=row.product or "—", amount=row.amount)
+            db, person, S.ACCEPTED.format(product=row.product or "—", amount=row.amount),
+            by_sms=True,
         )
     return row
 
@@ -463,6 +464,7 @@ def reject(db: Session, registration_id: int, reason: str, by: str) -> SiteRegis
     notifications.notify_person(
         db, db.get(Person, row.person_id),
         S.REJECTED.format(product=row.product or "—", reason=reason),
+        by_sms=True,
     )
     return row
 

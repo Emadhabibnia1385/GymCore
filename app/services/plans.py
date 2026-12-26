@@ -189,6 +189,7 @@ def create_assignment(
             person,
             f"📄 برنامهٔ تازه‌ات آماده شد: «{assignment.title or plan_type.title}» 🟢\n"
             "برای دریافت، از «📄 برنامه‌های من» وارد شو.",
+            by_sms=True,
         )
     return assignment
 
