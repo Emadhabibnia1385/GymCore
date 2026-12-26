@@ -422,7 +422,7 @@ The Telegram and Bale admin panels must provide the same capabilities and use th
 
 Admin main menu:
 
-👥 مدیریت شاگردان
+👥 مدیریت ورزشکاران
 🏋️ مدیریت کلاس‌ها
 📚 مدیریت دوره‌ها
 ✅ ثبت حضور و غیاب

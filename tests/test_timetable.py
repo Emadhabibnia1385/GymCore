@@ -30,9 +30,9 @@ def _course(db, name, weekdays, class_times=None, class_time=None, status=None):
 
 
 def test_timetable_groups_active_courses_by_weekday_in_time_order(db):
-    late = _course(db, "شاگرد دیر", "0,2", class_times="0@20:00,2@18:00")
-    early = _course(db, "شاگرد زود", "0", class_times="0@۰۸:۳۰")  # Persian digits sort too
-    _course(db, "شاگرد تمام", "0", class_times="0@07:00", status=CourseStatus.FINISHED)
+    late = _course(db, "ورزشکار دیر", "0,2", class_times="0@20:00,2@18:00")
+    early = _course(db, "ورزشکار زود", "0", class_times="0@۰۸:۳۰")  # Persian digits sort too
+    _course(db, "ورزشکار تمام", "0", class_times="0@07:00", status=CourseStatus.FINISHED)
 
     week = schedule_service.weekly_timetable(db)
     assert [(e.time, e.course.id) for e in week[0]] == [("۰۸:۳۰", early.id), ("20:00", late.id)]
@@ -51,7 +51,7 @@ def test_timetable_uses_the_single_class_time_and_puts_untimed_classes_last(db):
 
 
 def test_admin_opens_the_week_then_a_day_table(db):
-    course = _course(db, "شاگرد هفته", "0,4", class_times="0@18:30,4@19:00")
+    course = _course(db, "ورزشکار هفته", "0,4", class_times="0@18:30,4@19:00")
     disp, client = make_dispatcher()
 
     disp.handle_update(callback_update(1, CHAT, OWNER, cb.ADMIN))
@@ -60,12 +60,12 @@ def test_admin_opens_the_week_then_a_day_table(db):
     disp.handle_update(callback_update(2, CHAT, OWNER, "a:week"))
     body = last_text(client)
     assert A.TIMETABLE_TITLE in body
-    assert "18:30 — شاگرد هفته" in body
+    assert "18:30 — ورزشکار هفته" in body
     assert A.TIMETABLE_DAY_EMPTY in body  # یک‌شنبه has no class
 
     disp.handle_update(callback_update(3, CHAT, OWNER, "a:week:day:0"))
     rows = [row for row in last_markup(client)["inline_keyboard"] if len(row) == 3]
-    assert [cell["text"] for cell in rows[0]] == ["18:30", "شاگرد هفته", course.class_type.title]
+    assert [cell["text"] for cell in rows[0]] == ["18:30", "ورزشکار هفته", course.class_type.title]
     assert rows[0][0]["callback_data"] == f"a:students:view:{course.client_id}"
 
     disp.handle_update(callback_update(4, CHAT, OWNER, "a:week:day:9"))  # tampered day

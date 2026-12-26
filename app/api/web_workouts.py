@@ -343,9 +343,9 @@ def send_workout(
 ) -> Sent:
     accounts = workouts_service.send(db, workout_id, _by(session))
     where = (
-        "در صفحهٔ شاگرد قرار گرفت و به پی‌وی او هم فرستاده می‌شود."
+        "در صفحهٔ ورزشکار قرار گرفت و به پی‌وی او هم فرستاده می‌شود."
         if accounts else
-        "در صفحهٔ شاگرد قرار گرفت؛ او هنوز ربات را استارت نکرده و پیامی نمی‌گیرد."
+        "در صفحهٔ ورزشکار قرار گرفت؛ او هنوز ربات را استارت نکرده و پیامی نمی‌گیرد."
     )
     return Sent(accounts=accounts, message=f"برنامه {where}")
 
@@ -353,7 +353,7 @@ def send_workout(
 @admin.post("/workouts/{workout_id}/unsend", response_model=Saved, operation_id="workout_unsend")
 def unsend_workout(workout_id: int, db: Session = Depends(get_db)) -> Saved:
     workouts_service.unsend(db, workout_id)
-    return Saved(message="برنامه از صفحهٔ شاگرد برداشته شد.")
+    return Saved(message="برنامه از صفحهٔ ورزشکار برداشته شد.")
 
 
 @admin.delete("/workouts/{workout_id}", response_model=Saved, operation_id="workout_delete")

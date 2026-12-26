@@ -1,0 +1,1 @@
+import{k as e}from"./index-DnWAwVxT.js";var t=e;export{t as component};

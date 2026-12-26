@@ -9,7 +9,7 @@ labels (BTN_ADMIN_CRM).
 TITLE = "📇 پیگیری‌ها"
 FRONT_HINT = (
     "امروز با چه کسی تماس بگیری، چه کسی باید تمدید کند و "
-    "سرنخ‌هایی که هنوز شاگرد نشده‌اند 👇"
+    "سرنخ‌هایی که هنوز ورزشکار نشده‌اند 👇"
 )
 BTN_TODAY = "⏰ امروز ({n})"
 BTN_RENEWALS = "🔁 تمدید ({n})"
@@ -88,13 +88,13 @@ NOT_A_CANDIDATE = "🟢 «{name}» دیگر در فهرست تمدید نیست.
 
 # --- leads ---
 LEADS_TITLE = "🧲 سرنخ‌ها"
-LEADS_HINT = "کسانی که دربارهٔ کلاس پرسیده‌اند و هنوز شاگرد نشده‌اند — روی هر نفر بزن 👇"
+LEADS_HINT = "کسانی که دربارهٔ کلاس پرسیده‌اند و هنوز ورزشکار نشده‌اند — روی هر نفر بزن 👇"
 LEADS_EMPTY = "در این دسته سرنخی نیست."
 STATUS_LABELS = {
     "NEW": "🆕 جدید",
     "CONTACTED": "📞 در تماس",
     "TRIAL": "🧪 آزمایشی",
-    "WON": "🏆 شاگرد شد",
+    "WON": "🏆 ورزشکار شد",
     "LOST": "❌ از دست رفت",
 }
 SOURCE_LABELS = {
@@ -114,16 +114,16 @@ LABEL_INTEREST = "علاقه"
 LABEL_NOTE = "یادداشت‌ها"
 LABEL_CREATED = "ثبت"
 LEAD_PHONE_KNOWN = (
-    "ℹ️ این شماره مال شاگرد «{name}» است؛ «✅ تبدیل به شاگرد» سرنخ را به همو وصل می‌کند."
+    "ℹ️ این شماره مال ورزشکار «{name}» است؛ «✅ تبدیل به ورزشکار» سرنخ را به همو وصل می‌کند."
 )
-LEAD_WON = "🏆 شاگرد شد: {name}"
+LEAD_WON = "🏆 ورزشکار شد: {name}"
 LEAD_FOLLOW_UP_HINT = "⏰ برای تعیین پیگیری بعدی یکی از تاریخ‌ها را بزن 👇"
 LEAD_NOTE_LINE = "{date} — {text}"
 NOTE_CLIPPED = "…"
 BTN_LEAD_NOTE = "📝 یادداشت"
 BTN_LEAD_PHONE = "📞 شماره"
 BTN_LEAD_FOLLOW_UP_DONE = "✅ پیگیری انجام شد"
-BTN_CONVERT = "✅ تبدیل به شاگرد"
+BTN_CONVERT = "✅ تبدیل به ورزشکار"
 BTN_LOST = "❌ از دست رفت"
 BTN_DELETE_LEAD = "🗑 حذف سرنخ"
 BTN_CLEAR_PHONE = "➖ حذف شماره"
@@ -143,16 +143,16 @@ PHONE_CLEARED = "🟢 شماره حذف شد."
 STATUS_SAVED = "🟢 وضعیت: {status}"
 LEAD_LOST = "❌ «{name}» از دست رفته ثبت شد؛ پیگیری بازش بسته شد."
 LEAD_FOLLOW_UP_DONE = "✅ پیگیری «{name}» انجام شد."
-CONFIRM_CONVERT = "✅ «{name}» شاگرد شود؟\nحضوری است یا غیرحضوری؟"
-CONVERTED = "🟢 «{name}» شاگرد شد."
-CONVERT_LINKED = "🔗 این شماره قبلاً برای «{name}» ثبت شده بود؛ سرنخ به همین شاگرد وصل شد."
+CONFIRM_CONVERT = "✅ «{name}» ورزشکار شود؟\nحضوری است یا غیرحضوری؟"
+CONVERTED = "🟢 «{name}» ورزشکار شد."
+CONVERT_LINKED = "🔗 این شماره قبلاً برای «{name}» ثبت شده بود؛ سرنخ به همین ورزشکار وصل شد."
 CONFIRM_DELETE_LEAD = (
     "⚠️ سرنخ «{name}» حذف شود؟\nیادداشت‌ها و پیگیری‌هایش هم پاک می‌شوند و بازگشت‌پذیر نیست."
 )
 LEAD_DELETED = "🗑 سرنخ «{name}» حذف شد."
 
 # Written on the student's timeline when a lead becomes a student.
-CONVERTED_NOTE = "🧲 از سرنخ شاگرد شد — از طریق {source}"
+CONVERTED_NOTE = "🧲 از سرنخ ورزشکار شد — از طریق {source}"
 CONVERTED_NOTE_INTEREST = "علاقه: {interest}"
 
 # --- errors raised by services/crm.py ---
@@ -166,10 +166,10 @@ ERR_PHONE_INVALID = (
 ERR_NOTE_EMPTY = "یادداشت خالی است"
 ERR_LEAD_NOT_FOUND = "سرنخ مورد نظر یافت نشد"
 ERR_FOLLOW_UP_NOT_FOUND = "پیگیری مورد نظر یافت نشد"
-ERR_FOLLOW_UP_TARGET = "پیگیری یا برای یک شاگرد است یا برای یک سرنخ"
+ERR_FOLLOW_UP_TARGET = "پیگیری یا برای یک ورزشکار است یا برای یک سرنخ"
 ERR_FOLLOW_UP_DONE = "این پیگیری قبلاً انجام شده است"
 ERR_DUE_RANGE = "تاریخ پیگیری باید از امروز تا یک سال بعد باشد — سال شمسی را بررسی کن"
 ERR_LEAD_CLOSED = "این سرنخ بسته است؛ برای پیگیری، اول وضعیتش را عوض کن"
-ERR_LEAD_CONVERTED = "این سرنخ شاگرد شده است"
-ERR_USE_CONVERT = "برای «شاگرد شد» از «✅ تبدیل به شاگرد» استفاده کن"
+ERR_LEAD_CONVERTED = "این سرنخ ورزشکار شده است"
+ERR_USE_CONVERT = "برای «ورزشکار شد» از «✅ تبدیل به ورزشکار» استفاده کن"
 

@@ -13,7 +13,7 @@
     <text x="1136" y="86" fill="#B2F828" font-size="18" font-weight="700">اول ربات · برای یک مربی</text>
     <text x="1140" y="176" fill="#FFFFFF" font-size="92" font-weight="800" letter-spacing="-3">Gym<tspan fill="#B2F828">Core</tspan></text>
     <text x="1136" y="226" fill="#d4d4d4" font-size="26" font-weight="500">کل باشگاه را از همان چتی اداره کن</text>
-    <text x="1136" y="262" fill="#d4d4d4" font-size="26" font-weight="500">که شاگردهایت هر روز باز می‌کنند.</text>
+    <text x="1136" y="262" fill="#d4d4d4" font-size="26" font-weight="500">که ورزشکارهایت هر روز باز می‌کنند.</text>
   </g>
   <g font-size="15" font-weight="600" text-anchor="middle">
     <rect x="1028" y="300" width="108" height="34" rx="17" fill="none" stroke="#B2F828" stroke-opacity=".55"/><text x="1082" y="322" fill="#B2F828">Telegram</text>
@@ -31,6 +31,6 @@
     <g transform="translate(0 170)"><rect width="516" height="44" rx="10" fill="#0e1a06" stroke="#2c4a0c"/><text x="496" y="29" fill="#cfcfcf" text-anchor="end">شنبه</text><text x="366" y="29" fill="#8a8a8a" text-anchor="end">۱ مرداد</text><circle cx="184" cy="22" r="6" fill="#B2F828"/><text x="168" y="29" fill="#B2F828" text-anchor="end">جلسه ۳</text></g>
     <g transform="translate(0 220)"><rect width="516" height="44" rx="10" fill="#0b0b0b" stroke="#2a2a2a" stroke-dasharray="5 5"/><text x="496" y="29" fill="#8a8a8a" text-anchor="end">دوشنبه</text><text x="366" y="29" fill="#5a5a5a" text-anchor="end">۳ مرداد</text><circle cx="184" cy="22" r="6" fill="none" stroke="#6b6b6b" stroke-width="2"/><text x="168" y="29" fill="#6b6b6b" text-anchor="end">در انتظار</text></g>
     <g transform="translate(0 270)"><rect width="516" height="44" rx="10" fill="#0b0b0b" stroke="#2a2a2a" stroke-dasharray="5 5"/><text x="496" y="29" fill="#8a8a8a" text-anchor="end">چهارشنبه</text><text x="366" y="29" fill="#5a5a5a" text-anchor="end">۵ مرداد</text><circle cx="184" cy="22" r="6" fill="none" stroke="#6b6b6b" stroke-width="2"/><text x="168" y="29" fill="#6b6b6b" text-anchor="end">در انتظار</text></g>
-    <text x="516" y="338" fill="#6b6b6b" font-size="14" text-anchor="end">غیبت مجاز یک ردیف به انتها اضافه می‌کند؛ شاگرد آن جلسه را پس می‌گیرد.</text>
+    <text x="516" y="338" fill="#6b6b6b" font-size="14" text-anchor="end">غیبت مجاز یک ردیف به انتها اضافه می‌کند؛ ورزشکار آن جلسه را پس می‌گیرد.</text>
   </g>
 </svg>

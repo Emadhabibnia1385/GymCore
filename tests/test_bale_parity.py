@@ -50,16 +50,16 @@ def test_bale_admin_create_student_parity(db):
     disp, client = make_dispatcher(Platform.BALE)
     disp.handle_update(callback_update(1, CHAT, BALE_OWNER, cb.ADMIN))
     disp.handle_update(callback_update(2, CHAT, BALE_OWNER, "a:students:new"))
-    disp.handle_update(message_update(3, CHAT, BALE_OWNER, "شاگرد بله"))
+    disp.handle_update(message_update(3, CHAT, BALE_OWNER, "ورزشکار بله"))
     disp.handle_update(callback_update(4, CHAT, BALE_OWNER, "a:students:new_phone_skip"))
     db.expire_all()
-    assert db.scalar(select(Person).where(Person.name == "شاگرد بله")) is not None
+    assert db.scalar(select(Person).where(Person.name == "ورزشکار بله")) is not None
 
 
 def test_bale_admin_attendance_parity(db):
     """The session grid records outcomes identically on Bale (no editing quirks)."""
     disp, client = make_dispatcher(Platform.BALE)
-    student = persons_service.create(db, name="شاگرد بله ۲", role=Role.CLIENT)
+    student = persons_service.create(db, name="ورزشکار بله ۲", role=Role.CLIENT)
     class_type = classes_service.list_class_types(db, only_active=True)[0]
     course = courses_service.create(
         db, client_id=student.id, class_type_id=class_type.id, sessions_total=5,
