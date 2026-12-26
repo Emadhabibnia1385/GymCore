@@ -68,8 +68,33 @@ from app.models.workout import (
     WorkoutSection,
     WorkoutSet,
 )
+from app.models.chat import ChatKind, ChatMember, ChatMessage, Conversation, FormVerdict
+from app.models.group_class import BookingStatus, ClassBooking, GroupClass
+from app.models.habit import Challenge, ChallengeMember, ChallengeMetric, Habit, HabitKind, HabitLog
+from app.models.onboarding import Contract, ContractStatus, ContractTemplate, HealthForm
+from app.models.training import TrainingSession, TrainingSet
 
 __all__ = [
+    "ChatKind",
+    "ChatMember",
+    "ChatMessage",
+    "Conversation",
+    "FormVerdict",
+    "BookingStatus",
+    "ClassBooking",
+    "GroupClass",
+    "Challenge",
+    "ChallengeMember",
+    "ChallengeMetric",
+    "Habit",
+    "HabitKind",
+    "HabitLog",
+    "Contract",
+    "ContractStatus",
+    "ContractTemplate",
+    "HealthForm",
+    "TrainingSession",
+    "TrainingSet",
     "ApiKey",
     "OPEN_LEAD_STATUSES",
     "OrderStatus",

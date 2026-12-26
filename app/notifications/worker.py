@@ -20,7 +20,7 @@ from app.core.logging import setup_logging
 from app.db.init import init_dev_schema
 from app.db.session import session_scope
 from app.notifications import service
-from app.services import bootstrap, check_ins, foods, heartbeat, progress, receipts
+from app.services import bootstrap, chat, check_ins, foods, heartbeat, progress, receipts
 from app.services import courses as courses_service
 
 logger = logging.getLogger(__name__)
@@ -32,6 +32,7 @@ def run_once(now: datetime | None = None) -> tuple[int, int]:
     queued = 0
     with session_scope() as db:
         courses_service.finish_ended_terms(db)
+        chat.drop_old_videos(db)
         if settings.reminders_enabled:
             queued = (
                 service.generate_reminders(db) + receipts.remind_ending(db) + check_ins.remind(db)

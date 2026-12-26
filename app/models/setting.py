@@ -68,3 +68,6 @@ KEY_ASSISTANT_MONTHLY = "assistant_monthly"  # and all students together in 30 d
 KEY_NET_GOAL = "monthly_net_goal"  # Toman the coach wants left each month; empty: none set
 KEY_INFLATION = "yearly_inflation"  # percent, for the price advice; empty: not used
 KEY_SETUP_HIDDEN = "setup_guide_hidden"  # the coach closed the getting-started list
+KEY_CHAT_ON = "chat_on"  # the conversations between the coach and the athletes
+KEY_HABITS_ON = "habits_on"  # daily habits and challenges in the athletes' menu
+KEY_DOOR_SECRET = "door_secret"  # what the check-in codes are worked out from; never shown
