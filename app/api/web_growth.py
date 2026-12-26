@@ -146,7 +146,7 @@ class RiskRow(BaseModel):
 
 @admin.get(
     "/at-risk", response_model=list[RiskRow], operation_id="growth_at_risk",
-    summary="شاگردان در خطر رفتن با دلیل",
+    summary="ورزشکاران در خطر رفتن با دلیل",
 )
 def at_risk(db: Session = Depends(get_db)) -> list[RiskRow]:
     """Students with a running course who have gone quiet, and why; the coach's recent contacts
@@ -216,7 +216,7 @@ def _campaign(db: Session, row: Campaign) -> CampaignView:
 
 @admin.get(
     "/audiences", response_model=list[AudienceView], operation_id="campaign_audiences",
-    summary="گروه‌های شاگردان برای کمپین",
+    summary="گروه‌های ورزشکاران برای کمپین",
 )
 def audiences(db: Session = Depends(get_db)) -> list[AudienceView]:
     """Every group a campaign can be sent to, with how many active students are in it now."""
@@ -257,7 +257,7 @@ def _deliver() -> None:
 
 @admin.post(
     "/campaigns", response_model=Saved, status_code=201, operation_id="campaign_send",
-    summary="ارسال کمپین به یک گروه از شاگردان",
+    summary="ارسال کمپین به یک گروه از ورزشکاران",
 )
 def send_campaign(
     body: CampaignIn, after: BackgroundTasks, session: WebSession = Depends(require_admin),

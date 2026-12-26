@@ -264,6 +264,7 @@ becomes the season of the day by itself.
 
 «سفارش دوره» comes right after the first page in the menu. A student orders a course that is for sale there, or picks the
 class, days and hours that suit for an in-person one and the coach is told. With nothing for sale, only the class request is shown.
+The birth date is picked from a Persian calendar, and a height, weight or size out of range is said under its own box.
 
 ### From the coach's website
 
@@ -295,11 +296,11 @@ not part of class registration — it is what makes the **same phone resolve to 
 Telegram and Bale**. Owners skip it entirely.
 
 **Coach / admin** (in-bot panel, same on both platforms). The menu leads with the two catalogs, then
-شاگردان — the hub every per-student action hangs off:
+ورزشکاران — the hub every per-student action hangs off:
 
 ```
 🏋️ مدیریت کلاس‌ها      📄 مدیریت برنامه‌ها
-            👥 مدیریت شاگردان
+            👥 مدیریت ورزشکاران
 🗓 برنامهٔ هفتگی         📇 پیگیری‌ها
 ✅ ثبت حضور و غیاب      💳 مدیریت پرداخت‌ها
 🔔 اعلان‌ها             ⚙️ تنظیمات
@@ -318,7 +319,7 @@ Telegram and Bale**. Owners skip it entirely.
   On a student's program list, tapping a program re-sends it and 🗑 beside it (after a confirmation) removes
   one sent by mistake — it disappears from the student's «📄 برنامه‌های من» too.
 - **📇 پیگیری‌ها** is the follow-up list: students whose course ended and haven't renewed, leads by
-  status through to «✅ تبدیل به شاگرد», dated follow-ups, and a notes timeline on every student. It is
+  status through to «✅ تبدیل به ورزشکار», dated follow-ups, and a notes timeline on every student. It is
   a screen you open, not a notification: the bot sends no daily message about it.
 - **💳 مدیریت پرداخت‌ها** opens on who still owes, then **📊 گزارش ماه** (income by kind, expenses by
   category, net profit, month by month and a year summary) and **➖ ثبت هزینه**. Expenses are
@@ -413,7 +414,7 @@ component library (`@nyxon/nasim` from npm). Try it with a demo database and a t
 ./scripts/dev_web.sh        # demo database + API on :8815 + panel on :5173
 ```
 
-Open <http://localhost:5173> and press **«ورود آزمایشی به‌عنوان مربی»** (or **شاگرد**). The test login
+Open <http://localhost:5173> and press **«ورود آزمایشی به‌عنوان مربی»** (or **ورزشکار**). The test login
 exists only while `WEB_DEV_LOGIN=true`; a server never has it. Sign-in on a real domain is Telegram's
 login button or a username and password; admin rights are the bot's own owner whitelist. More in
 [web/README.md](web/README.md).

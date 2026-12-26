@@ -106,7 +106,7 @@ def board(db: Session = Depends(get_db)) -> Board:
 
 @admin.post(
     "/weekly-check-ins/{check_in_id}/reply", response_model=Board,
-    operation_id="weekly_check_in_reply", summary="جواب مربی به چک‌این شاگرد",
+    operation_id="weekly_check_in_reply", summary="جواب مربی به چک‌این ورزشکار",
 )
 def reply(
     check_in_id: int, body: ReplyIn, session: WebSession = Depends(require_admin),
@@ -119,7 +119,7 @@ def reply(
 
 @admin.get(
     "/students/{person_id}/weekly-check-ins", response_model=list[CheckInRow],
-    operation_id="student_weekly_check_ins", summary="چک‌این‌های یک شاگرد",
+    operation_id="student_weekly_check_ins", summary="چک‌این‌های یک ورزشکار",
 )
 def of_student(person_id: int, db: Session = Depends(get_db)) -> list[CheckInRow]:
     """Newest first, up to half a year."""

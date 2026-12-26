@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, EmptyState, ErrorState, FilterChips, Notice, NumberField, PageHeader, PageSkeleton, SectionCard, TextAreaField } from "@nyxon/nasim";
+import { Button, EmptyState, ErrorState, FilterChips, Notice, PageHeader, PageSkeleton, SectionCard, TextAreaField } from "@nyxon/nasim";
 import { useState } from "react";
+import { FigureField } from "@/shared/FigureField";
 import { fill, t } from "@/strings";
 import { type CheckIn, mineQuery, SCORES, type ScoreKey, sendCheckIn } from "./api";
 import { ScoreRow } from "./ScoreRow";
@@ -68,7 +69,7 @@ function Form({ current }: { current: CheckIn | null }) {
 						<FilterChips label={c.ask[key]} value={String(scores[key] ?? "")} onChange={(value) => setScores((now) => ({ ...now, [key]: Number(value) }))} options={c.levels[key].map((label, index) => ({ value: String(index + 1), label }))} />
 					</div>
 				))}
-				<NumberField label={c.myWeight} value={weight ?? undefined} minValue={20} maxValue={400} formatOptions={{ maximumFractionDigits: 1 }} onChange={(value) => setWeight(value ?? null)} reportWhileTyping hideSteppers />
+				<FigureField label={c.myWeight} isDecimal value={weight} min={20} max={400} onChange={setWeight} />
 				<TextAreaField label={c.note} value={note} onChange={setNote} rows={3} maxLength={2000} />
 				{send.isError ? <Notice tone="danger" role="alert">{send.error.message}</Notice> : null}
 				{answers ? null : <p className="text-sm text-muted">{c.missingAnswers}</p>}

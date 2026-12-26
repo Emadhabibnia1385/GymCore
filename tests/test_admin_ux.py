@@ -124,7 +124,7 @@ def test_course_creation_shortcuts(db):
     from app.services import settings as settings_service
 
     settings_service.set_value(db, KEY_DEFAULT_ALLOWED_ABSENCE, "3")
-    student = persons_service.create(db, name="شاگرد جدید")
+    student = persons_service.create(db, name="ورزشکار جدید")
     class_type = classes_service.list_class_types(db, only_active=True)[0]
     disp, client = make_dispatcher()
     disp.handle_update(

@@ -1,0 +1,1 @@
+import{da as e,pa as t}from"./api-CFGH1GzY.js";var n=t(e(),1),r=n.createContext(null);function i(e){return n.useContext(r)}export{r as n,i as t};

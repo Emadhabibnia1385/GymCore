@@ -45,7 +45,7 @@ def merge(db: Session, keep_id: int, extra_id: int, apply: bool = False) -> Coun
     if keep.id == extra.id:
         raise ConflictError("هر دو یک نفرند")
     if extra.role != Role.CLIENT and keep.role == Role.CLIENT:
-        raise ConflictError("پروندهٔ مربی باید بماند، نه پروندهٔ شاگرد")
+        raise ConflictError("پروندهٔ مربی باید بماند، نه پروندهٔ ورزشکار")
     phones = list(dict.fromkeys(
         p for p in (keep.phone, keep.phone2, extra.phone, extra.phone2) if p
     ))

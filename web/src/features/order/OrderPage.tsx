@@ -1,15 +1,16 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Button, ErrorState, Notice, NumberField, PageHeader, PageSkeleton, SectionCard, SelectField, TextField } from "@nyxon/nasim";
+import { Button, DateField, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, SelectField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
 import { slidesQuery } from "@/features/banners";
 import { Appear } from "@/shared/Appear";
+import { isoYearsAgo } from "@/shared/DatePick";
+import { FigureField } from "@/shared/FigureField";
 import { FilePick } from "@/shared/FilePick";
 import { formatToman } from "@/shared/format";
 import { ScrollChips } from "@/shared/ScrollChips";
 import { fill, t } from "@/strings";
 import { type Answers, type Facts, type OrderForm, orderFormQuery, placeOrder } from "./api";
-import { BirthField } from "./BirthField";
 import { ClassRequest } from "./ClassRequest";
 import { CouponCard } from "./CouponCard";
 import { OrderHero, START } from "./OrderHero";
@@ -94,16 +95,16 @@ function Form({ form, product, code }: { form: OrderForm; product?: number; code
 				<div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 					{form.ask_phone ? <TextField label={o.phone} value={phone} onChange={setPhone} dir="ltr" inputMode="tel" autoComplete="tel" maxLength={40} isRequired /> : null}
 					<SelectField label={b.gender} isRequired value={facts.gender} onChange={(value) => set({ gender: value as Facts["gender"] })} options={[{ value: "MALE", label: b.male }, { value: "FEMALE", label: b.female }]} />
-					<BirthField value={facts.birth_date} onChange={(birth_date) => set({ birth_date })} />
-					<NumberField label={b.height} isRequired value={facts.height_cm ?? undefined} minValue={50} maxValue={260} onChange={(value) => set({ height_cm: value ?? null })} reportWhileTyping hideSteppers />
-					<NumberField label={t.calories.weight} isRequired value={facts.weight ?? undefined} minValue={20} maxValue={400} formatOptions={{ maximumFractionDigits: 1 }} onChange={(value) => set({ weight: value ?? null })} reportWhileTyping hideSteppers />
+					<DateField label={b.birth} description={o.birthHint} isRequired value={facts.birth_date ?? ""} minValue={isoYearsAgo(100)} maxValue={isoYearsAgo(5)} onChange={(value) => set({ birth_date: value || null })} />
+					<FigureField label={b.height} isRequired value={facts.height_cm} min={50} max={260} onChange={(height_cm) => set({ height_cm })} />
+					<FigureField label={t.calories.weight} isRequired isDecimal value={facts.weight} min={20} max={400} onChange={(weight) => set({ weight })} />
 					<TextField label={b.job} value={facts.job ?? ""} onChange={(job) => set({ job })} maxLength={150} />
 				</div>
 			</SectionCard>
 			{form.questions.length ? <SectionCard title={o.questions}><Questions questions={form.questions} answers={answers} onChange={setAnswers} /></SectionCard> : null}
 			<SectionCard title={o.sizes} description={o.sizesHint}>
 				<div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-					{SIZES.map((key) => <NumberField key={key} label={b.fields[key]} value={sizes[key] ?? undefined} minValue={5} maxValue={300} formatOptions={{ maximumFractionDigits: 1 }} onChange={(value) => setSizes((now) => ({ ...now, [key]: value ?? null }))} reportWhileTyping hideSteppers />)}
+					{SIZES.map((key) => <FigureField key={key} label={b.fields[key]} isDecimal value={sizes[key]} min={5} max={300} onChange={(value) => setSizes((now) => ({ ...now, [key]: value }))} />)}
 				</div>
 			</SectionCard>
 			<SectionCard title={o.photos} description={o.photosHint}>

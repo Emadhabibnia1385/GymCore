@@ -618,7 +618,7 @@ final class GymCore_Forms {
 			return '<label>' . esc_html( $label ) . ' <input type="text" name="' . esc_attr( $base . $name ) . '" value="' . esc_attr( $value ) . '"></label> ';
 		};
 		echo '<details class="gc-form"' . ( $map ? ' open' : '' ) . '><summary><strong>' . esc_html( $form['title'] ) . '</strong> (فرم ' . (int) $form['id'] . ')' . ( $map ? ' ✓' : '' ) . '</summary><table class="form-table">';
-		echo $row( 'این فرم برای چیست؟', self::select( $base . '[intent]', array( '' => 'به پنل فرستاده نشود', 'SIGNUP' => 'ثبت‌نام: برایش حساب ساخته شود', 'RENEWAL' => 'تمدید شاگرد قبلی', 'LEAD' => 'درخواست تماس؛ بدون حساب' ), $map['intent'] ?? '' ) );
+		echo $row( 'این فرم برای چیست؟', self::select( $base . '[intent]', array( '' => 'به پنل فرستاده نشود', 'SIGNUP' => 'ثبت‌نام: برایش حساب ساخته شود', 'RENEWAL' => 'تمدید ورزشکار قبلی', 'LEAD' => 'درخواست تماس؛ بدون حساب' ), $map['intent'] ?? '' ) );
 		echo $row( 'پیام پایان فرم', self::select( $base . '[confirmation]', array( 'append' => 'بعد از پیام خود فرم', 'replace' => 'به‌جای پیام خود فرم' ), $map['confirmation'] ?? 'append' ) );
 		echo '</table><h3>مشخصات</h3><table class="form-table">' . $group( 'person', self::PERSON );
 		echo $row( 'جواب‌های جنسیت', $text( '[gender][MALE]', $words( 'MALE', 'مرد، آقا' ), 'مرد:' ) . $text( '[gender][FEMALE]', $words( 'FEMALE', 'زن، خانم' ), 'زن:' ) );
