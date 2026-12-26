@@ -137,29 +137,29 @@ OPERATIONS: dict[str, tuple[str, str]] = {
         "The coach's front page: today's sessions, totals, money and what is waiting.",
     ),
     "admin_students": (
-        "جست‌وجو و فهرست شاگردان",
+        "جست‌وجو و فهرست ورزشکاران",
         "Students, by name, phone or username (q). Start here to turn a name into a person_id.",
     ),
-    "student_create": ("ثبت شاگرد جدید", "Add a student. Search first: a phone is unique."),
+    "student_create": ("ثبت ورزشکار جدید", "Add a student. Search first: a phone is unique."),
     "admin_student": (
-        "پروندهٔ شاگرد",
+        "پروندهٔ ورزشکار",
         "One student's whole file: courses, payments, programs, attendance and activity.",
     ),
-    "student_update": ("ویرایش شاگرد", "Change only the fields you send."),
+    "student_update": ("ویرایش ورزشکار", "Change only the fields you send."),
     "student_delete": (
-        "حذف شاگرد",
+        "حذف ورزشکار",
         "Delete a student and everything recorded for them, for good. Refused once they paid.",
     ),
     "student_message": (
-        "پیام مستقیم به شاگرد",
+        "پیام مستقیم به ورزشکار",
         "Send a message to one student through the bot, now. It cannot be taken back.",
     ),
     "admin_web_access": (
-        "ساخت ورود پنل برای شاگرد",
+        "ساخت ورود پنل برای ورزشکار",
         "Create or reset a student's username and password for the web panel.",
     ),
-    "notes_list": ("یادداشت‌های شاگرد", "The coach's private timeline about a student."),
-    "note_add": ("ثبت یادداشت برای شاگرد", "Add a private note; notes are never edited."),
+    "notes_list": ("یادداشت‌های ورزشکار", "The coach's private timeline about a student."),
+    "note_add": ("ثبت یادداشت برای ورزشکار", "Add a private note; notes are never edited."),
     # courses and classes
     "admin_course": (
         "جزئیات دوره",
@@ -219,7 +219,7 @@ OPERATIONS: dict[str, tuple[str, str]] = {
     ),
     "payment_kinds": ("نوع‌های پرداخت", "What a payment can be for."),
     "debt_remind": (
-        "یادآوری بدهی به شاگرد", "Message the student about this course's debt, now.",
+        "یادآوری بدهی به ورزشکار", "Message the student about this course's debt, now.",
     ),
     "deposits_waiting": ("رسیدهای منتظر بررسی", "Receipts students sent and nobody checked yet."),
     "deposits_reviewed": ("رسیدهای بررسی‌شده", "Receipts approved or refused lately."),
@@ -252,12 +252,12 @@ OPERATIONS: dict[str, tuple[str, str]] = {
     ),
     "followup_done": ("انجام پیگیری", "Close a follow-up."),
     "followup_postpone": ("عقب انداختن پیگیری", "Push a follow-up to N days after today."),
-    "renewals_list": ("شاگردان نیازمند تمدید", "Students whose course ended with no new one."),
+    "renewals_list": ("ورزشکاران نیازمند تمدید", "Students whose course ended with no new one."),
     "leads_list": ("فهرست مشتری‌های احتمالی", "People who asked but are not students yet."),
     "leads_options": ("گزینه‌های مشتری احتمالی", "The sources and statuses a lead can have."),
     "lead_create": ("ثبت مشتری احتمالی", "Add a lead."),
     "lead_update": ("ویرایش مشتری احتمالی", "Change status, phone or follow-up, or add a note."),
-    "lead_convert": ("تبدیل به شاگرد", "Make the lead a student."),
+    "lead_convert": ("تبدیل به ورزشکار", "Make the lead a student."),
     "lead_delete": ("حذف مشتری احتمالی", "Delete a lead entered by mistake."),
     # programs
     "program_types": ("نوع‌های برنامه", "The kinds of program (plan_type_id)."),
@@ -300,11 +300,11 @@ OPERATIONS: dict[str, tuple[str, str]] = {
     "exercise_edit": ("ویرایش حرکت", "Change an exercise, or switch it off."),
     "exercise_delete": ("حذف حرکت", "Delete an exercise no program uses."),
     "exercise_end_clear": ("حذف تصویر حرکت", "Remove the coach's own start or peak picture."),
-    "records_list": ("رکوردهای شاگرد", "Personal records and the 1RM worked out from them."),
+    "records_list": ("رکوردهای ورزشکار", "Personal records and the 1RM worked out from them."),
     "record_add": ("ثبت رکورد", "Record a lift: weight in kg and repetitions."),
     "record_delete": ("حذف رکورد", "Delete a record entered by mistake."),
     # body
-    "body_get": ("پروندهٔ بدنی شاگرد", "Height, goal, injuries and every measurement so far."),
+    "body_get": ("پروندهٔ بدنی ورزشکار", "Height, goal, injuries and every measurement so far."),
     "body_save": (
         "ذخیرهٔ مشخصات بدنی",
         "Replace the body profile: a field left out is cleared, so read body_get first.",
@@ -319,7 +319,7 @@ OPERATIONS: dict[str, tuple[str, str]] = {
         "The calories and macros for a body and a goal; nothing is saved. Take the usual activity,"
         " change, protein and fat from nutrition_rules.",
     ),
-    "nutrition_list": ("برنامه‌های غذایی شاگرد", "A student's nutrition plans."),
+    "nutrition_list": ("برنامه‌های غذایی ورزشکار", "A student's nutrition plans."),
     "nutrition_save": (
         "ساخت برنامهٔ غذایی",
         "Create a plan with its calorie and macro targets. Then write the meals with"
@@ -370,8 +370,8 @@ OPERATIONS: dict[str, tuple[str, str]] = {
     "package_item_update": ("ویرایش بخش پکیج", "Change an item's title or text."),
     "package_item_move": ("جابه‌جایی بخش پکیج", "direction -1 is up, 1 is down."),
     "package_item_delete": ("حذف بخش پکیج", "Delete one item of a package."),
-    "package_assign": ("دادن پکیج به شاگردان", "Give a package to students and tell them, now."),
-    "package_revoke": ("گرفتن پکیج از شاگرد", "Take a package back from one student."),
+    "package_assign": ("دادن پکیج به ورزشکاران", "Give a package to students and tell them, now."),
+    "package_revoke": ("گرفتن پکیج از ورزشکار", "Take a package back from one student."),
     # orders from the panel and the website
     "catalog": ("خدمات و پرسش‌های سفارش", "What students can order, and what the form asks."),
     "product_add": ("افزودن خدمت", "Add something to sell; price in toman."),
@@ -384,7 +384,7 @@ OPERATIONS: dict[str, tuple[str, str]] = {
     "site_list": ("سفارش‌های رسیده", "Orders from the panel and the website."),
     "site_get": ("جزئیات سفارش", "One order with every answer."),
     "site_accept": ("پذیرش فرم سایت", "Take a website form in, as a new student or an old one."),
-    "site_join": ("یکی کردن با شاگرد موجود", "This order's account is really that student."),
+    "site_join": ("یکی کردن با ورزشکار موجود", "This order's account is really that student."),
     "site_approve": (
         "تأیید سفارش", "The money arrived: records a payment and opens what was ordered.",
     ),
@@ -412,8 +412,8 @@ OPERATIONS: dict[str, tuple[str, str]] = {
     "brand_save": ("ذخیرهٔ برند", "Change the panel's name, colour, slogan or contacts."),
     "brand_remove_logo": ("حذف لوگو", "Go back to the default logo."),
     "avatar_characters": ("شخصیت‌های آواتار", "The ready pictures a person can pick."),
-    "student_avatar_pick": ("انتخاب آواتار شاگرد", "Give a student a ready picture."),
-    "student_avatar_remove": ("حذف عکس شاگرد", "Remove a student's picture."),
+    "student_avatar_pick": ("انتخاب آواتار ورزشکار", "Give a student a ready picture."),
+    "student_avatar_remove": ("حذف عکس ورزشکار", "Remove a student's picture."),
     "calendar": (
         "تبدیل تاریخ شمسی و میلادی",
         "Today, or any date in either calendar, with its weekday (0=Saturday). Use it instead of"

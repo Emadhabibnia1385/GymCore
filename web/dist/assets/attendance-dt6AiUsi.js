@@ -1,1 +1,0 @@
-import{t as e}from"./attendance-C8hy0Av4.js";var t=e;export{t as component};

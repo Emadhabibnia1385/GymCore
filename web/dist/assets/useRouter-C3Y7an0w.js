@@ -1,0 +1,1 @@
+import{ha as e,pa as t}from"./api-DW1cxd71.js";var n=e(t(),1),r=n.createContext(null);function i(e){return n.useContext(r)}export{r as n,i as t};

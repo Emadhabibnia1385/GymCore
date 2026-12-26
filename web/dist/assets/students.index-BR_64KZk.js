@@ -1,0 +1,1 @@
+import{n as e}from"./students-CGM1NPWG.js";var t=e;export{t as component};

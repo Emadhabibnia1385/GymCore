@@ -1,0 +1,1 @@
+import{t as e}from"./config-2RzpYlud.js";var t=e;export{t as component};

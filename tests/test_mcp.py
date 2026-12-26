@@ -102,7 +102,7 @@ def test_a_reading_key_sees_and_does_no_writing(client, coach_key):
 
 
 def test_a_students_key_sees_only_the_students_side(db, client):
-    student = persons.create(db, "شاگرد")
+    student = persons.create(db, "ورزشکار")
     _, key = api_keys.create(db, "k", student.id, can_write=True)
     names = {t["name"] for t in _post(client, key, _rpc("tools/list")).json()["result"]["tools"]}
     assert "me_home" in names and "admin_students" not in names
@@ -178,7 +178,7 @@ def test_the_panel_makes_lists_and_takes_back_keys(db, client):
     coach = Person(name="مربی", role=Role.COACH)
     db.add(coach)
     db.commit()
-    student = persons.create(db, "شاگرد")
+    student = persons.create(db, "ورزشکار")
     client.cookies.set(COOKIE, web_auth.start_session(db, coach, "111"))
     made = client.post("/api/admin/api-keys", json={"name": "Claude", "days": 30})
     assert made.status_code == 200 and made.headers["cache-control"] == "no-store"
@@ -206,14 +206,14 @@ def test_the_papers_are_for_those_inside_and_tell_only_their_side(db, client, co
         assert client.get(path).status_code == 401
     headers = {"Authorization": f"Bearer {coach_key(can_write=False)}"}
     spec = client.get("/api/openapi.json", headers=headers).json()
-    assert spec["paths"]["/api/admin/students"]["post"]["summary"] == "ثبت شاگرد جدید"
+    assert spec["paths"]["/api/admin/students"]["post"]["summary"] == "ثبت ورزشکار جدید"
     assert not [path for path in spec["paths"] if "api-keys" in path or "/auth/pass" in path]
     text = json.dumps(spec)
     models = spec["components"]["schemas"]
     assert all(f'"#/components/schemas/{name}"' in text for name in models)
     guide = client.get("/api/guide.md", headers=headers).text
     assert all(f"`{tool.name}`" in guide for tool in tools.catalog("coach"))
-    student = persons.create(db, "شاگرد")
+    student = persons.create(db, "ورزشکار")
     _, key = api_keys.create(db, "k", student.id)
     theirs = client.get("/api/guide.md", headers={"Authorization": f"Bearer {key}"}).text
     assert "`me_home`" in theirs and "/api/admin/" not in theirs.split("## Operations")[1]

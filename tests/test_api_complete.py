@@ -35,7 +35,7 @@ def coach(db):
 
 @pytest.fixture()
 def student(db):
-    return persons.create(db, "شاگرد", phone="09121234567")
+    return persons.create(db, "ورزشکار", phone="09121234567")
 
 
 @pytest.fixture()
@@ -160,7 +160,7 @@ def test_payments_are_listed_by_person_and_date(db, student, call):
     assert len(call("payments_list")) == 3
     assert len(call("payments_list", person_id=student.id)) == 2
     recent = call("payments_list", start=(today - timedelta(days=5)).isoformat())
-    assert {row["student"] for row in recent} == {"شاگرد", "دیگری"}
+    assert {row["student"] for row in recent} == {"ورزشکار", "دیگری"}
     assert db.query(Payment).count() == 3
 
 

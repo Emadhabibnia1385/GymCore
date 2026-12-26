@@ -1,0 +1,1 @@
+import{g as e}from"./fieldMessage-C2qxn85i.js";import{ua as t}from"./api-DW1cxd71.js";var n=t(),r=({...t})=>(0,n.jsx)(e,{...t});r.displayName=`HeroUI.Form`;var i=Object.assign(r,{Root:r});export{i as t};

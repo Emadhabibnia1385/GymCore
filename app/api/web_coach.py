@@ -178,7 +178,7 @@ def record_payment(
     if body.course_id is not None:
         course = db.get(Course, body.course_id)
         if course is None or course.client_id != body.person_id:
-            raise NotFoundError("دوره‌ای برای این شاگرد پیدا نشد")
+            raise NotFoundError("دوره‌ای برای این ورزشکار پیدا نشد")
     payments_service.check_amount(body.amount)
     twin = payments_service.twin(
         db, body.person_id, body.amount, body.kind, body.paid_at, body.course_id

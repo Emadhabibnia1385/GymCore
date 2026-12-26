@@ -94,7 +94,7 @@ def test_refusals_come_back_in_words(coach):
 
 
 def test_a_student_never_reaches_the_coachs_operations(db):
-    student = persons.create(db, "شاگرد")
+    student = persons.create(db, "ورزشکار")
     result = tools.run("admin_students", {}, Actor(student.id))
     assert not result.ok
     assert tools.run("me_home", {}, Actor(student.id), "student").ok
@@ -153,7 +153,7 @@ def test_an_expired_key_and_one_of_a_switched_off_person_are_dead(db, coach):
     row.expires_at = datetime.now(UTC) - timedelta(minutes=1)
     db.commit()
     assert api_keys.resolve(db, key) is None
-    student = persons.create(db, "شاگرد")
+    student = persons.create(db, "ورزشکار")
     _, theirs = api_keys.create(db, "k", student.id)
     persons.update(db, student.id, is_active=False)
     assert api_keys.resolve(db, theirs) is None
@@ -170,7 +170,7 @@ def test_no_key_reaches_ways_in_or_keys(db, coach):
 
 
 def test_a_students_key_goes_with_the_student_and_never_becomes_the_coachs(db, coach):
-    gone = persons.create(db, "شاگرد")
+    gone = persons.create(db, "ورزشکار")
     api_keys.create(db, "k", gone.id)
     persons.delete(db, gone.id)
     assert db.query(ApiKey).count() == 0

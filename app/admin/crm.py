@@ -839,7 +839,7 @@ def _cb_lead_follow_up_done(req: AdminReq, rest: str) -> None:
 
 
 def _cb_convert(req: AdminReq, rest: str) -> None:
-    """«✅ تبدیل به شاگرد» asks first — and whether they train حضوری or غیرحضوری."""
+    """«✅ تبدیل به ورزشکار» asks first — and whether they train حضوری or غیرحضوری."""
     lead = _lead_from(req, rest)
     if lead is None:
         return

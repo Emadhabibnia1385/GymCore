@@ -29,6 +29,7 @@ class ApiPanel:
         return [tool for tool in self._all.values() if tool.core]
 
     def find(self, words: str) -> list[Operation]:
+        words = words.replace("شاگرد", "ورزشکار")  # a coach says both, the panel only one
         return [tool for tool in self._tools.search(words, "coach") if tool.name in self._all]
 
     def get(self, name: str) -> Operation | None:

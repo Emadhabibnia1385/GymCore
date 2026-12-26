@@ -420,7 +420,7 @@ def delete_note(note_id: int, db: Session = Depends(get_db)) -> list[NoteView]:
 
 @meals_admin.get(
     "/students/{person_id}/meals", response_model=list[MealView], operation_id="student_meals",
-    summary="وعده‌های ثبت‌شدهٔ یک شاگرد",
+    summary="وعده‌های ثبت‌شدهٔ یک ورزشکار",
 )
 def student_meals(
     person_id: int, days: int = 7, db: Session = Depends(get_db)

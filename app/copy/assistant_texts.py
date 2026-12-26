@@ -34,7 +34,7 @@ PHOTO_BIG = "عکس خیلی بزرگ است؛ حداکثر ۸ مگابایت ب
 PHOTO_BAD = "این فایل عکس معتبری نیست (JPEG، PNG یا WebP)."
 ONE_AT_A_TIME = "پاسخ قبلی هنوز تمام نشده؛ چند لحظه صبر کن."
 CHAT_NOT_FOUND = "این گفت‌وگو پیدا نشد."
-CLOSED = "مربی فعلاً دستیار را برای شاگردها باز نکرده است."
+CLOSED = "مربی فعلاً دستیار را برای ورزشکارها باز نکرده است."
 MONTHLY_DONE = "ظرفیت این ماه دستیار پر شده؛ سؤالت را از خود مربی بپرس."
 DAILY_DONE = "سهم امروزت از دستیار تمام شد؛ فردا دوباره در خدمتم."
 PHOTO_TITLE = "عکس"
@@ -82,8 +82,8 @@ NOTES = (
 CATALOG = (
     "## کارهای پرکاربرد پنل\n\nبقیه را با find_operations پیدا کن.\n\n{lines}"
 )
-HAS_PROGRAM = "این شاگرد از مربی برنامهٔ فعال دارد."
-NO_PROGRAM = "این شاگرد الان از مربی برنامهٔ فعال ندارد."
+HAS_PROGRAM = "این ورزشکار از مربی برنامهٔ فعال دارد."
+NO_PROGRAM = "این ورزشکار الان از مربی برنامهٔ فعال ندارد."
 CORRECTION = "دربارهٔ «{ask}»: {text}"
 KIND = {"read": "خواندن", "write": "نوشتن", "delete": "حذف"}
 NEEDS_YES = (
@@ -99,7 +99,7 @@ CLIPPED = "\n[cut: the answer was too long; narrow the search or ask for one ite
 FROM_ASSISTANT = "پیام از دستیار"
 LABEL_MESSAGE = "پیام"
 LABELS = {
-    "person_id": "شاگرد", "text": "متن", "note": "یادداشت", "title": "عنوان", "name": "نام",
+    "person_id": "ورزشکار", "text": "متن", "note": "یادداشت", "title": "عنوان", "name": "نام",
     "amount": "مبلغ", "status": "وضعیت", "session_date": "تاریخ جلسه", "date": "تاریخ",
     "phone": "شماره", "price": "قیمت", "reason": "دلیل", "course_id": "شناسهٔ دوره",
 }

@@ -70,7 +70,7 @@ class Panel:
     """The API's operations, as far as these tests need them."""
 
     OPS = {
-        "students_list": ("شاگردها", "read"), "attendance_mark": ("ثبت حضور", "write"),
+        "students_list": ("ورزشکارها", "read"), "attendance_mark": ("ثبت حضور", "write"),
         "course_delete": ("حذف دوره", "delete"), "leads_list": ("سرنخ‌ها", "read"),
     }
 
@@ -208,7 +208,7 @@ def test_a_deletion_waits_for_the_press_and_runs_once(db, coach, model, panel, s
     chat_id = ask(coach, "دوره را پاک کن")[0]["id"]
     assert panel.ran == []
     card = coach.get(f"/api/admin/assistant/chats/{chat_id}").json()["pending"]
-    assert card == [{"title": "حذف دوره", "details": [["شناسهٔ دوره", "7"], ["شاگرد", "سارا"]]}]
+    assert card == [{"title": "حذف دوره", "details": [["شناسهٔ دوره", "7"], ["ورزشکار", "سارا"]]}]
     model.script = [text("پاک شد.")]
     path = f"/api/admin/assistant/chats/{chat_id}/decide"
     events(coach.post(path, json={"approve": True}))
@@ -295,7 +295,7 @@ def test_a_silent_answer_keeps_the_line_open(db, coach, model, panel, monkeypatc
 
 def test_the_real_operations_run_as_the_coach(db, coach, model):
     model.script = [
-        use("find_operations", words="شاگرد"), use("describe_operation", names=["student_create"]),
+        use("find_operations", words="ورزشکار"), use("describe_operation", names=["student_create"]),
         use("call_operation", name="student_create", arguments={"name": "نگار"}),
         use("call_operation", name="student_create", arguments={}), text("ثبت شد."),
     ]

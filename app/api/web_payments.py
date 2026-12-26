@@ -223,7 +223,7 @@ def reject(
     db: Session = Depends(get_db),
 ) -> Saved:
     receipts_service.reject(db, receipt_id, body.reason, _by(session))
-    return Saved(message="رسید رد شد و دلیلش به شاگرد گفته شد.")
+    return Saved(message="رسید رد شد و دلیلش به ورزشکار گفته شد.")
 
 
 # --- the coach: the next period and who owes ---
@@ -267,7 +267,7 @@ def next_price(
     )
     if told is False:
         return Saved(message=f"مبلغ ثبت شد. {P.NO_BOT}.")
-    return Saved(message="مبلغ ثبت شد و به شاگرد گفته شد." if told else "مبلغ دورهٔ بعد ثبت شد.")
+    return Saved(message="مبلغ ثبت شد و به ورزشکار گفته شد." if told else "مبلغ دورهٔ بعد ثبت شد.")
 
 
 @admin.post("/courses/{course_id}/remind-debt", response_model=Saved, operation_id="debt_remind")

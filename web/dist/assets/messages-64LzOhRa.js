@@ -1,1 +1,0 @@
-import{n as e}from"./config-9Limm5Ha.js";var t=e;export{t as component};
