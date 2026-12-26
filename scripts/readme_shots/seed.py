@@ -299,4 +299,54 @@ if coach is None:
     db.commit()
 api_keys.create(db, "گزارش هفتگی", coach.id, "111", can_write=False, days=90)
 api_keys.create(db, "Claude Code لپ‌تاپ", coach.id, "111", can_write=True, days=365)
+
+# selling: a code, invites between students, orders that came of them, one campaign and a goal
+from app.models import WeeklyCheckIn, LostReason
+from app.models.setting import KEY_CHECKIN_ON, KEY_REFERRAL_ON, KEY_SALES_GOAL
+from app.notifications import service as ledger
+from app.services import campaigns, catalog, check_ins, discounts, site_registrations
+
+ledger.sender = lambda platform, chat, text: True  # nothing leaves this machine
+for key, value in ((KEY_REFERRAL_ON, "1"), (KEY_CHECKIN_ON, "1"), (KEY_SALES_GOAL, "60000000")):
+    settings.set_value(db, key, value)
+month = catalog.save_product(db, None, "برنامهٔ شخصی یک‌ماهه", 1_200_000, "تمرین و تغذیه", days=30)
+season = catalog.save_product(db, None, "برنامهٔ شخصی سه‌ماهه", 3_000_000, "تمرین و تغذیه", days=90)
+winter = discounts.save(db, None, "WINTER20", title="کمپین زمستان", percent=20,
+                        expires_on=today + timedelta(days=20), max_uses=30)
+discounts.save(db, None, "FIRST", title="خرید اول", amount=200_000, new_only=True)
+facts = {"gender": "FEMALE", "birth_date": "1998-05-04", "height_cm": 166, "job": None}
+friend = persons.create(db, name="سمیرا فراهانی", student_type=StudentType.ONLINE)
+invite = discounts.invite_code(db, persons.get(db, 1))
+for person, product, code, state in (
+    (online_people[0], season, "WINTER20", "paid"), (friend, month, invite.code, "paid"),
+    (online_people[2], season, "WINTER20", "waiting"),
+    (online_people[3], month, None, "paid"),
+):
+    order = site_registrations.order(db, person, product.id, phone=None, coupon=code, answers={},
+                                     facts=facts, sizes={"weight": 68.0})
+    if state == "paid":
+        site_registrations.approve(db, order.id, order.amount, None, "demo")
+for n, row in enumerate(online_people):
+    identities.link_identity(db, row.id, Platform.TELEGRAM, f"61{n}")
+for n in (4, 9, 10):
+    identities.link_identity(db, n, Platform.TELEGRAM, f"62{n}")
+campaigns.send(db, "تخفیف زمستان", "all", "سلام {نام}، تا آخر ماه با این کد دوره‌ات را ارزان‌تر بگیر.",
+               code_id=winter.id)
+ledger.dispatch_due(db)
+for lead in crm.list_leads(db):
+    crm.set_lead_value(db, lead.id, 2_400_000)
+gone = crm.create_lead(db, "آرزو قادری", source=LeadSource.INSTAGRAM, interest="فیتنس")
+crm.set_lead_status(db, gone.id, LeadStatus.LOST, LostReason.PRICE)
+
+# the weekly check-in: past weeks answered, this week waiting for the coach
+for back in (3, 2, 1):
+    db.add(WeeklyCheckIn(person_id=1, week=check_ins.week_of(today) - timedelta(weeks=back), training=5 - back % 2,
+                   food=4, sleep=3, energy=6 - back, stress=back, weight=70.0 + back / 2,
+                   reply="عالی پیش می‌روی، همین‌طور ادامه بده.", replied_at=ledger.utcnow()))
+db.commit()
+score = check_ins.submit
+score(db, online_people[0], {"training": 2, "food": 2, "sleep": 1, "energy": 2, "stress": 5}, 67.4,
+      "این هفته امتحان داشتم و دو جلسه را نرسیدم.")
+score(db, online_people[1], {"training": 5, "food": 4, "sleep": 4, "energy": 4, "stress": 2}, 61.2,
+      "وزنه‌ی اسکات را زیاد کردم.")
 print("ok")

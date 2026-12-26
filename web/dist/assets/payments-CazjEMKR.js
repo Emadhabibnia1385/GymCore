@@ -1,1 +1,0 @@
-import{t as e}from"./payments-DU_8x6_K.js";var t=e;export{t as component};

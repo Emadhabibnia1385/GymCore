@@ -14,6 +14,10 @@ export type OrderForm = {
 export type Facts = { gender: "MALE" | "FEMALE" | null; birth_date: string | null; height_cm: number | null; job: string | null; weight: number | null };
 export type OrderBody = Facts & { product_id: number; phone: string | null; sizes: Record<string, number | null>; answers: Answers; coupon: string | null };
 
+export type Quote = { code: string; price: number; discount: number; total: number };
+
+export const quoteQuery = (product: number, code: string) => queryOptions({ queryKey: ["me", "quote", product, code], queryFn: () => apiFetch<Quote>("/api/me/orders/quote", { method: "POST", body: JSON.stringify({ product_id: product, code }) }), retry: false });
+
 export const orderFormQuery = queryOptions({ queryKey: ["me", "order-form"], queryFn: () => apiFetch<OrderForm>("/api/me/order-form") });
 
 /** The order first; the photos join it after, so a failed photo never loses the order. */

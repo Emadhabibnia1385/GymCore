@@ -1,1 +1,0 @@
-import{n as e}from"./config-BcwYy_l3.js";var t=e;export{t as component};

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { BottomSheet, Button, ConfirmDialog, Notice, SelectField, TextAreaField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
+import { AmountField } from "@/shared/AmountField";
 import { DatePick, isoDay } from "@/shared/DatePick";
 import { t } from "@/strings";
 import { convertLead, createLead, deleteLead, leadOptionsQuery, patchLead, type Lead } from "./api";
@@ -49,13 +50,15 @@ function Existing({ lead, onClose }: { lead: Lead; onClose: () => void }) {
 	const navigate = useNavigate();
 	const options = useQuery(leadOptionsQuery);
 	const [status, setStatus] = useState<string | null>(lead.status);
+	const [value, setValue] = useState<number | undefined>(lead.value ?? undefined);
+	const [reason, setReason] = useState<string | null>(lead.lost_reason);
 	const [note, setNote] = useState("");
 	const [next, setNext] = useState("");
 	const [kind, setKind] = useState<string | null>("IN_PERSON");
 	const [confirm, setConfirm] = useState(false);
 	const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin"] });
 	const save = useMutation({
-		mutationFn: () => patchLead(lead.id, { status: status ?? undefined, note: note.trim() || undefined, follow_up_on: next || undefined }),
+		mutationFn: () => patchLead(lead.id, { status: status ?? undefined, note: note.trim() || undefined, follow_up_on: next || undefined, value: value ?? 0, lost_reason: status === "LOST" ? (reason ?? undefined) : undefined }),
 		onSuccess: async () => {
 			await refresh();
 			onClose();
@@ -78,6 +81,8 @@ function Existing({ lead, onClose }: { lead: Lead; onClose: () => void }) {
 			{lead.note ? <p className="whitespace-pre-line rounded-field border border-border p-3 text-sm">{lead.note}</p> : null}
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
 			<SelectField label={f.leadStatus} value={status} onChange={setStatus} options={options.data?.statuses ?? []} />
+			{status === "LOST" ? <SelectField label={t.growth.lostReason} value={reason} onChange={setReason} options={options.data?.lost_reasons ?? []} /> : null}
+			<AmountField label={t.growth.leadValue} value={value} onChange={setValue} />
 			<TextAreaField label={f.leadNote} value={note} onChange={setNote} rows={2} maxLength={500} />
 			<DatePick label={f.leadNext} value={next || isoDay(1)} onChange={setNext} />
 			<Button size="lg" isPending={save.isPending} onPress={() => save.mutate()}>{t.common.save}</Button>
