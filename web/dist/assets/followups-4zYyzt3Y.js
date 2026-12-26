@@ -1,0 +1,1 @@
+import{t as e}from"./followups-DWzg5_-D.js";var t=e;export{t as component};

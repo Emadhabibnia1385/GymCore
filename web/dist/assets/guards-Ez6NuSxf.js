@@ -1,0 +1,1 @@
+import{c as e}from"./link-D4BH7cKO.js";import{c as t}from"./auth-r2Awcivg.js";async function n(n,r){if((await n.ensureQueryData(t)).role!==r)throw e({to:`/`})}export{n as t};

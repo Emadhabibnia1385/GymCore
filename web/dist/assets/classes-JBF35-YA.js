@@ -1,0 +1,1 @@
+import{t as e}from"./manage-Cmn91oZ2.js";var t=e;export{t as component};

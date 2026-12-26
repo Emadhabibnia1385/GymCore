@@ -1,0 +1,1 @@
+import{t as e}from"./auth-r2Awcivg.js";var t=e;export{t as component};
