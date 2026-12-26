@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     app_port: int = 8815
     app_domain: str = ""
     app_base_url: str = ""
+    # Many coaches on one installation: each at <name>.<this domain>, or at a domain of their
+    # own. Empty: one coach, as ever. See docs/platform.md.
+    platform_domain: str = ""
     debug: bool = False
     log_level: str = "INFO"
     timezone: str = "Asia/Tehran"
@@ -126,6 +129,15 @@ class Settings(BaseSettings):
 
 
 @lru_cache
-def get_settings() -> Settings:
-    """Cached settings accessor — import this, never instantiate Settings directly."""
+def base_settings() -> Settings:
+    """`.env` as it is, for what belongs to the whole installation: the database address, the
+    log level, the platform's domain. Anything about a coach comes from `get_settings`."""
     return Settings()
+
+
+def get_settings() -> Settings:
+    """The settings of the coach the code is running for: `.env` when there is only one, and
+    otherwise their own bots, address, upload folder and secret (core/tenancy.py)."""
+    from app.core import tenancy  # it reads this module
+
+    return tenancy.current().settings

@@ -6,7 +6,6 @@ from __future__ import annotations
 import json
 import logging
 import queue
-import threading
 from collections.abc import Callable, Iterator
 from datetime import datetime, timedelta
 from typing import Literal
@@ -19,7 +18,7 @@ from sqlalchemy.orm import Session
 from app.api.assistant_panel import ApiPanel
 from app.api.web_deps import current_person, require_admin
 from app.copy import assistant_texts as T
-from app.core import clock
+from app.core import clock, tenancy
 from app.core.exceptions import DomainError
 from app.core.jalali import format_jalali
 from app.db.session import SessionLocal, get_db
@@ -272,7 +271,7 @@ def _stream(person_id: int, work: Callable[[Session, Person, engine.Send], None]
             events.put(None)
 
     def lines() -> Iterator[str]:
-        threading.Thread(target=body, name="assistant", daemon=True).start()
+        tenancy.start_thread(body, "assistant")
         while True:
             try:
                 event = events.get(timeout=_PING)

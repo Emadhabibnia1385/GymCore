@@ -11,12 +11,12 @@ from __future__ import annotations
 
 import logging
 import tempfile
-import threading
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
 from app.bots.common.client import build_client
+from app.core import tenancy
 from app.core.config import get_settings
 from app.models import Person, Platform
 
@@ -50,7 +50,7 @@ def _dispatch(targets: list[tuple[Platform, str]], text: str) -> None:
         for platform, chat_id in targets:
             _send(platform, chat_id, text)
 
-    threading.Thread(target=worker, daemon=True).start()
+    tenancy.start_thread(worker)
 
 
 def person_targets(person: Person) -> list[tuple[Platform, str]]:
@@ -107,7 +107,7 @@ def send_file(
                 if not _send(platform, chat_id, text):
                     break  # the rest would arrive without its beginning
 
-    threading.Thread(target=worker, daemon=True).start()
+    tenancy.start_thread(worker)
 
 
 def notify_owner(text: str) -> None:
