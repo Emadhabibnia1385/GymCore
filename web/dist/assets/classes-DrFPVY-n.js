@@ -1,1 +1,0 @@
-import{t as e}from"./manage-X6SFfmNc.js";var t=e;export{t as component};

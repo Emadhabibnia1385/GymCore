@@ -1,0 +1,1 @@
+import{Ui as e,n as t}from"./api-S8BFEv6W.js";var n=n=>e({queryKey:[`admin`,`reports`,n],queryFn:()=>t(`/api/admin/reports${n?`?year=${n}`:``}`)});export{n as t};

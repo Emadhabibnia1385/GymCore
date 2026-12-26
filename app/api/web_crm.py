@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.web_deps import require_admin
+from app.copy.growth_texts import LOST_REASONS
 from app.core import clock
 from app.core.exceptions import NotFoundError
 from app.core.jalali import format_jalali
@@ -19,6 +20,7 @@ from app.models import (
     Lead,
     LeadSource,
     LeadStatus,
+    LostReason,
     Person,
     Role,
     StudentType,
@@ -140,6 +142,14 @@ def followups_due(db: Session = Depends(get_db)) -> list[FollowUpRow]:
     return [_row(f, today) for f in crm_service.list_due(db)]
 
 
+@router.get("/followups", response_model=list[FollowUpRow], operation_id="followups_list")
+def followups_list(
+    person_id: int | None = None, db: Session = Depends(get_db)
+) -> list[FollowUpRow]:
+    today = clock.today()
+    return [_row(f, today) for f in crm_service.open_follow_ups(db, person_id)]
+
+
 @router.post("/followups", response_model=Saved, operation_id="followup_add")
 def add_followup(
     body: FollowUpIn, session: WebSession = Depends(require_admin), db: Session = Depends(get_db)
@@ -207,6 +217,8 @@ class LeadView(BaseModel):
     person_id: int | None
     existing_student: int | None
     next_follow_up: str | None
+    value: int | None = None
+    lost_reason: str | None = None
 
 
 class LeadList(BaseModel):
@@ -226,6 +238,8 @@ class LeadPatch(BaseModel):
     phone: str | None = Field(default=None, max_length=30)
     note: str | None = Field(default=None, max_length=500)
     follow_up_on: date | None = None
+    value: int | None = Field(default=None, ge=0, le=10**12)
+    lost_reason: LostReason | None = None
 
 
 class ConvertIn(BaseModel):
@@ -247,6 +261,7 @@ def _lead(db: Session, lead: Lead) -> LeadView:
         status=lead.status.value, status_label=STATUS_LABELS[lead.status.value], note=lead.note,
         person_id=lead.person_id, existing_student=existing.id if existing else None,
         next_follow_up=format_jalali(follow_up.due_on) if follow_up else None,
+        value=lead.value, lost_reason=lead.lost_reason.value if lead.lost_reason else None,
     )
 
 
@@ -264,6 +279,7 @@ def lead_options() -> dict:
     return {
         "sources": [{"value": k, "label": v} for k, v in SOURCE_LABELS.items()],
         "statuses": [{"value": k, "label": v} for k, v in STATUS_LABELS.items()],
+        "lost_reasons": [{"value": k, "label": v} for k, v in LOST_REASONS.items()],
     }
 
 
@@ -284,7 +300,9 @@ def update_lead(
     db: Session = Depends(get_db),
 ) -> LeadView:
     if body.status is not None:
-        crm_service.set_lead_status(db, lead_id, body.status)
+        crm_service.set_lead_status(db, lead_id, body.status, body.lost_reason)
+    if body.value is not None:
+        crm_service.set_lead_value(db, lead_id, body.value)
     if body.phone is not None:
         crm_service.set_lead_phone(db, lead_id, body.phone or None)
     if body.note:

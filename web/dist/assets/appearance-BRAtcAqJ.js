@@ -1,0 +1,1 @@
+import{c as e}from"./brand-W1CPGO_C.js";var t=e;export{t as component};

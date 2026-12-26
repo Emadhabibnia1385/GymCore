@@ -121,7 +121,7 @@ def handle_message(req: AdminReq, message: dict, substep: str, state) -> None:
             return
         if text:
             person = persons_service.get(req.db, int(id_str))
-            notify_service.notify_person(req.db, person, f"💬 پیام از مربی:\n{text}")
+            notify_service.notify_person(req.db, person, A.COACH_MESSAGE.format(text=text))
             common.send(req, A.MESSAGE_SENT)
         common.clear(req)
         _profile(req, int(id_str))

@@ -1,0 +1,1 @@
+import{t as e}from"./manage-7kToEemo.js";var t=e;export{t as component};

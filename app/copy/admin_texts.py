@@ -31,6 +31,7 @@ BTN_PAUSE = "⏸ غیرفعال‌سازی"
 BTN_ACTIVATE = "🟢 فعال‌سازی"
 BTN_DELETE_STUDENT = "🗑 حذف ورزشکار"
 BTN_SEND_MESSAGE = "✉️ ارسال پیام"
+COACH_MESSAGE = "💬 پیام از مربی:\n{text}"
 ASK_STUDENT_MESSAGE = "متن پیام خصوصی برای این ورزشکار را بفرست:"
 MESSAGE_SENT = "🟢 پیام برای ورزشکار ارسال شد."
 STUDENT_NO_ACCOUNT = "این ورزشکار هنوز ربات را استارت نکرده؛ فعلاً نمی‌توان پیام فرستاد."
@@ -334,6 +335,8 @@ SETTINGS_LABELS = {
     "default_allowed_absence": "غیبت مجاز پیش‌فرض",
     "low_session_threshold": "آستانه هشدار جلسات کم",
     "notify_on_attendance": "اعلان خودکار حضور",
+    "check_in_days": "فاصلهٔ گزارش‌های ماهانه (روز)",
+    "check_in_remind": "یادآوری گزارش ماهانه به ورزشکاران در ربات",
     "web_registration_open": "ثبت‌نام ورزشکار در پنل وب",
     "food_library_follow": "افزودن خودکار غذاهای تازهٔ مانکن به بانک غذا",
 }

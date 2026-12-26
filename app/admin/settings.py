@@ -7,6 +7,8 @@ from app.admin.common import AdminReq
 from app.bots.common import keyboards
 from app.copy import admin_texts as A
 from app.models.setting import (
+    KEY_CHECKIN_DAYS,
+    KEY_CHECKIN_REMIND,
     KEY_DEFAULT_ALLOWED_ABSENCE,
     KEY_FOLLOW_FOODS,
     KEY_LOW_SESSION_THRESHOLD,
@@ -17,10 +19,12 @@ from app.models.setting import (
 from app.services import settings as settings_service
 
 # On/off settings flip in place from the list — nobody should have to type 0 or 1.
-_TOGGLES = {KEY_NOTIFY_ON_ATTENDANCE, KEY_WEB_REGISTRATION, KEY_FOLLOW_FOODS}
+_TOGGLES = {
+    KEY_NOTIFY_ON_ATTENDANCE, KEY_WEB_REGISTRATION, KEY_FOLLOW_FOODS, KEY_CHECKIN_REMIND,
+}
 # Saved only in the shape their readers expect: a bad number would be ignored
 # in silence, and a bad link drops the «سفارش برنامه» button from the menu.
-_NUMBERS = {KEY_DEFAULT_ALLOWED_ABSENCE, KEY_LOW_SESSION_THRESHOLD}
+_NUMBERS = {KEY_DEFAULT_ALLOWED_ABSENCE, KEY_LOW_SESSION_THRESHOLD, KEY_CHECKIN_DAYS}
 _LINKS = {KEY_SIGNUP_URL}
 
 

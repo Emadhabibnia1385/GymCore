@@ -16,6 +16,8 @@ from app.core.exceptions import ValidationError
 from app.db.session import get_db
 from app.models import Person, Role, WebSession
 from app.models.setting import (
+    KEY_CHECKIN_DAYS,
+    KEY_CHECKIN_REMIND,
     KEY_COURSE_END_MESSAGE,
     KEY_DEFAULT_ALLOWED_ABSENCE,
     KEY_FOLLOW_FOODS,
@@ -30,8 +32,8 @@ from app.services import settings as settings_service
 
 router = APIRouter(prefix="/api/admin", tags=["config"], dependencies=[Depends(require_admin)])
 
-_TOGGLES = {KEY_NOTIFY_ON_ATTENDANCE, KEY_WEB_REGISTRATION, KEY_FOLLOW_FOODS}
-_NUMBERS = {KEY_DEFAULT_ALLOWED_ABSENCE, KEY_LOW_SESSION_THRESHOLD}
+_TOGGLES = {KEY_NOTIFY_ON_ATTENDANCE, KEY_WEB_REGISTRATION, KEY_FOLLOW_FOODS, KEY_CHECKIN_REMIND}
+_NUMBERS = {KEY_DEFAULT_ALLOWED_ABSENCE, KEY_LOW_SESSION_THRESHOLD, KEY_CHECKIN_DAYS}
 _LINKS = {KEY_SIGNUP_URL}
 # Messages the coach words himself: shown in a multi-line box.
 _LONG = {
@@ -110,14 +112,17 @@ class LinkView(BaseModel):
     active: bool
 
 
+_LINK = r"^(https?://|tg://|tel:|mailto:)\S+$"
+
+
 class LinkIn(BaseModel):
     label: str = Field(min_length=1, max_length=120)
-    url: str = Field(pattern=r"^(https?://|tel:|mailto:)\S+$", max_length=500)
+    url: str = Field(pattern=_LINK, max_length=500)
 
 
 class LinkPatch(BaseModel):
     label: str | None = Field(default=None, max_length=120)
-    url: str | None = Field(default=None, max_length=500)
+    url: str | None = Field(default=None, pattern=_LINK, max_length=500)
     active: bool | None = None
 
 

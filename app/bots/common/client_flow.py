@@ -422,6 +422,25 @@ def _chunks(text: str, limit: int = _MESSAGE_LIMIT) -> list[str]:
     return [*pieces, text] if text else pieces
 
 
+def redeliver(assignment) -> int:
+    """Send a program again to every bot account of its student; how many it went to."""
+    from app.bots.common import formatting
+    from app.bots.common.client import build_client
+    from app.bots.common.context import make_context
+
+    caption, sent = formatting.format_program_caption(assignment), 0
+    for identity in assignment.person.identities:
+        client = build_client(identity.platform)
+        if client is None:
+            continue
+        try:
+            _deliver_program(make_context(client), assignment, identity.platform_user_id, caption)
+            sent += 1
+        finally:
+            client.close()
+    return sent
+
+
 def _deliver_program(ctx: BotContext, assignment, chat_id: object, caption: str) -> None:
     """Send the program's file (platform file_id or uploaded file), else the caption."""
     from app.bots.common import formatting

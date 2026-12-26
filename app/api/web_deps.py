@@ -2,19 +2,90 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from urllib.parse import quote
 
 from fastapi import Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
+from app.copy import api_texts as T
 from app.db.session import get_db
 from app.models import Person, WebSession
-from app.services import web_auth
+from app.services import api_keys, web_auth
 
 COOKIE = "gc_session"
+# Where app/api/tools.py puts who it acts for. Only code in this process can set it: nothing in
+# an HTTP request reaches the ASGI scope under this name.
+ACTOR = "gymcore.actor"
+
+# What no key and no agent may touch, whoever it acts as: ways in, secrets, and the keys
+# themselves. The assistant's own routes are here so that it can never talk to itself.
+_PEOPLE_ONLY = (
+    "/api/auth/", "/api/admin/api-keys", "/api/admin/site-connection/key",
+    "/api/admin/assistant", "/api/me/assistant",
+)
+# Computed and stored nowhere, though they are sent with POST.
+READING_POSTS = frozenset({"/api/admin/nutrition/preview", "/api/me/calories"})
+
+
+@dataclass(frozen=True)
+class Actor:
+    """A signed-in person, for whoever calls the API without a browser."""
+
+    person_id: int
+    telegram_user_id: str | None = None
+    can_write: bool = True
+
+
+def people_only(path: str) -> bool:
+    return path.startswith(_PEOPLE_ONLY) and path != "/api/auth/me"
+
+
+def only_reads(method: str, path: str) -> bool:
+    return method.upper() in ("GET", "HEAD") or path in READING_POSTS
+
+
+def bearer(request: Request) -> str | None:
+    kind, _, value = request.headers.get("authorization", "").partition(" ")
+    return value.strip() if kind.lower() == "bearer" else None
+
+
+def refuse_repeat(request: Request, twin: object | None, again: bool) -> None:
+    """Money is never deleted, and an agent whose answer got lost tries again. So the same record
+    twice in an hour needs to be meant. A person in the panel sees what they are doing."""
+    by_agent = ACTOR in request.scope or bearer(request) is not None
+    if by_agent and twin is not None and not again:
+        raise HTTPException(status_code=409, detail=T.RECORDED_JUST_NOW)
+
+
+def key_actor(db: Session, key: str) -> Actor:
+    row = api_keys.resolve(db, key)
+    if row is None:
+        raise HTTPException(
+            status_code=401, detail=T.BAD_KEY, headers={"WWW-Authenticate": "Bearer"}
+        )
+    return Actor(row.person_id, row.telegram_user_id, row.can_write)
+
+
+def _actor(request: Request, db: Session) -> Actor | None:
+    """Who a caller without a browser is. A bad key is refused, never passed on to the cookie."""
+    actor = request.scope.get(ACTOR)
+    if actor is None:
+        key = bearer(request)
+        actor = key_actor(db, key) if key is not None else None
+    if actor is None:
+        return None
+    if people_only(request.url.path):
+        raise HTTPException(status_code=403, detail=T.PEOPLE_ONLY)
+    if not actor.can_write and not only_reads(request.method, request.url.path):
+        raise HTTPException(status_code=403, detail=T.READ_ONLY)
+    return actor
 
 
 def current_session(request: Request, db: Session = Depends(get_db)) -> WebSession:
+    actor = _actor(request, db)
+    if actor is not None:  # never stored: it only says who is asking
+        return WebSession(person_id=actor.person_id, telegram_user_id=actor.telegram_user_id)
     session = web_auth.resolve_session(db, request.cookies.get(COOKIE))
     if session is None:
         raise HTTPException(status_code=401, detail="وارد نشده‌ای")

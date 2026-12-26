@@ -1,1 +1,0 @@
-import{t as e}from"./useRouter-BLXGwY3q.js";import{ca as t,ua as n}from"./api-BQnM0Les.js";var r=n(t(),1);function i(t){let n=e();return r.useCallback(e=>n.navigate({...e,from:e.from??t?.from}),[t?.from,n])}export{i as t};

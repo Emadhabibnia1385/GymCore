@@ -29,8 +29,8 @@ keeps their courses, programs and attendance, because the same phone number is t
 | | Who | What it does |
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
-| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages. |
-| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. |
+| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, sales and marketing, weekly check-ins, the program builder and exercise bank, body measurements, packages, and an AI assistant that does the panel's work by text or voice. |
+| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. An AI assistant too, once the coach opens it. |
 
 All screenshots below come from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
 
@@ -120,6 +120,21 @@ Amounts are whole Toman. A gym that kept them in thousands (6000 for six million
   <img src="./assets/screenshots/student-payments.png" width="100%" alt="The student's payments page: the coach's card number, the debt of a course with a button to send a receipt, the next period's price, receipts and recorded payments.">
 </p>
 
+### The assistant
+
+The coach writes or says what they want, «mark today's attendance», «who owes me», «suggest a program for this student», and the
+assistant does it in the panel. It carries the gym's name, answers nothing outside the coach's work, and learns the coach's habits from
+the conversation as short notes the coach can read and delete. A deletion, a message to many people or a decision about money waits for a press on
+a card that shows exactly what will happen.
+
+Students get their own when the coach opens it. A photo of a meal becomes an estimate of its calories and macros in today's log,
+against the plan the coach sent; a photo or video of a gym machine becomes the exercises to do with it, from the coach's own bank. It
+reads only that student's file, and introduces the coach's courses with today's price and a button to order.
+
+It needs the coach's own key for Claude, OpenAI or a compatible service, typed in «تنظیمات» → «دستیار هوشمند» (stored encrypted, never
+shown again). There the coach also sets its name, their own rules, the models, and limits on how much students may ask, and sees what was used.
+How it works: [docs/assistant.md](docs/assistant.md).
+
 ## Building a program
 
 <p align="center">
@@ -155,6 +170,16 @@ The coach writes a training program inside the panel, on a page of its own:
   or picks one of the 40 themselves («حساب کاربری» → «انتخاب آواتار»); the coach can pick for a student too. With
   no gender and no pick, the first letter of the name is shown. `scripts/avatars/make.mjs` draws them; the faces are
   [Avataaars](https://avataaars.com/) by Pablo Stanley, through [DiceBear](https://github.com/dicebear/dicebear) (MIT).
+- **Monthly progress** — each student sends a monthly report from «پیشرفت من»: weight and sizes, photos, five scores from 1
+  to 5 (training, food, sleep, energy, calm), what went well, what got in the way, pain, and a question. The coach answers it
+  and sets measurable goals («weight from 80 to 72 by Nowruz»); a chart draws the real figures beside the goal's line, with
+  the percentage of the way, on track or behind, and when it is reached at this pace. Fixed rules read the figures without
+  any AI: weight changing too fast or not at all, waist down at a steady weight, low attendance, poor sleep, pain, stronger
+  lifts. «پیشرفت شاگردها» lists everyone, whoever needs the coach first.
+- **AI analysis** — once an AI key is connected, one press writes an analysis for the coach and a separate text for the
+  student, from the figures alone: no name or phone is sent. The student sees theirs only after the coach edits and sends it.
+- **Monthly reminder** — off until «یادآوری گزارش ماهانه» is switched on in the settings; then the bots ask for the report
+  once each time it falls due (every 30 days unless changed).
 - **Comparison chart** — pick two to five measurement dates and get them side by side, every value on its bar, as a
   picture to download and send.
 - **Nutrition** — daily calories, protein, carbs and fat from gender, age, height and weight by the coach's own formula, with
@@ -175,6 +200,9 @@ The coach writes a training program inside the panel, on a page of its own:
   <tr>
     <td width="50%"><img src="./assets/screenshots/coach-nutrition.png" alt="The meal plan builder: a bar for each day against its target, the chosen day's calories and macros, and its meals with foods, amounts and units."><br><sub><b>Weekly meal plan</b> — every day against its target while the coach writes.</sub></td>
     <td width="50%"><img src="./assets/screenshots/coach-compare.png" alt="The comparison chart: a group of bars for each body measure, one bar per chosen date, with the student's name on top."><br><sub><b>Comparison chart</b> — any dates side by side, saved as a picture.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="./assets/screenshots/coach-progress.png" alt="Every student's progress: whose monthly report waits, who is behind their goal, the percentage of the way and the weight."><br><sub><b>Students' progress</b> — whose report waits and who is falling behind, at a glance.</sub></td>
   </tr>
 </table>
 
@@ -201,7 +229,7 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
     <td width="50%"><img src="./assets/screenshots/student-nutrition.png" alt="The student's meal plan: a bar for each day of the week and the chosen day's meals with their times and amounts."><br><sub><b>My meal plan</b> — opens on today; PDF download and send to Telegram.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="./assets/screenshots/student-progress.png" alt="The student's measurements with a weight chart."><br><sub><b>My progress</b> — weight and sizes over time, as the coach records them.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/student-progress.png" alt="The student's progress: the monthly report, the coach's analysis and the goal's chart."><br><sub><b>My progress</b> — weight and sizes over time, the goal, and the monthly report the student sends.</sub></td>
   </tr>
   <tr>
     <td colspan="2"><img src="./assets/screenshots/student-request.png" alt="Course request: class cards, preferred days and time, and the steps."><br><sub><b>Order a course: an in-person class</b> — pick a class, preferred days and time; the coach is told.</sub></td>
@@ -232,6 +260,7 @@ Under **«تنظیمات»**:
   behind the page is chosen too: the logo, a text, a picture or nothing, in three strengths. «دیدن نمونهٔ PDF» shows a sample.
 - **«فرمول و الگوی تغذیه»** — the coach's own formula, starting figures, meals and notes.
 - **«اتصال به وب‌سایت»** — the WordPress plugin to download, the key, and whether forms arrive.
+- **«اتصال و API»** — keys for agents and programs, with the ready text that connects each one.
 - The bot's contact buttons, the messages, the classes, the courses on sale and the slides.
 
 <table>
@@ -243,6 +272,51 @@ Under **«تنظیمات»**:
 </table>
 
 One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
+
+### Your own agent, and the API
+
+Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
+that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
+calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
+reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
+hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
+connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
+
+<p align="center">
+  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
+</p>
+
+### Selling and keeping students
+
+**«فروش و بازاریابی»** answers one question every morning: where is the money today?
+
+- **Suggestions** in the order they pay: receipts waiting, orders nobody paid for, new leads, students slipping away, courses
+  that ended, birthdays. Each opens a ready message or the page where it is done, beside the month's income against the goal.
+- **Students at risk**: an active course and no sign of the student — absences, no attendance or workout tick for some days
+  (the coach sets how many), or a bad check-in — with the reasons, a call and a follow-up.
+- **Campaigns**: one message with `{نام}`, `{کد}` and `{لینک}` to one of twelve groups through the bot. The coach sees who gets it
+  before sending, nobody gets two in a week unless he says so, a student can turn them off on their account page, and it shows who paid in the 30 days after.
+- **Discount codes**: percent or amount, for one course or all, with an end date, a number of uses, or first purchase only.
+  The server works the price out; the link of a code opens the order form with the code in it.
+- **Invites**: every student has a code. The friend's first order is cheaper, and once it is paid the student gets a code too.
+- **Sales report**: leads by source, why they were lost, what open leads are worth, orders, courses and best referrers.
+
+**«چک‌این‌ها»** is the week of an online student in their words: training, food, sleep, energy, stress, weight and a note, in a minute.
+The bot reminds them on the day the coach picked; the coach answers from one list, bad weeks first, and the answer reaches the bot.
+In a week with a monthly report it is not asked for, and the report opens with that week's weight and scores filled in.
+
+Invites and the weekly check-in are **off** until the coach turns them on under «فروش و بازاریابی» → «تنظیمات».
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-growth.png" alt="The sales page: this month's income against the goal and what to do today, each with a ready message or a link."><br><sub><b>Suggestions</b> — nearest money first.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-sales.png" alt="The sales report: online sales, paid orders, leads by source, sales of each course and why leads were lost."><br><sub><b>Sales report</b> — from the lead to the payment.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-checkins.png" alt="Check-ins waiting for the coach's answer, a bad week marked."><br><sub><b>Check-ins</b> — answered from one list.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/student-checkin.png" alt="The student's weekly check-in: five questions, weight and a note, and the coach's answers to earlier weeks."><br><sub><b>My week</b> — five taps and a note.</sub></td>
+  </tr>
+</table>
 
 ### Advertising slides
 
@@ -359,6 +433,7 @@ screenshot for a student who isn't on the bot.
  admin/ (shared in-bot panel) ────────┤
  notifications/ (queue + worker) ─────┤─ models/ (SQLAlchemy 2.0) ─ Alembic ─ PostgreSQL
  api/ (health · webhook · /api for the web panel) ┘                          (SQLite for dev)
+   └─ tools (every /api route as an operation) ── MCP server at /api/mcp ── Claude Code, Codex, …
  web/ (React 19 panel, served as static files by nginx) ── calls /api
 ```
 
@@ -375,7 +450,7 @@ Mini App; Bale sends fresh messages + URL buttons). See
 | Platform entrypoints | `app/bots/telegram/`, `app/bots/bale/` |
 | In-bot admin panel | `app/admin/` |
 | Notifications + worker | `app/notifications/` |
-| API (health, webhook, web panel) | `app/api/` |
+| API (health, webhook, web panel, keys, MCP) | `app/api/` |
 | Web panel | `web/` |
 | Persian copy (single source) | `app/copy/` |
 
@@ -504,7 +579,7 @@ hardcoded or logged.
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
 | `TELEGRAM_BOT_MODE` / `BALE_BOT_MODE` | `polling` (default, safe) or `webhook` |
 | `SIGNUP_URL` | Optional plan-order form opened by «سفارش برنامه»; the setting in the panel comes first. Neither: the panel's own order page |
-| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`) |
+| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI key, so a new one means typing that key again |
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
@@ -534,11 +609,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0036`; the chain runs `0001 → 0036` (`0032`–`0035` are kept for branches in progress). The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0036`; the chain runs `0001 → 0036`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0036` why a student cancelled or did not renew.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted, `0035` monthly reports, goals and analyses, `0036` why a student cancelled or did not renew.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -619,8 +694,8 @@ tar czf gymcore-uploads-$(date +%F).tar.gz /opt/gymcore/uploads
 
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
-httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
+httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
+validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · no debug in production ·
 no default passwords.
 
 ## Tests

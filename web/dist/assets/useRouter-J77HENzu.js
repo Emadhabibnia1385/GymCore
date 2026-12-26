@@ -1,0 +1,1 @@
+import{ba as e,va as t}from"./api-S8BFEv6W.js";var n=e(t(),1),r=n.createContext(null);function i(e){return n.useContext(r)}export{r as n,i as t};

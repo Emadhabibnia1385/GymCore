@@ -43,7 +43,15 @@ from app.models import (
     WebCredential,
 )
 from app.services import body as body_service
-from app.services import catalog, notifications, person_merge, pictures, web_accounts, web_link
+from app.services import (
+    catalog,
+    discounts,
+    notifications,
+    person_merge,
+    pictures,
+    web_accounts,
+    web_link,
+)
 from app.services import classes as classes_service
 from app.services import courses as courses_service
 from app.services import crm as crm_service
@@ -250,7 +258,7 @@ def _apply_body(db: Session, row: SiteRegistration) -> None:
         merged["height_cm"] = getattr(now, "height_cm", None)
         body_service.save_profile(db, row.person_id, **merged)
 
-    limits = {key: (20, 400) if key == "weight" else (5, 300) for key in body_service.SIZES}
+    limits = {key: body_service.range_of(key) for key in body_service.SIZES}
     sizes = {
         key: value for key, value in (data.get("measurement") or {}).items()
         if key in limits and value is not None and limits[key][0] <= value <= limits[key][1]
@@ -425,6 +433,7 @@ def approve(
     row.payment_id = payment.id
     db.commit()
     _keep_phone(db, row)
+    discounts.reward_referrer(db, row)
     if package_id is not None:
         packages_service.assign(db, package_id, [row.person_id], created_by=by)
     else:
@@ -465,14 +474,20 @@ def order(
     )).all()
     if any(row.product == product.title and row.order_status in _OPEN for row in mine):
         raise ConflictError(S.ORDER_OPEN)
+    deal = None
+    if (coupon or "").strip():
+        deal = discounts.quote(db, person, product, coupon, lock=True)
     before = any(row.order_status == OrderStatus.APPROVED for row in mine)
     row = _new_row(db, f"panel-{uuid.uuid4().hex}", {
         "mode": "panel", "intent": (SiteIntent.RENEWAL if before else SiteIntent.SIGNUP).value,
         "form_title": S.PANEL_FORM,
         "person": {**facts, "name": person.name, "phone": person.phone or phone},
         "measurement": sizes, "answers": read, "files": [],
-        "order": {"product": product.title, "amount": product.price, "coupon": coupon},
+        "order": {"product": product.title, "amount": deal.total if deal else product.price,
+                  "coupon": deal.code.code if deal else None},
     })
+    if deal:
+        row.code, row.discount = deal.code, deal.discount
     row.person_id, row.confirmed = person.id, True
     db.add(row)
     db.commit()

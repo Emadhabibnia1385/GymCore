@@ -1,11 +1,8 @@
 """course_exits — why a student cancelled or did not renew
 
 Revision ID: 0036
-Revises: 0031
+Revises: 0035
 Create Date: 2026-12-26 19:30:00
-
-0032 to 0035 belong to branches built at the same time; the one merged later points its
-down_revision at the head it finds.
 """
 
 from collections.abc import Sequence
@@ -14,7 +11,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "0036"
-down_revision: str | None = "0031"
+down_revision: str | None = "0035"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
