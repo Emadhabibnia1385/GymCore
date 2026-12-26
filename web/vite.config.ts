@@ -20,5 +20,5 @@ export default defineConfig({
 		Icons({ compiler: "jsx", jsx: "react", autoInstall: false }),
 	],
 	resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-	server: { proxy: { "/api": { target: api, changeOrigin: true } } },
+	server: { proxy: { "/api": { target: api, changeOrigin: false } } },
 });

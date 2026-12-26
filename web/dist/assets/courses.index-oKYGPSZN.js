@@ -1,0 +1,1 @@
+import{t as e}from"./courses-A24nzaDB.js";var t=e;export{t as component};

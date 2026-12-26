@@ -12,6 +12,7 @@ import {
 	type Me,
 } from "@/features/auth";
 import { Contacts, LoginPoster, NyxonCredit } from "@/features/brand";
+import { ApiError } from "@/shared/api";
 import { type OrderSearch, orderSearch } from "@/shared/orderSearch";
 import { t } from "@/strings";
 
@@ -43,10 +44,14 @@ function Login() {
 
 	const signingUp = mode === "up" && canSignUp;
 
+	// No panel at this address, or its owner closed it: say so, with no form that could never work.
+	const refused = config.error instanceof ApiError && config.error.status < 500 ? config.error.message : null;
+
 	return (
 		<main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
 			<LoginPoster />
 			<div className="flex flex-col items-center justify-center gap-8 px-page py-8">
+				{refused ? <Notice tone="warning" role="alert">{refused}</Notice> : (
 				<div className="flex w-full max-w-sm flex-col gap-6">
 					<div className="flex flex-col gap-1">
 						<h1 className="text-3xl font-bold">{order ? t.order.loginTitle : signingUp ? t.login.welcomeUp : t.login.welcome}</h1>
@@ -90,6 +95,7 @@ function Login() {
 						/>
 					)}
 				</div>
+				)}
 				<Contacts className="text-muted lg:hidden" />
 				<NyxonCredit />
 			</div>

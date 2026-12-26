@@ -7,6 +7,8 @@ installable as an app (PWA).
 - **Coach:** dashboard (income, expenses, net, who owes, today's classes, follow-ups), the student
   roster with search and filters, a student's profile (courses, money, programs, body measurements), any course's grid,
   the program builder, the exercise bank, the courses for sale with their order questions, and orders from the panel or the website.
+- **With many coaches** (`docs/platform.md`): the owner's page of coaches, plans and payments; a coach's own subscription, bots and
+  domain; and the page behind an invite. To try it locally, set `PLATFORM_DOMAIN=gymcore.localhost` and open `<name>.gymcore.localhost:5173`.
 - **Student:** their subscription, courses with the session grid, programs with a daily tick list,
   body progress, packages (the bot sends files and videos to their Telegram), a daily-calorie calculator, ordering a course and sending its receipt, and a request for a course. Apart from those orders, a student never sees money.
 

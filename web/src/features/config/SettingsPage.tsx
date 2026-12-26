@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { BottomSheet, Button, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, TextAreaField, TextField } from "@nyxon/nasim";
 import { useState } from "react";
+import { meQuery } from "@/features/auth";
 import { fill, t } from "@/strings";
 import { contactsQuery, createContact, moveContact, patchContact, saveSetting, settingsQuery, type Contact, type Setting } from "./api";
 
@@ -11,6 +12,7 @@ export function SettingsPage() {
 	const queryClient = useQueryClient();
 	const settings = useQuery(settingsQuery);
 	const contacts = useQuery(contactsQuery);
+	const panel = useQuery(meQuery).data?.panel;
 	const [editing, setEditing] = useState<Setting | null>(null);
 	const [link, setLink] = useState<Contact | "new" | null>(null);
 	const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin"] });
@@ -28,6 +30,7 @@ export function SettingsPage() {
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 				{[
+					...(panel ? [{ to: "/subscription", title: t.subscription.title, hint: t.subscription.settingsHint }, { to: "/channels", title: t.channels.title, hint: t.channels.settingsHint }] : []),
 					{ to: "/appearance", title: t.appearance.title, hint: t.appearance.settingsHint },
 					{ to: "/assistant-settings", title: t.assistantSetup.title, hint: t.assistantSetup.settingsHint },
 					{ to: "/website", title: t.website.title, hint: t.website.settingsHint },

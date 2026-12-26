@@ -10,6 +10,7 @@ import BagIcon from "~icons/solar/bag-check-linear";
 import FormIcon from "~icons/solar/clipboard-list-linear";
 import GiftIcon from "~icons/solar/gift-linear";
 import GrowthIcon from "~icons/solar/megaphone-linear";
+import CoachesIcon from "~icons/solar/shop-2-linear";
 import CheckInIcon from "~icons/solar/chat-round-check-linear";
 import HomeIcon from "~icons/solar/home-2-linear";
 import AssistantIcon from "~icons/solar/chat-round-dots-linear";
@@ -29,7 +30,7 @@ const home: NavItem = { to: "/", label: t.nav.home, Icon: HomeIcon };
 
 // The menu tree, per role, in one place. A page is added here when it exists; the coach may take a
 // student's page out (all but the first), and the assistant is there for students once he opens it.
-export function navFor(role: Me["role"], isShown: (section: Section) => boolean, hasAssistant = false): NavItem[] {
+export function navFor(role: Me["role"], isShown: (section: Section) => boolean, hasAssistant = false, runsPlatform = false): NavItem[] {
 	const assistant: NavItem = { to: "/assistant", label: t.nav.assistant, Icon: AssistantIcon };
 	if (role === "admin") {
 		return [
@@ -48,6 +49,7 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean,
 			{ to: "/check-ins", label: t.nav.checkins, Icon: CheckInIcon },
 			{ to: "/registrations", label: t.nav.registrations, Icon: FormIcon },
 			{ to: "/plans", label: t.nav.plans, Icon: GiftIcon },
+			...(runsPlatform ? [{ to: "/coaches", label: t.platform.nav, Icon: CoachesIcon }] : []),
 			{ to: "/settings", label: t.nav.settings, Icon: SettingsIcon },
 		];
 	}

@@ -1,0 +1,1 @@
+import{t as e}from"./manage-SnnO2MxO.js";var t=e;export{t as component};

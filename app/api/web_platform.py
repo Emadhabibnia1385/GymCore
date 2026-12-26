@@ -203,13 +203,15 @@ class Settings(BaseModel):
 def _standing(row: WorkspaceRow, rules: periods.Rules, today: date) -> Standing:
     held = row.account.periods
     now, ends = periods.current(held, today), periods.last_day(held)
+    # Someone who bought before the trial ended is a customer already.
+    shown = next((p for p in held if p.kind == PeriodKind.PAID and p.ends_on >= today), now)
     access = (
         tenancy.SUSPENDED if row.state == WorkspaceState.SUSPENDED
         else periods.access(ends, today, rules)
     )
     return Standing(
         access=access, late=ends is not None and ends < today,
-        kind=now.kind.value if now else None, title=now.title if now else None,
+        kind=shown.kind.value if shown else None, title=shown.title if shown else None,
         ends=format_jalali(ends) if ends else None,
         days_left=(ends - today).days if ends else None,
         limit=now.athletes if now else None,
