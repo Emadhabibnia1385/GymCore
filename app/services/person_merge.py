@@ -63,6 +63,7 @@ def merge(db: Session, keep_id: int, extra_id: int, apply: bool = False) -> Coun
         db.flush()
         keep.phone, keep.phone2 = (phones + [None, None])[:2]
         keep.note = notes or None
+        keep.no_campaigns = keep.no_campaigns or extra.no_campaigns
         keep.avatar_character = keep.avatar_character or extra.avatar_character
         db.flush()
         for table, column in person_columns():

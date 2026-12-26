@@ -1,0 +1,1 @@
+import{t as e}from"./courses-Cgjmg4GJ.js";var t=e;export{t as component};

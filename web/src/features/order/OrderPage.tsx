@@ -11,6 +11,7 @@ import { fill, t } from "@/strings";
 import { type Answers, type Facts, type OrderForm, orderFormQuery, placeOrder } from "./api";
 import { BirthField } from "./BirthField";
 import { ClassRequest } from "./ClassRequest";
+import { CouponCard } from "./CouponCard";
 import { OrderHero, START } from "./OrderHero";
 import { Questions } from "./Questions";
 
@@ -21,7 +22,7 @@ const SIZES = ["chest", "waist", "abdomen", "hip", "thigh", "calf", "biceps", "w
 export type OrderTab = "online" | "class";
 
 /** Everything a student can start here: a course for sale, or a class arranged with the coach. */
-export function OrderPage({ tab: asked, onTab }: { tab?: OrderTab; onTab: (tab: OrderTab) => void }) {
+export function OrderPage({ tab: asked, product, code, onTab }: { tab?: OrderTab; product?: number; code?: string; onTab: (tab: OrderTab) => void }) {
 	const { data, isPending, isError, refetch } = useQuery(orderFormQuery);
 	const slides = useQuery(slidesQuery("ORDER")).data ?? [];
 	if (isPending) return <PageSkeleton />;
@@ -34,21 +35,21 @@ export function OrderPage({ tab: asked, onTab }: { tab?: OrderTab; onTab: (tab: 
 			<PageHeader title={o.title} description={online ? o.hint : t.request.hint} />
 			<OrderHero title={data.title} text={data.text} slides={slides} />
 			{online ? <ScrollChips label={o.title} value={tab} onChange={(value) => onTab(value as OrderTab)} options={(["online", "class"] as const).map((value) => ({ value, label: o.tabs[value] }))} /> : null}
-			<div id={START} className="scroll-mt-20"><Appear id={tab} className="flex flex-col gap-4">{tab === "online" ? <Form form={data} /> : <ClassRequest />}</Appear></div>
+			<div id={START} className="scroll-mt-20"><Appear id={tab} className="flex flex-col gap-4">{tab === "online" ? <Form form={data} product={product} code={code} /> : <ClassRequest />}</Appear></div>
 		</div>
 	);
 }
 
-function Form({ form }: { form: OrderForm }) {
+function Form({ form, product, code }: { form: OrderForm; product?: number; code?: string }) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
-	const [productId, setProductId] = useState<number | null>(form.products.length === 1 ? (form.products[0]?.id ?? null) : null);
+	const [productId, setProductId] = useState<number | null>(() => form.products.find((one) => one.id === product || form.products.length === 1)?.id ?? null);
 	const [facts, setFacts] = useState<Facts>(form.known);
 	const [phone, setPhone] = useState("");
 	const [sizes, setSizes] = useState<Record<string, number | null>>({});
 	const [answers, setAnswers] = useState<Answers>({});
 	const [photos, setPhotos] = useState<(File | null)[]>([null, null, null]);
-	const [coupon, setCoupon] = useState("");
+	const [coupon, setCoupon] = useState(code ?? "");
 	const set = (patch: Partial<Facts>) => setFacts((now) => ({ ...now, ...patch }));
 	const send = useMutation({
 		mutationFn: (product: number) => placeOrder({ ...facts, product_id: product, phone: phone.trim() || null, sizes, answers, coupon: coupon.trim() || null }, photos),
@@ -110,9 +111,7 @@ function Form({ form }: { form: OrderForm }) {
 					{photos.map((file, index) => <FilePick key={index} label={fill(b.photo, { n: index + 1 })} file={file} accept="image/png,image/jpeg,image/webp" onChange={(next) => setPhotos((now) => now.map((old, at) => (at === index ? next : old)))} />)}
 				</div>
 			</SectionCard>
-			<SectionCard title={o.coupon} description={o.couponHint}>
-				<TextField label={o.coupon} value={coupon} onChange={setCoupon} dir="ltr" maxLength={100} />
-			</SectionCard>
+			<CouponCard product={form.products.find((one) => one.id === productId) ?? null} code={coupon} onCode={setCoupon} />
 			{send.isError ? <Notice tone="danger" role="alert">{send.error.message}</Notice> : null}
 			{ready ? null : <p className="text-sm text-muted">{o.missing}</p>}
 			<Button size="lg" isDisabled={!ready} isPending={send.isPending} onPress={() => { if (productId !== null) send.mutate(productId); }}>{o.submit}</Button>

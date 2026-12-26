@@ -9,6 +9,8 @@ import FireIcon from "~icons/solar/fire-linear";
 import BagIcon from "~icons/solar/bag-check-linear";
 import FormIcon from "~icons/solar/clipboard-list-linear";
 import GiftIcon from "~icons/solar/gift-linear";
+import GrowthIcon from "~icons/solar/megaphone-linear";
+import CheckInIcon from "~icons/solar/chat-round-check-linear";
 import HomeIcon from "~icons/solar/home-2-linear";
 import ChartIcon from "~icons/solar/chart-2-linear";
 import UsersIcon from "~icons/solar/users-group-rounded-linear";
@@ -37,6 +39,8 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean)
 			{ to: "/finance", label: t.nav.finance, Icon: WalletIcon },
 			{ to: "/reports", label: t.nav.reports, Icon: ChartIcon },
 			{ to: "/followups", label: t.nav.followups, Icon: PhoneIcon },
+			{ to: "/growth", label: t.nav.growth, Icon: GrowthIcon },
+			{ to: "/check-ins", label: t.nav.checkins, Icon: CheckInIcon },
 			{ to: "/registrations", label: t.nav.registrations, Icon: FormIcon },
 			{ to: "/plans", label: t.nav.plans, Icon: GiftIcon },
 			{ to: "/settings", label: t.nav.settings, Icon: SettingsIcon },

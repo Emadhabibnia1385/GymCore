@@ -3,6 +3,7 @@ import { reports } from "./reports";
 import { banners, home } from "./banners";
 import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
+import { checkin, growth, referral } from "./growth";
 import { nutrition } from "./nutrition";
 import { pay } from "./payments";
 import { appearance, credit, rules, website } from "./setup";
@@ -28,6 +29,9 @@ export const t = {
 	pay,
 	calories,
 	nutrition,
+	growth,
+	checkin,
+	referral,
 	brand: {
 		title: "نام و لوگو",
 		hint: "نام سایت، عنوان تب مرورگر و لوگوها؛ در منو و آیکن برنامهٔ نصب‌شده دیده می‌شوند.",
@@ -70,6 +74,8 @@ export const t = {
 		calories: "کالری روزانه",
 		order: "سفارش دوره",
 		payments: "پرداخت‌ها",
+		growth: "فروش و بازاریابی",
+		checkins: "چک‌این‌ها",
 	},
 	role: { logout: "خروج", install: "نصب برنامه", coach: "مربی", student: "شاگرد" },
 	login: {

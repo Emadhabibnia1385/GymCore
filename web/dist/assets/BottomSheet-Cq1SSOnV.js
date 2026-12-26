@@ -1,0 +1,1 @@
+import{ca as e,w as t}from"./api-gWMIGIPe.js";import{n}from"./TextField-DKic43EJ.js";var r=e();function i({closeLabel:e=t.common.close,...i}){return(0,r.jsx)(n,{...i,closeLabel:e,placement:`bottom`,footerLayout:`stacked`})}export{i as t};
