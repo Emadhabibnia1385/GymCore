@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import time
 
-from app.bots.common.client import BotApiError, build_client
+from app.bots.common.client import BotApiError, build_client, token_of
 from app.core import tenancy
 from app.core.config import get_settings
 from app.models import Platform
@@ -24,9 +24,7 @@ def of(platform: Platform) -> str:
                else settings.bale_bot_username)
     if written.strip():
         return written.strip().lstrip("@")
-    token = (settings.telegram_bot_token if platform is Platform.TELEGRAM
-             else settings.bale_bot_token)
-    mine = tenancy.key(platform, token)
+    mine = tenancy.key(platform, token_of(platform))
     name, asked = _known.get(mine, ("", float("-inf")))
     if name or time.monotonic() - asked < _AGAIN:
         return name

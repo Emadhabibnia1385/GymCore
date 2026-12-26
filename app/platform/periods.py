@@ -52,6 +52,10 @@ def access(ends_on: date | None, today: date, by: Rules) -> str:
     return READ_ONLY if late <= by.grace_days + by.close_days else CLOSED
 
 
+def read_only_from(ends_on: date, by: Rules) -> date:
+    return ends_on + timedelta(days=by.grace_days + 1)
+
+
 def next_span(periods: Iterable[Period], days: int, today: date) -> tuple[date, date]:
     """The next days bought: after what is already paid for, or from today."""
     last = last_day(periods)

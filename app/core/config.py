@@ -7,6 +7,7 @@ All secrets and environment-specific values are read from `.env`
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -94,6 +95,14 @@ class Settings(BaseSettings):
     low_session_threshold: int = 2
     reminder_inactive_days: int = 10
     reminder_resend_days: int = 3
+
+    @model_validator(mode="after")
+    def _platform_needs_a_secret(self) -> "Settings":
+        """The coaches' bot tokens are encrypted with it."""
+        self.platform_domain = self.platform_domain.strip().lower().strip(".")
+        if self.platform_domain and self.secret_key in ("", DEFAULT_SECRET):
+            raise ValueError("PLATFORM_DOMAIN needs a SECRET_KEY of your own in .env")
+        return self
 
     @property
     def telegram_owner_id_list(self) -> tuple[int, ...]:

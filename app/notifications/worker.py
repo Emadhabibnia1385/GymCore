@@ -11,15 +11,17 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from datetime import datetime
 
-from app.core import clock
-from app.core.config import get_settings
+from app.core import clock, tenancy
+from app.core.config import base_settings, get_settings
 from app.core.exceptions import UnavailableError
 from app.core.logging import setup_logging
 from app.db.init import init_dev_schema
 from app.db.session import session_scope
 from app.notifications import service
+from app.platform import channels, notices, registry
 from app.services import bootstrap, check_ins, foods, heartbeat, progress, receipts
 from app.services import courses as courses_service
 
@@ -54,30 +56,62 @@ def follow_food_library() -> None:
         logger.exception("reading the food library failed")
 
 
+def look_after_subscription() -> None:
+    """Where the coach's own messages go, and telling them their time is running out."""
+    if tenancy.current().is_main:
+        return
+    with session_scope() as db:
+        channels.sync_owners(db)
+    fresh = registry.get(tenancy.current().id)
+    if fresh is not None:
+        with tenancy.use(fresh):
+            notices.remind()
+
+
+def for_every_coach(work: Callable[[], None]) -> None:
+    """One after another; what goes wrong for one is logged and the next has their turn."""
+    try:
+        everyone = registry.running()
+    except Exception:
+        logger.exception("could not read the list of coaches")
+        return
+    for workspace in everyone:
+        try:
+            with tenancy.use(workspace):
+                work()
+        except Exception:
+            logger.exception("worker cycle failed for %s", workspace.slug)
+
+
+def cycle() -> None:
+    try:
+        queued, delivered = run_once()
+        if queued or delivered:
+            logger.info("worker cycle: %s reminder(s) queued, %s delivered", queued, delivered)
+    except Exception:
+        logger.exception("worker cycle failed")
+    look_after_subscription()
+    follow_food_library()
+
+
 def rest(seconds: int) -> None:
     """Sleep until the next cycle, still showing that the worker is alive."""
     until = time.monotonic() + seconds
     while (left := until - time.monotonic()) > 0:
-        heartbeat.beat(heartbeat.WORKER)
+        for_every_coach(lambda: heartbeat.beat(heartbeat.WORKER))
         time.sleep(min(left, heartbeat.EVERY))
 
 
 def run_worker() -> None:
     setup_logging()
     init_dev_schema()
-    with session_scope() as db:
+    with tenancy.use(tenancy.main()), session_scope() as db:
         bootstrap.seed_all(db)
 
-    interval = max(get_settings().reminder_interval_seconds, 60)
+    interval = max(base_settings().reminder_interval_seconds, 60)
     logger.info("notification worker started (interval=%ss)", interval)
     while True:
-        try:
-            queued, delivered = run_once()
-            if queued or delivered:
-                logger.info("worker cycle: %s reminder(s) queued, %s delivered", queued, delivered)
-        except Exception:
-            logger.exception("worker cycle failed")
-        follow_food_library()
+        for_every_coach(cycle)
         rest(interval)
 
 

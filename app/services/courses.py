@@ -30,9 +30,9 @@ from app.models import (
     PaymentKind,
     PaymentReceipt,
 )
+from app.services import capacity, schedule
 from app.services import classes as classes_service
 from app.services import persons as persons_service
-from app.services import schedule
 
 MAX_TERM_DAYS = 731
 
@@ -162,6 +162,7 @@ def create(
         raise ValidationError("مبلغ نمی‌تواند منفی باشد")
     if allowed_absence < 0:
         raise ValidationError("تعداد غیبت مجاز نمی‌تواند منفی باشد")
+    capacity.check_room(db, client_id)
     course = Course(
         client_id=client_id,
         class_type_id=class_type_id,
@@ -192,6 +193,7 @@ def create_term(
     _check_term(start_date, end_date)
     if tuition < 0:
         raise ValidationError("مبلغ نمی‌تواند منفی باشد")
+    capacity.check_room(db, client_id)
     course = Course(
         client_id=client_id, class_type_id=classes_service.remote_type(db).id,
         sessions_total=0, tuition=tuition, start_date=start_date, end_date=end_date,
@@ -215,8 +217,11 @@ def set_end_date(db: Session, course_id: int, end_date: date) -> Course:
     if not course.is_term:
         raise ValidationError("این دوره جلسه‌ای است و تاریخ پایان ندارد")
     _check_term(course.start_date, end_date)
+    reopens = end_date >= clock.today() and course.status == CourseStatus.FINISHED
+    if reopens:
+        capacity.check_room(db, course.client_id)
     course.end_date = end_date
-    if end_date >= clock.today() and course.status == CourseStatus.FINISHED:
+    if reopens:
         course.status = CourseStatus.ACTIVE
     db.commit()
     db.refresh(course)
@@ -316,6 +321,8 @@ def set_status(db: Session, course_id: int, status: CourseStatus) -> Course:
     course = get(db, course_id)
     if status == CourseStatus.ACTIVE and course.is_term and course.end_date < clock.today():
         raise ValidationError("مهلت این دوره گذشته؛ تاریخ پایانش را جلو ببر یا تمدیدش کن")
+    if status == CourseStatus.ACTIVE and course.status != CourseStatus.ACTIVE:
+        capacity.check_room(db, course.client_id)
     course.status = status
     db.commit()
     db.refresh(course)

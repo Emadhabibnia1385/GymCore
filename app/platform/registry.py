@@ -125,6 +125,10 @@ def _main_hosts() -> set[str]:
     return {h.lower() for h in named if h} | {"localhost", "127.0.0.1"}
 
 
+def is_main_host(host: str) -> bool:
+    return host in _main_hosts()
+
+
 def by_host(host: str) -> Workspace | None:
     """The panel at this address; None when it is nobody's."""
     name = host.lower().rsplit(":", 1)[0].rstrip(".")
