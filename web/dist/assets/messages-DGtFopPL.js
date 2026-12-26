@@ -1,0 +1,1 @@
+import{n as e}from"./config-DeDuZdMQ.js";var t=e;export{t as component};

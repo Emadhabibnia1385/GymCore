@@ -1,1 +1,0 @@
-import{ga as e,ha as t}from"./api-DVNaH1RC.js";import{t as n}from"./students-CX0wGINV.js";import{s as r}from"./index-BR5owi1n.js";var i=e(),a=t();function o(){let e=(0,i.c)(3),{id:t}=r.useParams(),o=Number(t),s=r.useSearch(),c;return e[0]!==o||e[1]!==s.tab?(c=(0,a.jsx)(n,{id:o,tab:s.tab}),e[0]=o,e[1]=s.tab,e[2]=c):c=e[2],c}export{o as component};

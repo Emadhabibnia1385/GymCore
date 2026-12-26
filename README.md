@@ -292,6 +292,19 @@ password does the same by itself, and a student whose file is paused is signed o
 
 One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
+### Your own agent, and the API
+
+Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
+that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
+calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
+reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
+hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
+connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
+
+<p align="center">
+  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
+</p>
+
 ### Selling and keeping students
 
 **«فروش و بازاریابی»** answers one question every morning: where is the money today?
@@ -309,6 +322,7 @@ One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
 **«چک‌این‌ها»** is the week of an online student in their words: training, food, sleep, energy, stress, weight and a note, in a minute.
 The bot reminds them on the day the coach picked; the coach answers from one list, bad weeks first, and the answer reaches the bot.
+In a week with a monthly report it is not asked for, and the report opens with that week's weight and scores filled in.
 
 Invites and the weekly check-in are **off** until the coach turns them on under «فروش و بازاریابی» → «تنظیمات».
 
@@ -322,19 +336,6 @@ Invites and the weekly check-in are **off** until the coach turns them on under 
     <td width="50%"><img src="./assets/screenshots/student-checkin.png" alt="The student's weekly check-in: five questions, weight and a note, and the coach's answers to earlier weeks."><br><sub><b>My week</b> — five taps and a note.</sub></td>
   </tr>
 </table>
-
-### Your own agent, and the API
-
-Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
-that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
-calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
-reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
-hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
-connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
-
-<p align="center">
-  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
-</p>
 
 ### Advertising slides
 
@@ -719,11 +720,8 @@ from time to time, or keep the monthly Excel file.
 
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
-httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
+httpOnly cookie and per-visitor throttling · a changed password ends every other sign-in · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
 validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · no debug in production ·
-
-httpOnly cookie and per-visitor throttling · a changed password ends every other sign-in · secret redaction in logs (tokens never printed) · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
 no default passwords.
 
 ## Tests

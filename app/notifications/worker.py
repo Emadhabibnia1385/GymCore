@@ -35,8 +35,8 @@ def run_once(now: datetime | None = None) -> tuple[int, int]:
         if settings.reminders_enabled:
             queued = (
                 service.generate_reminders(db) + receipts.remind_ending(db) + check_ins.remind(db)
+                + progress.remind(db)
             )
-            queued += progress.remind(db)
         delivered = service.dispatch_due(db, now=now)
     return queued, delivered
 

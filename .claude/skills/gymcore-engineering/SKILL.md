@@ -97,9 +97,9 @@ deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 `courses` · `attendance` · `schedule` · `payments` · `finance` ·
 `finance_insights` · `pricing` · `exits` · `plans` ·
 `packages` · `crm` · `contact_links` · `settings` · `auth` · `notifications` ·
-`stats` · `sales` · `discounts` · `campaigns` · `retention` ·
+`stats` · `heartbeat` · `system` · `setup_guide` · `export` ·
+`sales` · `discounts` · `campaigns` · `retention` ·
 `check_ins` · `bootstrap` · `nutrition` · `meals` · `foods` · `food_lookup` ·
-`heartbeat` · `system` · `setup_guide` · `export` ·
 `ai` (the one door to a language model) · `assistant/` (see `docs/assistant.md`).
 
 **Admin sections** (`app/admin/`), routed by `panel.py::SECTIONS`:

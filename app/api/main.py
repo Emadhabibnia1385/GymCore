@@ -132,11 +132,11 @@ app.include_router(web_banners.public)
 app.include_router(web_banners.admin)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
+app.include_router(web_system.router)
 app.include_router(web_calendar.router)
 app.include_router(web_api_keys.admin)
 app.include_router(web_api_keys.docs)
 app.include_router(mcp.router)
-app.include_router(web_system.router)
 
 _DOMAIN_STATUS = {
     NotFoundError: 404, ValidationError: 422, ConflictError: 409, AuthError: 403,

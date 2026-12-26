@@ -12,7 +12,7 @@ ends, so a connection goes back to the pool belonging to nobody. On SQLite every
 import re
 from collections.abc import Generator
 from contextlib import contextmanager
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
 
 from sqlalchemy import Engine, create_engine, event
@@ -57,7 +57,7 @@ def sqlite_beside(name: str) -> Path:
     return path.with_name(f"{path.stem}-{name}{path.suffix or '.db'}")
 
 
-@lru_cache(maxsize=None)
+@cache
 def _sqlite_engine(schema: str) -> Engine:
     path = sqlite_beside(checked_schema(schema))
     if not path.is_file():  # SQLite would make an empty one, and a lost file would look new

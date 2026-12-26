@@ -1,1 +1,0 @@
-import{t as e}from"./auth-B-1q66Hx.js";var t=e;export{t as component};

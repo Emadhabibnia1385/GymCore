@@ -14,7 +14,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.copy import platform_texts as T
-from app.core import clock, tenancy
+from app.core import tenancy
 from app.core.config import base_settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.jalali import format_jalali

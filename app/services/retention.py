@@ -130,6 +130,7 @@ def at_risk(db: Session) -> list[AtRisk]:
     today, quiet = clock.today(), quiet_days(db)
     sessions, ticks, contacted = _attendance(db), _ticks(db), _contacted(db, today)
     check_ins = check_ins_service.latest(db) if check_ins_service.is_on(db) else None
+    reported = check_ins_service.reported(db, today - timedelta(days=20))
     best: dict[int, AtRisk] = {}
     for course in db.scalars(
         select(Course).options(selectinload(Course.client))
@@ -151,7 +152,8 @@ def at_risk(db: Session) -> list[AtRisk]:
         if check_ins is not None:
             row = check_ins.get(person.id)
             # Whoever never wrote one may have had it switched on only today.
-            if course.is_term and row and running >= 14 and (today - row.week).days >= 21:
+            silent = row and person.id not in reported and (today - row.week).days >= 21
+            if course.is_term and running >= 14 and silent:
                 found.append((2, G.RISK_NO_CHECKIN))
             elif row and (today - row.week).days < 14 and check_ins_service.is_low(row):
                 found.append((2, G.RISK_LOW_CHECKIN))

@@ -1,1 +1,0 @@
-import{t as e}from"./system-CzM72BtX.js";var t=e;export{t as component};

@@ -65,6 +65,7 @@ class ReplyIn(BaseModel):
 class MyCheckIns(BaseModel):
     on: bool
     week: str
+    reported: bool  # the monthly report was sent this week, so this one is not asked for
     current: CheckInView | None
     history: list[CheckInView]
 
@@ -137,6 +138,7 @@ def mine(person: Person = Depends(current_person), db: Session = Depends(get_db)
     current = next((row for row in rows if row.week == week), None)
     return MyCheckIns(
         on=service.is_on(db), week=format_jalali(week),
+        reported=person.id in service.reported(db, week),
         current=CheckInView(**_view(current)) if current else None,
         history=[CheckInView(**_view(row)) for row in rows if row is not current],
     )

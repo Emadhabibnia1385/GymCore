@@ -1,0 +1,1 @@
+import{t as e}from"./system-DYDeZIeR.js";var t=e;export{t as component};

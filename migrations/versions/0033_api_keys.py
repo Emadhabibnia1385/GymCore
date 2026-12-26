@@ -1,7 +1,7 @@
 """api_keys — keys for other programs and AI agents (REST and MCP)
 
 Revision ID: 0033
-Revises: 0031
+Revises: 0032
 Create Date: 2026-12-26 19:30:00
 """
 

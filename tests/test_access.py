@@ -116,7 +116,7 @@ def sara(db):
     db.commit()
     workouts.send(db, workout.id)
     program = plans.list_assignments(db, person_id=person.id)[0]
-    chat = AssistantChat(person_id=person.id, side=AssistantSide.STUDENT, title="سؤال")
+    chat = AssistantChat(person_id=person.id, side=AssistantSide.STUDENT, title="گفتگو")
     db.add(chat)
     db.commit()
     return person, {
@@ -157,6 +157,7 @@ def test_one_student_changes_nothing_of_another(db, sara):
         ("POST", "/api/me/programs/{assignment_id}/send", None),
         ("POST", "/api/me/packages/{package_id}/items/{item_id}/send", None),
         ("PUT", "/api/me/workouts/{workout_id}/tick", {"item_id": 1, "done": True}),
+        ("DELETE", "/api/me/assistant/chats/{chat_id}", None),
     ):
         assert other.request(method, path.format(**ids), json=sent).status_code in (403, 404), path
     picture = io.BytesIO()

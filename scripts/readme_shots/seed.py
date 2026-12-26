@@ -317,6 +317,51 @@ for course in owing:
     left = payments.course_balance(db, course)["outstanding"]
     receipts.submit(db, course.client, course.id, left, blank.getvalue())
 
+# monthly progress: goals, reports and the analysis the coach sent (all invented)
+from app.models import CheckIn, ProgressAnalysis
+from app.services import progress
+
+kept = body.measurements(db, 1)
+first = kept[0]
+progress.save_goal(db, 1, "weight", first.weight - 8, today + timedelta(days=60),
+                   first.weight, first.measured_on)
+progress.save_goal(db, 1, "waist", first.waist - 10, today + timedelta(days=45),
+                   first.waist, first.measured_on)
+marks = [(2, 2, 3, 2, 3), (3, 2, 3, 3, 3), (3, 3, 3, 3, 2), (4, 3, 4, 4, 3), (4, 4, 3, 4, 4),
+         (5, 4, 4, 5, 4)]
+for row, scores in zip(kept, marks, strict=False):
+    db.add(CheckIn(person_id=1, measurement_id=row.id, day=row.measured_on,
+                   **dict(zip(progress.SCORES, scores, strict=True)), win="همهٔ جلسه‌ها را آمدم",
+                   obstacle="هفتهٔ آخر سفر بودم", reviewed_at=progress.utcnow()))
+db.commit()
+db.query(CheckIn).filter(CheckIn.measurement_id == kept[-1].id).update(
+    {"reviewed_at": None, "question": "برای صبحانه چه چیزی جایگزین نان کنم؟"})
+db.add(ProgressAnalysis(
+    person_id=1, shared_at=progress.utcnow(),
+    coach_text="وزن و کمر هر دو در جهت هدف پایین آمده‌اند. پایبندی به غذا از دو به چهار رسیده "
+               "و رکوردها حفظ شده‌اند.\nپیشنهاد ماه بعد: وزنهٔ حرکت‌های اصلی کمی بیشتر شود، "
+               "پروتئین صبحانه بالا برود و خواب هر هفته پرسیده شود.",
+    student_text="آفرین! کمرت ماه‌به‌ماه کوچک‌تر شده و جلسه‌هایت را منظم آمده‌ای. "
+                 "ماه بعد فقط روی یک چیز تمرکز کن: صبحانهٔ پروتئینی، هر روز."))
+db.commit()
+for n, change in enumerate((-0.6, 0.9, -2.1)):
+    person = persons.get(db, n + 2)
+    body.save_measurement(db, person.id, today - timedelta(days=62 - n), {"weight": 78, "waist": 90})
+    progress.save_goal(db, person.id, "weight", 72, today + timedelta(days=60))
+    body.save_measurement(db, person.id, today - timedelta(days=20 + 6 * n),
+                          {"weight": 78 + change, "waist": 89})
+
+# two keys nobody has: one for an agent that writes, one that only reads
+from app.services import api_keys
+
+coach = db.query(Person).filter(Person.role != Role.CLIENT).first()
+if coach is None:
+    coach = Person(name="مربی نمونه", role=Role.COACH)
+    db.add(coach)
+    db.commit()
+api_keys.create(db, "گزارش هفتگی", coach.id, "111", can_write=False, days=90)
+api_keys.create(db, "Claude Code لپ‌تاپ", coach.id, "111", can_write=True, days=365)
+
 # selling: a code, invites between students, orders that came of them, one campaign and a goal
 from app.models import WeeklyCheckIn, LostReason
 from app.models.setting import KEY_CHECKIN_ON, KEY_REFERRAL_ON, KEY_SALES_GOAL
@@ -366,49 +411,7 @@ score(db, online_people[0], {"training": 2, "food": 2, "sleep": 1, "energy": 2, 
       "این هفته امتحان داشتم و دو جلسه را نرسیدم.")
 score(db, online_people[1], {"training": 5, "food": 4, "sleep": 4, "energy": 4, "stress": 2}, 61.2,
       "وزنه‌ی اسکات را زیاد کردم.")
-# two keys nobody has: one for an agent that writes, one that only reads
-from app.services import api_keys
 
-coach = db.query(Person).filter(Person.role != Role.CLIENT).first()
-if coach is None:
-    coach = Person(name="مربی نمونه", role=Role.COACH)
-    db.add(coach)
-    db.commit()
-api_keys.create(db, "گزارش هفتگی", coach.id, "111", can_write=False, days=90)
-api_keys.create(db, "Claude Code لپ‌تاپ", coach.id, "111", can_write=True, days=365)
-# monthly progress: goals, reports and the analysis the coach sent (all invented)
-from app.models import CheckIn, ProgressAnalysis
-from app.services import progress
-
-kept = body.measurements(db, 1)
-first = kept[0]
-progress.save_goal(db, 1, "weight", first.weight - 8, today + timedelta(days=60),
-                   first.weight, first.measured_on)
-progress.save_goal(db, 1, "waist", first.waist - 10, today + timedelta(days=45),
-                   first.waist, first.measured_on)
-marks = [(2, 2, 3, 2, 3), (3, 2, 3, 3, 3), (3, 3, 3, 3, 2), (4, 3, 4, 4, 3), (4, 4, 3, 4, 4),
-         (5, 4, 4, 5, 4)]
-for row, scores in zip(kept, marks, strict=False):
-    db.add(CheckIn(person_id=1, measurement_id=row.id, day=row.measured_on,
-                   **dict(zip(progress.SCORES, scores, strict=True)), win="همهٔ جلسه‌ها را آمدم",
-                   obstacle="هفتهٔ آخر سفر بودم", reviewed_at=progress.utcnow()))
-db.commit()
-db.query(CheckIn).filter(CheckIn.measurement_id == kept[-1].id).update(
-    {"reviewed_at": None, "question": "برای صبحانه چه چیزی جایگزین نان کنم؟"})
-db.add(ProgressAnalysis(
-    person_id=1, shared_at=progress.utcnow(),
-    coach_text="وزن و کمر هر دو در جهت هدف پایین آمده‌اند. پایبندی به غذا از دو به چهار رسیده "
-               "و رکوردها حفظ شده‌اند.\nپیشنهاد ماه بعد: وزنهٔ حرکت‌های اصلی کمی بیشتر شود، "
-               "پروتئین صبحانه بالا برود و خواب هر هفته پرسیده شود.",
-    student_text="آفرین! کمرت ماه‌به‌ماه کوچک‌تر شده و جلسه‌هایت را منظم آمده‌ای. "
-                 "ماه بعد فقط روی یک چیز تمرکز کن: صبحانهٔ پروتئینی، هر روز."))
-db.commit()
-for n, change in enumerate((-0.6, 0.9, -2.1)):
-    person = persons.get(db, n + 2)
-    body.save_measurement(db, person.id, today - timedelta(days=62 - n), {"weight": 78, "waist": 90})
-    progress.save_goal(db, person.id, "weight", 72, today + timedelta(days=60))
-    body.save_measurement(db, person.id, today - timedelta(days=20 + 6 * n),
-                          {"weight": 78 + change, "waist": 89})
 # a gym past its first days: the getting-started list closed, the worker and the backup alive
 from datetime import UTC, datetime
 

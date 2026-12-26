@@ -13,7 +13,16 @@ from app.core.exceptions import ConflictError, NotFoundError
 from app.models import BodyMeasurement, Notification, Platform, StudentType, WeeklyCheckIn
 from app.models.setting import KEY_CHECKIN_DAY, KEY_CHECKIN_ON
 from app.services import auth as auth_service
-from app.services import body, check_ins, courses, identities, persons, retention, web_auth
+from app.services import (
+    body,
+    check_ins,
+    courses,
+    identities,
+    persons,
+    progress,
+    retention,
+    web_auth,
+)
 from app.services import settings as settings_service
 
 GOOD = {"training": 5, "food": 4, "sleep": 4, "energy": 4, "stress": 2}
@@ -114,3 +123,25 @@ def test_an_answered_week_is_not_rewritten(db, student):
     with pytest.raises(ConflictError):
         check_ins.submit(db, student, {**GOOD, "food": 1})
     assert db.get(WeeklyCheckIn, row.id).food == 4
+
+
+def test_a_monthly_report_stands_for_the_week(db, student, monkeypatch):
+    me = _api(db, student, "900", monkeypatch)
+    assert me.get("/api/me/weekly-check-ins").json()["reported"] is False
+    old = check_ins.submit(db, student, GOOD)
+    old.week = old.week - timedelta(weeks=4)
+    db.commit()
+    assert check_ins.missing(db) == [student]
+    assert retention.at_risk(db)[0].reasons == [G.RISK_NO_CHECKIN]
+
+    progress.submit(db, student, {"weight": 70, "waist": 80}, {})
+    assert check_ins.missing(db) == [] and retention.at_risk(db) == []
+    page = me.get("/api/me/weekly-check-ins").json()
+    assert page["reported"] is True and page["current"] is None
+
+
+def test_a_monthly_report_completes_the_weighing_of_the_same_day(db, student):
+    check_ins.submit(db, student, GOOD, 70.5)
+    progress.submit(db, student, {"weight": 70.5, "waist": 80}, {})
+    row = db.query(BodyMeasurement).one()
+    assert (row.weight, row.waist) == (70.5, 80)

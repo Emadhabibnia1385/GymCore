@@ -55,7 +55,8 @@ OUTSIDE_WORDS = frozenset({
     "admin_dashboard", "admin_student", "admin_students", "notes_list", "followups_due",
     "followups_list", "leads_list", "site_list", "site_get", "deposits_waiting",
     "deposits_reviewed", "payments_list", "body_get", "workout_get", "nutrition_get",
-    "student_meals",
+    "student_meals", "weekly_check_ins_board", "student_weekly_check_ins",
+    "weekly_check_in_reply", "student_progress", "analysis_write", "exits_summary",
 })
 
 
@@ -217,7 +218,10 @@ def _plain(text: str) -> str:
 
 def search(query: str, side: Side = "coach", limit: int = 15) -> list[Tool]:
     """The tools that speak of these words, in Persian or English, the closest first."""
-    words = _plain(query).split()
+    asked = _plain(query)
+    for said, ours in T.SAME_WORDS.items():
+        asked = asked.replace(said, ours)
+    words = asked.split()
     if not words:
         return []
     scored = []

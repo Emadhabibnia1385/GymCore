@@ -178,3 +178,8 @@ def test_a_students_key_goes_with_the_student_and_never_becomes_the_coachs(db, c
     api_keys.create(db, "k", double.id)
     person_merge.merge(db, coach.person_id, double.id, apply=True)
     assert db.query(ApiKey).count() == 0
+
+
+def test_search_knows_the_other_word_for_an_athlete():
+    said, ours = tools.search("ثبت شاگرد"), tools.search("ثبت ورزشکار")
+    assert said and [tool.name for tool in said] == [tool.name for tool in ours]
