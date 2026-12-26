@@ -258,7 +258,7 @@ def _apply_body(db: Session, row: SiteRegistration) -> None:
         merged["height_cm"] = getattr(now, "height_cm", None)
         body_service.save_profile(db, row.person_id, **merged)
 
-    limits = {key: (20, 400) if key == "weight" else (5, 300) for key in body_service.SIZES}
+    limits = {key: body_service.range_of(key) for key in body_service.SIZES}
     sizes = {
         key: value for key, value in (data.get("measurement") or {}).items()
         if key in limits and value is not None and limits[key][0] <= value <= limits[key][1]

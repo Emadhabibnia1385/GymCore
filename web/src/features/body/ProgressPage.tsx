@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ErrorState, PageHeader, PageSkeleton, SectionCard } from "@nyxon/nasim";
 import { myRecordsQuery, RecordList } from "@/features/workouts";
+import { MyProgress } from "@/features/progress";
 import { t } from "@/strings";
 import { myBodyQuery } from "./api";
 import { ProfileFacts, ProgressView } from "./ProgressView";
@@ -13,6 +14,7 @@ export function ProgressPage() {
 	return (
 		<div className="flex flex-col gap-4">
 			<PageHeader title={t.body.title} description={t.body.hint} />
+			<MyProgress />
 			<ProgressView data={data} base="/api/me" />
 			<MyRecords />
 			<SectionCard title={t.body.profile}><ProfileFacts profile={data.profile} /></SectionCard>

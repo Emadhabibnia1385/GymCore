@@ -1,1 +1,0 @@
-import{t as e}from"./assistant-C2eX-vn9.js";var t=e;export{t as component};

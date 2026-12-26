@@ -4,6 +4,7 @@ import { EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard
 import { boardQuery } from "@/features/checkins/api";
 import { riskQuery } from "@/features/growth/api";
 import { depositsQuery } from "@/features/payments";
+import { boardQuery as progressBoardQuery } from "@/features/progress";
 import { reportQuery } from "@/features/reports/api";
 import { formatNumber, formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
@@ -35,6 +36,7 @@ export function AdminDashboard() {
 	// The report adds what the dashboard alone doesn't know: last month, attendance, ending courses.
 	const report = useQuery(reportQuery(null)).data;
 	const deposits = useQuery(depositsQuery).data ?? [];
+	const reports = (useQuery(progressBoardQuery).data ?? []).reduce((sum, row) => sum + row.unread, 0);
 	const checkIns = useQuery(boardQuery).data?.waiting.length ?? 0;
 	const atRisk = (useQuery(riskQuery).data ?? []).filter((row) => !row.contacted).length;
 	if (isPending) return <PageSkeleton />;
@@ -47,6 +49,7 @@ export function AdminDashboard() {
 	const counted = attendance ? attendance.present + attendance.absent_allowed + attendance.absent_unauthorized : 0;
 	const todo = [
 		{ to: "/finance", label: t.pay.deposits, count: deposits.length },
+		{ to: "/monitor", label: t.progress.board.attention, count: reports },
 		{ to: "/followups", label: d.dueToday, count: data.follow_ups.due },
 		{ to: "/followups", label: d.renewals, count: data.follow_ups.renewals },
 		{ to: "/followups", label: d.openLeads, count: data.follow_ups.open_leads },

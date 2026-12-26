@@ -56,7 +56,7 @@ OUTSIDE_WORDS = frozenset({
     "followups_list", "leads_list", "site_list", "site_get", "deposits_waiting",
     "deposits_reviewed", "payments_list", "body_get", "workout_get", "nutrition_get",
     "student_meals", "weekly_check_ins_board", "student_weekly_check_ins",
-    "weekly_check_in_reply",
+    "weekly_check_in_reply", "student_progress", "analysis_write",
 })
 
 

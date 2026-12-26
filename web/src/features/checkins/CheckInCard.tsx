@@ -8,7 +8,7 @@ const c = t.checkin;
 /** On the student's first page: this week's question, or the coach's answer to it. */
 export function CheckInCard() {
 	const { data } = useQuery(mineQuery);
-	if (!data?.on || (data.current && !data.current.reply)) return null;
+	if (!data?.on || (data.current ? !data.current.reply : data.reported)) return null;
 	return (
 		<CardLink to="/check-in">
 			<span className="flex min-w-0 flex-col">

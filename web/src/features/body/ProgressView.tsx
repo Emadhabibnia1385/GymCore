@@ -1,15 +1,14 @@
-import { AreaChart, EmptyState, ImageViewer, KeyValueList, RowActions, SectionCard, StatCard } from "@nyxon/nasim";
+import { AreaChart, Collapsible, EmptyState, ImageViewer, KeyValueList, RowActions, SectionCard, StatCard, StatusChip } from "@nyxon/nasim";
 import { type ReactNode, useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { ScrollChips } from "@/shared/ScrollChips";
 import { fill, t } from "@/strings";
-import { type BodyProfile, type Measurement, photoUrl, type Progress, type Size, SIZES } from "./api";
+import { type BodyProfile, type Measurement, photoUrl, type Progress, type Size, SIZES, unitOf, withUnit } from "./api";
 import { axis } from "./axis";
 import { CompareCard } from "./CompareCard";
 
 const b = t.body;
-const unit = (size: Size) => (size === "weight" ? b.units.weight : b.units.size);
-const withUnit = (value: number, size: Size) => `${formatNumber(value)} ${unit(size)}`;
+const OPEN = 2; // measurements shown in full; the older ones open on a press
 
 export function ProfileFacts({ profile }: { profile: BodyProfile }) {
 	const value = (text: string | null) => text ?? b.unknown;
@@ -47,6 +46,34 @@ export function ProgressView({ data, base, onEdit, onDelete, action }: Props) {
 	const size = measured.includes(picked) ? picked : measured[0];
 	if (!size) return <SectionCard title={b.measurements} actions={action}><EmptyState title={b.none} description={b.noneHint} /></SectionCard>;
 	const newest = [...rows].reverse();
+	const list = (some: Measurement[]) => (
+		<ul className="flex flex-col gap-3">
+			{some.map((row) => (
+		<li key={row.id} className="flex flex-col gap-3 rounded-field border border-border p-4">
+			<div className="flex items-center justify-between gap-2">
+				<h3 className="flex items-center gap-2 font-semibold tabular-nums">{row.date}{row.by_student && onEdit ? <StatusChip size="sm" tone="info" label={b.byStudent} /> : null}</h3>
+				{onEdit && onDelete ? <RowActions label={fill(t.workouts.actionsOf, { name: row.date })} items={[{ id: "edit", label: b.editOne }, { id: "delete", label: t.common.delete, tone: "danger" }]} onAction={(id) => (id === "edit" ? onEdit(row) : onDelete(row))} /> : null}
+			</div>
+			<dl className="grid grid-cols-3 gap-x-4 gap-y-2 text-sm sm:grid-cols-5 lg:grid-cols-7">
+				{SIZES.map((one) => row[one] === null ? null : <div key={one}><dt className="text-xs text-muted">{b.fields[one]}</dt><dd className="font-medium tabular-nums">{formatNumber(row[one])}</dd></div>)}
+			</dl>
+			{row.photos.length > 0 ? (
+				<div className="flex gap-2">
+					{row.photos.map((photo) => {
+						const src = photoUrl(base, row.id, photo);
+						const title = fill(b.photoOf, { n: formatNumber(photo.slot), date: row.date });
+						return (
+							<button key={photo.slot} type="button" aria-label={title} className="overflow-hidden rounded-field border border-border outline-none focus-visible:ring-2 focus-visible:ring-accent" onClick={() => setZoomed({ src, title })}>
+								<img src={src} alt="" loading="lazy" className="h-32 w-24 object-cover" />
+							</button>
+						);
+					})}
+				</div>
+			) : null}
+		</li>
+			))}
+		</ul>
+	);
 	return (
 		<div className="flex flex-col gap-4">
 			<div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -60,32 +87,10 @@ export function ProgressView({ data, base, onEdit, onDelete, action }: Props) {
 			</SectionCard>
 			{rows.length > 1 ? <CompareCard name={data.name} rows={rows} /> : null}
 			<SectionCard title={b.measurements} actions={action}>
-				<ul className="flex flex-col gap-3">
-					{newest.map((row) => (
-						<li key={row.id} className="flex flex-col gap-3 rounded-field border border-border p-4">
-							<div className="flex items-center justify-between gap-2">
-								<h3 className="font-semibold tabular-nums">{row.date}</h3>
-								{onEdit && onDelete ? <RowActions label={fill(t.workouts.actionsOf, { name: row.date })} items={[{ id: "edit", label: b.editOne }, { id: "delete", label: t.common.delete, tone: "danger" }]} onAction={(id) => (id === "edit" ? onEdit(row) : onDelete(row))} /> : null}
-							</div>
-							<dl className="grid grid-cols-3 gap-x-4 gap-y-2 text-sm sm:grid-cols-5 lg:grid-cols-9">
-								{SIZES.map((one) => row[one] === null ? null : <div key={one}><dt className="text-xs text-muted">{b.fields[one]}</dt><dd className="font-medium tabular-nums">{formatNumber(row[one])}</dd></div>)}
-							</dl>
-							{row.photos.length > 0 ? (
-								<div className="flex gap-2">
-									{row.photos.map((photo) => {
-										const src = photoUrl(base, row.id, photo);
-										const title = fill(b.photoOf, { n: formatNumber(photo.slot), date: row.date });
-										return (
-											<button key={photo.slot} type="button" aria-label={title} className="overflow-hidden rounded-field border border-border outline-none focus-visible:ring-2 focus-visible:ring-accent" onClick={() => setZoomed({ src, title })}>
-												<img src={src} alt="" loading="lazy" className="h-32 w-24 object-cover" />
-											</button>
-										);
-									})}
-								</div>
-							) : null}
-						</li>
-					))}
-				</ul>
+				<div className="flex flex-col gap-3">
+					{list(newest.slice(0, OPEN))}
+					{newest.length > OPEN ? <Collapsible title={fill(b.older, { n: formatNumber(newest.length - OPEN) })}>{list(newest.slice(OPEN))}</Collapsible> : null}
+				</div>
 			</SectionCard>
 			{zoomed ? <ImageViewer isOpen onOpenChange={(isOpen) => !isOpen && setZoomed(null)} src={zoomed.src} title={zoomed.title} /> : null}
 		</div>
@@ -100,7 +105,7 @@ function Latest({ size, rows }: { size: Size; rows: Measurement[] }) {
 	const last = values.at(-1)!;
 	const change = Math.round((last - first) * 10) / 10;
 	const signed = `${change > 0 ? "+" : change < 0 ? "−" : ""}${formatNumber(Math.abs(change))}`;
-	return <StatCard label={`${b.fields[size]} (${unit(size)})`} value={formatNumber(last)} hint={values.length > 1 ? `${b.change}: ${signed}` : undefined} />;
+	return <StatCard label={`${b.fields[size]} (${unitOf(size)})`} value={formatNumber(last)} hint={values.length > 1 ? `${b.change}: ${signed}` : undefined} />;
 }
 
 function SizeChart({ size, rows }: { size: Size; rows: Measurement[] }) {

@@ -54,6 +54,7 @@ from app.models.payment_receipt import PaymentReceipt, ReceiptStatus
 from app.models.person import Person
 from app.models.plan_assignment import PlanAssignment
 from app.models.plan_type import PlanType
+from app.models.progress import CheckIn, ProgressAnalysis, ProgressGoal
 from app.models.setting import Setting
 from app.models.site_registration import OrderStatus, SiteIntent, SiteRegistration
 from app.models.web_session import WebCredential, WebLoginRequest, WebSession
@@ -86,6 +87,7 @@ __all__ = [
     "BodyProfile",
     "ChannelIdentity",
     "Campaign",
+    "CheckIn",
     "WeeklyCheckIn",
     "ClassType",
     "ContactLink",
@@ -120,6 +122,8 @@ __all__ = [
     "PlanType",
     "Platform",
     "ProgramPackage",
+    "ProgressAnalysis",
+    "ProgressGoal",
     "Role",
     "Setting",
     "SiteIntent",

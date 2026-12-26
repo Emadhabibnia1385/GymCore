@@ -1,0 +1,1 @@
+import{c as e}from"./brand-rjk1MyTt.js";var t=e;export{t as component};

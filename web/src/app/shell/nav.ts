@@ -14,6 +14,7 @@ import CheckInIcon from "~icons/solar/chat-round-check-linear";
 import HomeIcon from "~icons/solar/home-2-linear";
 import AssistantIcon from "~icons/solar/chat-round-dots-linear";
 import ChartIcon from "~icons/solar/chart-2-linear";
+import GraphIcon from "~icons/solar/graph-up-linear";
 import UsersIcon from "~icons/solar/users-group-rounded-linear";
 import type { Me } from "@/features/auth";
 import type { Section } from "@/features/brand";
@@ -41,6 +42,7 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean,
 			{ to: "/finance", label: t.nav.finance, Icon: WalletIcon },
 			assistant,
 			{ to: "/reports", label: t.nav.reports, Icon: ChartIcon },
+			{ to: "/monitor", label: t.progress.nav, Icon: GraphIcon },
 			{ to: "/followups", label: t.nav.followups, Icon: PhoneIcon },
 			{ to: "/growth", label: t.nav.growth, Icon: GrowthIcon },
 			{ to: "/check-ins", label: t.nav.checkins, Icon: CheckInIcon },
