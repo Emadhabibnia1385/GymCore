@@ -1,1 +1,0 @@
-import{n as e}from"./config-Cjy2BozZ.js";var t=e;export{t as component};

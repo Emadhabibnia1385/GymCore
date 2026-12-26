@@ -65,6 +65,7 @@ export function MyAnalyses({ analyses }: { analyses: Analysis[] }) {
 		<SectionCard title={a.mine} description={newest.date}>
 			<div className="flex flex-col gap-4">
 				{words(newest)}
+				<p className="text-xs text-muted">{a.label}</p>
 				{older.map((row) => <Collapsible key={row.id} title={row.date}>{words(row)}</Collapsible>)}
 			</div>
 		</SectionCard>

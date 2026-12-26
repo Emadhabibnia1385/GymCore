@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Button, ErrorState, SectionCard, SkeletonRows } from "@nyxon/nasim";
+import { Button, Collapsible, ErrorState, SectionCard, SkeletonRows } from "@nyxon/nasim";
 import { useState } from "react";
 import { myBodyQuery } from "@/features/body/api";
 import { useSections } from "@/features/brand";
@@ -9,10 +9,11 @@ import { MyAnalyses } from "./AnalysisCard";
 import { myProgressQuery, type ProgressPage } from "./api";
 import { CheckInDialog } from "./CheckInDialog";
 import { GoalsCard } from "./GoalsCard";
-import { HabitCharts } from "./HabitCharts";
+import { HabitCharts, hasHabits } from "./HabitCharts";
 import { ReportsCard } from "./ReportsCard";
 import { SignalsCard } from "./SignalsCard";
 import { FatCard } from "./StudentProgress";
+import { ThisMonth } from "./ThisMonth";
 
 const s = t.progress.send;
 const lastLine = (data: ProgressPage) => (data.last_date ? fill(s.cardLast, { date: data.last_date }) : s.cardFirst);
@@ -27,12 +28,13 @@ export function MyProgress() {
 	const data = query.data;
 	return (
 		<div className="flex flex-col gap-4">
+			<ThisMonth goals={data.goals} rows={rows} />
 			<SectionCard title={data.is_due ? s.cardTitle : t.progress.report.title} description={data.is_due || !data.due_date ? lastLine(data) : fill(s.next, { date: data.due_date })} actions={<Button size="sm" variant={data.is_due ? "primary" : "secondary"} onPress={() => setSending(true)}>{s.open}</Button>} />
 			<MyAnalyses analyses={data.analyses} />
 			<GoalsCard goals={data.goals} rows={rows} request={data.request} />
 			<SignalsCard signals={data.signals} />
 			<ReportsCard rows={data.check_ins} />
-			<HabitCharts data={data} />
+			{hasHabits(data) ? <Collapsible title={t.progress.now.more}><HabitCharts data={data} /></Collapsible> : null}
 			<FatCard value={data.body_fat} />
 			{isSending ? <CheckInDialog onClose={() => setSending(false)} /> : null}
 		</div>

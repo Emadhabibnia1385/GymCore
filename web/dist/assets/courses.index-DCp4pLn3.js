@@ -1,1 +1,0 @@
-import{t as e}from"./courses-aLNMq65P.js";var t=e;export{t as component};

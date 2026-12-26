@@ -1,0 +1,1 @@
+import{t as e}from"./config-k3j-M8lY.js";var t=e;export{t as component};

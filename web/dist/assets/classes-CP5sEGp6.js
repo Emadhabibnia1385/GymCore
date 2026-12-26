@@ -1,0 +1,1 @@
+import{t as e}from"./manage-Bz_LlamJ.js";var t=e;export{t as component};

@@ -1,0 +1,1 @@
+import{ca as e,ua as t}from"./api-Dq_NMjd7.js";var n=t(e(),1),r=n.createContext(null);function i(e){return n.useContext(r)}export{r as n,i as t};

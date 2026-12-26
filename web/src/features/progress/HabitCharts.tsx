@@ -9,10 +9,14 @@ import { type CheckIn, type Lift, type ProgressPage, type Score, SCORES } from "
 const p = t.progress;
 const tickLabels = (dates: string[]) => dates.map((date, index) => (index % Math.ceil(dates.length / 5) === 0 ? date.slice(2) : ""));
 
+const scoredOf = (data: ProgressPage) => data.check_ins.filter((row) => SCORES.some((score) => row[score] !== null));
+/** Whether there is any chart to draw. */
+export const hasHabits = (data: ProgressPage) => data.months.some((month) => month.days > 0) || data.lifts.length > 0 || scoredOf(data).length > 1;
+
 /** Training days, strength and how the month felt; a chart with nothing to draw is left out. */
 export function HabitCharts({ data }: { data: ProgressPage }) {
 	const thisMonth = data.months.at(-1);
-	const scored = data.check_ins.filter((row) => SCORES.some((score) => row[score] !== null));
+	const scored = scoredOf(data);
 	return (
 		<div className="grid grid-cols-1 items-start gap-4 *:only:col-span-full xl:grid-cols-2">
 			{data.months.some((month) => month.days > 0) ? (

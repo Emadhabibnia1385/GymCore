@@ -1,1 +1,0 @@
-import{t as e}from"./manage-Cqm8QS-P.js";var t=e;export{t as component};

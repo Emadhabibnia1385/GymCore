@@ -43,6 +43,7 @@ export function CheckInDialog({ onClose }: { onClose: () => void }) {
 			content: (
 				<div className="flex flex-col gap-4">
 					<p className="text-sm text-muted">{s.sizesHint}</p>
+					<Collapsible title={s.howTitle}><ul className="flex list-disc flex-col gap-2 ps-5 text-sm">{s.how.map((line) => <li key={line}>{line}</li>)}</ul></Collapsible>
 					{isMissing ? <Notice tone="danger" role="alert">{s.sizesNeeded}</Notice> : null}
 					<div className="grid grid-cols-2 gap-3">{MAIN.map(sizeField)}</div>
 					<Collapsible title={s.more}><div className="grid grid-cols-2 gap-3">{MORE.map(sizeField)}</div></Collapsible>
