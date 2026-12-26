@@ -1,0 +1,1 @@
+import{t as e}from"./attendance-CONikh9D.js";var t=e;export{t as component};

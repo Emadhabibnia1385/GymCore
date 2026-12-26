@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import json
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from app.copy import site_texts as S
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
-from app.models import OrderQuestion, Product, ProgramPackage, QuestionKind
+from app.models import DiscountCode, OrderQuestion, Product, ProgramPackage, QuestionKind
 
 _CHOICES = (QuestionKind.CHOICE, QuestionKind.MULTI)
 Row = type[Product] | type[OrderQuestion]
@@ -48,6 +48,11 @@ def for_sale(db: Session, product_id: int) -> Product:
     if row is None or not row.active:
         raise NotFoundError(S.PRODUCT_GONE)
     return row
+
+
+def get_product(db: Session, product_id: int) -> Product:
+    """For sale or not."""
+    return _get(db, Product, product_id)
 
 
 def find_product(db: Session, title: str | None) -> Product | None:
@@ -102,7 +107,13 @@ def save_question(
 
 def delete(db: Session, model: Row, row_id: int) -> None:
     """Orders keep their own copy of the title, price and answers."""
-    db.delete(_get(db, model, row_id))
+    row = _get(db, model, row_id)
+    if model is Product:  # its codes must not become codes for everything
+        db.execute(
+            update(DiscountCode).where(DiscountCode.product_id == row_id)
+            .values(active=False, product_id=None)
+        )
+    db.delete(row)
     db.commit()
 
 

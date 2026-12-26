@@ -1,0 +1,1 @@
+import{t as e}from"./programs-CC5-Gczx.js";var t=e;export{t as component};

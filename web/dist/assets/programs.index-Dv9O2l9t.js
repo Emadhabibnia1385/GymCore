@@ -1,1 +1,0 @@
-import{t as e}from"./programs-BMdbA06f.js";var t=e;export{t as component};

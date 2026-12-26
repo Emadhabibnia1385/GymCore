@@ -1,1 +1,0 @@
-import{t as e}from"./manage-C_pJSr7A.js";var t=e;export{t as component};
