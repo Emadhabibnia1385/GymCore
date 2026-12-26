@@ -11,14 +11,17 @@ from dataclasses import dataclass
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
+from app.bots.common.client import token_of
 from app.copy.system_texts import STEPS
-from app.models import ClassType, Course, Person, Role
+from app.core import tenancy
+from app.models import ClassType, Course, Person, Platform, Role
 from app.models.setting import KEY_CARD_NUMBER, KEY_GYM_NAME, KEY_SETUP_HIDDEN
 from app.services import branding, contact_links
 from app.services import settings as settings_service
 
 # Where each step is done, in the panel.
 _PAGES = {
+    "bot": "/channels",
     "brand": "/appearance", "contacts": "/settings", "card": "/settings", "classes": "/classes",
     "student": "/students", "course": "/students",
 }
@@ -44,7 +47,10 @@ def steps(db: Session) -> list[Step]:
         "student": bool(db.scalar(select(exists().where(Person.role == Role.CLIENT)))),
         "course": bool(db.scalar(select(exists().where(Course.id.is_not(None))))),
     }
-    return [Step(key, *STEPS[key], _PAGES[key], done[key]) for key in STEPS]
+    # The installation's own bots are set in `.env`, by whoever installs it.
+    if not tenancy.current().is_main:
+        done["bot"] = bool(token_of(Platform.TELEGRAM) or token_of(Platform.BALE))
+    return [Step(key, *STEPS[key], _PAGES[key], done[key]) for key in STEPS if key in done]
 
 
 def is_shown(db: Session, found: list[Step]) -> bool:

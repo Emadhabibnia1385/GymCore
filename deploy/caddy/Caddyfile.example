@@ -1,0 +1,55 @@
+# GymCore with many coaches: one web server for every panel, with certificates by itself.
+#
+# Why Caddy here and not nginx: a coach adds a domain of their own at any hour, and Caddy gets its
+# certificate at the first visit. It asks GymCore first, so nobody can make it fetch certificates
+# for names that are not ours. Change `gymcore.example` to your PLATFORM_DOMAIN, point both
+# `gymcore.example` and `*.gymcore.example` to this server, and give ports 80 and 443 to Caddy.
+# On a server where nginx already holds them, keep nginx and add each address to it by hand.
+{
+	on_demand_tls {
+		ask http://127.0.0.1:8816/api/edge/host
+	}
+}
+
+# Only for the question above. GymCore finds a panel by the Host header, so it is set to ours.
+http://127.0.0.1:8816 {
+	bind 127.0.0.1
+	reverse_proxy 127.0.0.1:8815 {
+		header_up Host gymcore.example
+	}
+}
+
+https:// {
+	tls {
+		on_demand
+	}
+	encode zstd gzip
+	root * /opt/gymcore/web/dist
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		-Server
+	}
+	request_body {
+		max_size 22MB
+	}
+
+	# Only /api reaches the app. The visitor's address is passed on, and the Host as it is.
+	handle /api/* {
+		header Cache-Control "no-store"
+		reverse_proxy 127.0.0.1:8815 {
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+	@kept path /assets/* /fonts/*
+	handle @kept {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

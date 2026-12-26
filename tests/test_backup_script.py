@@ -10,6 +10,7 @@ import shutil
 import sqlite3
 import stat
 import subprocess
+import tarfile
 from pathlib import Path
 
 import pytest
@@ -139,3 +140,27 @@ def test_a_day_of_updates_does_not_push_out_the_daily_backups(tmp_path):
         assert _run(app, backups, label).returncode == 0
     names = sorted(p.name.split("Z-")[1] for p in backups.glob("gymcore-*.gz"))
     assert names == ["daily.db.gz", "two.db.gz"]
+
+
+def test_every_coach_and_the_platform_are_in_the_same_backup(tmp_path):
+    app, backups = _app(tmp_path), tmp_path / "backups"
+    for name in ("gymcore-platform.db", "gymcore-ws_1.db", "gymcore-ws_12.db"):
+        db = sqlite3.connect(app / name)
+        db.execute("CREATE TABLE t (name TEXT)")
+        db.execute("INSERT INTO t VALUES (?)", (name,))
+        db.commit()
+        db.close()
+    result = _run(app, backups)
+    assert result.returncode == 0, result.stderr
+
+    [backup] = backups.glob("gymcore-*.tar.gz")
+    restored = tmp_path / "restored"
+    with tarfile.open(backup) as archive:
+        archive.extractall(restored, filter="data")
+    assert sorted(p.name for p in restored.iterdir()) == [
+        "gymcore-platform.db", "gymcore-ws_1.db", "gymcore-ws_12.db", "gymcore.db",
+    ]
+    db = sqlite3.connect(restored / "gymcore-ws_12.db")
+    assert db.execute("SELECT name FROM t").fetchone()[0] == "gymcore-ws_12.db"
+    db.close()
+    assert not list(backups.glob("*.parts"))
