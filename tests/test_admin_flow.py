@@ -93,7 +93,7 @@ def test_admin_create_class_type(db):
 
 def test_admin_create_course_then_record_attendance(db):
     disp, client = make_dispatcher()
-    student = persons_service.create(db, name="شاگرد آزمون", role=Role.CLIENT)
+    student = persons_service.create(db, name="ورزشکار آزمون", role=Role.CLIENT)
     class_type = classes_service.list_class_types(db, only_active=True)[0]
 
     disp.handle_update(callback_update(1, CHAT, OWNER, f"a:courses:new:{student.id}"))
@@ -370,7 +370,7 @@ def test_students_list_two_buttons_sorted_by_remaining(db):
 
 def test_admin_delete_student_cascades(db):
     disp, client = make_dispatcher()
-    student = persons_service.create(db, name="شاگرد حذفی", role=Role.CLIENT)
+    student = persons_service.create(db, name="ورزشکار حذفی", role=Role.CLIENT)
     sid = student.id
     class_type = classes_service.list_class_types(db, only_active=True)[0]
     course = courses_service.create(
@@ -405,7 +405,7 @@ def test_admin_edit_student_name_and_second_phone(db):
 
 def test_admin_send_private_message_to_student(db):
     disp, client = make_dispatcher()
-    student = identities_service.get_or_create_person(db, Platform.TELEGRAM, "7788", "شاگرد پیام")
+    student = identities_service.get_or_create_person(db, Platform.TELEGRAM, "7788", "ورزشکار پیام")
     disp.handle_update(callback_update(1, CHAT, OWNER, f"a:students:msg:{student.id}"))
     disp.handle_update(message_update(2, CHAT, OWNER, "فردا کلاس تعطیل است"))
     db.expire_all()
@@ -452,7 +452,7 @@ def test_non_owner_message_never_enters_admin(db):
 
 def test_admin_edits_a_courses_allowed_absence(db):
     disp, client = make_dispatcher()
-    student = persons_service.create(db, name="شاگرد سقف", role=Role.CLIENT)
+    student = persons_service.create(db, name="ورزشکار سقف", role=Role.CLIENT)
     class_type = classes_service.list_class_types(db, only_active=True)[0]
     course = courses_service.create(
         db, client_id=student.id, class_type_id=class_type.id, sessions_total=8,
@@ -471,7 +471,7 @@ def test_admin_edits_a_courses_allowed_absence(db):
 
 
 def test_lowering_the_allowance_keeps_recorded_absences(db):
-    student = persons_service.create(db, name="شاگرد کاهش", role=Role.CLIENT)
+    student = persons_service.create(db, name="ورزشکار کاهش", role=Role.CLIENT)
     class_type = classes_service.list_class_types(db, only_active=True)[0]
     course = courses_service.create(
         db, client_id=student.id, class_type_id=class_type.id, sessions_total=8,
@@ -521,10 +521,10 @@ def test_new_student_from_the_online_tab_is_online(db):
     disp.handle_update(callback_update(1, CHAT, OWNER, "a:students:tab:O"))
     disp.handle_update(callback_update(2, CHAT, OWNER, "a:students:new:O"))
     disp.handle_update(photo_message_update(3, CHAT, OWNER))  # not a name: asked again
-    disp.handle_update(message_update(4, CHAT, OWNER, "شاگرد آنلاین"))
+    disp.handle_update(message_update(4, CHAT, OWNER, "ورزشکار آنلاین"))
     disp.handle_update(callback_update(5, CHAT, OWNER, "a:students:new_phone_skip"))
     db.expire_all()
-    student = db.scalar(select(Person).where(Person.name == "شاگرد آنلاین"))
+    student = db.scalar(select(Person).where(Person.name == "ورزشکار آنلاین"))
     assert student.student_type == StudentType.ONLINE
     # An online student's profile leads with sending a program, not a course.
     assert last_markup(client)["inline_keyboard"][0][0]["text"] == A.BTN_ASSIGN_PLAN
@@ -532,7 +532,7 @@ def test_new_student_from_the_online_tab_is_online(db):
 
 def test_admin_moves_a_student_between_tabs(db):
     disp, client = make_dispatcher()
-    student = persons_service.create(db, name="شاگرد جابه‌جا", role=Role.CLIENT)
+    student = persons_service.create(db, name="ورزشکار جابه‌جا", role=Role.CLIENT)
     online = A.TYPE_LABELS["ONLINE"]
 
     disp.handle_update(callback_update(1, CHAT, OWNER, f"a:students:edit:{student.id}"))

@@ -58,7 +58,7 @@ def _question(db: Session, course: Course | None) -> Question:
 
 @student.get(
     "/exits/question", response_model=Question, operation_id="me_exit_question",
-    summary="آیا شاگرد می‌تواند دربارهٔ لغو یا تمدید نکردن دوره چیزی بگوید",
+    summary="آیا ورزشکار می‌تواند دربارهٔ لغو یا تمدید نکردن دوره چیزی بگوید",
 )
 def my_question(
     course_id: int | None = None, person: Person = Depends(current_person),
@@ -130,7 +130,7 @@ class Exits(BaseModel):
 
 @admin.get(
     "/exits", response_model=Exits, operation_id="exits_summary",
-    summary="درخواست‌های لغو باز و تحلیل دلیل رفتن شاگردها",
+    summary="درخواست‌های لغو باز و تحلیل دلیل رفتن ورزشکارها",
 )
 def exits(
     days: int = Query(default=365, ge=30, le=1500), db: Session = Depends(get_db)
@@ -164,7 +164,7 @@ def exits(
 
 @admin.post(
     "/exits", response_model=Saved, operation_id="exit_record",
-    summary="ثبت دلیل رفتن شاگرد از طرف مربی",
+    summary="ثبت دلیل رفتن ورزشکار از طرف مربی",
 )
 def record(
     body: ExitIn, session: WebSession = Depends(require_admin), db: Session = Depends(get_db)
@@ -177,7 +177,7 @@ def record(
 
 @admin.post(
     "/exits/{exit_id}/stayed", response_model=Saved, operation_id="exit_stayed",
-    summary="شاگردی که درخواست لغو داده بود ماند",
+    summary="ورزشکاری که درخواست لغو داده بود ماند",
 )
 def stayed(exit_id: int, db: Session = Depends(get_db)) -> Saved:
     """Closes the request and its follow-up; the course goes on as it was."""

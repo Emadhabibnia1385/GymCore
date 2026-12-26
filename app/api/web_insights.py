@@ -99,7 +99,7 @@ def _base(row: insights.Base | None) -> BaseView | None:
 
 @router.get(
     "/insights", response_model=Insights, operation_id="finance_insights",
-    summary="تحلیل مالی: نرخ تمدید، ارزش هر شاگرد، سن بدهی‌ها، پیش‌بینی ۳۰ روز و کارهای پیشنهادی",
+    summary="تحلیل مالی: نرخ تمدید، ارزش هر ورزشکار، سن بدهی‌ها، پیش‌بینی ۳۰ روز و کارهای پیشنهادی",
 )
 def finance_insights(db: Session = Depends(get_db)) -> Insights:
     """Renewal rate, monthly averages, debts by age, the next 30 days and what to do next.

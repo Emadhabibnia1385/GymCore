@@ -94,7 +94,7 @@ def delete_type(db: Session, plan_type_id: int) -> None:
         )
     )
     if used:
-        raise ValidationError("این نوع برنامه در برنامه‌های شاگردان استفاده شده؛ غیرفعالش کن.")
+        raise ValidationError("این نوع برنامه در برنامه‌های ورزشکاران استفاده شده؛ غیرفعالش کن.")
     db.delete(plan_type)
     db.commit()
 

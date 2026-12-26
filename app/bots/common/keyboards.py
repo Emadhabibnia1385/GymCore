@@ -213,7 +213,7 @@ def admin_menu() -> dict:
     """The admin panel main menu (shown only to authorized owners).
 
     Layout follows the coach's own priority: the two catalogs side by side on
-    top, then شاگردان — the hub every day-to-day task is reached through — with
+    top, then ورزشکاران — the hub every day-to-day task is reached through — with
     the weekly timetable and the follow-ups («📇 پیگیری‌ها») side by side right
     under it.
     """

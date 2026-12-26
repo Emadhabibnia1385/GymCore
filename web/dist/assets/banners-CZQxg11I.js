@@ -1,0 +1,1 @@
+import{t as e}from"./banners-Bh0pFT03.js";var t=e;export{t as component};

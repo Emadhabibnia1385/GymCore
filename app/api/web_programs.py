@@ -101,7 +101,9 @@ async def send_program(
         db, person_id=person_id, plan_type_id=plan_type_id, coach_note=note.strip() or None,
         file_path=stored, original_filename=original, created_by=_by(session), notify=True,
     )
-    return Created(id=assignment.id, message="برنامه برای شاگرد ثبت شد؛ از «برنامه‌های من» می‌بیند.")
+    return Created(
+        id=assignment.id, message="برنامه برای ورزشکار ثبت شد؛ از «برنامه‌های من» می‌بیند.",
+    )
 
 
 # --- packages ---
@@ -292,9 +294,9 @@ def assign_package(
     for person_id in body.person_ids:
         person = db.get(Person, person_id)
         if person is None or person.role != Role.CLIENT:
-            raise NotFoundError("شاگرد پیدا نشد")
+            raise NotFoundError("ورزشکار پیدا نشد")
     newly = packages_service.assign(db, package_id, body.person_ids, created_by=_by(session))
-    return Assigned(count=len(newly), message=f"پکیج برای {len(newly)} شاگرد فعال شد.")
+    return Assigned(count=len(newly), message=f"پکیج برای {len(newly)} ورزشکار فعال شد.")
 
 
 @router.post(
@@ -304,4 +306,4 @@ def assign_package(
 )
 def revoke(assignment_id: int, db: Session = Depends(get_db)) -> Saved:
     packages_service.unassign(db, assignment_id)
-    return Saved(message="دسترسی شاگرد به این پکیج برداشته شد.")
+    return Saved(message="دسترسی ورزشکار به این پکیج برداشته شد.")

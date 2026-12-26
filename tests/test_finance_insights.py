@@ -56,7 +56,7 @@ def _day(offset):
 
 def _student(db, n, online=False):
     return persons.create(
-        db, name=f"شاگرد {n}", phone=f"0912{n:07d}",
+        db, name=f"ورزشکار {n}", phone=f"0912{n:07d}",
         student_type=StudentType.ONLINE if online else StudentType.IN_PERSON,
     )
 
