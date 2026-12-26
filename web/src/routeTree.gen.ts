@@ -24,7 +24,6 @@ import { Route as AppCheckInRouteImport } from './routes/_app/check-in'
 import { Route as AppCheckInsRouteImport } from './routes/_app/check-ins'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
 import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
-import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppGrowthRouteImport } from './routes/_app/growth'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
@@ -42,6 +41,9 @@ import { Route as AppWebsiteRouteImport } from './routes/_app/website'
 import { Route as PCodeRouteImport } from './routes/p.$code'
 import { Route as AppCoursesIndexRouteImport } from './routes/_app/courses.index'
 import { Route as AppCoursesIdRouteImport } from './routes/_app/courses.$id'
+import { Route as AppFinanceIndexRouteImport } from './routes/_app/finance.index'
+import { Route as AppFinanceAnalysisRouteImport } from './routes/_app/finance.analysis'
+import { Route as AppFinancePricingRouteImport } from './routes/_app/finance.pricing'
 import { Route as AppPlansIndexRouteImport } from './routes/_app/plans.index'
 import { Route as AppProgramsIndexRouteImport } from './routes/_app/programs.index'
 import { Route as AppProgramsIdRouteImport } from './routes/_app/programs.$id'
@@ -126,11 +128,6 @@ const AppClassesRoute = AppClassesRouteImport.update({
 const AppConnectionsRoute = AppConnectionsRouteImport.update({
   id: '/connections',
   path: '/connections',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppFinanceRoute = AppFinanceRouteImport.update({
-  id: '/finance',
-  path: '/finance',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFollowupsRoute = AppFollowupsRouteImport.update({
@@ -218,6 +215,21 @@ const AppCoursesIdRoute = AppCoursesIdRouteImport.update({
   path: '/courses/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppFinanceIndexRoute = AppFinanceIndexRouteImport.update({
+  id: '/finance/',
+  path: '/finance/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinanceAnalysisRoute = AppFinanceAnalysisRouteImport.update({
+  id: '/finance/analysis',
+  path: '/finance/analysis',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppFinancePricingRoute = AppFinancePricingRouteImport.update({
+  id: '/finance/pricing',
+  path: '/finance/pricing',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppPlansIndexRoute = AppPlansIndexRouteImport.update({
   id: '/plans/',
   path: '/plans/',
@@ -289,7 +301,6 @@ export interface FileRoutesByFullPath {
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
   '/connections': typeof AppConnectionsRoute
-  '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/growth': typeof AppGrowthRoute
   '/messages': typeof AppMessagesRoute
@@ -306,9 +317,12 @@ export interface FileRoutesByFullPath {
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
   '/courses/$id': typeof AppCoursesIdRoute
+  '/finance/analysis': typeof AppFinanceAnalysisRoute
+  '/finance/pricing': typeof AppFinancePricingRoute
   '/programs/$id': typeof AppProgramsIdRoute
   '/students/$id': typeof AppStudentsIdRoute
   '/courses/': typeof AppCoursesIndexRoute
+  '/finance/': typeof AppFinanceIndexRoute
   '/plans/': typeof AppPlansIndexRoute
   '/programs/': typeof AppProgramsIndexRoute
   '/students/': typeof AppStudentsIndexRoute
@@ -333,7 +347,6 @@ export interface FileRoutesByTo {
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
   '/connections': typeof AppConnectionsRoute
-  '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/growth': typeof AppGrowthRoute
   '/messages': typeof AppMessagesRoute
@@ -351,9 +364,12 @@ export interface FileRoutesByTo {
   '/p/$code': typeof PCodeRoute
   '/': typeof AppIndexRoute
   '/courses/$id': typeof AppCoursesIdRoute
+  '/finance/analysis': typeof AppFinanceAnalysisRoute
+  '/finance/pricing': typeof AppFinancePricingRoute
   '/programs/$id': typeof AppProgramsIdRoute
   '/students/$id': typeof AppStudentsIdRoute
   '/courses': typeof AppCoursesIndexRoute
+  '/finance': typeof AppFinanceIndexRoute
   '/plans': typeof AppPlansIndexRoute
   '/programs': typeof AppProgramsIndexRoute
   '/students': typeof AppStudentsIndexRoute
@@ -380,7 +396,6 @@ export interface FileRoutesById {
   '/_app/check-ins': typeof AppCheckInsRoute
   '/_app/classes': typeof AppClassesRoute
   '/_app/connections': typeof AppConnectionsRoute
-  '/_app/finance': typeof AppFinanceRoute
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/growth': typeof AppGrowthRoute
   '/_app/messages': typeof AppMessagesRoute
@@ -398,9 +413,12 @@ export interface FileRoutesById {
   '/p/$code': typeof PCodeRoute
   '/_app/': typeof AppIndexRoute
   '/_app/courses/$id': typeof AppCoursesIdRoute
+  '/_app/finance/analysis': typeof AppFinanceAnalysisRoute
+  '/_app/finance/pricing': typeof AppFinancePricingRoute
   '/_app/programs/$id': typeof AppProgramsIdRoute
   '/_app/students/$id': typeof AppStudentsIdRoute
   '/_app/courses/': typeof AppCoursesIndexRoute
+  '/_app/finance/': typeof AppFinanceIndexRoute
   '/_app/plans/': typeof AppPlansIndexRoute
   '/_app/programs/': typeof AppProgramsIndexRoute
   '/_app/students/': typeof AppStudentsIndexRoute
@@ -428,7 +446,6 @@ export interface FileRouteTypes {
     | '/check-ins'
     | '/classes'
     | '/connections'
-    | '/finance'
     | '/followups'
     | '/growth'
     | '/messages'
@@ -445,9 +462,12 @@ export interface FileRouteTypes {
     | '/website'
     | '/p/$code'
     | '/courses/$id'
+    | '/finance/analysis'
+    | '/finance/pricing'
     | '/programs/$id'
     | '/students/$id'
     | '/courses/'
+    | '/finance/'
     | '/plans/'
     | '/programs/'
     | '/students/'
@@ -472,7 +492,6 @@ export interface FileRouteTypes {
     | '/check-ins'
     | '/classes'
     | '/connections'
-    | '/finance'
     | '/followups'
     | '/growth'
     | '/messages'
@@ -490,9 +509,12 @@ export interface FileRouteTypes {
     | '/p/$code'
     | '/'
     | '/courses/$id'
+    | '/finance/analysis'
+    | '/finance/pricing'
     | '/programs/$id'
     | '/students/$id'
     | '/courses'
+    | '/finance'
     | '/plans'
     | '/programs'
     | '/students'
@@ -518,7 +540,6 @@ export interface FileRouteTypes {
     | '/_app/check-ins'
     | '/_app/classes'
     | '/_app/connections'
-    | '/_app/finance'
     | '/_app/followups'
     | '/_app/growth'
     | '/_app/messages'
@@ -536,9 +557,12 @@ export interface FileRouteTypes {
     | '/p/$code'
     | '/_app/'
     | '/_app/courses/$id'
+    | '/_app/finance/analysis'
+    | '/_app/finance/pricing'
     | '/_app/programs/$id'
     | '/_app/students/$id'
     | '/_app/courses/'
+    | '/_app/finance/'
     | '/_app/plans/'
     | '/_app/programs/'
     | '/_app/students/'
@@ -663,13 +687,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConnectionsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/finance': {
-      id: '/_app/finance'
-      path: '/finance'
-      fullPath: '/finance'
-      preLoaderRoute: typeof AppFinanceRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/followups': {
       id: '/_app/followups'
       path: '/followups'
@@ -789,6 +806,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppCoursesIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/finance/': {
+      id: '/_app/finance/'
+      path: '/finance'
+      fullPath: '/finance/'
+      preLoaderRoute: typeof AppFinanceIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/finance/analysis': {
+      id: '/_app/finance/analysis'
+      path: '/finance/analysis'
+      fullPath: '/finance/analysis'
+      preLoaderRoute: typeof AppFinanceAnalysisRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/finance/pricing': {
+      id: '/_app/finance/pricing'
+      path: '/finance/pricing'
+      fullPath: '/finance/pricing'
+      preLoaderRoute: typeof AppFinancePricingRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/plans/': {
       id: '/_app/plans/'
       path: '/plans'
@@ -882,7 +920,6 @@ interface AppRouteChildren {
   AppCheckInsRoute: typeof AppCheckInsRoute
   AppClassesRoute: typeof AppClassesRoute
   AppConnectionsRoute: typeof AppConnectionsRoute
-  AppFinanceRoute: typeof AppFinanceRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppGrowthRoute: typeof AppGrowthRoute
   AppMessagesRoute: typeof AppMessagesRoute
@@ -899,9 +936,12 @@ interface AppRouteChildren {
   AppWebsiteRoute: typeof AppWebsiteRoute
   AppIndexRoute: typeof AppIndexRoute
   AppCoursesIdRoute: typeof AppCoursesIdRoute
+  AppFinanceAnalysisRoute: typeof AppFinanceAnalysisRoute
+  AppFinancePricingRoute: typeof AppFinancePricingRoute
   AppProgramsIdRoute: typeof AppProgramsIdRoute
   AppStudentsIdRoute: typeof AppStudentsIdRoute
   AppCoursesIndexRoute: typeof AppCoursesIndexRoute
+  AppFinanceIndexRoute: typeof AppFinanceIndexRoute
   AppPlansIndexRoute: typeof AppPlansIndexRoute
   AppProgramsIndexRoute: typeof AppProgramsIndexRoute
   AppStudentsIndexRoute: typeof AppStudentsIndexRoute
@@ -926,7 +966,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppCheckInsRoute: AppCheckInsRoute,
   AppClassesRoute: AppClassesRoute,
   AppConnectionsRoute: AppConnectionsRoute,
-  AppFinanceRoute: AppFinanceRoute,
   AppFollowupsRoute: AppFollowupsRoute,
   AppGrowthRoute: AppGrowthRoute,
   AppMessagesRoute: AppMessagesRoute,
@@ -943,9 +982,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppWebsiteRoute: AppWebsiteRoute,
   AppIndexRoute: AppIndexRoute,
   AppCoursesIdRoute: AppCoursesIdRoute,
+  AppFinanceAnalysisRoute: AppFinanceAnalysisRoute,
+  AppFinancePricingRoute: AppFinancePricingRoute,
   AppProgramsIdRoute: AppProgramsIdRoute,
   AppStudentsIdRoute: AppStudentsIdRoute,
   AppCoursesIndexRoute: AppCoursesIndexRoute,
+  AppFinanceIndexRoute: AppFinanceIndexRoute,
   AppPlansIndexRoute: AppPlansIndexRoute,
   AppProgramsIndexRoute: AppProgramsIndexRoute,
   AppStudentsIndexRoute: AppStudentsIndexRoute,

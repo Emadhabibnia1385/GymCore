@@ -23,6 +23,7 @@ from app.models.check_in import WeeklyCheckIn
 from app.models.class_type import ClassType
 from app.models.contact_link import ContactLink
 from app.models.course import Course
+from app.models.course_exit import CourseExit, ExitKind, ExitReason, ExitSource
 from app.models.crm import (
     OPEN_LEAD_STATUSES,
     FollowUp,
@@ -92,10 +93,14 @@ __all__ = [
     "ClassType",
     "ContactLink",
     "Course",
+    "CourseExit",
     "CourseStatus",
     "DiscountCode",
     "Exercise",
     "ExerciseRecord",
+    "ExitKind",
+    "ExitReason",
+    "ExitSource",
     "Expense",
     "ExpenseCategory",
     "FollowUp",

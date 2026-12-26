@@ -5,6 +5,7 @@ import { banners, home } from "./banners";
 import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
 import { checkin, growth, referral } from "./growth";
+import { insights } from "./insights";
 import { nutrition } from "./nutrition";
 import { pay } from "./payments";
 import { progress } from "./progress";
@@ -18,6 +19,7 @@ export const t = {
 	assistant,
 	assistantSetup,
 	reports,
+	insights,
 	workouts,
 	body,
 	progress,

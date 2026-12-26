@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { EmptyState, ErrorState, KeyValueList, PageHeader, PageSkeleton, SectionCard, StatCard, StaticTable, StatusChip, UsageBar } from "@nyxon/nasim";
 import { useState } from "react";
 import { OutcomeSheet, type Target } from "@/features/attendance";
+import { LeaveCard } from "@/features/insights";
 import { CourseActions } from "@/features/manage";
 import { isoDay } from "@/shared/DatePick";
 import { formatNumber, formatToman } from "@/shared/format";
@@ -99,6 +100,7 @@ function StudentView({ data, backHref }: { data: CourseDetail; backHref: string 
 			<div className="flex flex-col gap-4">
 				<PageHeader title={data.class_title} backHref={backHref} />
 				<CourseSummaryCard course={data} />
+				<LeaveCard courseId={data.id} />
 			</div>
 		);
 	}
@@ -119,6 +121,7 @@ function StudentView({ data, backHref }: { data: CourseDetail; backHref: string 
 					<SessionTiles slots={data.slots} today={today} />
 				</div>
 			</SectionCard>
+			<LeaveCard courseId={data.id} />
 		</div>
 	);
 }

@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Button, ConfirmDialog, Notice } from "@nyxon/nasim";
 import { useState } from "react";
 import type { CourseDetail } from "@/features/courses";
+import { WhySheet } from "@/features/insights";
 import { PaymentSheet, type PaymentTarget } from "@/features/money";
 import { NextPriceSheet, type PriceTarget } from "@/features/payments";
 import { formatToman } from "@/shared/format";
@@ -41,6 +42,8 @@ export function CourseActions({ course }: { course: CourseDetail }) {
 		},
 	});
 	const [price, setPrice] = useState<PriceTarget | null>(null);
+	const [why, setWhy] = useState<number | null>(null);
+	const unfinished = course.term ? (course.days_left ?? 0) > 0 : course.remaining > 0;
 	const nextPrice = course.next_tuition == null ? null : course.next_tuition + (course.next_gym_fee ?? 0);
 	const active = course.status === "ACTIVE";
 	const error = status.error ?? renew.error ?? remove.error;
@@ -61,9 +64,10 @@ export function CourseActions({ course }: { course: CourseDetail }) {
 			<Button variant="secondary" onPress={() => setPrice({ courseId: course.id, name: course.client_name, tuition: course.next_tuition ?? course.tuition ?? 0, gymFee: course.next_gym_fee ?? course.gym_fee ?? 0, term: course.term })}>{nextPrice === null ? t.pay.setPrice : fill(t.pay.nextPrice, { amount: formatToman(nextPrice) })}</Button>
 			<Button variant="danger-soft" onPress={() => setAsk("delete")}>{g.deleteCourse}</Button>
 
-			<ConfirmDialog isOpen={ask === "finish"} onOpenChange={(open) => !open && setAsk(null)} title={g.finishTitle} description={course.term ? g.term.finishBody : g.finishBody} confirmLabel={g.finishGo} isPending={status.isPending} onConfirm={() => status.mutate("FINISHED", { onSuccess: () => setAsk(null) })} />
+			<ConfirmDialog isOpen={ask === "finish"} onOpenChange={(open) => !open && setAsk(null)} title={g.finishTitle} description={course.term ? g.term.finishBody : g.finishBody} confirmLabel={g.finishGo} isPending={status.isPending} onConfirm={() => status.mutate("FINISHED", { onSuccess: () => { setAsk(null); if (unfinished) setWhy(course.id); } })} />
 			<ConfirmDialog isOpen={ask === "renew"} onOpenChange={(open) => !open && setAsk(null)} title={g.renewTitle} description={course.term ? g.term.renewBody : g.renewBody} confirmLabel={g.renewGo} isPending={renew.isPending} onConfirm={() => renew.mutate()} />
 			<ConfirmDialog isOpen={ask === "delete"} onOpenChange={(open) => !open && setAsk(null)} tone="danger" title={g.deleteCourseTitle} description={course.term ? g.term.deleteBody : g.deleteCourseBody} confirmLabel={g.deleteGo} isPending={remove.isPending} onConfirm={() => remove.mutate()} />
+			<WhySheet courseId={why} onClose={() => setWhy(null)} />
 			<CourseFormSheet draft={draft} onClose={() => setDraft(null)} />
 			<TermFormSheet draft={term} onClose={() => setTerm(null)} />
 			<NextPriceSheet target={price} onClose={() => setPrice(null)} />

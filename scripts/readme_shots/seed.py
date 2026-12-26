@@ -149,6 +149,34 @@ for k, n in enumerate(
     a = persons.create(db, name=n, phone=f"0913{200 + k:03d}{5000 + k * 7:04d}")
     persons.set_active(db, a.id, False)
     alumni.append(a.id)
+# periods that ended in the last half year: most went on to a next one, a few left and said why
+from app.models import ExitReason
+from app.services import exits, pricing
+
+past = [("فیتنس", 12, 2_200_000), ("پیلاتس", 8, 1_650_000), ("کراس‌فیت", 12, 2_800_000)]
+for k, person_id in enumerate(alumni + alumni[:3]):
+    title, total, tuition = past[k % 3]
+    for period in range(4 if k < 4 else 2):
+        start = today - timedelta(days=170 - k * 3 - period * 32)
+        c = courses.create(db, client_id=person_id, class_type_id=cls[title].id, sessions_total=total,
+                           tuition=tuition, start_date=start, weekdays="0,2,4")
+        for d in itertools.islice(schedule.iter_scheduled(start, [0, 2, 4]), total):
+            attendance.record(db, c.id, d, S.PRESENT, notify=False)
+        payments.record(db, person_id, tuition, PaymentKind.TUITION, start, course_id=c.id, notify=False)
+        courses.finish_if_exhausted(db, c.id)
+for person_id, why, note in [
+    (alumni[0], ExitReason.TIME, "ساعت کلاس با کارم جور نشد"),
+    (alumni[1], ExitReason.PRICE, None),
+    (alumni[2], ExitReason.MOVED, None),
+    (alumni[4], ExitReason.TIME, "عصرها دیگر نمی‌رسم"),
+    (alumni[5], ExitReason.MOTIVATION, None),
+]:
+    last = max(c.id for c in courses.list_courses(db, client_id=person_id))
+    exits.record_by_coach(db, last, why, note)
+exits.answer(db, persons.get(db, 5), courses.active_course(db, 5).id, ExitReason.TIME,
+             "شیفت کاری‌ام عوض شده")
+pricing.save_settings(db, 25_000_000, None)
+
 online_people = [p for p in db.query(Person).filter(Person.student_type == StudentType.ONLINE)]
 for back in range(0, 340, 2):
     day = today - timedelta(days=back)
