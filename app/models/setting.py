@@ -45,4 +45,6 @@ KEY_SLOGAN = "slogan"  # one line beside the name: the head of a PDF and the sig
 KEY_PDF_BACK = "pdf_background"  # JSON {kind, text, strength}: what is faint behind a PDF
 KEY_NUTRITION_RULES = "nutrition_rules"  # JSON; the coach's own calorie formula and limits
 KEY_SITE_KEY = "site_key_hash"  # SHA-256 of the key a website sends its forms with
+KEY_CHECKIN_DAYS = "check_in_days"  # days between two monthly reports
+KEY_CHECKIN_REMIND = "check_in_remind"  # ask students for it in the bots; off until turned on
 KEY_COURSE_END_MESSAGE = "course_end_message"  # sent when a course's last session is recorded

@@ -55,6 +55,7 @@ await shot(ctx, 'coach-attendance', '/attendance');
 await shot(ctx, 'coach-course', '/courses/1');
 await shot(ctx, 'coach-finance', '/finance');
 await shot(ctx, 'coach-reports', '/reports');
+await shot(ctx, 'coach-progress', '/monitor', { height: 860 });
 await shot(ctx, 'coach-followups', '/followups', { click: 'سرنخ‌ها', height: 700 });
 await shot(ctx, 'coach-programs', '/plans?tab=packages', { height: 700 });
 await shot(ctx, 'coach-builder', '/plans/workout/1', { height: 1150 });

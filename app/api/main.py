@@ -38,6 +38,7 @@ from app.api import (
     web_payments,
     web_period,
     web_programs,
+    web_progress,
     web_reports,
     web_sheet,
     web_site,
@@ -95,6 +96,8 @@ app.include_router(web_body.admin)
 app.include_router(web_nutrition.router)
 app.include_router(web_nutrition.public)
 app.include_router(web_body.student)
+app.include_router(web_progress.admin)
+app.include_router(web_progress.student)
 app.include_router(web_calories.router)
 app.include_router(web_catalog.site)
 app.include_router(web_catalog.admin)

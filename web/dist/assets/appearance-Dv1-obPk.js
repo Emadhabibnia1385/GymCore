@@ -1,0 +1,1 @@
+import{k as e}from"./index-XvnX-pko.js";var t=e;export{t as component};

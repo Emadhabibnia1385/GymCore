@@ -11,6 +11,7 @@ import FormIcon from "~icons/solar/clipboard-list-linear";
 import GiftIcon from "~icons/solar/gift-linear";
 import HomeIcon from "~icons/solar/home-2-linear";
 import ChartIcon from "~icons/solar/chart-2-linear";
+import GraphIcon from "~icons/solar/graph-up-linear";
 import UsersIcon from "~icons/solar/users-group-rounded-linear";
 import type { Me } from "@/features/auth";
 import type { Section } from "@/features/brand";
@@ -36,6 +37,7 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean)
 			{ to: "/timetable", label: t.nav.timetable, Icon: CalendarMarkIcon },
 			{ to: "/finance", label: t.nav.finance, Icon: WalletIcon },
 			{ to: "/reports", label: t.nav.reports, Icon: ChartIcon },
+			{ to: "/monitor", label: t.progress.nav, Icon: GraphIcon },
 			{ to: "/followups", label: t.nav.followups, Icon: PhoneIcon },
 			{ to: "/registrations", label: t.nav.registrations, Icon: FormIcon },
 			{ to: "/plans", label: t.nav.plans, Icon: GiftIcon },

@@ -1,15 +1,13 @@
-import { AreaChart, EmptyState, ImageViewer, KeyValueList, RowActions, SectionCard, StatCard } from "@nyxon/nasim";
+import { AreaChart, EmptyState, ImageViewer, KeyValueList, RowActions, SectionCard, StatCard, StatusChip } from "@nyxon/nasim";
 import { type ReactNode, useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { ScrollChips } from "@/shared/ScrollChips";
 import { fill, t } from "@/strings";
-import { type BodyProfile, type Measurement, photoUrl, type Progress, type Size, SIZES } from "./api";
+import { type BodyProfile, type Measurement, photoUrl, type Progress, type Size, SIZES, unitOf, withUnit } from "./api";
 import { axis } from "./axis";
 import { CompareCard } from "./CompareCard";
 
 const b = t.body;
-const unit = (size: Size) => (size === "weight" ? b.units.weight : b.units.size);
-const withUnit = (value: number, size: Size) => `${formatNumber(value)} ${unit(size)}`;
 
 export function ProfileFacts({ profile }: { profile: BodyProfile }) {
 	const value = (text: string | null) => text ?? b.unknown;
@@ -64,10 +62,10 @@ export function ProgressView({ data, base, onEdit, onDelete, action }: Props) {
 					{newest.map((row) => (
 						<li key={row.id} className="flex flex-col gap-3 rounded-field border border-border p-4">
 							<div className="flex items-center justify-between gap-2">
-								<h3 className="font-semibold tabular-nums">{row.date}</h3>
+								<h3 className="flex items-center gap-2 font-semibold tabular-nums">{row.date}{row.by_student && onEdit ? <StatusChip size="sm" tone="info" label={b.byStudent} /> : null}</h3>
 								{onEdit && onDelete ? <RowActions label={fill(t.workouts.actionsOf, { name: row.date })} items={[{ id: "edit", label: b.editOne }, { id: "delete", label: t.common.delete, tone: "danger" }]} onAction={(id) => (id === "edit" ? onEdit(row) : onDelete(row))} /> : null}
 							</div>
-							<dl className="grid grid-cols-3 gap-x-4 gap-y-2 text-sm sm:grid-cols-5 lg:grid-cols-9">
+							<dl className="grid grid-cols-3 gap-x-4 gap-y-2 text-sm sm:grid-cols-5 lg:grid-cols-7">
 								{SIZES.map((one) => row[one] === null ? null : <div key={one}><dt className="text-xs text-muted">{b.fields[one]}</dt><dd className="font-medium tabular-nums">{formatNumber(row[one])}</dd></div>)}
 							</dl>
 							{row.photos.length > 0 ? (
@@ -100,7 +98,7 @@ function Latest({ size, rows }: { size: Size; rows: Measurement[] }) {
 	const last = values.at(-1)!;
 	const change = Math.round((last - first) * 10) / 10;
 	const signed = `${change > 0 ? "+" : change < 0 ? "−" : ""}${formatNumber(Math.abs(change))}`;
-	return <StatCard label={`${b.fields[size]} (${unit(size)})`} value={formatNumber(last)} hint={values.length > 1 ? `${b.change}: ${signed}` : undefined} />;
+	return <StatCard label={`${b.fields[size]} (${unitOf(size)})`} value={formatNumber(last)} hint={values.length > 1 ? `${b.change}: ${signed}` : undefined} />;
 }
 
 function SizeChart({ size, rows }: { size: Size; rows: Measurement[] }) {

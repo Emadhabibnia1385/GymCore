@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatusChip, type StatusTone } from "@nyxon/nasim";
 import { BannerSlider, slidesQuery } from "@/features/banners";
 import { PayNotice } from "@/features/payments";
+import { ReportNotice } from "@/features/progress";
 import { OrdersCard } from "@/features/site";
 import { CardLink } from "@/shared/CardLink";
 import { formatNumber } from "@/shared/format";
@@ -32,6 +33,7 @@ export function StudentHome() {
 				<PageHeader title={fill(s.hello, { name: data.name })} description={data.today} />
 			</div>
 			<PayNotice />
+			<ReportNotice />
 			<OrdersCard />
 			<div className={slides.length ? "grid grid-cols-1 gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>
 				{slides.length ? <div className="min-w-0 lg:col-span-2"><BannerSlider slides={slides} place="HOME" /></div> : null}

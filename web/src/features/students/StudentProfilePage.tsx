@@ -7,6 +7,7 @@ import { PaymentSheet, type PaymentTarget } from "@/features/money";
 import { AvatarEditor } from "@/features/avatar";
 import { BodyTab } from "@/features/body";
 import { NutritionTab } from "@/features/nutrition";
+import { StudentProgress } from "@/features/progress";
 import { RecordsTab } from "@/features/workouts";
 import { PersonAvatar } from "@/shared/PersonAvatar";
 import { ActivityList } from "./ActivityList";
@@ -19,7 +20,7 @@ import { studentQuery } from "./api";
 
 const p = t.profile;
 
-export function StudentProfilePage({ id }: { id: number }) {
+export function StudentProfilePage({ id, tab = "overview" }: { id: number; tab?: string }) {
 	const { data, isPending, isError, refetch } = useQuery(studentQuery(id));
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
@@ -108,6 +109,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 				<div className="min-w-0 lg:col-span-2">
 					<Tabs
 						label={data.name}
+						defaultSelectedKey={tab}
 						items={[
 							{
 								id: "overview",
@@ -202,7 +204,7 @@ export function StudentProfilePage({ id }: { id: number }) {
 									</div>
 								),
 							},
-							{ id: "body", label: t.body.tab, content: <div className="pt-4"><BodyTab id={data.id} /></div> },
+							{ id: "body", label: t.progress.tab, content: <div className="flex flex-col gap-4 pt-4"><StudentProgress id={data.id} name={data.name} /><BodyTab id={data.id} /></div> },
 							{ id: "records", label: t.workouts.record.tab, content: <div className="pt-4"><RecordsTab person={data.id} /></div> },
 							{ id: "nutrition", label: t.nutrition.tab, content: <div className="pt-4"><NutritionTab person={data.id} name={data.name} /></div> },
 							{

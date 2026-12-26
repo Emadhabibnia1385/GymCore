@@ -22,6 +22,7 @@ import { Route as AppClassesRouteImport } from './routes/_app/classes'
 import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
+import { Route as AppMonitorRouteImport } from './routes/_app/monitor'
 import { Route as AppNutritionRulesRouteImport } from './routes/_app/nutrition-rules'
 import { Route as AppOrderRouteImport } from './routes/_app/order'
 import { Route as AppPaymentsRouteImport } from './routes/_app/payments'
@@ -109,6 +110,11 @@ const AppFollowupsRoute = AppFollowupsRouteImport.update({
 const AppMessagesRoute = AppMessagesRouteImport.update({
   id: '/messages',
   path: '/messages',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMonitorRoute = AppMonitorRouteImport.update({
+  id: '/monitor',
+  path: '/monitor',
   getParentRoute: () => AppRoute,
 } as any)
 const AppNutritionRulesRoute = AppNutritionRulesRouteImport.update({
@@ -245,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
+  '/monitor': typeof AppMonitorRoute
   '/nutrition-rules': typeof AppNutritionRulesRoute
   '/order': typeof AppOrderRoute
   '/payments': typeof AppPaymentsRoute
@@ -282,6 +289,7 @@ export interface FileRoutesByTo {
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
+  '/monitor': typeof AppMonitorRoute
   '/nutrition-rules': typeof AppNutritionRulesRoute
   '/order': typeof AppOrderRoute
   '/payments': typeof AppPaymentsRoute
@@ -322,6 +330,7 @@ export interface FileRoutesById {
   '/_app/finance': typeof AppFinanceRoute
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/messages': typeof AppMessagesRoute
+  '/_app/monitor': typeof AppMonitorRoute
   '/_app/nutrition-rules': typeof AppNutritionRulesRoute
   '/_app/order': typeof AppOrderRoute
   '/_app/payments': typeof AppPaymentsRoute
@@ -363,6 +372,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/followups'
     | '/messages'
+    | '/monitor'
     | '/nutrition-rules'
     | '/order'
     | '/payments'
@@ -400,6 +410,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/followups'
     | '/messages'
+    | '/monitor'
     | '/nutrition-rules'
     | '/order'
     | '/payments'
@@ -439,6 +450,7 @@ export interface FileRouteTypes {
     | '/_app/finance'
     | '/_app/followups'
     | '/_app/messages'
+    | '/_app/monitor'
     | '/_app/nutrition-rules'
     | '/_app/order'
     | '/_app/payments'
@@ -563,6 +575,13 @@ declare module '@tanstack/react-router' {
       path: '/messages'
       fullPath: '/messages'
       preLoaderRoute: typeof AppMessagesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/monitor': {
+      id: '/_app/monitor'
+      path: '/monitor'
+      fullPath: '/monitor'
+      preLoaderRoute: typeof AppMonitorRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/nutrition-rules': {
@@ -747,6 +766,7 @@ interface AppRouteChildren {
   AppFinanceRoute: typeof AppFinanceRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppMessagesRoute: typeof AppMessagesRoute
+  AppMonitorRoute: typeof AppMonitorRoute
   AppNutritionRulesRoute: typeof AppNutritionRulesRoute
   AppOrderRoute: typeof AppOrderRoute
   AppPaymentsRoute: typeof AppPaymentsRoute
@@ -784,6 +804,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppFinanceRoute: AppFinanceRoute,
   AppFollowupsRoute: AppFollowupsRoute,
   AppMessagesRoute: AppMessagesRoute,
+  AppMonitorRoute: AppMonitorRoute,
   AppNutritionRulesRoute: AppNutritionRulesRoute,
   AppOrderRoute: AppOrderRoute,
   AppPaymentsRoute: AppPaymentsRoute,
