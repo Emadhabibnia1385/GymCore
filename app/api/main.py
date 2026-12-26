@@ -54,6 +54,7 @@ from app.api import (
     web_programs,
     web_progress,
     web_reports,
+    web_selling,
     web_sheet,
     web_site,
     web_sms,
@@ -157,6 +158,7 @@ app.include_router(web_payments.student)
 app.include_router(web_gateway.public)
 app.include_router(web_gateway.student)
 app.include_router(web_gateway.admin)
+app.include_router(web_selling.router)
 app.include_router(web_sms.admin)
 app.include_router(web_sms.student)
 app.include_router(web_banners.public)

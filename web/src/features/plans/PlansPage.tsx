@@ -4,7 +4,7 @@ import { ScrollChips } from "@/shared/ScrollChips";
 import { useState } from "react";
 import { studentsQuery } from "@/features/students/api";
 import { NutritionPicker } from "@/features/nutrition";
-import { ExercisesTab, WorkoutsTab } from "@/features/workouts";
+import { ExercisesTab, TemplatesTab, WorkoutsTab } from "@/features/workouts";
 import { Appear } from "@/shared/Appear";
 import { FilePick } from "@/shared/FilePick";
 import { t } from "@/strings";
@@ -13,7 +13,7 @@ import { PackagesTab } from "./PackagesTab";
 import { TypesTab } from "./TypesTab";
 
 const p = t.plans;
-export type PlansTab = "build" | "nutrition" | "send" | "packages" | "bank" | "types";
+export type PlansTab = "build" | "templates" | "nutrition" | "send" | "packages" | "bank" | "types";
 export type PlansSearch = { tab?: PlansTab; person?: number; name?: string };
 
 /** The tab lives in the address, so Back returns to it and a profile can open one for its student. */
@@ -23,8 +23,8 @@ export function PlansPage({ search, onSearch }: { search: PlansSearch; onSearch:
 	return (
 		<div className="flex flex-col gap-4">
 			<PageHeader title={p.title} description={p.hint} />
-			<ScrollChips label={p.title} value={tab} onChange={(value) => onSearch({ tab: value as PlansTab })} options={[{ value: "build", label: t.workouts.tabBuild }, { value: "nutrition", label: t.nutrition.tab }, { value: "send", label: p.tabSend }, { value: "packages", label: p.tabPackages }, { value: "bank", label: t.workouts.tabBank }, { value: "types", label: p.tabTypes }]} />
-			<Appear id={tab}>{tab === "build" ? <WorkoutsTab person={person} /> : tab === "nutrition" ? <NutritionPicker person={person} /> : tab === "bank" ? <ExercisesTab /> : tab === "send" ? <SendProgram person={person} /> : tab === "packages" ? <PackagesTab /> : <TypesTab />}</Appear>
+			<ScrollChips label={p.title} value={tab} onChange={(value) => onSearch({ tab: value as PlansTab })} options={[{ value: "build", label: t.workouts.tabBuild }, { value: "templates", label: t.templates.tab }, { value: "nutrition", label: t.nutrition.tab }, { value: "send", label: p.tabSend }, { value: "packages", label: p.tabPackages }, { value: "bank", label: t.workouts.tabBank }, { value: "types", label: p.tabTypes }]} />
+			<Appear id={tab}>{tab === "build" ? <WorkoutsTab person={person} /> : tab === "templates" ? <TemplatesTab /> : tab === "nutrition" ? <NutritionPicker person={person} /> : tab === "bank" ? <ExercisesTab /> : tab === "send" ? <SendProgram person={person} /> : tab === "packages" ? <PackagesTab /> : <TypesTab />}</Appear>
 		</div>
 	);
 }

@@ -5,5 +5,6 @@ export { RecordList, RecordsTab } from "./RecordsTab";
 export { myRecordsQuery } from "./api";
 export { type Picked, StudentPicker } from "./StudentPicker";
 export { StudentWorkoutsPage } from "./StudentWorkoutsPage";
+export { TemplatesTab } from "./TemplatesTab";
 export { WorkoutsTab } from "./WorkoutsTab";
 export { SharedWorkoutPage } from "./SharedWorkoutPage";

@@ -12,7 +12,7 @@ import { pay } from "./payments";
 import { channels, platform, subscription, welcome } from "./platform";
 import { progress } from "./progress";
 import { connections } from "./connections";
-import { gateway, sms } from "./selling";
+import { gateway, sequences, sms, templates } from "./selling";
 import { appearance, credit, rules, website } from "./setup";
 import { setup, system } from "./system";
 import { body, contacts, workouts } from "./workouts";
@@ -43,6 +43,8 @@ export const t = {
 	connections,
 	gateway,
 	sms,
+	sequences,
+	templates,
 	rules,
 	setup,
 	system,

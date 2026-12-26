@@ -61,6 +61,7 @@ from app.models.person import Person
 from app.models.plan_assignment import PlanAssignment
 from app.models.plan_type import PlanType
 from app.models.progress import CheckIn, ProgressAnalysis, ProgressGoal
+from app.models.selling import MessageSequence, ProgramTemplate
 from app.models.setting import Setting
 from app.models.site_registration import OrderStatus, SiteIntent, SiteRegistration
 from app.models.sms import SmsMessage, SmsStatus
@@ -143,6 +144,8 @@ __all__ = [
     "NotificationStatus",
     "NutritionPlan",
     "OnlineFor",
+    "MessageSequence",
+    "ProgramTemplate",
     "OnlinePayment",
     "OnlineStatus",
     "PackageAssignment",

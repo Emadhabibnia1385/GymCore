@@ -31,6 +31,7 @@ from app.services import (
     online_payments,
     progress,
     receipts,
+    sequences,
     sms,
 )
 from app.services import courses as courses_service
@@ -49,6 +50,7 @@ def run_once(now: datetime | None = None) -> tuple[int, int]:
             queued = (
                 service.generate_reminders(db) + receipts.remind_ending(db) + check_ins.remind(db)
                 + progress.remind(db)
+                + sequences.run(db)
             )
         delivered = service.dispatch_due(db, now=now)
     return queued, delivered

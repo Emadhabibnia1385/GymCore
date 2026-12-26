@@ -1,5 +1,6 @@
 import { Notice, PageHeader } from "@nyxon/nasim";
 import { useState } from "react";
+import { SequencesTab } from "@/features/selling";
 import { Appear } from "@/shared/Appear";
 import { ScrollChips } from "@/shared/ScrollChips";
 import { t } from "@/strings";
@@ -28,6 +29,7 @@ export function GrowthPage({ tab, onTab }: { tab: GrowthTab; onTab: (tab: Growth
 				{tab === "advice" ? <AdviceTab onWrite={write} onTab={onTab} />
 					: tab === "risk" ? <RiskTab onWrite={write} />
 					: tab === "campaigns" ? <CampaignsTab onWrite={write} />
+					: tab === "auto" ? <SequencesTab />
 					: tab === "codes" ? <CodesTab />
 					: tab === "report" ? <ReportTab />
 					: <SettingsTab />}

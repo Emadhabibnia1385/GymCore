@@ -41,3 +41,20 @@ export const disconnectSms = () => send<Sms>("DELETE", "/api/admin/sms");
 export type SmsChoice = { available: boolean; on: boolean };
 export const smsChoiceQuery = queryOptions({ queryKey: ["me", "sms"], queryFn: () => apiFetch<SmsChoice>("/api/me/sms") });
 export const saveSmsChoice = (on: boolean) => send<SmsChoice>("PUT", "/api/me/sms", { on });
+
+export type Trigger = "WELCOME" | "ORDER" | "ENDED";
+export type Step = { id: string | null; day: number; text: string; preview: string };
+export type Sequence = { trigger: Trigger; title: string; hint: string; active: boolean; since: string | null; sent: number; steps: Step[] };
+export const sequencesQuery = queryOptions({ queryKey: ["admin", "sequences"], queryFn: () => apiFetch<Sequence[]>("/api/admin/sequences") });
+export const saveSequence = (trigger: Trigger, steps: Pick<Step, "id" | "day" | "text">[]) => send<Sequence>("PUT", `/api/admin/sequences/${trigger}`, { steps });
+export const switchSequence = (trigger: Trigger, on: boolean) => send<Sequence>("PUT", `/api/admin/sequences/${trigger}/on`, { on });
+
+export type Template = { id: number; title: string; note: string | null; days: { title: string; items: number; exercises: string[] }[] };
+export const templatesQuery = queryOptions({ queryKey: ["admin", "templates"], queryFn: () => apiFetch<Template[]>("/api/admin/program-templates") });
+export const saveTemplate = (body: { workout_id: number; title: string; note: string }) => send<Template>("POST", "/api/admin/program-templates", body);
+export const addTemplateDay = (id: number, workout: number) => send<Template>("POST", `/api/admin/program-templates/${id}/days`, { workout_id: workout });
+export const removeTemplateDay = (id: number, index: number) => send<Template>("DELETE", `/api/admin/program-templates/${id}/days/${index}`);
+export const editTemplate = (id: number, body: { title: string; note: string }) => send<Template>("PATCH", `/api/admin/program-templates/${id}`, body);
+export const deleteTemplate = (id: number) => send<{ message: string }>("DELETE", `/api/admin/program-templates/${id}`);
+export const applyTemplate = (id: number, person: number) => send<{ message: string; workout_ids: number[] }>("POST", `/api/admin/program-templates/${id}/use`, { person_id: person });
+export const addSamples = () => send<Template[]>("POST", "/api/admin/program-templates/samples");
