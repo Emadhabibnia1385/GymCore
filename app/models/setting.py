@@ -68,3 +68,6 @@ KEY_CHECKIN_ON = "checkin_on"  # the weekly check-in, for students and its remin
 KEY_CHECKIN_DAY = "checkin_day"  # the day it is asked for: شنبه is 0
 KEY_QUIET_DAYS = "quiet_days"  # days without a sign of a student before they are at risk
 KEY_SALES_GOAL = "sales_goal"  # Toman to take in each Jalali month; 0 is no goal
+KEY_CHAT_ON = "chat_on"  # the conversations between the coach and the athletes
+KEY_HABITS_ON = "habits_on"  # daily habits and challenges in the athletes' menu
+KEY_DOOR_SECRET = "door_secret"  # what the check-in codes are worked out from; never shown

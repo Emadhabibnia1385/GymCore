@@ -17,6 +17,11 @@ import AssistantIcon from "~icons/solar/chat-round-dots-linear";
 import ChartIcon from "~icons/solar/chart-2-linear";
 import GraphIcon from "~icons/solar/graph-up-linear";
 import UsersIcon from "~icons/solar/users-group-rounded-linear";
+import TalkIcon from "~icons/solar/chat-line-linear";
+import ClassIcon from "~icons/solar/users-group-two-rounded-linear";
+import CupIcon from "~icons/solar/cup-star-linear";
+import PapersIcon from "~icons/solar/document-text-linear";
+import HabitIcon from "~icons/solar/leaf-linear";
 import type { Me } from "@/features/auth";
 import type { Section } from "@/features/brand";
 import { t } from "@/strings";
@@ -28,9 +33,13 @@ export const PHONE_TABS = 4;
 
 const home: NavItem = { to: "/", label: t.nav.home, Icon: HomeIcon };
 
+/** The pages an athlete has only while the coach keeps them open, or there is something in them. */
+export type Extras = { chat: boolean; habits: boolean; classes: boolean };
+const NO_EXTRAS: Extras = { chat: false, habits: false, classes: false };
+
 // The menu tree, per role, in one place. A page is added here when it exists; the coach may take a
 // student's page out (all but the first), and the assistant is there for students once he opens it.
-export function navFor(role: Me["role"], isShown: (section: Section) => boolean, hasAssistant = false, runsPlatform = false): NavItem[] {
+export function navFor(role: Me["role"], isShown: (section: Section) => boolean, hasAssistant = false, runsPlatform = false, extras = NO_EXTRAS): NavItem[] {
 	const assistant: NavItem = { to: "/assistant", label: t.nav.assistant, Icon: AssistantIcon };
 	if (role === "admin") {
 		return [
@@ -41,12 +50,16 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean,
 			{ to: "/students", label: t.nav.students, Icon: UsersIcon },
 			{ to: "/timetable", label: t.nav.timetable, Icon: CalendarMarkIcon },
 			{ to: "/finance", label: t.nav.finance, Icon: WalletIcon },
+			{ to: "/chat", label: t.chat.nav, Icon: TalkIcon },
+			{ to: "/group-classes", label: t.groupClasses.nav, Icon: ClassIcon },
 			assistant,
 			{ to: "/reports", label: t.nav.reports, Icon: ChartIcon },
 			{ to: "/monitor", label: t.progress.nav, Icon: GraphIcon },
 			{ to: "/followups", label: t.nav.followups, Icon: PhoneIcon },
 			{ to: "/growth", label: t.nav.growth, Icon: GrowthIcon },
 			{ to: "/check-ins", label: t.nav.checkins, Icon: CheckInIcon },
+			{ to: "/challenges", label: t.habits.nav, Icon: CupIcon },
+			{ to: "/papers", label: t.papers.nav, Icon: PapersIcon },
 			{ to: "/registrations", label: t.nav.registrations, Icon: FormIcon },
 			{ to: "/plans", label: t.nav.plans, Icon: GiftIcon },
 			...(runsPlatform ? [{ to: "/coaches", label: t.platform.nav, Icon: CoachesIcon }] : []),
@@ -56,5 +69,13 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean,
 	const pages: [Section, NavItem["Icon"]][] = [
 		["order", BagIcon], ["courses", CalendarIcon], ["programs", GiftIcon], ["payments", WalletIcon], ["progress", ChartIcon], ["calories", FireIcon],
 	];
-	return [home, ...pages.filter(([section]) => isShown(section)).map(([section, Icon]) => ({ to: `/${section}`, label: t.nav[section], Icon })), ...(hasAssistant ? [assistant] : [])];
+	return [
+		home,
+		...pages.filter(([section]) => isShown(section)).map(([section, Icon]) => ({ to: `/${section}`, label: t.nav[section], Icon })),
+		...(extras.chat ? [{ to: "/chat", label: t.chat.nav, Icon: TalkIcon }] : []),
+		...(extras.classes ? [{ to: "/group-classes", label: t.groupClasses.nav, Icon: ClassIcon }] : []),
+		...(extras.habits ? [{ to: "/habits", label: t.habits.nav, Icon: HabitIcon }] : []),
+		...(hasAssistant ? [assistant] : []),
+		{ to: "/health", label: t.papers.nav, Icon: PapersIcon },
+	];
 }

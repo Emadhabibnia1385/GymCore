@@ -40,6 +40,9 @@ const boards = {
   'showcase-mobile': [760,
     phone('mobile-coach-dashboard', 150, 70, -3) + phone('mobile-coach-students', 480, 40, 2) +
     phone('mobile-student-home', 810, 70, -2) + phone('mobile-student-course', 1140, 40, 3)],
+  'showcase-training': [760,
+    phone('mobile-student-live', 150, 70, -3) + phone('mobile-student-chat', 480, 40, 2) +
+    phone('mobile-student-habits', 810, 70, -2) + phone('mobile-student-classes', 1140, 40, 3)],
 };
 
 const browser = await chromium.launch({ channel: 'chrome' });

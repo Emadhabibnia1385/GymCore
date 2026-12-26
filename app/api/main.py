@@ -34,15 +34,19 @@ from app.api import (
     web_calendar,
     web_calories,
     web_catalog,
+    web_chat,
     web_check_ins,
     web_coach,
     web_config,
     web_crm,
     web_exits,
+    web_group_classes,
     web_growth,
+    web_habits,
     web_insights,
     web_manage,
     web_nutrition,
+    web_onboarding,
     web_payments,
     web_period,
     web_platform,
@@ -53,6 +57,8 @@ from app.api import (
     web_site,
     web_student,
     web_system,
+    web_training,
+    web_waiting,
     web_workouts,
 )
 from app.api import web as web_api
@@ -119,6 +125,18 @@ app.include_router(web_sheet.router)
 app.include_router(web_avatar.router)
 app.include_router(web_workouts.admin)
 app.include_router(web_workouts.public)
+app.include_router(web_training.admin)
+app.include_router(web_training.student)
+app.include_router(web_chat.admin)
+app.include_router(web_chat.student)
+app.include_router(web_habits.admin)
+app.include_router(web_habits.student)
+app.include_router(web_onboarding.admin)
+app.include_router(web_onboarding.student)
+app.include_router(web_group_classes.admin)
+app.include_router(web_group_classes.student)
+app.include_router(web_waiting.admin)
+app.include_router(web_waiting.student)
 app.include_router(web_body.admin)
 app.include_router(web_nutrition.router)
 app.include_router(web_nutrition.public)

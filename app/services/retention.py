@@ -23,6 +23,7 @@ from app.models import (
     FollowUp,
     PersonNote,
     PlanAssignment,
+    TrainingSession,
     Workout,
     WorkoutCheck,
     WorkoutItem,
@@ -108,6 +109,11 @@ def _ticks(db: Session) -> dict[int, tuple[date, date | None]]:
         .join(WorkoutCheck, WorkoutCheck.item_id == WorkoutItem.id)
         .group_by(Workout.person_id)
     ).all())
+    for person_id, day in db.execute(
+        select(TrainingSession.person_id, func.max(TrainingSession.day))
+        .where(TrainingSession.sets.any()).group_by(TrainingSession.person_id)
+    ):
+        ticked[person_id] = max(day, ticked.get(person_id, day))
     return {person_id: (day, ticked.get(person_id)) for person_id, day in sent.items()}
 
 

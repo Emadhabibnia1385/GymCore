@@ -5,6 +5,7 @@ import { banners, home } from "./banners";
 import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
 import { checkin, growth, referral } from "./growth";
+import { chat, groupClasses, habits, papers, training } from "./athlete";
 import { insights } from "./insights";
 import { nutrition } from "./nutrition";
 import { pay } from "./payments";
@@ -18,6 +19,11 @@ import { body, contacts, workouts } from "./workouts";
 // Every word the person sees. Screens take their copy from here, never inline.
 export const t = {
 	...coach,
+	training,
+	chat,
+	habits,
+	papers,
+	groupClasses,
 	channels,
 	platform,
 	subscription,

@@ -8,7 +8,11 @@ import { AvatarEditor } from "@/features/avatar";
 import { BodyTab } from "@/features/body";
 import { StudentCheckIns } from "@/features/checkins";
 import { NutritionTab } from "@/features/nutrition";
+import { StudentHabits } from "@/features/habits";
+import { StudentPapers } from "@/features/papers";
 import { StudentProgress } from "@/features/progress";
+import { StudentTrainings } from "@/features/training";
+import { TalkButton } from "@/features/chat";
 import { RecordsTab } from "@/features/workouts";
 import { PersonAvatar } from "@/shared/PersonAvatar";
 import { ActivityList } from "./ActivityList";
@@ -81,6 +85,7 @@ export function StudentProfilePage({ id, tab = "overview" }: { id: number; tab?:
 				actions={
 					<div className="flex flex-wrap gap-2">
 						{data.phone ? <a href={`tel:${data.phone}`} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.call}</a> : null}
+						<TalkButton person={data.id} />
 						<Button size="sm" onPress={newCourse}>{t.manage.addCourse}</Button>
 						<Button size="sm" variant="secondary" onPress={pay}>{t.money.recordPayment}</Button>
 						<Link to="/plans" search={{ tab: "build", person: data.id, name: data.name }} className="inline-flex min-h-9 items-center rounded-field border border-border px-3 text-sm hover:bg-surface-secondary">{p.buildProgram}</Link>
@@ -207,8 +212,11 @@ export function StudentProfilePage({ id, tab = "overview" }: { id: number; tab?:
 							},
 							{ id: "body", label: t.progress.tab, content: <div className="flex flex-col gap-4 pt-4"><StudentProgress id={data.id} name={data.name} /><BodyTab id={data.id} /></div> },
 							{ id: "checkins", label: t.checkin.studentTab, content: <div className="pt-4"><StudentCheckIns id={data.id} /></div> },
+							{ id: "training", label: t.training.tab, content: <div className="pt-4"><StudentTrainings person={data.id} /></div> },
 							{ id: "records", label: t.workouts.record.tab, content: <div className="pt-4"><RecordsTab person={data.id} /></div> },
 							{ id: "nutrition", label: t.nutrition.tab, content: <div className="pt-4"><NutritionTab person={data.id} name={data.name} /></div> },
+							{ id: "habits", label: t.habits.tab, content: <div className="pt-4"><StudentHabits person={data.id} /></div> },
+							{ id: "papers", label: t.papers.tab, content: <div className="pt-4"><StudentPapers person={data.id} name={data.name} /></div> },
 							{
 								id: "notes",
 								label: `${p.tabNotes} (${formatNumber(data.notes)})`,

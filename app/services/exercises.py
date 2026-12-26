@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.copy import workouts_texts as W
 from app.core.config import get_settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
-from app.models import Exercise, ExerciseRecord, WorkoutItem
+from app.models import Exercise, ExerciseRecord, TrainingSet, WorkoutItem
 from app.services import pictures
 
 SIDE = 640
@@ -210,7 +210,10 @@ def delete(db: Session, exercise_id: int) -> None:
     recorded = db.scalar(
         select(ExerciseRecord.id).where(ExerciseRecord.exercise_id == exercise.id).limit(1)
     )
-    if used is not None or recorded is not None:
+    lifted = db.scalar(
+        select(TrainingSet.id).where(TrainingSet.exercise_id == exercise.id).limit(1)
+    )
+    if used is not None or recorded is not None or lifted is not None:
         raise ConflictError(W.EXERCISE_IN_USE)
     db.delete(exercise)
     db.commit()

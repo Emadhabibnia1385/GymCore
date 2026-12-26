@@ -419,6 +419,9 @@ from app.core.config import get_settings
 from app.services import heartbeat, setup_guide
 
 setup_guide.hide(db)
+import demo_athlete
+
+demo_athlete.fill(db)
 heartbeat.beat(heartbeat.WORKER)
 (get_settings().upload_dir / ".last-backup").write_text(datetime.now(UTC).isoformat())
 print("ok")

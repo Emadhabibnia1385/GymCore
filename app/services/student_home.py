@@ -5,12 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date, timedelta
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core import clock
-from app.models import AttendanceStatus, Course, Workout, WorkoutCheck, WorkoutItem
+from app.models import Course, Workout
 from app.services import body as body_service
+from app.services import challenges as challenges_service
+from app.services import group_classes as classes_service
 from app.services import schedule as schedule_service
 from app.services import workouts as workouts_service
 
@@ -27,7 +28,7 @@ class Training:
 @dataclass(frozen=True)
 class Day:
     day: date
-    trained: bool  # came to a class, or ticked an exercise
+    trained: bool  # came to a class, logged a set, or ticked an exercise
     planned: bool  # a class is due
 
 
@@ -48,17 +49,15 @@ def week(db: Session, person_id: int, course: Course | None) -> list[Day]:
     today = clock.today()
     first = today - timedelta(days=schedule_service.persian_weekday(today))
     days = [first + timedelta(days=n) for n in range(7)]
-    trained = set(db.scalars(
-        select(WorkoutCheck.day).join(WorkoutItem, WorkoutItem.id == WorkoutCheck.item_id)
-        .join(Workout, Workout.id == WorkoutItem.workout_id)
-        .where(Workout.person_id == person_id, WorkoutCheck.day.between(days[0], days[-1]))
-    ))
+    trained = challenges_service.training_days(db, [person_id], days[0], days[-1])[person_id]
     planned = set()
     for slot in schedule_service.build(db, course) if course and not course.is_term else []:
-        if slot.status == AttendanceStatus.PRESENT:
-            trained.add(slot.date)
-        elif slot.status is None and slot.date >= today:
+        if slot.status is None and slot.date >= today:
             planned.add(slot.date)
+    planned.update(
+        c.day for c in classes_service.between(db, today, days[-1], all_of_them=False)
+        if any(b.person_id == person_id for b in classes_service.booked(c))
+    )
     return [Day(day, day in trained, day in planned) for day in days]
 
 

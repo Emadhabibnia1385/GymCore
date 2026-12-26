@@ -148,6 +148,10 @@ def test_one_student_opens_nothing_of_another(db, sara):
 # Read by their owner alone too, each with a test of its own.
 ELSEWHERE = {
     "/api/me/nutrition/{plan_id}", "/api/me/nutrition/{plan_id}/pdf",  # test_nutrition.py
+    # test_training.py, test_chat.py, test_onboarding.py
+    "/api/me/training/{training_id}", "/api/me/chats/{talk_id}",
+    "/api/me/chats/{talk_id}/messages/{message_id}/file",
+    "/api/me/contracts/{contract_id}", "/api/me/contracts/{contract_id}/pdf",
 }
 
 

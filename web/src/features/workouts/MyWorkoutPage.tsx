@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Button, ErrorState, ImageViewer, Notice, PageHeader, PageSkeleton, SectionCard, UsageBar } from "@nyxon/nasim";
+import { Button, ErrorState, ImageViewer, LinkButton, Notice, PageHeader, PageSkeleton, SectionCard, UsageBar } from "@nyxon/nasim";
 import { useState } from "react";
+import { openTrainingQuery } from "@/features/training/api";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { addMyRecord, exerciseImage, myWorkoutQuery, SECTIONS, tickItem, type Exercise, type Workout } from "./api";
@@ -13,6 +14,7 @@ const b = t.workouts.build;
 export function MyWorkoutPage({ id }: { id: number }) {
 	const queryClient = useQueryClient();
 	const query = useQuery(myWorkoutQuery(id));
+	const isTraining = useQuery(openTrainingQuery).data?.workout_id === id;
 	const [zoomed, setZoomed] = useState<Exercise | null>(null);
 	const [recording, setRecording] = useState<Exercise | null>(null);
 	const key = myWorkoutQuery(id).queryKey;
@@ -40,8 +42,12 @@ export function MyWorkoutPage({ id }: { id: number }) {
 	return (
 		<div className="flex flex-col gap-4">
 			<PageHeader title={workout.title} description={workout.date} backHref="/programs" actions={<Button size="sm" variant="secondary" onPress={() => window.open(`/api/me/workouts/${id}/pdf`, "_blank", "noopener")}>{v.pdf}</Button>} />
-			<div className="sticky top-0 z-10 -mx-4 border-b border-border bg-background px-4 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:bg-surface">
+			<div className="sticky top-(--nasim-header-height,0px) z-10 -mx-4 border-b border-border bg-background px-4 py-3 sm:mx-0 sm:rounded-2xl sm:border sm:bg-surface">
 				<UsageBar warningAt={101} dangerAt={101} label={v.today} used={done.size} total={total} valueText={done.size === total && total > 0 ? v.allDone : fill(v.progress, { n: formatNumber(done.size), total: formatNumber(total) })} />
+			</div>
+			<div className="flex flex-col gap-3 rounded-2xl border border-accent bg-accent/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+				<p className="text-sm">{t.training.startHint}</p>
+				<LinkButton href={`/live/${id}`}>{isTraining ? t.training.resume : t.training.start}</LinkButton>
 			</div>
 			{tick.isError ? <Notice tone="danger" role="alert">{v.failed}</Notice> : null}
 			{SECTIONS.map((section) => {

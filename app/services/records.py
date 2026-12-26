@@ -41,7 +41,7 @@ def percent(text: str | None) -> float | None:
     return value if lowest <= value <= 120 else None
 
 
-def _kilos(text: str | None) -> float | None:
+def kilos(text: str | None) -> float | None:
     match = _KILOS.fullmatch((text or "").strip().translate(_DIGITS))
     return float(match[1]) if match else None
 
@@ -106,7 +106,7 @@ class Figures:
 
     def _maxes(self, item: WorkoutItem) -> list[float | None]:
         typed = (item.one_rm or "").strip()
-        first = _kilos(typed) if typed else self._max.get(item.exercise_id)
+        first = kilos(typed) if typed else self._max.get(item.exercise_id)
         return [first, self._max.get(item.pair_id)] if item.pair_id else [first]
 
     @staticmethod

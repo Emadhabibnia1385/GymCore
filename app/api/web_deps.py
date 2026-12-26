@@ -21,10 +21,13 @@ COOKIE = "gc_session"
 ACTOR = "gymcore.actor"
 
 # What no key and no agent may touch, whoever it acts as: ways in, secrets, and the keys
-# themselves. The assistant's own routes are here so that it can never talk to itself.
+# themselves. The assistant's own routes are here so that it can never talk to itself; private
+# conversations, health answers, a signature and standing at the door are a person's own.
 _PEOPLE_ONLY = (
     "/api/auth/", "/api/admin/api-keys", "/api/admin/site-connection/key",
     "/api/admin/assistant", "/api/me/assistant",
+    "/api/admin/chats", "/api/me/chats", "/api/admin/health", "/api/me/health",
+    "/api/me/contracts", "/api/admin/door", "/api/me/door",
     "/api/platform", "/api/admin/subscription", "/api/admin/channels",
 )
 _RENEWING = "/api/admin/subscription"  # what a coach may still do when their time is up
