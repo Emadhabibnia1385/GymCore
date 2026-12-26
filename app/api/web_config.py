@@ -110,14 +110,17 @@ class LinkView(BaseModel):
     active: bool
 
 
+_LINK = r"^(https?://|tg://|tel:|mailto:)\S+$"
+
+
 class LinkIn(BaseModel):
     label: str = Field(min_length=1, max_length=120)
-    url: str = Field(pattern=r"^(https?://|tel:|mailto:)\S+$", max_length=500)
+    url: str = Field(pattern=_LINK, max_length=500)
 
 
 class LinkPatch(BaseModel):
     label: str | None = Field(default=None, max_length=120)
-    url: str | None = Field(default=None, max_length=500)
+    url: str | None = Field(default=None, pattern=_LINK, max_length=500)
     active: bool | None = None
 
 

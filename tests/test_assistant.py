@@ -25,6 +25,7 @@ from app.models import (
     AssistantSide,
     AssistantUsage,
     MealEntry,
+    Person,
     Platform,
     Setting,
 )
@@ -88,6 +89,9 @@ class Panel:
 
     def get(self, name):
         return self._op(name) if name in self.OPS else None
+
+    def outside(self, name):
+        return name == "leads_list"
 
     def call(self, name, arguments):
         self.ran.append((name, arguments))
@@ -287,6 +291,35 @@ def test_a_silent_answer_keeps_the_line_open(db, coach, model, panel, monkeypatc
 
     monkeypatch.setattr(ai, "ask", slow)
     assert {"type": "ping"} in ask(coach)
+
+
+def test_the_real_operations_run_as_the_coach(db, coach, model):
+    model.script = [
+        use("find_operations", words="شاگرد"), use("describe_operation", names=["student_create"]),
+        use("call_operation", name="student_create", arguments={"name": "نگار"}),
+        use("call_operation", name="student_create", arguments={}), text("ثبت شد."),
+    ]
+    assert ask(coach, "نگار را ثبت کن")[-1] == {"type": "done"}
+    db.expire_all()
+    negar = next(p for p in db.scalars(select(Person)) if p.name == "نگار")
+    assert model.seen[-1].messages[-1]["content"][0]["is_error"]  # a refusal is told, not hidden
+    assert "student_create" in model.seen[0].system[0] and "admin_web_access" not in str(model.seen)
+    model.script = [use("call_operation", name="student_delete", arguments={"person_id": negar.id}), text("تأیید کن.")]
+    chat_id = ask(coach, "پاکش کن")[0]["id"]
+    db.expire_all()
+    assert persons_service.get(db, negar.id)
+    model.script = [text("پاک شد.")]
+    events(coach.post(f"/api/admin/assistant/chats/{chat_id}/decide", json={"approve": True}))
+    db.expire_all()
+    assert "نگار" not in [p.name for p in db.scalars(select(Person))]
+
+
+def test_the_names_this_code_relies_on_exist():
+    from app.api import tools
+    from app.services.assistant.coach_tools import ASK_FIRST, DRAFTS
+
+    names = {tool.name for tool in tools.catalog("coach")}
+    assert names >= ASK_FIRST | DRAFTS and not any("assistant" in tool.path for tool in tools.catalog("coach"))
 
 
 # --- the student ---

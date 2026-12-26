@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Literal
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -72,9 +72,17 @@ def _exercise(row: Exercise, used: int = 0) -> ExerciseView:
 
 
 @admin.get("/exercises", response_model=list[ExerciseView], operation_id="exercises_list")
-def list_exercises(db: Session = Depends(get_db)) -> list[ExerciseView]:
+def list_exercises(
+    q: str | None = Query(default=None, max_length=60),
+    muscle: str | None = Query(default=None, description=", ".join(exercises_service.MUSCLES)),
+    equipment: str | None = Query(
+        default=None, description=", ".join(exercises_service.EQUIPMENT)
+    ),
+    limit: int | None = Query(default=None, ge=1, le=5000), db: Session = Depends(get_db),
+) -> list[ExerciseView]:
     used = exercises_service.usage(db)
-    return [_exercise(e, used.get(e.id, 0)) for e in exercises_service.list_all(db)]
+    found = exercises_service.search(db, q or "", muscle, equipment)[:limit]
+    return [_exercise(e, used.get(e.id, 0)) for e in found]
 
 
 @admin.post("/exercises", response_model=ExerciseView, operation_id="exercise_create")

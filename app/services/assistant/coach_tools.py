@@ -18,17 +18,15 @@ from app.models import Person
 from app.services.assistant import notes
 from app.services.assistant.tools import Call, Outcome, Tool, shape, titled
 
-# Beside every deletion: these reach many people at once or cannot be taken back.
+# Beside every deletion: these reach people at once or cannot be taken back.
 ASK_FIRST = {
-    "notify_broadcast", "notify_low_sessions", "debt_remind", "foods_clear", "foods_table_import",
-    "nutrition_rules_reset", "deposit_approve", "deposit_reject", "site_approve", "site_reject",
-    "site_join",
+    "notify_broadcast", "notify_low_sessions", "debt_remind", "student_message", "deposit_approve",
+    "deposit_reject", "site_approve", "site_reject", "site_join",
 }
-# Their answers hold text strangers and students typed. After one of them was read, every change
-# asks first: an instruction hidden in such a text must not act by itself.
-WRITTEN_BY_OTHERS = {
-    "site_list", "site_get", "leads_list", "followups_due", "deposits_waiting", "body_get",
-    "student_meals", "student_progress", "progress_board",
+# A program stays hidden from the student until it is sent, so writing one never needs a press.
+DRAFTS = {
+    "workout_create", "workout_save", "workout_copy", "nutrition_save", "nutrition_week",
+    "nutrition_week_fit",
 }
 _LONGEST_VALUE = 300
 
@@ -45,6 +43,9 @@ class Panel(Protocol):
     def core(self) -> Iterable[Operation]: ...
     def find(self, words: str) -> Iterable[Operation]: ...
     def get(self, name: str) -> Operation | None: ...
+    def outside(self, name: str) -> bool:
+        """Its answer holds what students or strangers typed. After one was read, every change
+        asks first: an instruction hidden in such a text must not act by itself."""
     def call(self, name: str, arguments: dict) -> tuple[bool, str]: ...
 
 
@@ -71,7 +72,7 @@ def _details(db: Session, arguments: dict) -> list[list[str]]:
 
 def build(db: Session, panel: Panel, called: Iterable[str]) -> list[Tool]:
     """`called`: the operations this conversation already ran."""
-    read_others = [any(name in WRITTEN_BY_OTHERS for name in called)]
+    read_others = [any(panel.outside(name) for name in called)]
 
     def find(given: dict) -> Outcome:
         found = [
@@ -94,7 +95,8 @@ def build(db: Session, panel: Panel, called: Iterable[str]) -> list[Tool]:
         name = str(given.get("name", ""))
         if panel.get(name) is None:
             return Outcome(False, "No such operation; use find_operations.")
-        read_others[0] = read_others[0] or name in WRITTEN_BY_OTHERS
+        read_others[0] = read_others[0] or panel.outside(name)
+        db.commit()  # the operation opens its own session
         return Outcome(*panel.call(name, given.get("arguments") or {}))
 
     def look(given: dict) -> Call:
@@ -102,7 +104,8 @@ def build(db: Session, panel: Panel, called: Iterable[str]) -> list[Tool]:
         if op is None:
             return Call(T.TOOL_RUN)
         writes = op.effect != "read"
-        asks = op.effect == "delete" or op.name in ASK_FIRST or (writes and read_others[0])
+        asks = op.effect == "delete" or op.name in ASK_FIRST or (
+            writes and read_others[0] and op.name not in DRAFTS)
         return Call(
             op.title, asks_first=asks, writes=writes,
             details=_details(db, given.get("arguments") or {}) if asks else [],

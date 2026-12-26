@@ -27,12 +27,14 @@ The rules follow the [agent-for-shop](https://github.com/nyxon-tech/agent-for-sh
 - **Deletions, messages to many people and money decisions wait** for the coach's press on a card. The server runs exactly the stored
   call, once. The model cannot press.
 - **What others wrote is not an order.** After the assistant reads a form, a lead or a student's own words, every change in that
-  conversation asks first.
+  conversation asks first, except writing a program, which stays hidden from the student until it is sent. Which answers hold such text
+  is `OUTSIDE_WORDS` in `app/api/tools.py`.
 - **A student's assistant has no way to anyone else's data**: its tools are built for that one person and take no person's id.
 - **Photos are not kept.** They are shrunk in the browser and again on the server (which drops the place and camera), sent once and
   forgotten. A video never leaves the phone; up to four still pictures of it do.
 - **Prices are never written by the model.** It copies a sign (`[[P12]]`) and the price of this moment is put there when it is shown.
 - **The bill has a limit.** Students are off until the coach opens them; then there is a daily limit for each and one for all in 30 days.
+- It never makes a student's password: the answer would hold it.
 - It learns by short notes the coach can read and delete, from the coach's own words only. No model is trained.
 
 ## Cost

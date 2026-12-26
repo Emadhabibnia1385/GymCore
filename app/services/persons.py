@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.phone import is_valid_phone, normalize_phone
 from app.models import (
+    ApiKey,
     AttendanceEvent,
     ChannelIdentity,
     Course,
@@ -96,6 +97,13 @@ def find_by_platform_id(
     return identity.person if identity else None
 
 
+def _second_phone(phone: str) -> str:
+    normalized = normalize_phone(phone)
+    if not is_valid_phone(normalized):
+        raise ValidationError(f"شماره موبایل دوم نامعتبر است — {_PHONE_HINT}")
+    return normalized
+
+
 def create(
     db: Session,
     name: str,
@@ -103,6 +111,7 @@ def create(
     role: Role = Role.CLIENT,
     note: str | None = None,
     student_type: StudentType = StudentType.IN_PERSON,
+    phone2: str | None = None,
 ) -> Person:
     name = (name or "").strip()
     if not name:
@@ -115,7 +124,8 @@ def create(
         if get_by_phone(db, normalized) is not None:
             raise ConflictError("این شماره موبایل قبلاً ثبت شده است")
     person = Person(
-        name=name, phone=normalized, role=role, note=note, student_type=student_type
+        name=name, phone=normalized, role=role, note=note, student_type=student_type,
+        phone2=_second_phone(phone2) if phone2 else None,
     )
     db.add(person)
     db.commit()
@@ -155,10 +165,7 @@ def update(
         if phone2 == "":
             person.phone2 = None
         else:
-            normalized2 = normalize_phone(phone2)
-            if not is_valid_phone(normalized2):
-                raise ValidationError(f"شماره موبایل دوم نامعتبر است — {_PHONE_HINT}")
-            person.phone2 = normalized2
+            person.phone2 = _second_phone(phone2)
     if role is not None:
         person.role = role
     if note is not None:
@@ -202,7 +209,7 @@ def delete(db: Session, person_id: int) -> None:
     db.execute(sa_delete(Notification).where(Notification.person_id == person_id))
     db.execute(sa_delete(ChannelIdentity).where(ChannelIdentity.person_id == person_id))
     # The way in goes too: SQLite hands a freed id to the next person, who would inherit it.
-    for model in (WebSession, WebCredential, WebLoginRequest):
+    for model in (WebSession, WebCredential, WebLoginRequest, ApiKey):
         db.execute(sa_delete(model).where(model.person_id == person_id))
     db.delete(person)
     db.commit()

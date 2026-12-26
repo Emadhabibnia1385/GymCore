@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 from app.api.web_deps import require_admin
 from app.api.web_student import CourseSummary, course_summary
 from app.bots.common import formatting
+from app.copy import admin_texts as A
 from app.core import clock
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.db.session import get_db
@@ -71,10 +72,9 @@ def _student(db: Session, person_id: int) -> Person:
 @router.post("/students", response_model=Created, operation_id="student_create")
 def create_student(body: StudentIn, db: Session = Depends(get_db)) -> Created:
     person = persons_service.create(
-        db, name=body.name, phone=body.phone or None, student_type=body.kind
+        db, name=body.name, phone=body.phone or None, student_type=body.kind,
+        phone2=body.phone2 or None,
     )
-    if body.phone2:
-        persons_service.update(db, person.id, phone2=body.phone2)
     if body.gender:
         body_service.set_gender(db, person.id, body.gender)
     return Created(id=person.id, message="شاگرد اضافه شد.")
@@ -104,6 +104,25 @@ def delete_student(person_id: int, db: Session = Depends(get_db)) -> Saved:
         )
     persons_service.delete(db, person.id)
     return Saved(message="شاگرد حذف شد.")
+
+
+class MessageIn(BaseModel):
+    text: str = Field(min_length=1, max_length=3500)
+
+
+@router.post(
+    "/students/{person_id}/message", response_model=Saved, operation_id="student_message"
+)
+def message_student(person_id: int, body: MessageIn, db: Session = Depends(get_db)) -> Saved:
+    """The bot's «پیام خصوصی»: to every bot account of one student."""
+    person = _student(db, person_id)
+    text = body.text.strip()
+    if not text:
+        raise ValidationError("متن پیام خالی است")
+    if not notify_service.person_targets(person):
+        raise ConflictError("این شاگرد هنوز ربات را باز نکرده است و پیام به او نمی‌رسد.")
+    notify_service.notify_person(db, person, A.COACH_MESSAGE.format(text=text))
+    return Saved(message="پیام ارسال شد.")
 
 
 # --- courses ---
@@ -230,13 +249,13 @@ def renew_course(course_id: int, db: Session = Depends(get_db)) -> Created:
     """One-tap تمدید: the same terms at the price agreed for the next period, sessions from zero."""
     old = courses_service.get(db, course_id)
     credit = courses_service.coach_cancel_credit(db, old)
-    _report(db, old)
     tuition, gym_fee = courses_service.next_fees(old)
     new = courses_service.renew(
         db, course_id, sessions_total=old.sessions_total, tuition=tuition,
         gym_fee=gym_fee, allowed_absence=old.allowed_absence, carry_credit=False,
         start_date=clock.today(),
     )
+    _report(db, old)
     message = "دوره تمدید شد."
     if credit > 0:
         message += f" اعتبار جلسات لغوشدهٔ مربی ({credit:,} تومان) روی دورهٔ تازه آمد."
