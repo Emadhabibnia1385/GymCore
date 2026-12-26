@@ -27,6 +27,7 @@ from app.models import (
     LeadSource,
     PaymentKind,
     Platform,
+    Role,
     StudentType,
 )
 from app.models.crm import LeadStatus
@@ -337,4 +338,14 @@ score(db, online_people[0], {"training": 2, "food": 2, "sleep": 1, "energy": 2, 
       "این هفته امتحان داشتم و دو جلسه را نرسیدم.")
 score(db, online_people[1], {"training": 5, "food": 4, "sleep": 4, "energy": 4, "stress": 2}, 61.2,
       "وزنه‌ی اسکات را زیاد کردم.")
+# two keys nobody has: one for an agent that writes, one that only reads
+from app.services import api_keys
+
+coach = db.query(Person).filter(Person.role != Role.CLIENT).first()
+if coach is None:
+    coach = Person(name="مربی نمونه", role=Role.COACH)
+    db.add(coach)
+    db.commit()
+api_keys.create(db, "گزارش هفتگی", coach.id, "111", can_write=False, days=90)
+api_keys.create(db, "Claude Code لپ‌تاپ", coach.id, "111", can_write=True, days=365)
 print("ok")

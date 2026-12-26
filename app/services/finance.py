@@ -12,7 +12,7 @@ of one Jalali month, so it always agrees with the payments screens.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import Select, case, func, select
 from sqlalchemy.orm import Session
@@ -127,6 +127,16 @@ def check_spent_at(spent_at: date) -> date:
     if spent_at <= today - timedelta(days=MAX_AGE_DAYS):
         raise ValidationError(F.DATE_TOO_OLD)
     return spent_at
+
+
+def twin(db: Session, amount: int, category: ExpenseCategory, spent_at: date) -> Expense | None:
+    """The very same expense, written down within the last hour."""
+    return db.scalar(
+        select(Expense).where(
+            Expense.amount == amount, Expense.category == category, Expense.spent_at == spent_at,
+            Expense.created_at > datetime.now(UTC) - timedelta(hours=1),
+        ).limit(1)
+    )
 
 
 def record_expense(

@@ -28,3 +28,7 @@ Pillow>=10.3
 fpdf2>=2.8.3
 uharfbuzz>=0.45
 segno>=1.6
+
+# --- The assistant: Claude, and the key it is kept with ---
+anthropic>=2.25
+cryptography>=43

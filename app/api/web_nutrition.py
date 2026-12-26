@@ -6,7 +6,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy.orm import Session
 
 from app.api.web_deps import current_person, pdf_response, require_admin
@@ -18,6 +18,8 @@ from app.services import (
     food_lookup,
     food_table,
     foods,
+    meal_fit,
+    meals,
     notifications,
     nutrition,
     nutrition_pdf,
@@ -29,10 +31,10 @@ public = APIRouter(prefix="/api/me", tags=["nutrition"])
 
 
 class DayIn(BaseModel):
-    activity: float
-    change: float
-    protein: float
-    fat: float
+    activity: float = Field(description="multiplies the BMR, 1 to 2.5")
+    change: float = Field(description="percent of calories: -20 to lose weight, 10 to gain")
+    protein: float = Field(description="grams per kilo; of lean mass, unless the rules differ")
+    fat: float = Field(description="percent of the calories, 10 to 60")
 
 
 class NutritionIn(BaseModel):
@@ -107,6 +109,19 @@ class ItemIn(BaseModel):
     fat: float | None = _Figure
 
 
+class ItemGiven(ItemIn):
+    """A line as it is sent in: a food of the bank by its id, or everything in words."""
+
+    name: str = Field(default="", max_length=200)
+    food_id: int | None = Field(default=None, description="fills in the name and the figures")
+
+    @model_validator(mode="after")
+    def _is_something(self) -> ItemGiven:
+        if self.food_id is None and not self.name.strip():
+            raise ValueError("name or food_id is needed")
+        return self
+
+
 class MealIn(BaseModel):
     title: str = Field(min_length=1, max_length=40)
     time: str | None = Field(default=None, max_length=60)
@@ -122,10 +137,20 @@ class Week(BaseModel):
     days: list[DayMeals]
 
 
+class DayGiven(DayMeals):
+    meals: list[Annotated[list[ItemGiven], Field(max_length=20)]] = Field(
+        description="one list of foods for each meal of the week, in order"
+    )
+
+
+class WeekGiven(Week):
+    days: list[DayGiven] = Field(description="seven days, from Saturday")
+
+
 class WeekIn(BaseModel):
     title: str | None = Field(default=None, max_length=150)
     note: str | None = Field(default=None, max_length=1000)
-    week: Week | None
+    week: WeekGiven | None
 
 
 class WeekRow(BaseModel):
@@ -135,6 +160,16 @@ class WeekRow(BaseModel):
     name: str
     title: str
     date: str
+
+
+class DaySums(BaseModel):
+    """What a written day adds up to, and how far it is from its target in grams."""
+
+    kcal: int
+    protein: int
+    carbs: int
+    fat: int
+    off: dict[str, int]
 
 
 class PlanView(NutritionIn):
@@ -148,6 +183,7 @@ class PlanView(NutritionIn):
     iso: date
     sent: bool
     result: Result
+    sums: list[DaySums] | None  # day by day, like the week
 
 
 class LineIn(BaseModel):
@@ -203,6 +239,13 @@ def _result(
     )
 
 
+def _sums(plan: NutritionPlan, day: dict) -> DaySums:
+    return DaySums(
+        **{key: round(value) for key, value in meals.day_sums(day).items()},
+        off=meal_fit.off_target(day, nutrition.day_target(plan, day)),
+    )
+
+
 def _view(plan: NutritionPlan) -> PlanView:
     body, (training, rest) = nutrition.body_of(plan), nutrition.days_of(plan)
     return PlanView(
@@ -212,6 +255,7 @@ def _view(plan: NutritionPlan) -> PlanView:
         sent=nutrition.is_sent(plan),
         **vars(body), training=DayIn(**vars(training)), rest=DayIn(**vars(rest)) if rest else None,
         result=_result(body, training, rest, nutrition.formula_of(plan)),
+        sums=[_sums(plan, day) for day in plan.week["days"]] if plan.week else None,
     )
 
 
@@ -296,8 +340,11 @@ def clear_foods(db: Session = Depends(get_db)) -> Saved:
 
 
 @router.get("/foods", response_model=list[FoodView], operation_id="foods_list")
-def list_foods(db: Session = Depends(get_db)) -> list[Food]:
-    return foods.list_all(db)
+def list_foods(
+    q: str | None = Query(default=None, max_length=60), db: Session = Depends(get_db),
+    limit: int | None = Query(default=None, ge=1, le=5000),
+) -> list[Food]:
+    return foods.search(db, q or "")[:limit]
 
 
 @router.get("/foods/lookup", response_model=list[FoundFood], operation_id="food_lookup")
@@ -344,7 +391,16 @@ def get_plan(plan_id: int, db: Session = Depends(get_db)) -> PlanView:
 @router.put("/nutrition/{plan_id}/week", response_model=PlanView, operation_id="nutrition_week")
 def save_week(plan_id: int, body: WeekIn, db: Session = Depends(get_db)) -> PlanView:
     week = body.week.model_dump() if body.week else None
+    if week is not None:
+        meals.from_bank(db, week)
     return _view(nutrition.save_week(db, plan_id, body.title, body.note, week))
+
+
+@router.post(
+    "/nutrition/{plan_id}/fit", response_model=PlanView, operation_id="nutrition_week_fit"
+)
+def fit_week(plan_id: int, db: Session = Depends(get_db)) -> PlanView:
+    return _view(nutrition.fit_week(db, plan_id))
 
 
 def _by(session: WebSession) -> str:

@@ -63,6 +63,7 @@ every test still passes.
    never be duplicated between the Telegram and Bale paths — there is only one
    path, adapted by `BotContext`.
 10. **The web panel is `web/`, on `/api`.** Do not serve HTML pages from FastAPI. `docs_url=None` and `redoc_url=None` stay off.
+    A route is also a tool for agents (MCP, the assistant): give it an `operation_id` and words, see `docs/api.md`.
     One exception, asked for by the owner: `/api/site/*`, called by the coach's website with `SITE_API_KEY` (`docs/site-forms.md`). Put nothing about one
     website, form or coach in the code; the website's mapping decides.
 
@@ -97,6 +98,8 @@ deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 `packages` · `crm` · `contact_links` · `settings` · `auth` · `notifications` ·
 `stats` · `sales` · `discounts` · `campaigns` · `retention` ·
 `check_ins` · `bootstrap` · `nutrition` · `meals` · `foods` · `food_lookup`.
+`stats` · `bootstrap` · `nutrition` · `meals` · `foods` · `food_lookup` ·
+`ai` (the one door to a language model) · `assistant/` (see `docs/assistant.md`).
 
 **Admin sections** (`app/admin/`), routed by `panel.py::SECTIONS`:
 `students` · `classes` · `courses` · `attend` · `plans` · `pkg` (packages) ·

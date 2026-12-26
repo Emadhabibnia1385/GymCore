@@ -29,6 +29,19 @@ def list_all(db: Session) -> list[Food]:
     return list(db.scalars(select(Food).order_by(Food.name)))
 
 
+def search(db: Session, words: str) -> list[Food]:
+    """Foods whose name has every one of these words, the shortest names first; no words, all."""
+    wanted = [_letters(word) for word in words.split()]
+    if not wanted:
+        return list_all(db)
+    found = [f for f in list_all(db) if all(word in _letters(f.name) for word in wanted)]
+    return sorted(found, key=lambda food: len(food.name))
+
+
+def _letters(text: str) -> str:
+    return text.lower().replace("ي", "ی").replace("ك", "ک").replace("\u200c", " ")
+
+
 def _named(db: Session, name: str) -> Food | None:
     return db.scalar(select(Food).where(func.lower(Food.name) == name.lower()))
 

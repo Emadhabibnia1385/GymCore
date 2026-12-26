@@ -96,6 +96,21 @@ Amounts are whole Toman. A gym that kept them in thousands (6000 for six million
   <img src="./assets/screenshots/student-payments.png" width="100%" alt="The student's payments page: the coach's card number, the debt of a course with a button to send a receipt, the next period's price, receipts and recorded payments.">
 </p>
 
+### The assistant
+
+The coach writes or says what they want, «mark today's attendance», «who owes me», «suggest a program for this student», and the
+assistant does it in the panel. It carries the gym's name, answers nothing outside the coach's work, and learns the coach's habits from
+the conversation as short notes the coach can read and delete. A deletion, a message to many people or a decision about money waits for a press on
+a card that shows exactly what will happen.
+
+Students get their own when the coach opens it. A photo of a meal becomes an estimate of its calories and macros in today's log,
+against the plan the coach sent; a photo or video of a gym machine becomes the exercises to do with it, from the coach's own bank. It
+reads only that student's file, and introduces the coach's courses with today's price and a button to order.
+
+It needs the coach's own key for Claude, OpenAI or a compatible service, typed in «تنظیمات» → «دستیار هوشمند» (stored encrypted, never
+shown again). There the coach also sets its name, their own rules, the models, and limits on how much students may ask, and sees what was used.
+How it works: [docs/assistant.md](docs/assistant.md).
+
 ## Building a program
 
 <p align="center">
@@ -208,6 +223,7 @@ Under **«تنظیمات»**:
   behind the page is chosen too: the logo, a text, a picture or nothing, in three strengths. «دیدن نمونهٔ PDF» shows a sample.
 - **«فرمول و الگوی تغذیه»** — the coach's own formula, starting figures, meals and notes.
 - **«اتصال به وب‌سایت»** — the WordPress plugin to download, the key, and whether forms arrive.
+- **«اتصال و API»** — keys for agents and programs, with the ready text that connects each one.
 - The bot's contact buttons, the messages, the classes, the courses on sale and the slides.
 
 <table>
@@ -250,6 +266,19 @@ Invites and the weekly check-in are **off** until the coach turns them on under 
     <td width="50%"><img src="./assets/screenshots/student-checkin.png" alt="The student's weekly check-in: five questions, weight and a note, and the coach's answers to earlier weeks."><br><sub><b>My week</b> — five taps and a note.</sub></td>
   </tr>
 </table>
+
+### Your own agent, and the API
+
+Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
+that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
+calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
+reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
+hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
+connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
+
+<p align="center">
+  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
+</p>
 
 ### Advertising slides
 
@@ -366,6 +395,7 @@ screenshot for a student who isn't on the bot.
  admin/ (shared in-bot panel) ────────┤
  notifications/ (queue + worker) ─────┤─ models/ (SQLAlchemy 2.0) ─ Alembic ─ PostgreSQL
  api/ (health · webhook · /api for the web panel) ┘                          (SQLite for dev)
+   └─ tools (every /api route as an operation) ── MCP server at /api/mcp ── Claude Code, Codex, …
  web/ (React 19 panel, served as static files by nginx) ── calls /api
 ```
 
@@ -382,7 +412,7 @@ Mini App; Bale sends fresh messages + URL buttons). See
 | Platform entrypoints | `app/bots/telegram/`, `app/bots/bale/` |
 | In-bot admin panel | `app/admin/` |
 | Notifications + worker | `app/notifications/` |
-| API (health, webhook, web panel) | `app/api/` |
+| API (health, webhook, web panel, keys, MCP) | `app/api/` |
 | Web panel | `web/` |
 | Persian copy (single source) | `app/copy/` |
 
@@ -511,7 +541,7 @@ hardcoded or logged.
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
 | `TELEGRAM_BOT_MODE` / `BALE_BOT_MODE` | `polling` (default, safe) or `webhook` |
 | `SIGNUP_URL` | Optional plan-order form opened by «سفارش برنامه»; the setting in the panel comes first. Neither: the panel's own order page |
-| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`) |
+| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI key, so a new one means typing that key again |
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
@@ -626,8 +656,8 @@ tar czf gymcore-uploads-$(date +%F).tar.gz /opt/gymcore/uploads
 
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
-httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
+httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
+validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · no debug in production ·
 no default passwords.
 
 ## Tests

@@ -116,6 +116,19 @@ def list_all(db: Session) -> list[Exercise]:
     return list(db.scalars(select(Exercise).order_by(func.lower(Exercise.name), Exercise.id)))
 
 
+def search(
+    db: Session, words: str = "", muscle: str | None = None, equipment: str | None = None
+) -> list[Exercise]:
+    """Exercises whose name has every one of these words, for a muscle, with a machine."""
+    wanted = words.lower().split()
+    return [
+        one for one in list_all(db)
+        if all(word in one.name.lower() for word in wanted)
+        and (not muscle or muscle.upper() in one.muscles.split())
+        and (not equipment or equipment.upper() in one.equipment.split())
+    ]
+
+
 def usage(db: Session) -> dict[int, int]:
     """How many program lines use each exercise."""
     counts: dict[int, int] = {}

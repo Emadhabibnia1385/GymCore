@@ -14,6 +14,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppAppearanceRouteImport } from './routes/_app/appearance'
+import { Route as AppAssistantRouteImport } from './routes/_app/assistant'
+import { Route as AppAssistantSettingsRouteImport } from './routes/_app/assistant-settings'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppBannersRouteImport } from './routes/_app/banners'
 import { Route as AppCaloriesRouteImport } from './routes/_app/calories'
@@ -21,6 +23,7 @@ import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
 import { Route as AppCheckInRouteImport } from './routes/_app/check-in'
 import { Route as AppCheckInsRouteImport } from './routes/_app/check-ins'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
+import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
 import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppGrowthRouteImport } from './routes/_app/growth'
@@ -74,6 +77,16 @@ const AppAppearanceRoute = AppAppearanceRouteImport.update({
   path: '/appearance',
   getParentRoute: () => AppRoute,
 } as any)
+const AppAssistantRoute = AppAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAssistantSettingsRoute = AppAssistantSettingsRouteImport.update({
+  id: '/assistant-settings',
+  path: '/assistant-settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAttendanceRoute = AppAttendanceRouteImport.update({
   id: '/attendance',
   path: '/attendance',
@@ -107,6 +120,11 @@ const AppCheckInsRoute = AppCheckInsRouteImport.update({
 const AppClassesRoute = AppClassesRouteImport.update({
   id: '/classes',
   path: '/classes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConnectionsRoute = AppConnectionsRouteImport.update({
+  id: '/connections',
+  path: '/connections',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFinanceRoute = AppFinanceRouteImport.update({
@@ -255,6 +273,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/appearance': typeof AppAppearanceRoute
+  '/assistant': typeof AppAssistantRoute
+  '/assistant-settings': typeof AppAssistantSettingsRoute
   '/attendance': typeof AppAttendanceRoute
   '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
@@ -262,6 +282,7 @@ export interface FileRoutesByFullPath {
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
+  '/connections': typeof AppConnectionsRoute
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/growth': typeof AppGrowthRoute
@@ -295,6 +316,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/appearance': typeof AppAppearanceRoute
+  '/assistant': typeof AppAssistantRoute
+  '/assistant-settings': typeof AppAssistantSettingsRoute
   '/attendance': typeof AppAttendanceRoute
   '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
@@ -302,6 +325,7 @@ export interface FileRoutesByTo {
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
+  '/connections': typeof AppConnectionsRoute
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/growth': typeof AppGrowthRoute
@@ -338,6 +362,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/appearance': typeof AppAppearanceRoute
+  '/_app/assistant': typeof AppAssistantRoute
+  '/_app/assistant-settings': typeof AppAssistantSettingsRoute
   '/_app/attendance': typeof AppAttendanceRoute
   '/_app/banners': typeof AppBannersRoute
   '/_app/calories': typeof AppCaloriesRoute
@@ -345,6 +371,7 @@ export interface FileRoutesById {
   '/_app/check-in': typeof AppCheckInRoute
   '/_app/check-ins': typeof AppCheckInsRoute
   '/_app/classes': typeof AppClassesRoute
+  '/_app/connections': typeof AppConnectionsRoute
   '/_app/finance': typeof AppFinanceRoute
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/growth': typeof AppGrowthRoute
@@ -382,6 +409,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/account'
     | '/appearance'
+    | '/assistant'
+    | '/assistant-settings'
     | '/attendance'
     | '/banners'
     | '/calories'
@@ -389,6 +418,7 @@ export interface FileRouteTypes {
     | '/check-in'
     | '/check-ins'
     | '/classes'
+    | '/connections'
     | '/finance'
     | '/followups'
     | '/growth'
@@ -422,6 +452,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/account'
     | '/appearance'
+    | '/assistant'
+    | '/assistant-settings'
     | '/attendance'
     | '/banners'
     | '/calories'
@@ -429,6 +461,7 @@ export interface FileRouteTypes {
     | '/check-in'
     | '/check-ins'
     | '/classes'
+    | '/connections'
     | '/finance'
     | '/followups'
     | '/growth'
@@ -464,6 +497,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/account'
     | '/_app/appearance'
+    | '/_app/assistant'
+    | '/_app/assistant-settings'
     | '/_app/attendance'
     | '/_app/banners'
     | '/_app/calories'
@@ -471,6 +506,7 @@ export interface FileRouteTypes {
     | '/_app/check-in'
     | '/_app/check-ins'
     | '/_app/classes'
+    | '/_app/connections'
     | '/_app/finance'
     | '/_app/followups'
     | '/_app/growth'
@@ -545,6 +581,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAppearanceRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/assistant': {
+      id: '/_app/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AppAssistantRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/assistant-settings': {
+      id: '/_app/assistant-settings'
+      path: '/assistant-settings'
+      fullPath: '/assistant-settings'
+      preLoaderRoute: typeof AppAssistantSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/attendance': {
       id: '/_app/attendance'
       path: '/attendance'
@@ -592,6 +642,13 @@ declare module '@tanstack/react-router' {
       path: '/classes'
       fullPath: '/classes'
       preLoaderRoute: typeof AppClassesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/connections': {
+      id: '/_app/connections'
+      path: '/connections'
+      fullPath: '/connections'
+      preLoaderRoute: typeof AppConnectionsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/finance': {
@@ -796,6 +853,8 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppAppearanceRoute: typeof AppAppearanceRoute
+  AppAssistantRoute: typeof AppAssistantRoute
+  AppAssistantSettingsRoute: typeof AppAssistantSettingsRoute
   AppAttendanceRoute: typeof AppAttendanceRoute
   AppBannersRoute: typeof AppBannersRoute
   AppCaloriesRoute: typeof AppCaloriesRoute
@@ -803,6 +862,7 @@ interface AppRouteChildren {
   AppCheckInRoute: typeof AppCheckInRoute
   AppCheckInsRoute: typeof AppCheckInsRoute
   AppClassesRoute: typeof AppClassesRoute
+  AppConnectionsRoute: typeof AppConnectionsRoute
   AppFinanceRoute: typeof AppFinanceRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppGrowthRoute: typeof AppGrowthRoute
@@ -836,6 +896,8 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppAppearanceRoute: AppAppearanceRoute,
+  AppAssistantRoute: AppAssistantRoute,
+  AppAssistantSettingsRoute: AppAssistantSettingsRoute,
   AppAttendanceRoute: AppAttendanceRoute,
   AppBannersRoute: AppBannersRoute,
   AppCaloriesRoute: AppCaloriesRoute,
@@ -843,6 +905,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCheckInRoute: AppCheckInRoute,
   AppCheckInsRoute: AppCheckInsRoute,
   AppClassesRoute: AppClassesRoute,
+  AppConnectionsRoute: AppConnectionsRoute,
   AppFinanceRoute: AppFinanceRoute,
   AppFollowupsRoute: AppFollowupsRoute,
   AppGrowthRoute: AppGrowthRoute,
