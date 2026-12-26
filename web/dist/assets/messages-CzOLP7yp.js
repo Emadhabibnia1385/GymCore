@@ -1,0 +1,1 @@
+import{n as e}from"./config-BOmr_68V.js";var t=e;export{t as component};

@@ -107,7 +107,7 @@ with too little behind it says so instead of guessing.
 
 ### Payments, from the card to the books
 
-The student pays the coach's card outside the panel; everything around it is in one place:
+The student pays the coach's card outside the panel (or online, once the coach connects a gateway); everything around it is in one place:
 
 - **The student's «پرداخت‌ها» page** shows the card number to copy, what is still owed for each course, the price of the
   next period, and the receipts sent so far. They write the amount and send a picture of the receipt.
@@ -386,6 +386,34 @@ Invites and the weekly check-in are **off** until the coach turns them on under 
   <tr>
     <td width="50%"><img src="./assets/screenshots/coach-checkins.png" alt="Check-ins waiting for the coach's answer, a bad week marked."><br><sub><b>Check-ins</b> — answered from one list.</sub></td>
     <td width="50%"><img src="./assets/screenshots/student-checkin.png" alt="The student's weekly check-in: five questions, weight and a note, and the coach's answers to earlier weeks."><br><sub><b>My week</b> — five taps and a note.</sub></td>
+  </tr>
+</table>
+
+### Selling by itself
+
+Everything here is **off until the coach turns it on**; the coach's own accounts are used and money never passes through GymCore.
+
+- **Online payment** («تنظیمات» ← «پرداخت آنلاین»): the coach's own Zarinpal or Zibal merchant code, beside card-to-card receipts.
+  The server sets the amount and asks the gateway itself before anything is booked. A payment is booked once however often the
+  bank returns, a closed browser is followed up every minute for a day, and a paid order opens its course and package by itself.
+- **SMS** («تنظیمات» ← «پیامک»): the coach's own Kavenegar or SMS.ir panel, only for students with **no bot**, only what
+  matters (money, a course ending, a new program), from 9 to 21, under a daily ceiling. Never campaigns. A student can turn it off.
+- **Automatic messages** («فروش و بازاریابی» ← «پیام خودکار»): three editable sequences — a first course, an unpaid order, a
+  course that was not renewed. Paying or renewing ends them, nobody gets more than one a day, and turning one on never writes
+  to old customers.
+- **Program templates** («برنامه‌ها» ← «قالب‌ها»): keep any built program as a template of one or more days, or start from three
+  samples. Using one makes drafts, without the first student's weights; nothing is sent by itself.
+- **A public page** at `/c` («تنظیمات» ← «صفحهٔ عمومی»): who the coach is, courses with a buy button, reviews and
+  before-and-afters. A review is the student's own words: the coach can hide it, not edit it. A before-and-after is seen only
+  after the student agrees to that exact picture, disappears the moment they take it back, and is refused under 18.
+
+The gateways and SMS panels are built from their published SDKs and tested against stand-ins; make one small real payment and
+one test SMS before you rely on them. The payment link needs an `https` `APP_BASE_URL`.
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/public-page.png" alt="The coach's public page: headline, results, reviews and courses to buy."><br><sub><b>Public page</b> — one link for the coach's bio.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-templates.png" alt="Program templates with their days and a button to use one for a student."><br><sub><b>Templates</b> — written once, used for many.</sub></td>
   </tr>
 </table>
 
@@ -682,11 +710,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0044`; the chain runs `0001 → 0044`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0047`; the chain runs `0001 → 0047`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted, `0035` monthly reports, goals and analyses, `0036` why a student cancelled or did not renew, `0040` live workouts and their sets, `0041` chats and groups, `0042` habits and challenges, `0043` health forms and contracts, `0044` group classes.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted, `0035` monthly reports, goals and analyses, `0036` why a student cancelled or did not renew, `0040` live workouts and their sets, `0041` chats and groups, `0042` habits and challenges, `0043` health forms and contracts, `0044` group classes, `0045` online payments and text messages, `0046` message sequences and program templates, `0047` reviews and before-and-afters of the public page.
 There is no `0037`, `0038` or `0039`; `0040` follows `0036`.
 Run `alembic current` to see where a deployment sits.
 

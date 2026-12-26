@@ -420,8 +420,10 @@ from app.services import heartbeat, setup_guide
 
 setup_guide.hide(db)
 import demo_athlete
+import demo_selling
 
 demo_athlete.fill(db)
+demo_selling.fill(db)
 heartbeat.beat(heartbeat.WORKER)
 (get_settings().upload_dir / ".last-backup").write_text(datetime.now(UTC).isoformat())
 print("ok")

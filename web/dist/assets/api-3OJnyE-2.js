@@ -1,0 +1,1 @@
+import{Wi as e,n as t}from"./api-wJL6SKT7.js";var n=`/api/admin/catalog`,r=e({queryKey:[`admin`,`catalog`],queryFn:()=>t(n)}),i=(e,r,i)=>t(`${n}/${e}${r?`/${r}`:``}`,{method:r?`PUT`:`POST`,body:JSON.stringify(i)}),a=(e,r)=>t(`${n}/${e}/${r}`,{method:`DELETE`}),o=(e,r,i)=>t(`${n}/${e}/${r}/move`,{method:`POST`,body:JSON.stringify({direction:i})});export{i,a as n,o as r,r as t};

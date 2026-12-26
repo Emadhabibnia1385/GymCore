@@ -1,0 +1,1 @@
+import{_a as e,ga as t}from"./api-wJL6SKT7.js";import{a as n}from"./selling-DM0R52jt.js";import{h as r}from"./index-Chvt_xHV.js";var i=e(),a=t();function o(){let e=(0,i.c)(2),t=r.useParams(),o;return e[0]===t.token?o=e[1]:(o=(0,a.jsx)(n,{token:t.token}),e[0]=t.token,e[1]=o),o}export{o as component};

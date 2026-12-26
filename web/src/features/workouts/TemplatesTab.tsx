@@ -15,9 +15,11 @@ export function TemplatesTab() {
 	const queryClient = useQueryClient();
 	const { data, isPending, isError, refetch } = useQuery(templatesQuery);
 	const [asking, setAsking] = useState<Asking | null>(null);
+	const [dropping, setDropping] = useState<{ id: number; index: number; title: string } | null>(null);
 	const refresh = () => queryClient.invalidateQueries({ queryKey: templatesQuery.queryKey });
-	const samples = useMutation({ mutationFn: addSamples, onSuccess: refresh });
-	const dropDay = useMutation({ mutationFn: ({ id, index }: { id: number; index: number }) => removeTemplateDay(id, index), onSuccess: refresh });
+	const had = data?.length ?? 0;
+	const samples = useMutation({ mutationFn: async () => (await addSamples()).length > had, onSuccess: refresh });
+	const dropDay = useMutation({ mutationFn: ({ id, index }: { id: number; index: number }) => removeTemplateDay(id, index), onSuccess: refresh, onSettled: () => setDropping(null) });
 	const remove = useMutation({ mutationFn: deleteTemplate, onSuccess: refresh, onSettled: () => setAsking(null) });
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState onRetry={() => void refetch()} />;
@@ -26,6 +28,7 @@ export function TemplatesTab() {
 	return (
 		<div className="flex flex-col gap-4">
 			{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
+			{samples.data === false ? <Notice tone="info" role="status">{m.allSamples}</Notice> : null}
 			{data.length === 0 ? <EmptyState title={m.none} description={m.noneHint} action={more} /> : (
 				<>
 					<div className="flex flex-wrap items-center justify-between gap-3"><p className="text-sm text-muted">{m.hint}</p>{more}</div>
@@ -41,7 +44,7 @@ export function TemplatesTab() {
 														<summary className="cursor-pointer font-medium">{day.title} <span className="text-sm text-muted">{fill(m.items, { n: formatNumber(day.items) })}</span></summary>
 														<ul className="mt-2 flex flex-col gap-1 text-sm text-muted">{day.exercises.map((name, at) => <li key={`${at}-${name}`}><LtrText>{name}</LtrText></li>)}</ul>
 													</details>
-													{row.days.length > 1 ? <Button size="sm" variant="ghost" isPending={dropDay.isPending && dropDay.variables.id === row.id && dropDay.variables.index === index} onPress={() => dropDay.mutate({ id: row.id, index })}>{m.dropDay}</Button> : null}
+													{row.days.length > 1 ? <Button size="sm" variant="ghost" onPress={() => setDropping({ id: row.id, index, title: day.title })}>{m.dropDay}</Button> : null}
 												</li>
 											))}
 										</ol>
@@ -53,6 +56,7 @@ export function TemplatesTab() {
 					</ul>
 				</>
 			)}
+			<ConfirmDialog isOpen={dropping !== null} onOpenChange={(isOpen) => !isOpen && setDropping(null)} tone="danger" title={fill(m.dropTitle, { name: dropping?.title ?? "" })} description={m.removeBody} confirmLabel={m.dropDay} isPending={dropDay.isPending} onConfirm={() => { if (dropping) dropDay.mutate(dropping); }} />
 			{asking?.what === "use" ? <UseDialog row={asking.row} onClose={() => setAsking(null)} /> : null}
 			{asking?.what === "edit" ? <EditDialog row={asking.row} onClose={() => setAsking(null)} onSaved={() => { setAsking(null); void refresh(); }} /> : null}
 			<ConfirmDialog isOpen={asking?.what === "remove"} onOpenChange={(isOpen) => !isOpen && setAsking(null)} tone="danger" title={fill(m.removeTitle, { name: asking?.row.title ?? "" })} description={m.removeBody} confirmLabel={m.remove} isPending={remove.isPending} onConfirm={() => { if (asking) remove.mutate(asking.row.id); }} />

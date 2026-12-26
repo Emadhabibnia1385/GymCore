@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ErrorState, Notice, PageHeader, PageSkeleton, SectionCard } from "@nyxon/nasim";
+import { EmptyState, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard } from "@nyxon/nasim";
+import { ApiError } from "@/shared/api";
 import { formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { payResultQuery } from "./api";
@@ -10,10 +11,10 @@ const TONE = { STARTED: "info", VERIFIED: "info", PAID: "success", FAILED: "dang
 
 /** Where the bank sends people back: what became of this one payment. */
 export function PayResultPage({ token }: { token: string }) {
-	const { data, isPending, isError, refetch } = useQuery(payResultQuery(token));
+	const { data, isPending, isError, error, refetch } = useQuery(payResultQuery(token));
 	return (
 		<main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-4 p-4">
-			{isPending ? <PageSkeleton /> : isError ? <ErrorState as="h1" onRetry={() => void refetch()} /> : (
+			{isPending ? <PageSkeleton /> : isError ? (error instanceof ApiError && error.status === 404 ? <EmptyState as="h1" title={error.message} /> : <ErrorState as="h1" onRetry={() => void refetch()} />) : (
 				<>
 					<PageHeader title={r.title} />
 					<SectionCard title={r.about}>

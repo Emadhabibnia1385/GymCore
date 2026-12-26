@@ -1,0 +1,1 @@
+import{c as e}from"./brand-D5hJIJ1a.js";var t=e;export{t as component};

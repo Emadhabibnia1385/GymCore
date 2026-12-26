@@ -75,6 +75,8 @@ await shot(ctx, 'coach-chat', '/chat?c=1', { height: 760 });
 await shot(ctx, 'coach-classes', '/group-classes', { height: 760 });
 await shot(ctx, 'coach-challenges', '/challenges', { height: 760 });
 await shot(ctx, 'coach-papers', '/papers', { height: 760 });
+await shot(ctx, 'coach-templates', '/plans?tab=templates', { height: 900 });
+await shot(ctx, 'public-page', '/c', { height: 1150 });
 await ctx.close();
 
 // Student

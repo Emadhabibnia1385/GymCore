@@ -1,1 +1,0 @@
-import{t as e}from"./selling-Bc87pcKU.js";var t=e;export{t as component};

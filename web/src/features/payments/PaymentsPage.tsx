@@ -22,7 +22,7 @@ export function PaymentsPage() {
 	const waits = (course: number, next: boolean) => data.receipts.some((row) => row.status === "WAITING" && row.course_id === course && row.for_next === next);
 	return (
 		<div className="flex flex-col gap-4">
-			<PageHeader title={p.title} description={p.hint} />
+			<PageHeader title={p.title} description={data.online ? t.gateway.payHint : p.hint} />
 			{data.card ? <div className="max-w-md"><CopyField label={p.card} value={data.card} /></div> : data.online ? null : <Notice tone="info">{p.noCard}</Notice>}
 			<OrdersCard />
 			<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">

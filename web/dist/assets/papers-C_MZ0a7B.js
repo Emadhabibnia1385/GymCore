@@ -1,0 +1,1 @@
+import{n as e}from"./papers-DdLZY374.js";var t=e;export{t as component};
