@@ -1,0 +1,1 @@
+import{ga as e,ha as t}from"./api-Al2AVSrx.js";import{n}from"./plans-C-146xmS.js";import{a as r}from"./index-CJD84tbw.js";var i=e(),a=t();function o(){let e=(0,i.c)(2),{id:t}=r.useParams(),o=Number(t),s;return e[0]===o?s=e[1]:(s=(0,a.jsx)(n,{id:o}),e[0]=o,e[1]=s),s}export{o as component};

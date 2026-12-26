@@ -19,10 +19,19 @@ from app.models.banner import Banner, BannerPlace
 from app.models.body import BodyMeasurement, BodyPhoto, BodyProfile, Gender
 from app.models.catalog import OrderQuestion, Product, QuestionKind
 from app.models.channel_identity import ChannelIdentity
+from app.models.check_in import WeeklyCheckIn
 from app.models.class_type import ClassType
 from app.models.contact_link import ContactLink
 from app.models.course import Course
-from app.models.crm import OPEN_LEAD_STATUSES, FollowUp, Lead, LeadSource, LeadStatus, PersonNote
+from app.models.crm import (
+    OPEN_LEAD_STATUSES,
+    FollowUp,
+    Lead,
+    LeadSource,
+    LeadStatus,
+    LostReason,
+    PersonNote,
+)
 from app.models.enums import (
     SESSION_CONSUMING_STATUSES,
     AttendanceStatus,
@@ -35,6 +44,7 @@ from app.models.enums import (
     StudentType,
 )
 from app.models.expense import Expense, ExpenseCategory
+from app.models.growth import Campaign, DiscountCode
 from app.models.import_link import ImportLink
 from app.models.notification import Notification
 from app.models.nutrition import Food, NutritionPlan
@@ -75,10 +85,13 @@ __all__ = [
     "BodyPhoto",
     "BodyProfile",
     "ChannelIdentity",
+    "Campaign",
+    "WeeklyCheckIn",
     "ClassType",
     "ContactLink",
     "Course",
     "CourseStatus",
+    "DiscountCode",
     "Exercise",
     "ExerciseRecord",
     "Expense",
@@ -90,6 +103,7 @@ __all__ = [
     "Lead",
     "LeadSource",
     "LeadStatus",
+    "LostReason",
     "Notification",
     "NotificationKind",
     "NotificationStatus",

@@ -14,6 +14,7 @@ from sqlalchemy import BigInteger, DateTime, Enum, ForeignKey, String, Text, fun
 from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
 
 from app.db.base import Base
+from app.models.growth import DiscountCode
 from app.models.person import Person
 
 
@@ -62,7 +63,12 @@ class SiteRegistration(Base):
     # What it was ordered from; the title and amount below are the order's own copy.
     product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id", ondelete="SET NULL"))
     product: Mapped[str | None] = mapped_column(String(200))
-    amount: Mapped[int | None] = mapped_column(BigInteger)  # Toman
+    amount: Mapped[int | None] = mapped_column(BigInteger)  # Toman, after the discount
+    # The panel's own code used on it, and what it took off.
+    code_id: Mapped[int | None] = mapped_column(
+        ForeignKey("discount_codes.id", ondelete="SET NULL"), index=True
+    )
+    discount: Mapped[int] = mapped_column(BigInteger, default=0, server_default="0")
     order_status: Mapped[OrderStatus | None] = mapped_column(
         Enum(OrderStatus, native_enum=False, length=20), index=True
     )
@@ -93,3 +99,5 @@ class SiteRegistration(Base):
     person: Mapped[Person | None] = relationship(
         backref=backref("site_registrations", cascade="all, delete-orphan")
     )
+    # No cascade: deleting a code clears the link and keeps the order.
+    code: Mapped[DiscountCode | None] = relationship(backref=backref("orders"))

@@ -29,7 +29,7 @@ keeps their courses, programs and attendance, because the same phone number is t
 | | Who | What it does |
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
-| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages, and an AI assistant that does the panel's work by text or voice. |
+| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, sales and marketing, weekly check-ins, the program builder and exercise bank, body measurements, packages, and an AI assistant that does the panel's work by text or voice. |
 | **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. An AI assistant too, once the coach opens it. |
 
 All screenshots below come from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
@@ -248,6 +248,37 @@ connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api
 <p align="center">
   <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
 </p>
+
+### Selling and keeping students
+
+**«فروش و بازاریابی»** answers one question every morning: where is the money today?
+
+- **Suggestions** in the order they pay: receipts waiting, orders nobody paid for, new leads, students slipping away, courses
+  that ended, birthdays. Each opens a ready message or the page where it is done, beside the month's income against the goal.
+- **Students at risk**: an active course and no sign of the student — absences, no attendance or workout tick for some days
+  (the coach sets how many), or a bad check-in — with the reasons, a call and a follow-up.
+- **Campaigns**: one message with `{نام}`, `{کد}` and `{لینک}` to one of twelve groups through the bot. The coach sees who gets it
+  before sending, nobody gets two in a week unless he says so, a student can turn them off on their account page, and it shows who paid in the 30 days after.
+- **Discount codes**: percent or amount, for one course or all, with an end date, a number of uses, or first purchase only.
+  The server works the price out; the link of a code opens the order form with the code in it.
+- **Invites**: every student has a code. The friend's first order is cheaper, and once it is paid the student gets a code too.
+- **Sales report**: leads by source, why they were lost, what open leads are worth, orders, courses and best referrers.
+
+**«چک‌این‌ها»** is the week of an online student in their words: training, food, sleep, energy, stress, weight and a note, in a minute.
+The bot reminds them on the day the coach picked; the coach answers from one list, bad weeks first, and the answer reaches the bot.
+
+Invites and the weekly check-in are **off** until the coach turns them on under «فروش و بازاریابی» → «تنظیمات».
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-growth.png" alt="The sales page: this month's income against the goal and what to do today, each with a ready message or a link."><br><sub><b>Suggestions</b> — nearest money first.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-sales.png" alt="The sales report: online sales, paid orders, leads by source, sales of each course and why leads were lost."><br><sub><b>Sales report</b> — from the lead to the payment.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-checkins.png" alt="Check-ins waiting for the coach's answer, a bad week marked."><br><sub><b>Check-ins</b> — answered from one list.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/student-checkin.png" alt="The student's weekly check-in: five questions, weight and a note, and the coach's answers to earlier weeks."><br><sub><b>My week</b> — five taps and a note.</sub></td>
+  </tr>
+</table>
 
 ### Advertising slides
 
@@ -540,11 +571,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0034`; the chain runs `0001 → 0034` (there is no `0032` here). The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0034`; the chain runs `0001 → 0034`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately

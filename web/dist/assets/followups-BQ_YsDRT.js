@@ -1,1 +1,0 @@
-import{t as e}from"./followups-p88m61_S.js";var t=e;export{t as component};

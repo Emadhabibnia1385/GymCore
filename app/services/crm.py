@@ -33,6 +33,7 @@ from app.models import (
     Lead,
     LeadSource,
     LeadStatus,
+    LostReason,
     Person,
     PersonNote,
     Role,
@@ -191,7 +192,17 @@ def set_lead_phone(db: Session, lead_id: int, phone: str | None) -> Lead:
     return lead
 
 
-def set_lead_status(db: Session, lead_id: int, status: LeadStatus) -> Lead:
+def set_lead_value(db: Session, lead_id: int, value: int) -> Lead:
+    """What they would pay if they register; 0 clears it."""
+    lead = get_lead(db, lead_id)
+    lead.value = value or None
+    db.commit()
+    return lead
+
+
+def set_lead_status(
+    db: Session, lead_id: int, status: LeadStatus, lost_reason: LostReason | None = None
+) -> Lead:
     """Move a lead between NEW / CONTACTED / TRIAL / LOST.
 
     WON only comes from :func:`convert_lead`, and a converted lead stays WON.
@@ -203,6 +214,8 @@ def set_lead_status(db: Session, lead_id: int, status: LeadStatus) -> Lead:
     if status == LeadStatus.WON:
         raise ValidationError(C.ERR_USE_CONVERT)
     lead.status = status
+    # Why they were lost; open again, there is no reason any more.
+    lead.lost_reason = (lost_reason or lead.lost_reason) if status == LeadStatus.LOST else None
     if status == LeadStatus.LOST:
         for follow_up in lead.follow_ups:
             if not follow_up.done:

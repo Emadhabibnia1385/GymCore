@@ -1,0 +1,1 @@
+import{t as e}from"./manage-BDUs_5cC.js";var t=e;export{t as component};

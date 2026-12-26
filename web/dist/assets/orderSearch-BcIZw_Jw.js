@@ -1,0 +1,1 @@
+function e(e){let t=String(e.code??``).trim(),n=Number(e.product);return{...Number.isInteger(n)&&n>0?{product:n}:{},.../^[\w-]{3,40}$/.test(t)?{code:t}:{}}}export{e as t};

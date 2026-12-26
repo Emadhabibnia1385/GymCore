@@ -1,1 +1,0 @@
-import{t as e}from"./courses-qcJZ_9i9.js";var t=e;export{t as component};

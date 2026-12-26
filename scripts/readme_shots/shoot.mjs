@@ -56,6 +56,9 @@ await shot(ctx, 'coach-course', '/courses/1');
 await shot(ctx, 'coach-finance', '/finance');
 await shot(ctx, 'coach-reports', '/reports');
 await shot(ctx, 'coach-followups', '/followups', { click: 'سرنخ‌ها', height: 700 });
+await shot(ctx, 'coach-growth', '/growth', { height: 1000 });
+await shot(ctx, 'coach-sales', '/growth?tab=report', { height: 1100 });
+await shot(ctx, 'coach-checkins', '/check-ins', { height: 800 });
 await shot(ctx, 'coach-programs', '/plans?tab=packages', { height: 700 });
 await shot(ctx, 'coach-builder', '/plans/workout/1', { height: 1150 });
 await shot(ctx, 'coach-nutrition', '/plans/nutrition/1', { height: 1150 });
@@ -76,6 +79,7 @@ await shot(ctx, 'student-payments', '/payments', { height: 900 });
 await shot(ctx, 'student-request', '/request');
 await shot(ctx, 'student-workout', '/programs/workout/1', { height: 1000 });
 await shot(ctx, 'student-nutrition', '/programs/nutrition/1', { height: 1000 });
+await shot(ctx, 'student-checkin', '/check-in', { height: 1200 });
 await shot(ctx, 'student-progress', '/progress', { height: 1000 });
 await ctx.close();
 
