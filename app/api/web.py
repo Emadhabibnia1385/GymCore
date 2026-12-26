@@ -191,7 +191,7 @@ def login_dev(
             .order_by(ChannelIdentity.id)
         )
         if identity is None:
-            raise HTTPException(status_code=404, detail="شاگردی برای ورود آزمایشی نیست")
+            raise HTTPException(status_code=404, detail="ورزشکاری برای ورود آزمایشی نیست")
         user_id = identity.platform_user_id
         person = db.get(Person, identity.person_id)
     else:

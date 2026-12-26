@@ -1,0 +1,1 @@
+import{n as e}from"./config-AQB94-Uh.js";var t=e;export{t as component};

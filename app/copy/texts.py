@@ -103,7 +103,7 @@ COURSE_STATUS_LABELS = {
 # --- Admin panel main menu (per product spec) ---
 ADMIN_TITLE = "⚙️ پنل مدیریت"
 ADMIN_WELCOME = "به پنل مدیریت خوش آمدی 🟢\nیکی از بخش‌ها را انتخاب کن:"
-BTN_ADMIN_STUDENTS = "👥 مدیریت شاگردان"
+BTN_ADMIN_STUDENTS = "👥 مدیریت ورزشکاران"
 BTN_ADMIN_WEEK = "🗓 برنامهٔ هفتگی"
 BTN_ADMIN_CRM = "📇 پیگیری‌ها"
 BTN_ADMIN_CLASSES = "🏋️ مدیریت کلاس‌ها"

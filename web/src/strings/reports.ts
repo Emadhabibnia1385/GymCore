@@ -1,7 +1,7 @@
 // The coach's report page: the year at a glance.
 export const reports = {
 	title: "گزارش‌ها",
-	hint: "وضعیت باشگاه در یک نگاه: درآمد، هزینه، حضور، شاگردان و کلاس‌ها.",
+	hint: "وضعیت باشگاه در یک نگاه: درآمد، هزینه، حضور، ورزشکاران و کلاس‌ها.",
 	year: "سال",
 	prevYear: "سال قبل",
 	nextYear: "سال بعد",
@@ -11,7 +11,7 @@ export const reports = {
 		net: "سود خالص سال",
 		owing: "مطالبات باز",
 		owingHint: "{n} دوره بدهکار",
-		students: "شاگرد فعال",
+		students: "ورزشکار فعال",
 		courses: "دورهٔ فعال",
 		coursesHint: "{done} تمام‌شده · {paused} متوقف",
 		attendance: "نرخ حضور (۳۰ روز)",
@@ -35,10 +35,10 @@ export const reports = {
 		weeksSummary: "حاضرهای هشت هفتهٔ اخیر؛ بیشترین در هفتهٔ {peak}.",
 		weeksEmpty: "هنوز حضوری ثبت نشده.",
 		weekLine: "هفتهٔ {label}: {p} حاضر، {a} غایب",
-		newStudents: "شاگرد تازه در هر ماه",
-		newStudentsSummary: "شاگردان تازه ماه به ماه.",
-		newStudentsEmpty: "شاگرد تازه‌ای نیست.",
-		newLine: "{label}: {n} شاگرد · {c} دورهٔ تازه",
+		newStudents: "ورزشکار تازه در هر ماه",
+		newStudentsSummary: "ورزشکاران تازه ماه به ماه.",
+		newStudentsEmpty: "ورزشکار تازه‌ای نیست.",
+		newLine: "{label}: {n} ورزشکار · {c} دورهٔ تازه",
 	},
 	attendance: {
 		title: "حضور در ۳۰ روز اخیر",

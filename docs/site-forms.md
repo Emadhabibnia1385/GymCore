@@ -99,7 +99,7 @@ and sends the receipt on their first page. The coach's bot tells him when a form
 - **Approving** records the payment. When the course has a length in days, it also opens an online course of that
   length, starting today or after the one that is running, with the payment on it. The phone typed in the form is
   put on the student's file if the file has none and nobody else has that number.
-- **«شاگرد خودت است؟»** joins the form to a student the coach picks, when the phone does not show it. If the form
+- **«ورزشکار خودت است؟»** joins the form to a student the coach picks, when the phone does not show it. If the form
   already made an account, the two files become one: the student's own sign-in and body facts win, what they lack
   comes from the form, and the made account is removed. This cannot be undone.
 

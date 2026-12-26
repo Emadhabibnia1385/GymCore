@@ -154,7 +154,7 @@ def test_everything_goes_out_as_one_excel_file(db, coach):
     assert answer.status_code == 200 and "no-store" in answer.headers["cache-control"]
     book = load_workbook(io.BytesIO(answer.content))
     assert len(book.sheetnames) == 7
-    name = book["شاگردان"]["B2"]
+    name = book["ورزشکاران"]["B2"]
     assert (name.value, name.data_type) == ("=1+1", "s")  # words, not a formula
     row = {h.value: c.value for h, c in zip(*book["دوره‌ها"].iter_rows(max_row=2), strict=True)}
     assert (row["جلسهٔ مانده"], row["پرداخت‌شده"], row["مانده"]) == (11, 400_000, 600_000)

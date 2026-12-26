@@ -19,7 +19,7 @@ Stack: Vite · React 19 · TanStack Router/Query · Tailwind 4 · HeroUI 3 behin
 ./scripts/dev_web.sh        # demo database + API on :8815 + panel on :5173
 ```
 
-Open <http://localhost:5173> and press **«ورود آزمایشی به‌عنوان مربی»** (or **شاگرد**). The test login
+Open <http://localhost:5173> and press **«ورود آزمایشی به‌عنوان مربی»** (or **ورزشکار**). The test login
 exists only while `WEB_DEV_LOGIN=true` (the script sets it); a server never has it. Telegram's login
 button can't run on `localhost`, so it appears only on a real domain registered with BotFather
 (`/setdomain`).

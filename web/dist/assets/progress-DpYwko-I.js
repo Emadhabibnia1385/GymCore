@@ -1,0 +1,1 @@
+import{t as e}from"./body-BJ70c0Eg.js";var t=e;export{t as component};
