@@ -10,8 +10,11 @@ name. web/src/features/nutrition/week.ts does the same sums while the coach type
 
 from __future__ import annotations
 
+from sqlalchemy.orm import Session
+
 from app.copy import nutrition_texts as N
 from app.core.exceptions import ValidationError
+from app.services import foods
 from app.services.foods import FIGURES
 
 DAYS = 7
@@ -21,6 +24,26 @@ def check(week: dict) -> None:
     meals = len(week["meals"])
     if len(week["days"]) != DAYS or any(len(d["meals"]) != meals for d in week["days"]):
         raise ValidationError(N.WEEK_SHAPE)
+
+
+def from_bank(db: Session, week: dict) -> None:
+    """Lines that name a food by its `food_id` get its name, unit and figures from the bank."""
+    for item in (item for day in week["days"] for meal in day["meals"] for item in meal):
+        food_id = item.pop("food_id", None)
+        if food_id is None:
+            continue
+        food = foods.get(db, food_id)
+        grams = {unit["name"]: unit["grams"] for unit in food.units} | {N.GRAM: 1}
+        unit = item["unit"] or next(iter(grams))
+        if unit not in grams:
+            raise ValidationError(
+                N.UNKNOWN_UNIT.format(unit=unit, food=food.name, units="، ".join(grams))
+            )
+        amount = item["amount"]
+        if amount is None:
+            amount = 100 if unit == N.GRAM else 1
+        item |= {"name": food.name, "amount": amount, "unit": unit, "unit_grams": grams[unit],
+                 **{key: getattr(food, key) for key in FIGURES}}
 
 
 def item_sums(item: dict) -> dict[str, float]:

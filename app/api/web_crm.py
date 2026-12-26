@@ -140,6 +140,14 @@ def followups_due(db: Session = Depends(get_db)) -> list[FollowUpRow]:
     return [_row(f, today) for f in crm_service.list_due(db)]
 
 
+@router.get("/followups", response_model=list[FollowUpRow], operation_id="followups_list")
+def followups_list(
+    person_id: int | None = None, db: Session = Depends(get_db)
+) -> list[FollowUpRow]:
+    today = clock.today()
+    return [_row(f, today) for f in crm_service.open_follow_ups(db, person_id)]
+
+
 @router.post("/followups", response_model=Saved, operation_id="followup_add")
 def add_followup(
     body: FollowUpIn, session: WebSession = Depends(require_admin), db: Session = Depends(get_db)

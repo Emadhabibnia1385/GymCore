@@ -28,6 +28,10 @@ def parse_owner_ids(raw: str) -> tuple[int, ...]:
     return tuple(seen)
 
 
+# What SECRET_KEY is until someone sets it; nothing may be opened with it.
+DEFAULT_SECRET = "change-me-in-production"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env", env_file_encoding="utf-8", extra="ignore"
@@ -44,7 +48,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     timezone: str = "Asia/Tehran"
     # Secret used for internal signing / idempotency salting.
-    secret_key: str = "change-me-in-production"
+    secret_key: str = DEFAULT_SECRET
 
     # --- Database ---
     # Production: postgresql+psycopg://user:pass@host:5432/gymcore
@@ -117,7 +121,7 @@ class Settings(BaseSettings):
                 self.telegram_bot_token, self.bale_bot_token, self.secret_key,
                 self.site_api_key,
             )
-            if v and v != "change-me-in-production"
+            if v and v != DEFAULT_SECRET
         )
 
 

@@ -18,7 +18,7 @@ from sqlalchemy import update as sa_update
 from sqlalchemy.orm import Session, selectinload
 
 from app.core import clock
-from app.core.exceptions import NotFoundError, ValidationError
+from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.models import (
     SESSION_CONSUMING_STATUSES,
     AttendanceEvent,
@@ -348,6 +348,16 @@ def finish_if_exhausted(db: Session, course_id: int) -> Course:
     return course
 
 
+def newer(db: Session, course: Course) -> Course | None:
+    """The course of the same class opened after this one: this one has been renewed already."""
+    return db.scalar(
+        select(Course).where(
+            Course.client_id == course.client_id, Course.id > course.id,
+            Course.class_type_id == course.class_type_id,
+        ).order_by(Course.id.desc()).limit(1)
+    )
+
+
 def renew(
     db: Session,
     course_id: int,
@@ -369,7 +379,13 @@ def renew(
     paid sessions roll into the new course as carried credit when `carry_credit`.
     Without `commit` everything is only flushed, for a caller that stores more with it.
     """
-    old = get(db, course_id)
+    get(db, course_id)
+    old = db.scalar(  # locked, so that of two taps the second sees what the first one did
+        select(Course).where(Course.id == course_id).with_for_update(of=Course)
+        .execution_options(populate_existing=True)
+    )
+    if old.status == CourseStatus.FINISHED and newer(db, old) is not None:
+        raise ConflictError("این دوره قبلاً تمدید شده است")
     if old.is_term:
         return _renew_term(db, old, tuition, start_date, commit)
     carried = remaining_sessions(db, old) if carry_credit else 0

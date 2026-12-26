@@ -10,12 +10,13 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.api.web_deps import require_admin
+from app.api.web_deps import refuse_repeat, require_admin
 from app.bots.common import grid
+from app.copy import api_texts as T
 from app.copy import finance_texts as F
 from app.core import clock
 from app.core.exceptions import NotFoundError, ValidationError
@@ -155,6 +156,7 @@ class PaymentIn(BaseModel):
     paid_at: date
     course_id: int | None = None
     note: str | None = Field(default=None, max_length=300)
+    again: bool = Field(default=False, description=T.AGAIN)
 
 
 class OwingRow(BaseModel):
@@ -170,17 +172,55 @@ class OwingRow(BaseModel):
 
 @router.post("/payments", response_model=Saved, operation_id="payment_record")
 def record_payment(
-    body: PaymentIn, session: WebSession = Depends(require_admin), db: Session = Depends(get_db)
+    body: PaymentIn, request: Request, session: WebSession = Depends(require_admin),
+    db: Session = Depends(get_db),
 ) -> Saved:
     if body.course_id is not None:
         course = db.get(Course, body.course_id)
         if course is None or course.client_id != body.person_id:
             raise NotFoundError("دوره‌ای برای این شاگرد پیدا نشد")
+    payments_service.check_amount(body.amount)
+    twin = payments_service.twin(
+        db, body.person_id, body.amount, body.kind, body.paid_at, body.course_id
+    )
+    refuse_repeat(request, twin, body.again)
     payments_service.record(
         db, body.person_id, body.amount, body.kind, body.paid_at,
         course_id=body.course_id, note=body.note, created_by=_by(session),
     )
     return Saved(message="پرداخت ثبت شد.")
+
+
+class PaymentView(BaseModel):
+    id: int
+    person_id: int
+    student: str
+    course_id: int | None
+    amount: int
+    kind: PaymentKind
+    kind_label: str
+    date: str
+    iso: date
+    note: str | None
+
+
+@router.get("/payments", response_model=list[PaymentView], operation_id="payments_list")
+def payments_list(
+    person_id: int | None = None, course_id: int | None = None,
+    start: date | None = None, end: date | None = None,
+    limit: int = Query(default=100, ge=1, le=1000), db: Session = Depends(get_db),
+) -> list[PaymentView]:
+    rows = payments_service.list_payments(
+        db, person_id=person_id, course_id=course_id, start=start, end=end, limit=limit
+    )
+    return [
+        PaymentView(
+            id=p.id, person_id=p.person_id, student=p.person.name, course_id=p.course_id,
+            amount=p.amount, kind=p.kind, kind_label=payments_service.kind_label(p.kind),
+            date=format_jalali(p.paid_at), iso=p.paid_at, note=p.note,
+        )
+        for p in rows
+    ]
 
 
 def _day(moment) -> str | None:
@@ -213,6 +253,7 @@ class ExpenseIn(BaseModel):
     category: ExpenseCategory
     spent_at: date
     note: str | None = Field(default=None, max_length=300)
+    again: bool = Field(default=False, description=T.AGAIN)
 
 
 class Line(BaseModel):
@@ -322,8 +363,12 @@ def finance_expenses(jy: int, jm: int, db: Session = Depends(get_db)) -> list[Ex
 
 @router.post("/expenses", response_model=Saved, operation_id="expense_record")
 def record_expense(
-    body: ExpenseIn, session: WebSession = Depends(require_admin), db: Session = Depends(get_db)
+    body: ExpenseIn, request: Request, session: WebSession = Depends(require_admin),
+    db: Session = Depends(get_db),
 ) -> Saved:
+    finance_service.check_amount(body.amount)
+    twin = finance_service.twin(db, body.amount, body.category, body.spent_at)
+    refuse_repeat(request, twin, body.again)
     finance_service.record_expense(
         db, body.amount, body.category, body.spent_at, note=body.note, created_by=_by(session)
     )

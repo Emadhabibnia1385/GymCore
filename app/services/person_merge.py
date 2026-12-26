@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.core.exceptions import ConflictError
 from app.db.base import Base
-from app.models import ImportLink, Person, Role
+from app.models import ApiKey, ImportLink, Person, Role
 from app.services import persons as persons_service
 
 _LINK_KINDS = ("person", "profile")  # import links whose new_id is a person
@@ -65,6 +65,8 @@ def merge(db: Session, keep_id: int, extra_id: int, apply: bool = False) -> Coun
         keep.note = notes or None
         keep.avatar_character = keep.avatar_character or extra.avatar_character
         db.flush()
+        if keep.role != Role.CLIENT:  # a student's key must not wake up as the coach's
+            db.execute(delete(ApiKey).where(ApiKey.person_id == extra_id))
         for table, column in person_columns():
             count = db.scalar(select(func.count()).select_from(table).where(column == extra_id))
             if count:

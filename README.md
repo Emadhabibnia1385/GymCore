@@ -220,6 +220,15 @@ Under **«تنظیمات»**:
 
 One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
+### Your own agent, and the API
+
+Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
+that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
+calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, only
+reads unless the coach allows more, and can be taken back; one can also act as a single student, for a student app. The panel
+hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
+connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
+
 ### Advertising slides
 
 Under **«تنظیمات» → «اسلایدرها»** the coach makes slides for the student's first page, the order page and the login page: a
@@ -334,6 +343,7 @@ screenshot for a student who isn't on the bot.
  admin/ (shared in-bot panel) ────────┤
  notifications/ (queue + worker) ─────┤─ models/ (SQLAlchemy 2.0) ─ Alembic ─ PostgreSQL
  api/ (health · webhook · /api for the web panel) ┘                          (SQLite for dev)
+   └─ tools (every /api route as an operation) ── MCP server at /api/mcp ── Claude Code, Codex, …
  web/ (React 19 panel, served as static files by nginx) ── calls /api
 ```
 
@@ -350,7 +360,7 @@ Mini App; Bale sends fresh messages + URL buttons). See
 | Platform entrypoints | `app/bots/telegram/`, `app/bots/bale/` |
 | In-bot admin panel | `app/admin/` |
 | Notifications + worker | `app/notifications/` |
-| API (health, webhook, web panel) | `app/api/` |
+| API (health, webhook, web panel, keys, MCP) | `app/api/` |
 | Web panel | `web/` |
 | Persian copy (single source) | `app/copy/` |
 
@@ -509,11 +519,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0031`; the chain runs `0001 → 0031`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0033`; the chain runs `0001 → 0033` (there is no `0032` here). The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0033` the API keys.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -595,7 +605,7 @@ tar czf gymcore-uploads-$(date +%F).tar.gz /opt/gymcore/uploads
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
 httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
+validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · no debug in production ·
 no default passwords.
 
 ## Tests
