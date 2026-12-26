@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session
 from app.copy import site_texts as S
 from app.core import clock
 from app.core.config import get_settings
-from app.core.exceptions import ConflictError, NotFoundError, ValidationError
+from app.core.exceptions import ConflictError, DomainError, NotFoundError, ValidationError
 from app.core.phone import is_valid_phone, normalize_phone
 from app.models import (
     BodyProfile,
@@ -399,9 +399,18 @@ def suggested_package(db: Session, row: SiteRegistration) -> int | None:
     )
 
 
+def sendable_package(db: Session, row: SiteRegistration) -> int | None:
+    """The suggested package, if a student would find something in it."""
+    package_id = suggested_package(db, row)
+    try:
+        return packages_service.check_sendable(db, package_id).id if package_id else None
+    except DomainError:
+        return None
+
+
 def approve(
     db: Session, registration_id: int, amount: int, package_id: int | None, by: str,
-    days: int | None = None,
+    days: int | None = None, method: str = S.METHOD,
 ) -> SiteRegistration:
     """The money arrived: record it once, open the online course and the package."""
     row = get(db, registration_id)
@@ -427,7 +436,7 @@ def approve(
     course_id = _open_term(db, row, amount, days) if days else None
     payment = payments_service.record(
         db, row.person_id, amount, PaymentKind.TUITION if course_id else PaymentKind.OTHER,
-        clock.today(), course_id=course_id, method=S.METHOD, note=row.product, created_by=by,
+        clock.today(), course_id=course_id, method=method, note=row.product, created_by=by,
     )
     db.refresh(row)
     row.payment_id = payment.id
