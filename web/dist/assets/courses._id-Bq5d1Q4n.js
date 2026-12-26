@@ -1,1 +1,5 @@
+<<<<<<<< HEAD:web/dist/assets/courses._id-Bq5d1Q4n.js
 import{la as e,ua as t}from"./api-DUtwVc1t.js";import{c as n,l as r}from"./auth-BDS75S3_.js";import{n as i}from"./courses-vmL1EXni.js";import{u as a}from"./index-BwjPHCwU.js";var o=t(),s=e();function c(){let e=(0,o.c)(4),{id:t}=a.useParams(),{data:c}=r(n),l=c.role,u=Number(t),d=c.role===`admin`?`/students`:`/courses`,f;return e[0]!==c.role||e[1]!==u||e[2]!==d?(f=(0,s.jsx)(i,{role:l,id:u,backHref:d}),e[0]=c.role,e[1]=u,e[2]=d,e[3]=f):f=e[3],f}export{c as component};
+========
+import{aa as e,oa as t}from"./api-DXygPqpG.js";import{c as n,l as r}from"./auth-r2Awcivg.js";import{n as i}from"./courses-DD-g-IQb.js";import{u as a}from"./index-iyP_8M4O.js";var o=t(),s=e();function c(){let e=(0,o.c)(4),{id:t}=a.useParams(),{data:c}=r(n),l=c.role,u=Number(t),d=c.role===`admin`?`/students`:`/courses`,f;return e[0]!==c.role||e[1]!==u||e[2]!==d?(f=(0,s.jsx)(i,{role:l,id:u,backHref:d}),e[0]=c.role,e[1]=u,e[2]=d,e[3]=f):f=e[3],f}export{c as component};
+>>>>>>>> origin/claude/project-thread-qpvwpu:web/dist/assets/courses._id-B3hH-Spe.js

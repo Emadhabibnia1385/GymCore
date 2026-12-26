@@ -223,6 +223,7 @@ Under **«تنظیمات»**:
   behind the page is chosen too: the logo, a text, a picture or nothing, in three strengths. «دیدن نمونهٔ PDF» shows a sample.
 - **«فرمول و الگوی تغذیه»** — the coach's own formula, starting figures, meals and notes.
 - **«اتصال به وب‌سایت»** — the WordPress plugin to download, the key, and whether forms arrive.
+- **«اتصال و API»** — keys for agents and programs, with the ready text that connects each one.
 - The bot's contact buttons, the messages, the classes, the courses on sale and the slides.
 
 <table>
@@ -239,10 +240,14 @@ One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
 Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
 that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
-calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, only
-reads unless the coach allows more, and can be taken back; one can also act as a single student, for a student app. The panel
+calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
+reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
 hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
 connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
+
+<p align="center">
+  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
+</p>
 
 ### Advertising slides
 

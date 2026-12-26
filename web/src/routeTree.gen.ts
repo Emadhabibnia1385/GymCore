@@ -21,6 +21,7 @@ import { Route as AppBannersRouteImport } from './routes/_app/banners'
 import { Route as AppCaloriesRouteImport } from './routes/_app/calories'
 import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
+import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
 import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
@@ -106,6 +107,11 @@ const AppCatalogRoute = AppCatalogRouteImport.update({
 const AppClassesRoute = AppClassesRouteImport.update({
   id: '/classes',
   path: '/classes',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppConnectionsRoute = AppConnectionsRouteImport.update({
+  id: '/connections',
+  path: '/connections',
   getParentRoute: () => AppRoute,
 } as any)
 const AppFinanceRoute = AppFinanceRouteImport.update({
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/calories': typeof AppCaloriesRoute
   '/catalog': typeof AppCatalogRoute
   '/classes': typeof AppClassesRoute
+  '/connections': typeof AppConnectionsRoute
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
@@ -295,6 +302,7 @@ export interface FileRoutesByTo {
   '/calories': typeof AppCaloriesRoute
   '/catalog': typeof AppCatalogRoute
   '/classes': typeof AppClassesRoute
+  '/connections': typeof AppConnectionsRoute
   '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/messages': typeof AppMessagesRoute
@@ -337,6 +345,7 @@ export interface FileRoutesById {
   '/_app/calories': typeof AppCaloriesRoute
   '/_app/catalog': typeof AppCatalogRoute
   '/_app/classes': typeof AppClassesRoute
+  '/_app/connections': typeof AppConnectionsRoute
   '/_app/finance': typeof AppFinanceRoute
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/messages': typeof AppMessagesRoute
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/calories'
     | '/catalog'
     | '/classes'
+    | '/connections'
     | '/finance'
     | '/followups'
     | '/messages'
@@ -419,6 +429,7 @@ export interface FileRouteTypes {
     | '/calories'
     | '/catalog'
     | '/classes'
+    | '/connections'
     | '/finance'
     | '/followups'
     | '/messages'
@@ -460,6 +471,7 @@ export interface FileRouteTypes {
     | '/_app/calories'
     | '/_app/catalog'
     | '/_app/classes'
+    | '/_app/connections'
     | '/_app/finance'
     | '/_app/followups'
     | '/_app/messages'
@@ -580,6 +592,13 @@ declare module '@tanstack/react-router' {
       path: '/classes'
       fullPath: '/classes'
       preLoaderRoute: typeof AppClassesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/connections': {
+      id: '/_app/connections'
+      path: '/connections'
+      fullPath: '/connections'
+      preLoaderRoute: typeof AppConnectionsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/finance': {
@@ -784,6 +803,7 @@ interface AppRouteChildren {
   AppCaloriesRoute: typeof AppCaloriesRoute
   AppCatalogRoute: typeof AppCatalogRoute
   AppClassesRoute: typeof AppClassesRoute
+  AppConnectionsRoute: typeof AppConnectionsRoute
   AppFinanceRoute: typeof AppFinanceRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppMessagesRoute: typeof AppMessagesRoute
@@ -823,6 +843,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCaloriesRoute: AppCaloriesRoute,
   AppCatalogRoute: AppCatalogRoute,
   AppClassesRoute: AppClassesRoute,
+  AppConnectionsRoute: AppConnectionsRoute,
   AppFinanceRoute: AppFinanceRoute,
   AppFollowupsRoute: AppFollowupsRoute,
   AppMessagesRoute: AppMessagesRoute,
