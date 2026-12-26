@@ -6,6 +6,7 @@ SQLAlchemy resolves string-based relationships once all classes are loaded.
 
 from app.models.assistant import (
     AssistantChat,
+    AssistantKept,
     AssistantMessage,
     AssistantNote,
     AssistantSide,
@@ -60,6 +61,7 @@ __all__ = [
     "OrderStatus",
     "SESSION_CONSUMING_STATUSES",
     "AssistantChat",
+    "AssistantKept",
     "AssistantMessage",
     "AssistantNote",
     "AssistantSide",

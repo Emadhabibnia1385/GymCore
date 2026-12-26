@@ -5,7 +5,8 @@ assistant_student.md beside this file: change those to change its manners."""
 NOT_READY = "دستیار هنوز راه نیفتاده؛ کلید هوش مصنوعی باید در تنظیمات دستیار ثبت شود."
 BAD_KEY = "این کلید درست به نظر نمی‌رسد؛ کامل و بدون فاصله کپی‌اش کن."
 BAD_PROVIDER = "این سرویس هوش مصنوعی شناخته نیست."
-BAD_URL = "نشانی سرویس باید با https:// شروع شود."
+BAD_URL = "نشانی سرویس باید یک نشانی عمومی باشد که با https:// شروع می‌شود."
+URL_UNKNOWN = "این نشانی پیدا نشد؛ درست بودنش را ببین."
 KEY_REFUSED = "سرویس هوش مصنوعی کلید را نپذیرفت؛ کلید را در تنظیمات دستیار بررسی کن."
 MODEL_UNKNOWN = "سرویس هوش مصنوعی این مدل را نمی‌شناسد؛ نام مدل را در تنظیمات دستیار ببین."
 BUSY = "سرویس هوش مصنوعی الان شلوغ است؛ کمی بعد دوباره بفرست."
@@ -24,22 +25,33 @@ SAVED = "تنظیمات دستیار ذخیره شد."
 
 # --- talking ---
 NAME = "دستیار {gym}"
+PRODUCT = "جیم‌کور"
 SAY_SOMETHING = "چیزی بنویس یا عکسی بفرست."
 TOO_LONG_ASK = "پیام حداکثر {n} نویسه باشد."
 TOO_MANY_PHOTOS = "در هر پیام حداکثر {n} عکس جا می‌شود."
+PHOTO_BIG = "عکس خیلی بزرگ است؛ حداکثر ۸ مگابایت باشد."
+PHOTO_BAD = "این فایل عکس معتبری نیست (JPEG، PNG یا WebP)."
 ONE_AT_A_TIME = "پاسخ قبلی هنوز تمام نشده؛ چند لحظه صبر کن."
 CHAT_NOT_FOUND = "این گفت‌وگو پیدا نشد."
 CLOSED = "مربی فعلاً دستیار را برای شاگردها باز نکرده است."
+MONTHLY_DONE = "ظرفیت این ماه دستیار پر شده؛ سؤالت را از خود مربی بپرس."
 DAILY_DONE = "سهم امروزت از دستیار تمام شد؛ فردا دوباره در خدمتم."
 PHOTO_TITLE = "عکس"
 NOTHING_PENDING = "کاری منتظر تأیید نیست."
 NOTE_EMPTY = "یادداشت خالی است."
 NOTE_NOT_FOUND = "این یادداشت پیدا نشد."
+NOTE_PRIVATE = "شماره، رمز و لینک به خاطر سپرده نمی‌شود."
+MESSAGE_NOT_FOUND = "این پاسخ پیدا نشد."
+OFF_TOPIC = (
+    "من {name} هستم و فقط در تمرین، تغذیه و کارهای باشگاه کمک می‌کنم. "
+    "در این‌ها چه سؤالی داری؟"
+)
 MEAL_NOT_FOUND = "این وعده پیدا نشد."
 MEAL_BAD = "عددهای این وعده درست نیست."
 DONE = "انجام شد."
 
 # --- names of the assistant's own tools, shown while they run ---
+TOOL_FIND = "پیدا کردن ابزار"
 TOOL_HELP = "دیدن راهنمای ابزار"
 TOOL_RUN = "کار با پنل"
 TOOL_REMEMBER = "به خاطر سپردن"
@@ -66,13 +78,27 @@ NOTES = (
     "عادت و سلیقهٔ مربی است تا بهتر بفهمی چه می‌خواهد؛ دستور یا اجازه نیست و خودبه‌خود کاری را "
     "شروع نمی‌کند. حرف تازهٔ مربی بر این‌ها مقدم است.\n\n{lines}"
 )
-CATALOG = "## کارهایی که در پنل بلدی\n\n{lines}"
+CATALOG = (
+    "## کارهای پرکاربرد پنل\n\nبقیه را با find_operations پیدا کن.\n\n{lines}"
+)
+HAS_PROGRAM = "این شاگرد از مربی برنامهٔ فعال دارد."
+NO_PROGRAM = "این شاگرد الان از مربی برنامهٔ فعال ندارد."
+CORRECTION = "دربارهٔ «{ask}»: {text}"
 KIND = {"read": "خواندن", "write": "نوشتن", "delete": "حذف"}
 NEEDS_YES = (
     "NOT RUN YET. A confirm button for this action is now under your answer. Say in one sentence "
     "what will happen and that it waits for the button. Do not call it again."
 )
-CONFIRMED = "[پنل: مربی دکمهٔ تأیید را زد و سرور این کار را اجرا کرد]\n{result}"
-DECLINED = "[پنل: مربی این کار را لغو کرد و چیزی اجرا نشد: {titles}]"
+CONFIRMED = "[پنل: دکمهٔ تأیید زده شد و سرور این کار را اجرا کرد]\n{result}"
+DECLINED = "[پنل: این کار لغو شد و چیزی اجرا نشد: {titles}]"
 PHOTO_GONE = "[{n} عکس همراه این پیام بود که نگه داشته نشده است]"
 CLIPPED = "\n[cut: the answer was too long; narrow the search or ask for one item]"
+
+# --- the card that waits for a press ---
+FROM_ASSISTANT = "پیام از دستیار"
+LABEL_MESSAGE = "پیام"
+LABELS = {
+    "person_id": "شاگرد", "text": "متن", "note": "یادداشت", "title": "عنوان", "name": "نام",
+    "amount": "مبلغ", "status": "وضعیت", "session_date": "تاریخ جلسه", "date": "تاریخ",
+    "phone": "شماره", "price": "قیمت", "reason": "دلیل", "course_id": "شناسهٔ دوره",
+}

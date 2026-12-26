@@ -6,7 +6,7 @@ from __future__ import annotations
 import enum
 from datetime import date, datetime
 
-from sqlalchemy import JSON, Date, DateTime, Enum, Float, ForeignKey, String, func
+from sqlalchemy import JSON, Date, DateTime, Enum, Float, ForeignKey, String, Text, func
 from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
 
 from app.db.base import Base
@@ -57,6 +57,7 @@ class AssistantMessage(Base):
     # Typed by the person, rather than a tool's answer or a note of the panel.
     asked: Mapped[bool] = mapped_column(default=False)
     content: Mapped[list[dict]] = mapped_column(JSON)
+    rating: Mapped[str | None] = mapped_column(String(20))  # good | wrong | incomplete | …
     # What the page shows beside the words: the tools that ran, an offered product, photo count.
     shown: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(
@@ -87,11 +88,25 @@ class AssistantUsage(Base):
     )
     side: Mapped[AssistantSide] = mapped_column(Enum(AssistantSide, native_enum=False, length=10))
     day: Mapped[date] = mapped_column(Date, index=True)
-    tokens_in: Mapped[int] = mapped_column(default=0)
+    tokens_in: Mapped[int] = mapped_column(default=0)  # all that was sent …
+    tokens_cached: Mapped[int] = mapped_column(default=0)  # … and how much of it was a cache read
     tokens_out: Mapped[int] = mapped_column(default=0)
 
     person: Mapped[Person] = relationship(
         backref=backref("assistant_usage", cascade="all, delete-orphan")
+    )
+
+
+class AssistantKept(Base):
+    """An answer with nothing personal in it, found again by everything the model saw."""
+
+    __tablename__ = "assistant_kept"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)  # SHA-256
+    text: Mapped[str] = mapped_column(Text)
+    offer: Mapped[int | None] = mapped_column()  # the product its button leads to
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
     )
 
 

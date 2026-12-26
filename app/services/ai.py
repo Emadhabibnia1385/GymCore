@@ -12,10 +12,14 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import ipaddress
 import json
 import logging
+import socket
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 import anthropic
 import httpx
@@ -25,16 +29,24 @@ from sqlalchemy.orm import Session
 from app.copy import assistant_texts as T
 from app.core.config import get_settings
 from app.core.exceptions import UnavailableError, ValidationError
-from app.models.setting import KEY_AI_BASE_URL, KEY_AI_KEY, KEY_AI_MODEL, KEY_AI_PROVIDER
+from app.models.setting import (
+    KEY_AI_BASE_URL,
+    KEY_AI_KEY,
+    KEY_AI_MODEL,
+    KEY_AI_PROVIDER,
+    KEY_AI_STUDENT_MODEL,
+)
 from app.services import settings as settings_service
 
 logger = logging.getLogger(__name__)
 
 PROVIDERS = ("anthropic", "openai")
 DEFAULT_MODEL = "claude-sonnet-5-6"
+DEFAULT_STUDENT_MODEL = "claude-haiku-5-5"  # answers from what it is given; see docs/assistant.md
 _OPENAI_URL = "https://api.openai.com/v1"
 _MAX_TOKENS = 16_000
-_TIMEOUT = 180.0
+_TIMEOUT = 90.0
+_WAITS = (1.5, 3, 5)  # seconds between tries while the service is busy
 # When a safety check stops an answer, Claude's own service lets another model finish it.
 _FALLBACK = "server-side-fallback-2026-07-01"
 _WITH_FALLBACK = ("claude-opus-5", "claude-sonnet-5-", "claude-fable-5-")
@@ -54,6 +66,7 @@ class Reply:
     done: bool  # nothing more to run
     problem: str | None = None  # why the answer is not whole, in Persian
     tokens_in: int = 0
+    tokens_cached: int = 0  # the part of tokens_in the provider had kept
     tokens_out: int = 0
     calls: list[dict] = field(default_factory=list)  # the tool_use blocks that may run
 
@@ -91,18 +104,34 @@ def set_key(db: Session, value: str) -> None:
     )
 
 
-def set_service(db: Session, provider: str, model: str, base_url: str) -> None:
-    provider, model, base_url = provider.strip(), model.strip(), base_url.strip().rstrip("/")
+def _check_address(url: str) -> None:
+    """A public https service only: a typed address must not reach the server's own network."""
+    parts = urlsplit(url)
+    if parts.scheme != "https" or not parts.hostname or parts.username or parts.query:
+        raise ValidationError(T.BAD_URL)
+    try:
+        found = {row[4][0] for row in socket.getaddrinfo(parts.hostname, parts.port or 443)}
+    except (OSError, ValueError):
+        raise ValidationError(T.URL_UNKNOWN) from None
+    if not all(ipaddress.ip_address(address).is_global for address in found):
+        raise ValidationError(T.BAD_URL)
+
+
+def set_service(
+    db: Session, provider: str, model: str, student_model: str, base_url: str
+) -> None:
+    provider, base_url = provider.strip(), base_url.strip().rstrip("/")
     if provider not in PROVIDERS:
         raise ValidationError(T.BAD_PROVIDER)
-    if base_url and not base_url.startswith("https://"):
-        raise ValidationError(T.BAD_URL)
-    old = settings_service.get_value(db, KEY_AI_BASE_URL), provider_of(db)
+    if base_url:
+        _check_address(base_url)
+    old = base_url_of(db), provider_of(db)
     if key(db) and old != (base_url, provider):
         # A key belongs to one service: never send it to another address by itself.
         set_key(db, "")
     settings_service.set_value(db, KEY_AI_PROVIDER, provider)
-    settings_service.set_value(db, KEY_AI_MODEL, model)
+    settings_service.set_value(db, KEY_AI_MODEL, model.strip())
+    settings_service.set_value(db, KEY_AI_STUDENT_MODEL, student_model.strip())
     settings_service.set_value(db, KEY_AI_BASE_URL, base_url)
 
 
@@ -111,18 +140,34 @@ def provider_of(db: Session) -> str:
     return kept if kept in PROVIDERS else PROVIDERS[0]
 
 
-def model_of(db: Session) -> str:
-    kept = settings_service.get_value(db, KEY_AI_MODEL)
-    return kept or (DEFAULT_MODEL if provider_of(db) == "anthropic" else "")
+def models_typed(db: Session) -> dict[str, str]:
+    """The models as the coach typed them; empty means the default."""
+    return {
+        "model": settings_service.get_value(db, KEY_AI_MODEL),
+        "student_model": settings_service.get_value(db, KEY_AI_STUDENT_MODEL),
+    }
 
 
-def connection(db: Session) -> Connection | None:
+def base_url_of(db: Session) -> str:
+    return settings_service.get_value(db, KEY_AI_BASE_URL)
+
+
+def model_of(db: Session, student: bool = False) -> str:
+    own = provider_of(db) == "anthropic"
+    model = settings_service.get_value(db, KEY_AI_MODEL) or (DEFAULT_MODEL if own else "")
+    if not student:
+        return model
+    kept = settings_service.get_value(db, KEY_AI_STUDENT_MODEL)
+    return kept or (DEFAULT_STUDENT_MODEL if own else model)
+
+
+def connection(db: Session, student: bool = False) -> Connection | None:
     """What is needed to ask; None until the coach has set it up."""
-    secret, model = key(db), model_of(db)
+    secret, model = key(db), model_of(db, student)
     if not secret or not model:
         return None
     return Connection(
-        provider_of(db), secret, model, settings_service.get_value(db, KEY_AI_BASE_URL)
+        provider_of(db), secret, model, base_url_of(db)
     )
 
 
@@ -133,9 +178,9 @@ def is_ready(db: Session) -> bool:
 # --- asking ---
 
 
-def complete(db: Session, system: str, user: str) -> str:
+def complete(db: Session, system: str, user: str, student: bool = False) -> str:
     """One question, one answer, no tools. UnavailableError without a key or an answer."""
-    to = connection(db)
+    to = connection(db, student)
     if to is None:
         raise UnavailableError(T.NOT_READY)
     reply = ask(to, [system], [{"role": "user", "content": [{"type": "text", "text": user}]}])
@@ -148,7 +193,8 @@ def ask(
     to: Connection, system: list[str], messages: list[dict], tools: list[dict] | None = None,
     on_text: Callable[[str], None] = lambda text: None,
 ) -> Reply:
-    """`system` from the most lasting part to the least: the first is what gets cached."""
+    """`system` from the most lasting part to the least; all but the last are kept by the provider
+    for an hour, since one gym asks too seldom for five minutes."""
     call = _claude if to.provider == "anthropic" else _openai
     return call(to, system, messages, tools or [], on_text)
 
@@ -158,10 +204,12 @@ def _claude(
     on_text: Callable[[str], None],
 ) -> Reply:
     client = anthropic.Anthropic(
-        api_key=to.key, base_url=to.base_url or "https://api.anthropic.com", timeout=_TIMEOUT
+        api_key=to.key, base_url=to.base_url or "https://api.anthropic.com", timeout=_TIMEOUT,
+        max_retries=len(_WAITS),
     )
     blocks: list[dict] = [{"type": "text", "text": part} for part in system]
-    blocks[0]["cache_control"] = {"type": "ephemeral"}
+    for block in blocks[:-1] or blocks:
+        block["cache_control"] = {"type": "ephemeral", "ttl": "1h"}
     more: dict = {}
     if not to.base_url and to.model.startswith(_WITH_FALLBACK):  # a gateway may not know it
         more = {"betas": [_FALLBACK], "fallbacks": "default"}
@@ -195,6 +243,7 @@ def _claude(
     return Reply(
         content=content, done=not runs, problem=problem,
         calls=[b for b in content if b["type"] == "tool_use"] if runs else [],
+        tokens_cached=usage.cache_read_input_tokens or 0,
         tokens_in=usage.input_tokens + (usage.cache_read_input_tokens or 0)
         + (usage.cache_creation_input_tokens or 0),
         tokens_out=usage.output_tokens,
@@ -251,13 +300,17 @@ def _openai(
                 "parameters": t["input_schema"]}}
             for t in tools
         ]
-    try:
-        response = httpx.post(
-            f"{to.base_url or _OPENAI_URL}/chat/completions", json=body, timeout=_TIMEOUT,
-            headers={"Authorization": f"Bearer {to.key}"},
-        )
-    except httpx.HTTPError as exc:
-        raise UnavailableError(T.NO_CONNECTION) from exc
+    for wait in (*_WAITS, None):
+        try:
+            response = httpx.post(
+                f"{to.base_url or _OPENAI_URL}/chat/completions", json=body, timeout=_TIMEOUT,
+                headers={"Authorization": f"Bearer {to.key}"},
+            )
+        except httpx.HTTPError as exc:
+            raise UnavailableError(T.NO_CONNECTION) from exc
+        if response.status_code not in (429, 503) or wait is None:
+            break
+        time.sleep(wait)
     if response.status_code != 200:
         logger.warning("the model refused a request: %s", response.status_code)
         raise UnavailableError({
@@ -286,5 +339,6 @@ def _openai(
     return Reply(
         content=content, done=not calls, calls=calls,
         problem=T.TOO_LONG if cut else T.REFUSED if refused else None,
+        tokens_cached=(usage.get("prompt_tokens_details") or {}).get("cached_tokens") or 0,
         tokens_in=usage.get("prompt_tokens") or 0, tokens_out=usage.get("completion_tokens") or 0,
     )

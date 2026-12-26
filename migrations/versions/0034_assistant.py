@@ -50,6 +50,7 @@ def upgrade() -> None:
         sa.Column("role", sa.String(10), nullable=False),
         sa.Column("asked", sa.Boolean(), nullable=False),
         sa.Column("content", sa.JSON(), nullable=False),
+        sa.Column("rating", sa.String(20)),
         sa.Column("shown", sa.JSON(), nullable=False),
         _now("created_at"),
     )
@@ -67,10 +68,18 @@ def upgrade() -> None:
         sa.Column("side", sa.String(10), nullable=False),
         sa.Column("day", sa.Date(), nullable=False),
         sa.Column("tokens_in", sa.Integer(), nullable=False),
+        sa.Column("tokens_cached", sa.Integer(), nullable=False),
         sa.Column("tokens_out", sa.Integer(), nullable=False),
     )
     op.create_index("ix_assistant_usage_person_id", "assistant_usage", ["person_id"])
     op.create_index("ix_assistant_usage_day", "assistant_usage", ["day"])
+    op.create_table(
+        "assistant_kept",
+        sa.Column("key", sa.String(64), primary_key=True),
+        sa.Column("text", sa.Text(), nullable=False),
+        sa.Column("offer", sa.Integer()),
+        _now("created_at"),
+    )
     op.create_table(
         "meal_entries",
         sa.Column("id", sa.Integer(), primary_key=True),
@@ -88,7 +97,7 @@ def upgrade() -> None:
 
 def downgrade() -> None:
     for table in (
-        "meal_entries", "assistant_usage", "assistant_notes", "assistant_messages",
-        "assistant_chats",
+        "meal_entries", "assistant_kept", "assistant_usage", "assistant_notes",
+        "assistant_messages", "assistant_chats",
     ):
         op.drop_table(table)
