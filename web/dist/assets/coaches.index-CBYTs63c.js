@@ -1,1 +1,0 @@
-import{o as e}from"./platform-iCcWBSFu.js";var t=e;export{t as component};
