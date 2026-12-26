@@ -24,7 +24,6 @@ import { Route as AppCheckInRouteImport } from './routes/_app/check-in'
 import { Route as AppCheckInsRouteImport } from './routes/_app/check-ins'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
 import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
-import { Route as AppFinanceRouteImport } from './routes/_app/finance'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
 import { Route as AppGrowthRouteImport } from './routes/_app/growth'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
@@ -37,6 +36,7 @@ import { Route as AppRegistrationsRouteImport } from './routes/_app/registration
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppRequestRouteImport } from './routes/_app/request'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSystemRouteImport } from './routes/_app/system'
 import { Route as AppTimetableRouteImport } from './routes/_app/timetable'
 import { Route as AppWebsiteRouteImport } from './routes/_app/website'
 import { Route as PCodeRouteImport } from './routes/p.$code'
@@ -131,11 +131,6 @@ const AppConnectionsRoute = AppConnectionsRouteImport.update({
   path: '/connections',
   getParentRoute: () => AppRoute,
 } as any)
-const AppFinanceRoute = AppFinanceRouteImport.update({
-  id: '/finance',
-  path: '/finance',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppFollowupsRoute = AppFollowupsRouteImport.update({
   id: '/followups',
   path: '/followups',
@@ -194,6 +189,11 @@ const AppRequestRoute = AppRequestRouteImport.update({
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSystemRoute = AppSystemRouteImport.update({
+  id: '/system',
+  path: '/system',
   getParentRoute: () => AppRoute,
 } as any)
 const AppTimetableRoute = AppTimetableRouteImport.update({
@@ -307,7 +307,6 @@ export interface FileRoutesByFullPath {
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
   '/connections': typeof AppConnectionsRoute
-  '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/growth': typeof AppGrowthRoute
   '/messages': typeof AppMessagesRoute
@@ -320,6 +319,7 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
+  '/system': typeof AppSystemRoute
   '/timetable': typeof AppTimetableRoute
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
@@ -354,7 +354,6 @@ export interface FileRoutesByTo {
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
   '/connections': typeof AppConnectionsRoute
-  '/finance': typeof AppFinanceRoute
   '/followups': typeof AppFollowupsRoute
   '/growth': typeof AppGrowthRoute
   '/messages': typeof AppMessagesRoute
@@ -367,6 +366,7 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
+  '/system': typeof AppSystemRoute
   '/timetable': typeof AppTimetableRoute
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
@@ -404,7 +404,6 @@ export interface FileRoutesById {
   '/_app/check-ins': typeof AppCheckInsRoute
   '/_app/classes': typeof AppClassesRoute
   '/_app/connections': typeof AppConnectionsRoute
-  '/_app/finance': typeof AppFinanceRoute
   '/_app/followups': typeof AppFollowupsRoute
   '/_app/growth': typeof AppGrowthRoute
   '/_app/messages': typeof AppMessagesRoute
@@ -417,6 +416,7 @@ export interface FileRoutesById {
   '/_app/reports': typeof AppReportsRoute
   '/_app/request': typeof AppRequestRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/system': typeof AppSystemRoute
   '/_app/timetable': typeof AppTimetableRoute
   '/_app/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
@@ -455,7 +455,6 @@ export interface FileRouteTypes {
     | '/check-ins'
     | '/classes'
     | '/connections'
-    | '/finance'
     | '/followups'
     | '/growth'
     | '/messages'
@@ -468,6 +467,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/settings'
+    | '/system'
     | '/timetable'
     | '/website'
     | '/p/$code'
@@ -502,7 +502,6 @@ export interface FileRouteTypes {
     | '/check-ins'
     | '/classes'
     | '/connections'
-    | '/finance'
     | '/followups'
     | '/growth'
     | '/messages'
@@ -515,6 +514,7 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/settings'
+    | '/system'
     | '/timetable'
     | '/website'
     | '/p/$code'
@@ -551,7 +551,6 @@ export interface FileRouteTypes {
     | '/_app/check-ins'
     | '/_app/classes'
     | '/_app/connections'
-    | '/_app/finance'
     | '/_app/followups'
     | '/_app/growth'
     | '/_app/messages'
@@ -564,6 +563,7 @@ export interface FileRouteTypes {
     | '/_app/reports'
     | '/_app/request'
     | '/_app/settings'
+    | '/_app/system'
     | '/_app/timetable'
     | '/_app/website'
     | '/p/$code'
@@ -699,13 +699,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConnectionsRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/finance': {
-      id: '/_app/finance'
-      path: '/finance'
-      fullPath: '/finance'
-      preLoaderRoute: typeof AppFinanceRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/followups': {
       id: '/_app/followups'
       path: '/followups'
@@ -788,6 +781,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/system': {
+      id: '/_app/system'
+      path: '/system'
+      fullPath: '/system'
+      preLoaderRoute: typeof AppSystemRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/timetable': {
@@ -939,7 +939,6 @@ interface AppRouteChildren {
   AppCheckInsRoute: typeof AppCheckInsRoute
   AppClassesRoute: typeof AppClassesRoute
   AppConnectionsRoute: typeof AppConnectionsRoute
-  AppFinanceRoute: typeof AppFinanceRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
   AppGrowthRoute: typeof AppGrowthRoute
   AppMessagesRoute: typeof AppMessagesRoute
@@ -952,6 +951,7 @@ interface AppRouteChildren {
   AppReportsRoute: typeof AppReportsRoute
   AppRequestRoute: typeof AppRequestRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppSystemRoute: typeof AppSystemRoute
   AppTimetableRoute: typeof AppTimetableRoute
   AppWebsiteRoute: typeof AppWebsiteRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -986,7 +986,6 @@ const AppRouteChildren: AppRouteChildren = {
   AppCheckInsRoute: AppCheckInsRoute,
   AppClassesRoute: AppClassesRoute,
   AppConnectionsRoute: AppConnectionsRoute,
-  AppFinanceRoute: AppFinanceRoute,
   AppFollowupsRoute: AppFollowupsRoute,
   AppGrowthRoute: AppGrowthRoute,
   AppMessagesRoute: AppMessagesRoute,
@@ -999,6 +998,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppReportsRoute: AppReportsRoute,
   AppRequestRoute: AppRequestRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppSystemRoute: AppSystemRoute,
   AppTimetableRoute: AppTimetableRoute,
   AppWebsiteRoute: AppWebsiteRoute,
   AppIndexRoute: AppIndexRoute,

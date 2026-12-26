@@ -409,4 +409,13 @@ for n, change in enumerate((-0.6, 0.9, -2.1)):
     progress.save_goal(db, person.id, "weight", 72, today + timedelta(days=60))
     body.save_measurement(db, person.id, today - timedelta(days=20 + 6 * n),
                           {"weight": 78 + change, "waist": 89})
+# a gym past its first days: the getting-started list closed, the worker and the backup alive
+from datetime import UTC, datetime
+
+from app.core.config import get_settings
+from app.services import heartbeat, setup_guide
+
+setup_guide.hide(db)
+heartbeat.beat(heartbeat.WORKER)
+(get_settings().upload_dir / ".last-backup").write_text(datetime.now(UTC).isoformat())
 print("ok")

@@ -1,0 +1,1 @@
+import{t as e}from"./assistant-CeHdf5ng.js";var t=e;export{t as component};

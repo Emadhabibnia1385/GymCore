@@ -70,6 +70,7 @@ await shot(ctx, 'coach-appearance', '/appearance', { height: 1150 });
 await shot(ctx, 'coach-website', '/website', { height: 1150 });
 await shot(ctx, 'coach-connections', '/connections', { height: 1450 });
 await shot(ctx, 'coach-formula', '/nutrition-rules', { height: 1150 });
+await shot(ctx, 'coach-system', '/system', { height: 760 });
 await ctx.close();
 
 // Student

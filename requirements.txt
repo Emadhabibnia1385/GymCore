@@ -32,3 +32,5 @@ segno>=1.6
 # --- The assistant: Claude, and the key it is kept with ---
 anthropic>=2.25
 cryptography>=43
+# --- The coach's copy of everything, as an Excel file ---
+openpyxl>=3.1

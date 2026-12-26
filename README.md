@@ -29,8 +29,8 @@ keeps their courses, programs and attendance, because the same phone number is t
 | | Who | What it does |
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
-| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, sales and marketing, weekly check-ins, the program builder and exercise bank, body measurements, packages. |
-| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. |
+| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, sales and marketing, weekly check-ins, the program builder and exercise bank, body measurements, packages, and an AI assistant that does the panel's work by text or voice. |
+| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. An AI assistant too, once the coach opens it. |
 
 All screenshots below come from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
 
@@ -40,9 +40,14 @@ All screenshots below come from a demo gym with invented names and numbers — n
   <img src="./assets/screenshots/coach-dashboard.png" width="100%" alt="Coach dashboard: income this month, expenses, net profit, debtors, today's classes with one-tap attendance, things needing action, 30-day attendance, and a year chart of income and expenses.">
 </p>
 
-Income, expenses and net profit for the month, who still owes, today's classes with one-tap attendance
-(present · excused · absent · cancelled · holiday), and what needs action — follow-ups due, courses to
-renew, open leads, courses about to end.
+The day comes first: what needs action (transfers to approve, follow-ups due, courses to renew, open leads, courses
+about to end, a problem in the system), then today's classes in order of time with one-tap attendance (present · excused ·
+absent · cancelled · holiday), then the month's income, expenses and net profit, each beside **the same days of last
+month**, and who still owes.
+
+**A new gym starts with a list, not with zeros.** Until it is done or closed, the first page shows what is left before
+the first student can use the panel: name and logo, the coach's own contacts, the card number, a class, a student and
+a course. Each step ticks itself from what is really there.
 
 <p align="center">
   <img src="./assets/screenshots/coach-students.png" width="100%" alt="The student roster as a table with sessions left, course progress and debt, filtered by online, in person, active, ending, finished and debtors.">
@@ -270,6 +275,20 @@ Under **«تنظیمات»**:
     <td width="33%"><img src="./assets/screenshots/coach-website.png" alt="The website page: status, plugin download, panel address and key."><br><sub><b>Website connection</b></sub></td>
   </tr>
 </table>
+
+### Is everything running?
+
+**«تنظیمات» → «وضعیت سیستم و خروجی داده‌ها»** says what a coach would otherwise hear first from a student: whether the bots, the
+reminders and the nightly backup are alive (the bots and the worker leave a sign of life every minute), and which messages of the last seven days did
+not reach a student. The dashboard shows a problem as soon as there is one. The same page downloads **the coach's own data as
+one Excel file**: students, courses, attendance, payments, expenses, measurements and leads.
+
+<p align="center">
+  <img src="./assets/screenshots/coach-system.png" width="100%" alt="The system page: the state of the Telegram bot, the Bale bot, the reminders and the backup, the Excel export, and messages that did not arrive.">
+</p>
+
+**«حساب کاربری»** tells on how many other devices an account is open and signs them all out with one press. A new
+password does the same by itself, and a student whose file is paused is signed out at once.
 
 One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
@@ -553,8 +572,8 @@ journalctl -u gymcore-bale -f
 journalctl -u gymcore-worker -f
 ```
 
-Services: `gymcore-api`, `gymcore-telegram`, `gymcore-bale`, `gymcore-worker`, and the
-`gymcore-update` timer that applies updates.
+Services: `gymcore-api`, `gymcore-telegram`, `gymcore-bale`, `gymcore-worker`, the
+`gymcore-backup` timer that backs up every night, and the `gymcore-update` timer that applies updates.
 
 ### The web panel on a server
 
@@ -582,7 +601,7 @@ hardcoded or logged.
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
-| `BACKUP_KEEP`, `BACKUP_BEFORE_UPDATE` | Backup retention, and a copy before every update |
+| `BACKUP_KEEP`, `BACKUP_BEFORE_UPDATE`, `BACKUP_DAILY` | Backup retention, a copy before every update, and one every night (`false` turns the timer off at the next install or update) |
 | `SITE_API_KEY` | Optional fixed key for website forms, beside the one made in the panel ([docs/site-forms.md](docs/site-forms.md)). With neither, that API is closed |
 | `WEB_DEV_LOGIN`, `WEB_COOKIE_SECURE` | Local test login (**never on a server**), and the cookie's `Secure` flag |
 
@@ -608,11 +627,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0032`; the chain runs `0001 → 0032`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0036`; the chain runs `0001 → 0036`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted, `0035` monthly reports, goals and analyses, `0036` why a student cancelled or did not renew.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -664,6 +683,13 @@ migration ever runs without a fresh copy. Backups land in `/var/backups/gymcore`
 named after the update — e.g. `gymcore-20260916T101500Z-5214604-to-7c1e9aa.db.gz` — and the newest
 `BACKUP_KEEP` (default 30) are kept. If a backup can't be made, the update stops before touching anything.
 
+**Every night too**, at 04:00 Tehran (`gymcore-backup.timer`), counted apart from the others, so many updates in one day never push the
+nightly copies out. Turn it off with `BACKUP_DAILY=false`.
+
+**Uploaded files are copied with it** — programs, receipts, body photos — to `/var/backups/gymcore/uploads`; only what is
+new is copied. A file deleted in the panel stays in `uploads-removed/` for 30 days. When the disk has no room for
+them, the database is still backed up and the system page says so.
+
 SQLite is copied with SQLite's online backup API (consistent while the bots are writing) and
 integrity-checked; PostgreSQL uses `pg_dump`. Take one by hand:
 
@@ -683,11 +709,11 @@ A backup made for an update holds the database from *before* that update. To und
 just recover data, keep `gymcore-update.timer` stopped and reinstall the commit named first in the
 filename (`5214604` above) — otherwise the updater simply applies the same update again.
 
-Uploaded program files live outside the database; back them up separately:
+Put uploaded files back with `sudo cp -an /var/backups/gymcore/uploads/. /opt/gymcore/uploads/`, then
+`sudo chown -R gymcore:gymcore /opt/gymcore/uploads`.
 
-```bash
-tar czf gymcore-uploads-$(date +%F).tar.gz /opt/gymcore/uploads
-```
+All of this is on the **same server**. Against the loss of the server itself, copy `/var/backups/gymcore` somewhere else
+from time to time, or keep the monthly Excel file.
 
 ## Security
 
@@ -695,6 +721,9 @@ Numeric owner-ID whitelist · callback authorization gated in the router (tamper
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
 httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
 validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · no debug in production ·
+
+httpOnly cookie and per-visitor throttling · a changed password ends every other sign-in · secret redaction in logs (tokens never printed) · safe file
+validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
 no default passwords.
 
 ## Tests
@@ -703,7 +732,8 @@ no default passwords.
 includes identity linking, admin authorization + callback tampering, menu generation, register/order
 flows, session derivation, the session grid (weekly pattern, numbering, extra-row rule, pagination,
 tamper-safe callbacks), attendance outcomes, Jalali dates, payment balances, both platforms, settings,
-and notification dedup/retry. The web panel has its own tests: `cd web && bun run typecheck && bun run test`.
+and notification dedup/retry. One test walks every route of the API as a visitor, a student and
+another student, so a new route that forgets its guard fails. The web panel has its own tests: `cd web && bun run typecheck && bun run test`.
 
 ## License
 

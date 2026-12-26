@@ -1,0 +1,8 @@
+[Unit]
+Description=GymCore nightly backup (database + uploaded files, to /var/backups/gymcore)
+
+[Service]
+Type=oneshot
+# Runs as root: the backups are readable by root alone.
+ExecStart=/bin/bash /opt/gymcore/deploy/backup.sh daily
+Nice=10

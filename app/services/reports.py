@@ -6,7 +6,7 @@ expenses, courses and the attendance log — so the report can never disagree wi
 
 from __future__ import annotations
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 from sqlalchemy import func, select
@@ -55,9 +55,11 @@ def _months(db: Session, jy: int) -> list[dict]:
     ):
         new_courses[finance_service.month_of(start)[1] - 1] += 1
     before = finance_service.year_overview(db, jy - 1)
+    now = finance_service.month_of(clock.today())
     return [
         {
             "month": row.jm, "label": JALALI_MONTHS[row.jm - 1], "income": row.income,
+            "is_future": (jy, row.jm) > now,
             "expenses": row.expenses, "net": row.net, "previous_income": before[row.jm - 1].income,
             "new_students": new_students[row.jm - 1], "new_courses": new_courses[row.jm - 1],
         }
@@ -84,13 +86,32 @@ def _year_lines(db: Session, jy: int) -> tuple[list[dict], list[dict]]:
     )
 
 
+def _last_month_so_far(db: Session, today: date) -> tuple[int, int]:
+    """Last month's income and expenses up to the same day of it: five days of a month set
+    against a whole one would read as a collapse, every month."""
+    jy, jm = finance_service.month_of(today)
+    began, _ = finance_service.jalali_month_bounds(jy, jm)
+    first, last = finance_service.jalali_month_bounds(*finance_service.shift_month(jy, jm, -1))
+    report = finance_service.report_between(db, first, min(first + (today - began), last))
+    return report.income, report.expenses
+
+
+def _outcomes(db: Session, since: date, until: date) -> list[tuple[date, AttendanceStatus]]:
+    """One outcome for each session: a correction replaces what it corrects."""
+    latest = {
+        (course_id, day): status
+        for course_id, day, status in db.execute(
+            select(AttendanceEvent.course_id, AttendanceEvent.session_date, AttendanceEvent.status)
+            .where(AttendanceEvent.session_date >= since, AttendanceEvent.session_date <= until)
+            .order_by(AttendanceEvent.id)
+        )
+    }
+    return [(day, status) for (_, day), status in latest.items()]
+
+
 def _attendance(db: Session, today: date) -> tuple[dict, list[dict]]:
     since = today - timedelta(days=30)
-    counts = dict(db.execute(
-        select(AttendanceEvent.status, func.count())
-        .where(AttendanceEvent.session_date >= since, AttendanceEvent.session_date <= today)
-        .group_by(AttendanceEvent.status)
-    ).all())
+    counts = Counter(status for _, status in _outcomes(db, since, today))
     present = counts.get(AttendanceStatus.PRESENT, 0)
     absent = sum(counts.get(s, 0) for s in _ABSENT)
     month = {
@@ -105,10 +126,7 @@ def _attendance(db: Session, today: date) -> tuple[dict, list[dict]]:
     this_week = today - timedelta(days=schedule_service.persian_weekday(today))
     starts = [this_week - timedelta(weeks=n) for n in range(_WEEKS - 1, -1, -1)]
     weeks = {start: {"present": 0, "absent": 0} for start in starts}
-    for day, status in db.execute(
-        select(AttendanceEvent.session_date, AttendanceEvent.status)
-        .where(AttendanceEvent.session_date >= starts[0], AttendanceEvent.session_date <= today)
-    ):
+    for day, status in _outcomes(db, starts[0], today):
         start = day - timedelta(days=schedule_service.persian_weekday(day))
         if start in weeks and status == AttendanceStatus.PRESENT:
             weeks[start]["present"] += 1
@@ -126,7 +144,7 @@ def build(db: Session, jy: int | None = None) -> dict:
     months = _months(db, jy)
 
     this_month = months[current_jm - 1] if jy == current_jy else None
-    last_month = months[current_jm - 2] if jy == current_jy and current_jm > 1 else None
+    before = _last_month_so_far(db, today) if jy == current_jy else (None, None)
 
     courses = list(db.scalars(select(Course)))
     status_count = defaultdict(int)
@@ -185,9 +203,9 @@ def build(db: Session, jy: int | None = None) -> dict:
             "average_payment": round(income_year / paid_rows) if paid_rows else 0,
             "owing_total": sum(amount for _, amount in owing), "owing_count": len(owing),
             "income_this_month": this_month["income"] if this_month else None,
-            "income_last_month": last_month["income"] if last_month else None,
+            "income_last_month": before[0],
             "expenses_this_month": this_month["expenses"] if this_month else None,
-            "expenses_last_month": last_month["expenses"] if last_month else None,
+            "expenses_last_month": before[1],
         },
         "months": months,
         "attendance": attendance,

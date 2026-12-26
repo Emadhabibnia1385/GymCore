@@ -12,10 +12,15 @@ export function PayNotice() {
 	const { data } = useQuery(myPaymentsQuery);
 	const isShown = useSections();
 	if (!data || !isShown("payments")) return null;
-	const debt = data.debts.reduce((sum, row) => sum + row.left, 0);
-	const next = data.next.reduce((sum, row) => sum + (row.amount ?? 0), 0);
+	// What a receipt was already sent for is not asked for again: that is how one pays twice.
+	const waits = (course: number, next: boolean) => data.receipts.some((row) => row.status === "WAITING" && row.course_id === course && row.for_next === next);
+	const debt = data.debts.filter((row) => !waits(row.course_id, false)).reduce((sum, row) => sum + row.left, 0);
+	const next = data.next.filter((row) => !waits(row.course_id, true)).reduce((sum, row) => sum + (row.amount ?? 0), 0);
 	const lines = [debt ? fill(p.homeDebt, { amount: formatToman(debt) }) : null, next ? fill(p.homeNext, { amount: formatToman(next) }) : null].filter(Boolean);
-	if (lines.length === 0) return null;
+	if (lines.length === 0) {
+		if (!data.receipts.some((row) => row.status === "WAITING")) return null;
+		return <Link to="/payments" className="rounded-2xl border border-border bg-surface p-4 text-sm text-muted outline-none focus-visible:ring-2 focus-visible:ring-accent">{p.waiting}</Link>;
+	}
 	return (
 		<Link to="/payments" className="flex items-center justify-between gap-3 rounded-2xl border border-accent bg-accent/10 p-4 outline-none focus-visible:ring-2 focus-visible:ring-accent">
 			<span className="flex flex-col font-medium">{lines.map((line) => <span key={line}>{line}</span>)}</span>

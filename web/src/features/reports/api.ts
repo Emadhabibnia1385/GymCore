@@ -21,7 +21,7 @@ export type Report = {
 		expenses_this_month: number | null;
 		expenses_last_month: number | null;
 	};
-	months: { month: number; label: string; income: number; expenses: number; net: number; previous_income: number; new_students: number; new_courses: number }[];
+	months: { month: number; label: string; income: number; expenses: number; net: number; previous_income: number; new_students: number; new_courses: number; is_future: boolean }[];
 	attendance: { present: number; absent_allowed: number; absent_unauthorized: number; cancelled: number; holiday: number; rate: number };
 	weeks: { label: string; present: number; absent: number }[];
 	classes: { title: string; active_courses: number; income: number }[];

@@ -51,6 +51,7 @@ from app.api import (
     web_sheet,
     web_site,
     web_student,
+    web_system,
     web_workouts,
 )
 from app.api import web as web_api
@@ -135,6 +136,7 @@ app.include_router(web_calendar.router)
 app.include_router(web_api_keys.admin)
 app.include_router(web_api_keys.docs)
 app.include_router(mcp.router)
+app.include_router(web_system.router)
 
 _DOMAIN_STATUS = {
     NotFoundError: 404, ValidationError: 422, ConflictError: 409, AuthError: 403,

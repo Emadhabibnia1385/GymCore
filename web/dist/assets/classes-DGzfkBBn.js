@@ -1,0 +1,1 @@
+import{t as e}from"./manage-DJVYoiW4.js";var t=e;export{t as component};

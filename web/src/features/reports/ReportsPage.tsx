@@ -2,7 +2,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { AreaChart, BarTable, Button, ColumnChart, EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard, TrendChip, UsageBar } from "@nyxon/nasim";
 import { useState } from "react";
-import { yTicks } from "@/features/dashboard/chart";
+import { monthAxis, monthPoints, yTicks } from "@/features/dashboard/chart";
 import { formatNumber, formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { reportQuery, type Line, type Report } from "./api";
@@ -143,16 +143,15 @@ export function ReportsPage() {
 function YearArea({ report }: { report: Report }) {
 	const peak = report.months.reduce((best, row) => (row.income > best.income ? row : best), report.months[0]);
 	const ceiling = Math.max(0, ...report.months.flatMap((row) => [row.income, row.expenses]));
-	const figure = (value: number) => ({ value, text: formatToman(value) });
 	return (
 		<AreaChart
 			title={fill(r.chart.year, { year: String(report.year) })}
 			summary={fill(r.chart.yearSummary, { peak: peak.label })}
 			empty={r.chart.empty}
-			ticks={report.months.map((row) => ({ key: String(row.month), label: row.label, title: `${row.label} ${report.year}` }))}
+			ticks={monthAxis(report.months, report.year)}
 			series={[
-				{ key: "income", label: r.chart.income, points: report.months.map((row) => figure(row.income)) },
-				{ key: "expenses", label: r.chart.expenses, points: report.months.map((row) => figure(row.expenses)) },
+				{ key: "income", label: r.chart.income, points: monthPoints(report.months, "income") },
+				{ key: "expenses", label: r.chart.expenses, points: monthPoints(report.months, "expenses") },
 			]}
 			yTicks={yTicks(ceiling)}
 			table={{ showLabel: r.chart.showTable, label: r.chart.tableLabel, stepHeader: r.chart.step }}

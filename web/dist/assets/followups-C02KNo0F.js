@@ -1,0 +1,1 @@
+import{t as e}from"./followups-B5dX2_WH.js";var t=e;export{t as component};
