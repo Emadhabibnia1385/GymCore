@@ -34,8 +34,8 @@ export function AccountPage() {
 					<CreatePasswordForm />
 				</SectionCard>
 			)}
-			{me.role === "student" ? <CampaignChoice /> : null}
 			<DevicesCard />
+			{me.role === "student" ? <CampaignChoice /> : null}
 		</div>
 	);
 }

@@ -8,9 +8,10 @@ even if an exception message or URL happens to contain one.
 from __future__ import annotations
 
 import logging
+import re
 import sys
 
-from app.core.config import get_settings
+from app.core.config import base_settings
 
 _LEVELS = {
     "CRITICAL": logging.CRITICAL,
@@ -21,6 +22,8 @@ _LEVELS = {
 }
 
 _REDACTION = "***REDACTED***"
+# Every coach has bots of their own, so a token is known by its shape and not from a list.
+_BOT_TOKEN = re.compile(r"\d{5,15}:[A-Za-z0-9_-]{20,80}")
 
 
 class _RedactSecretsFilter(logging.Filter):
@@ -31,13 +34,11 @@ class _RedactSecretsFilter(logging.Filter):
         self._secrets = tuple(s for s in secrets if s)
 
     def filter(self, record: logging.LogRecord) -> bool:
-        if not self._secrets:
-            return True
         try:
             message = record.getMessage()
         except Exception:
             return True
-        redacted = message
+        redacted = _BOT_TOKEN.sub(_REDACTION, message)
         for secret in self._secrets:
             if secret in redacted:
                 redacted = redacted.replace(secret, _REDACTION)
@@ -48,7 +49,7 @@ class _RedactSecretsFilter(logging.Filter):
 
 
 def setup_logging(level: int | None = None) -> None:
-    settings = get_settings()
+    settings = base_settings()
     resolved = level if level is not None else _LEVELS.get(settings.log_level.upper(), logging.INFO)
     logging.basicConfig(
         level=resolved,

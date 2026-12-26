@@ -8,8 +8,9 @@ import { checkin, growth, referral } from "./growth";
 import { insights } from "./insights";
 import { nutrition } from "./nutrition";
 import { pay } from "./payments";
-import { connections } from "./connections";
+import { channels, platform, subscription, welcome } from "./platform";
 import { progress } from "./progress";
+import { connections } from "./connections";
 import { appearance, credit, rules, website } from "./setup";
 import { setup, system } from "./system";
 import { body, contacts, workouts } from "./workouts";
@@ -17,6 +18,10 @@ import { body, contacts, workouts } from "./workouts";
 // Every word the person sees. Screens take their copy from here, never inline.
 export const t = {
 	...coach,
+	channels,
+	platform,
+	subscription,
+	welcome,
 	assistant,
 	assistantSetup,
 	reports,

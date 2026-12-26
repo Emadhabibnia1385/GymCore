@@ -36,6 +36,7 @@ from app.models import (
     NotificationKind,
     Person,
     ProgressGoal,
+    WeeklyCheckIn,
     Workout,
     WorkoutCheck,
     WorkoutItem,
@@ -204,7 +205,8 @@ def submit(
         raise ConflictError(T.CHECK_IN_REVIEWED)
     first = row is None
     measurement = body_service.save_measurement(
-        db, person.id, today, sizes, row.measurement_id if row else None, by_student=True
+        db, person.id, today, sizes, row.measurement_id if row else _weighed_today(db, person.id),
+        by_student=True,
     )
     if row is None:
         row = CheckIn(person_id=person.id, day=today)
@@ -223,6 +225,17 @@ def submit(
             text += T.ARRIVED_QUESTION.format(question=row.question)
         notifications.notify_owner(text)
     return row
+
+
+def _weighed_today(db: Session, person_id: int) -> int | None:
+    """Today's weekly check-in already made a measurement: the report completes that one."""
+    return db.scalar(
+        select(BodyMeasurement.id).join(
+            WeeklyCheckIn, WeeklyCheckIn.measurement_id == BodyMeasurement.id
+        ).where(
+            WeeklyCheckIn.person_id == person_id, BodyMeasurement.measured_on == clock.today()
+        ).limit(1)
+    )
 
 
 def own_open_measurement(db: Session, person_id: int, measurement_id: int) -> BodyMeasurement:

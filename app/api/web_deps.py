@@ -9,6 +9,8 @@ from fastapi import Depends, HTTPException, Request, Response
 from sqlalchemy.orm import Session
 
 from app.copy import api_texts as T
+from app.copy import platform_texts as P
+from app.core import tenancy
 from app.db.session import get_db
 from app.models import Person, WebSession
 from app.services import api_keys, web_auth
@@ -24,9 +26,14 @@ ACTOR = "gymcore.actor"
 _PEOPLE_ONLY = (
     "/api/auth/", "/api/admin/api-keys", "/api/admin/site-connection/key",
     "/api/admin/assistant", "/api/me/assistant",
+<<<<<<< HEAD
     "/api/admin/chats", "/api/me/chats", "/api/admin/health", "/api/me/health",
     "/api/me/contracts", "/api/admin/door", "/api/me/door",
+=======
+    "/api/platform", "/api/admin/subscription", "/api/admin/channels",
+>>>>>>> origin/claude/project-thread-dgcidt
 )
+_RENEWING = "/api/admin/subscription"  # what a coach may still do when their time is up
 # Computed and stored nowhere, though they are sent with POST.
 READING_POSTS = frozenset({"/api/admin/nutrition/preview", "/api/me/calories"})
 
@@ -88,19 +95,50 @@ def _actor(request: Request, db: Session) -> Actor | None:
 def current_session(request: Request, db: Session = Depends(get_db)) -> WebSession:
     actor = _actor(request, db)
     if actor is not None:  # never stored: it only says who is asking
-        return WebSession(person_id=actor.person_id, telegram_user_id=actor.telegram_user_id)
-    session = web_auth.resolve_session(db, request.cookies.get(COOKIE))
+        session = WebSession(person_id=actor.person_id, telegram_user_id=actor.telegram_user_id)
+    else:
+        session = web_auth.resolve_session(db, request.cookies.get(COOKIE))
     if session is None:
         raise HTTPException(status_code=401, detail="وارد نشده‌ای")
+    if tenancy.current().access == tenancy.CLOSED and not web_auth.is_admin(
+        db, session.person_id, session.telegram_user_id
+    ):
+        raise HTTPException(status_code=402, detail=P.PANEL_CLOSED)
     return session
 
 
 def require_admin(
-    session: WebSession = Depends(current_session), db: Session = Depends(get_db)
+    request: Request, session: WebSession = Depends(current_session), db: Session = Depends(get_db)
 ) -> WebSession:
     if not web_auth.is_admin(db, session.person_id, session.telegram_user_id):
         raise HTTPException(status_code=403, detail="دسترسی به این بخش مجاز نیست")
+    path = request.url.path
+    if (
+        tenancy.current().access != tenancy.OPEN and not only_reads(request.method, path)
+        and not path.startswith(_RENEWING)
+    ):
+        raise HTTPException(status_code=402, detail=P.READ_ONLY)
     return session
+
+
+def require_owner(
+    session: WebSession = Depends(current_session), db: Session = Depends(get_db)
+) -> WebSession:
+    """The platform's owner: signed in to the installation's own panel, as one of the accounts
+    named in `.env`. A role in a database is not enough, whoever's it is."""
+    if not tenancy.is_multi() or not tenancy.current().is_main:
+        raise HTTPException(status_code=403, detail=P.NOT_OWNER)
+    if not web_auth.is_platform_owner(db, session.person_id, session.telegram_user_id):
+        raise HTTPException(status_code=403, detail=P.NOT_OWNER)
+    return session
+
+
+def coach_panel() -> tenancy.Workspace:
+    """A panel that has a subscription: any but the installation's own."""
+    workspace = tenancy.current()
+    if workspace.is_main:
+        raise HTTPException(status_code=404, detail=P.NOT_HERE)
+    return workspace
 
 
 def current_person(

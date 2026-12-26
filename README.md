@@ -292,6 +292,35 @@ password does the same by itself, and a student whose file is paused is signed o
 
 One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
+### Many coaches, by subscription
+
+One installation can serve many coaches. Its owner adds a coach with a name and an address, sends an invite link, and sells
+plans of their own price, length and size after a trial. Each coach gets a panel at their own address, connects **their own Telegram and Bale bots**
+by pasting a token, may bring **their own domain**, and has a **database of their own**: no coach sees another's students, and the owner sees only how many there are.
+A coach pays by card transfer and the owner approves the receipt. When the time runs out there are days of grace, then the panel is read-only, then closed;
+nothing is deleted, and a payment opens it all again. It is off until `PLATFORM_DOMAIN` is set. See [docs/platform.md](docs/platform.md).
+
+<p align="center">
+  <img src="./assets/screenshots/platform-coaches.png" width="100%" alt="The coaches page of the owner: income this month, how many pay, are on trial or stopped, and every coach with the days left.">
+</p>
+<p align="center">
+  <img src="./assets/screenshots/platform-subscription.png" width="32%" alt="A coach's own subscription on a phone.">
+  <img src="./assets/screenshots/platform-channels.png" width="32%" alt="A coach connects their own bots and domain on a phone.">
+</p>
+
+### Your own agent, and the API
+
+Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
+that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
+calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
+reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
+hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
+connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
+
+<p align="center">
+  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
+</p>
+
 ### Selling and keeping students
 
 **«فروش و بازاریابی»** answers one question every morning: where is the money today?
@@ -309,6 +338,7 @@ One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
 **«چک‌این‌ها»** is the week of an online student in their words: training, food, sleep, energy, stress, weight and a note, in a minute.
 The bot reminds them on the day the coach picked; the coach answers from one list, bad weeks first, and the answer reaches the bot.
+In a week with a monthly report it is not asked for, and the report opens with that week's weight and scores filled in.
 
 Invites and the weekly check-in are **off** until the coach turns them on under «فروش و بازاریابی» → «تنظیمات».
 
@@ -322,19 +352,6 @@ Invites and the weekly check-in are **off** until the coach turns them on under 
     <td width="50%"><img src="./assets/screenshots/student-checkin.png" alt="The student's weekly check-in: five questions, weight and a note, and the coach's answers to earlier weeks."><br><sub><b>My week</b> — five taps and a note.</sub></td>
   </tr>
 </table>
-
-### Your own agent, and the API
-
-Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
-that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
-calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
-reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
-hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
-connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
-
-<p align="center">
-  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
-</p>
 
 ### Advertising slides
 
@@ -469,6 +486,7 @@ Mini App; Bale sends fresh messages + URL buttons). See
 | In-bot admin panel | `app/admin/` |
 | Notifications + worker | `app/notifications/` |
 | API (health, webhook, web panel, keys, MCP) | `app/api/` |
+| Many coaches: accounts, subscriptions, bots, domains | `app/platform/`, `app/core/tenancy.py` |
 | Web panel | `web/` |
 | Persian copy (single source) | `app/copy/` |
 
@@ -592,12 +610,13 @@ hardcoded or logged.
 | `APP_HOST` / `APP_PORT` | API bind — default **`127.0.0.1:8815`** (loopback, non-privileged) |
 | `APP_DOMAIN` / `APP_BASE_URL` | Webhook mode, and the web panel's public address |
 | `DATABASE_URL` | `postgresql+psycopg://…` (prod) or `sqlite:///./gymcore.db` (dev) |
+| `PLATFORM_DOMAIN` | Optional: many coaches, each at `<name>.PLATFORM_DOMAIN` ([docs/platform.md](docs/platform.md)). Empty: one coach |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_OWNER_IDS` | Telegram bot + **comma-separated** numeric admin IDs |
 | `TELEGRAM_BOT_USERNAME`, `BALE_BOT_USERNAME` | Optional: the bots' names for sign-in and links. Empty: each bot is asked for its own |
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
 | `TELEGRAM_BOT_MODE` / `BALE_BOT_MODE` | `polling` (default, safe) or `webhook` |
 | `SIGNUP_URL` | Optional plan-order form opened by «سفارش برنامه»; the setting in the panel comes first. Neither: the panel's own order page |
-| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI key, so a new one means typing that key again |
+| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI key, so a new one means typing that key again. With many coaches it encrypts their bot tokens too: keep a copy |
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
@@ -676,6 +695,11 @@ python scripts/merge_persons.py KEEP_ID EXTRA_ID [EXTRA_ID ...] --apply   # back
 The record that stays keeps its name and role, and **its role covers every account it gains**: merging into a coach
 gives those Telegram and Bale accounts coach access.
 
+### The platform's own tables
+
+With many coaches, `python -m app.platform.provision` (run by `install.sh`, each update and Docker) brings every coach's database to the newest
+revision. The accounts and subscriptions have a small Alembic tree of their own, `migrations_platform/` (latest `p001`).
+
 ## Backups
 
 **Automatic.** Every install and every auto-update backs up the database *before* it changes anything, so no
@@ -696,6 +720,9 @@ integrity-checked; PostgreSQL uses `pg_dump`. Take one by hand:
 ```bash
 sudo bash /opt/gymcore/deploy/backup.sh manual
 ```
+
+With many coaches on SQLite the copy is one `.tar.gz` holding every coach's database and the platform's; unpack it in `/opt/gymcore`
+instead of the `gunzip` line below. On PostgreSQL the one dump holds them all.
 
 **Restoring (SQLite).** Stop the updater and the services, put the copy back, start them again:
 
@@ -719,11 +746,8 @@ from time to time, or keep the monthly Excel file.
 
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
-httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · no debug in production ·
-
-httpOnly cookie and per-visitor throttling · a changed password ends every other sign-in · secret redaction in logs (tokens never printed) · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
+httpOnly cookie and per-visitor throttling · a changed password ends every other sign-in · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
+validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · every coach's data in a database of its own, chosen by the address alone · bot tokens of coaches encrypted · no debug in production ·
 no default passwords.
 
 ## Tests

@@ -21,7 +21,7 @@ services:
 
   migrate:
     build: .
-    command: alembic upgrade head
+    command: sh -c "alembic upgrade head && python -m app.platform.provision"
     env_file: .env
     depends_on:
       - db

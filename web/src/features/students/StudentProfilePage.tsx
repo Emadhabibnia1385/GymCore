@@ -205,8 +205,8 @@ export function StudentProfilePage({ id, tab = "overview" }: { id: number; tab?:
 									</div>
 								),
 							},
-							{ id: "checkins", label: t.checkin.studentTab, content: <div className="pt-4"><StudentCheckIns id={data.id} /></div> },
 							{ id: "body", label: t.progress.tab, content: <div className="flex flex-col gap-4 pt-4"><StudentProgress id={data.id} name={data.name} /><BodyTab id={data.id} /></div> },
+							{ id: "checkins", label: t.checkin.studentTab, content: <div className="pt-4"><StudentCheckIns id={data.id} /></div> },
 							{ id: "records", label: t.workouts.record.tab, content: <div className="pt-4"><RecordsTab person={data.id} /></div> },
 							{ id: "nutrition", label: t.nutrition.tab, content: <div className="pt-4"><NutritionTab person={data.id} name={data.name} /></div> },
 							{

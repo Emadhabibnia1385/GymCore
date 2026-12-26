@@ -1,11 +1,8 @@
 """course_exits — why a student cancelled or did not renew
 
 Revision ID: 0036
-Revises: 0031
+Revises: 0035
 Create Date: 2026-12-26 19:30:00
-
-0032 to 0035 belong to branches built at the same time; the one merged later points its
-down_revision: str | None = "0035"
 """
 
 from collections.abc import Sequence

@@ -1,0 +1,1 @@
+import{i as e}from"./platform-C1V5kX7p.js";var t=e;export{t as component};

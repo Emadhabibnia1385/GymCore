@@ -134,5 +134,9 @@ def link(
         db.flush()
         _forget(db, telegram_person.id)
         db.commit()
+        if web.role != Role.CLIENT:
+            from app.platform import channels  # it stands on the services
+
+            channels.sync_owners(db)
         return LINKED
     return REFUSED_BOTH

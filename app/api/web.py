@@ -14,7 +14,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.web_deps import COOKIE, current_session, require_admin
-from app.core import clock
+from app.core import clock, tenancy
 from app.core.config import get_settings
 from app.core.exceptions import AuthError, ConflictError, UnavailableError, ValidationError
 from app.core.jalali import JALALI_MONTHS, format_jalali
@@ -45,12 +45,19 @@ class LoginConfig(BaseModel):
     orders_open: bool = False  # the coach has something for sale
 
 
+class PanelState(BaseModel):
+    access: str  # open | read_only | closed
+    days_left: int | None  # negative once it has ended
+
+
 class Me(BaseModel):
     name: str
     role: str  # "admin" | "student"
     username: str | None = None
     avatar: int | None = None  # the photo's version, None without one
     character: str | None = None  # the drawing shown instead
+    runs_platform: bool = False  # the owner, who adds coaches
+    panel: PanelState | None = None  # only for the coach of a panel with a subscription
 
 
 class PasswordLogin(BaseModel):
@@ -410,12 +417,19 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)) 
 
 def _me(db: Session, person: Person, telegram_user_id: str | None) -> Me:
     admin = web_auth.is_admin(db, person.id, telegram_user_id)
+    workspace = tenancy.current()
     return Me(
         name=person.name,
         role="admin" if admin else "student",
         username=web_accounts.username_of(db, person.id),
         avatar=person.avatar_version or None,
         character=avatars_service.character(person),
+        runs_platform=tenancy.is_multi() and workspace.is_main
+        and web_auth.is_platform_owner(db, person.id, telegram_user_id),
+        panel=PanelState(
+            access=workspace.access,
+            days_left=(workspace.ends_on - clock.today()).days if workspace.ends_on else None,
+        ) if admin and not workspace.is_main else None,
     )
 
 

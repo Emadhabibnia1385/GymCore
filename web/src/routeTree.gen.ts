@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppAppearanceRouteImport } from './routes/_app/appearance'
@@ -20,6 +21,7 @@ import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppBannersRouteImport } from './routes/_app/banners'
 import { Route as AppCaloriesRouteImport } from './routes/_app/calories'
 import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
+import { Route as AppChannelsRouteImport } from './routes/_app/channels'
 import { Route as AppCheckInRouteImport } from './routes/_app/check-in'
 import { Route as AppCheckInsRouteImport } from './routes/_app/check-ins'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
@@ -36,10 +38,13 @@ import { Route as AppRegistrationsRouteImport } from './routes/_app/registration
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppRequestRouteImport } from './routes/_app/request'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSubscriptionRouteImport } from './routes/_app/subscription'
 import { Route as AppSystemRouteImport } from './routes/_app/system'
 import { Route as AppTimetableRouteImport } from './routes/_app/timetable'
 import { Route as AppWebsiteRouteImport } from './routes/_app/website'
 import { Route as PCodeRouteImport } from './routes/p.$code'
+import { Route as AppCoachesIndexRouteImport } from './routes/_app/coaches.index'
+import { Route as AppCoachesIdRouteImport } from './routes/_app/coaches.$id'
 import { Route as AppCoursesIndexRouteImport } from './routes/_app/courses.index'
 import { Route as AppCoursesIdRouteImport } from './routes/_app/courses.$id'
 import { Route as AppFinanceIndexRouteImport } from './routes/_app/finance.index'
@@ -64,6 +69,11 @@ const AppRoute = AppRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
@@ -109,6 +119,11 @@ const AppCaloriesRoute = AppCaloriesRouteImport.update({
 const AppCatalogRoute = AppCatalogRouteImport.update({
   id: '/catalog',
   path: '/catalog',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppChannelsRoute = AppChannelsRouteImport.update({
+  id: '/channels',
+  path: '/channels',
   getParentRoute: () => AppRoute,
 } as any)
 const AppCheckInRoute = AppCheckInRouteImport.update({
@@ -191,6 +206,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSubscriptionRoute = AppSubscriptionRouteImport.update({
+  id: '/subscription',
+  path: '/subscription',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSystemRoute = AppSystemRouteImport.update({
   id: '/system',
   path: '/system',
@@ -210,6 +230,16 @@ const PCodeRoute = PCodeRouteImport.update({
   id: '/p/$code',
   path: '/p/$code',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppCoachesIndexRoute = AppCoachesIndexRouteImport.update({
+  id: '/coaches/',
+  path: '/coaches/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCoachesIdRoute = AppCoachesIdRouteImport.update({
+  id: '/coaches/$id',
+  path: '/coaches/$id',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppCoursesIndexRoute = AppCoursesIndexRouteImport.update({
   id: '/courses/',
@@ -295,6 +325,7 @@ const AppProgramsWorkoutIdRoute = AppProgramsWorkoutIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
+  '/welcome': typeof WelcomeRoute
   '/account': typeof AppAccountRoute
   '/appearance': typeof AppAppearanceRoute
   '/assistant': typeof AppAssistantRoute
@@ -303,6 +334,7 @@ export interface FileRoutesByFullPath {
   '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
   '/catalog': typeof AppCatalogRoute
+  '/channels': typeof AppChannelsRoute
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
@@ -319,15 +351,18 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
+  '/subscription': typeof AppSubscriptionRoute
   '/system': typeof AppSystemRoute
   '/timetable': typeof AppTimetableRoute
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
+  '/coaches/$id': typeof AppCoachesIdRoute
   '/courses/$id': typeof AppCoursesIdRoute
   '/finance/analysis': typeof AppFinanceAnalysisRoute
   '/finance/pricing': typeof AppFinancePricingRoute
   '/programs/$id': typeof AppProgramsIdRoute
   '/students/$id': typeof AppStudentsIdRoute
+  '/coaches/': typeof AppCoachesIndexRoute
   '/courses/': typeof AppCoursesIndexRoute
   '/finance/': typeof AppFinanceIndexRoute
   '/plans/': typeof AppPlansIndexRoute
@@ -342,6 +377,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
+  '/welcome': typeof WelcomeRoute
   '/account': typeof AppAccountRoute
   '/appearance': typeof AppAppearanceRoute
   '/assistant': typeof AppAssistantRoute
@@ -350,6 +386,7 @@ export interface FileRoutesByTo {
   '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
   '/catalog': typeof AppCatalogRoute
+  '/channels': typeof AppChannelsRoute
   '/check-in': typeof AppCheckInRoute
   '/check-ins': typeof AppCheckInsRoute
   '/classes': typeof AppClassesRoute
@@ -366,16 +403,19 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
+  '/subscription': typeof AppSubscriptionRoute
   '/system': typeof AppSystemRoute
   '/timetable': typeof AppTimetableRoute
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
   '/': typeof AppIndexRoute
+  '/coaches/$id': typeof AppCoachesIdRoute
   '/courses/$id': typeof AppCoursesIdRoute
   '/finance/analysis': typeof AppFinanceAnalysisRoute
   '/finance/pricing': typeof AppFinancePricingRoute
   '/programs/$id': typeof AppProgramsIdRoute
   '/students/$id': typeof AppStudentsIdRoute
+  '/coaches': typeof AppCoachesIndexRoute
   '/courses': typeof AppCoursesIndexRoute
   '/finance': typeof AppFinanceIndexRoute
   '/plans': typeof AppPlansIndexRoute
@@ -392,6 +432,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
+  '/welcome': typeof WelcomeRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/appearance': typeof AppAppearanceRoute
   '/_app/assistant': typeof AppAssistantRoute
@@ -400,6 +441,7 @@ export interface FileRoutesById {
   '/_app/banners': typeof AppBannersRoute
   '/_app/calories': typeof AppCaloriesRoute
   '/_app/catalog': typeof AppCatalogRoute
+  '/_app/channels': typeof AppChannelsRoute
   '/_app/check-in': typeof AppCheckInRoute
   '/_app/check-ins': typeof AppCheckInsRoute
   '/_app/classes': typeof AppClassesRoute
@@ -416,16 +458,19 @@ export interface FileRoutesById {
   '/_app/reports': typeof AppReportsRoute
   '/_app/request': typeof AppRequestRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/subscription': typeof AppSubscriptionRoute
   '/_app/system': typeof AppSystemRoute
   '/_app/timetable': typeof AppTimetableRoute
   '/_app/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
   '/_app/': typeof AppIndexRoute
+  '/_app/coaches/$id': typeof AppCoachesIdRoute
   '/_app/courses/$id': typeof AppCoursesIdRoute
   '/_app/finance/analysis': typeof AppFinanceAnalysisRoute
   '/_app/finance/pricing': typeof AppFinancePricingRoute
   '/_app/programs/$id': typeof AppProgramsIdRoute
   '/_app/students/$id': typeof AppStudentsIdRoute
+  '/_app/coaches/': typeof AppCoachesIndexRoute
   '/_app/courses/': typeof AppCoursesIndexRoute
   '/_app/finance/': typeof AppFinanceIndexRoute
   '/_app/plans/': typeof AppPlansIndexRoute
@@ -443,6 +488,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/welcome'
     | '/account'
     | '/appearance'
     | '/assistant'
@@ -451,6 +497,7 @@ export interface FileRouteTypes {
     | '/banners'
     | '/calories'
     | '/catalog'
+    | '/channels'
     | '/check-in'
     | '/check-ins'
     | '/classes'
@@ -467,15 +514,18 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/settings'
+    | '/subscription'
     | '/system'
     | '/timetable'
     | '/website'
     | '/p/$code'
+    | '/coaches/$id'
     | '/courses/$id'
     | '/finance/analysis'
     | '/finance/pricing'
     | '/programs/$id'
     | '/students/$id'
+    | '/coaches/'
     | '/courses/'
     | '/finance/'
     | '/plans/'
@@ -490,6 +540,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
+    | '/welcome'
     | '/account'
     | '/appearance'
     | '/assistant'
@@ -498,6 +549,7 @@ export interface FileRouteTypes {
     | '/banners'
     | '/calories'
     | '/catalog'
+    | '/channels'
     | '/check-in'
     | '/check-ins'
     | '/classes'
@@ -514,16 +566,19 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/settings'
+    | '/subscription'
     | '/system'
     | '/timetable'
     | '/website'
     | '/p/$code'
     | '/'
+    | '/coaches/$id'
     | '/courses/$id'
     | '/finance/analysis'
     | '/finance/pricing'
     | '/programs/$id'
     | '/students/$id'
+    | '/coaches'
     | '/courses'
     | '/finance'
     | '/plans'
@@ -539,6 +594,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/login'
+    | '/welcome'
     | '/_app/account'
     | '/_app/appearance'
     | '/_app/assistant'
@@ -547,6 +603,7 @@ export interface FileRouteTypes {
     | '/_app/banners'
     | '/_app/calories'
     | '/_app/catalog'
+    | '/_app/channels'
     | '/_app/check-in'
     | '/_app/check-ins'
     | '/_app/classes'
@@ -563,16 +620,19 @@ export interface FileRouteTypes {
     | '/_app/reports'
     | '/_app/request'
     | '/_app/settings'
+    | '/_app/subscription'
     | '/_app/system'
     | '/_app/timetable'
     | '/_app/website'
     | '/p/$code'
     | '/_app/'
+    | '/_app/coaches/$id'
     | '/_app/courses/$id'
     | '/_app/finance/analysis'
     | '/_app/finance/pricing'
     | '/_app/programs/$id'
     | '/_app/students/$id'
+    | '/_app/coaches/'
     | '/_app/courses/'
     | '/_app/finance/'
     | '/_app/plans/'
@@ -589,6 +649,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
+  WelcomeRoute: typeof WelcomeRoute
   PCodeRoute: typeof PCodeRoute
 }
 
@@ -606,6 +667,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/': {
@@ -669,6 +737,13 @@ declare module '@tanstack/react-router' {
       path: '/catalog'
       fullPath: '/catalog'
       preLoaderRoute: typeof AppCatalogRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/channels': {
+      id: '/_app/channels'
+      path: '/channels'
+      fullPath: '/channels'
+      preLoaderRoute: typeof AppChannelsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/check-in': {
@@ -783,6 +858,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/subscription': {
+      id: '/_app/subscription'
+      path: '/subscription'
+      fullPath: '/subscription'
+      preLoaderRoute: typeof AppSubscriptionRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/system': {
       id: '/_app/system'
       path: '/system'
@@ -810,6 +892,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/p/$code'
       preLoaderRoute: typeof PCodeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/coaches/': {
+      id: '/_app/coaches/'
+      path: '/coaches'
+      fullPath: '/coaches/'
+      preLoaderRoute: typeof AppCoachesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/coaches/$id': {
+      id: '/_app/coaches/$id'
+      path: '/coaches/$id'
+      fullPath: '/coaches/$id'
+      preLoaderRoute: typeof AppCoachesIdRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/courses/': {
       id: '/_app/courses/'
@@ -935,6 +1031,7 @@ interface AppRouteChildren {
   AppBannersRoute: typeof AppBannersRoute
   AppCaloriesRoute: typeof AppCaloriesRoute
   AppCatalogRoute: typeof AppCatalogRoute
+  AppChannelsRoute: typeof AppChannelsRoute
   AppCheckInRoute: typeof AppCheckInRoute
   AppCheckInsRoute: typeof AppCheckInsRoute
   AppClassesRoute: typeof AppClassesRoute
@@ -951,15 +1048,18 @@ interface AppRouteChildren {
   AppReportsRoute: typeof AppReportsRoute
   AppRequestRoute: typeof AppRequestRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppSubscriptionRoute: typeof AppSubscriptionRoute
   AppSystemRoute: typeof AppSystemRoute
   AppTimetableRoute: typeof AppTimetableRoute
   AppWebsiteRoute: typeof AppWebsiteRoute
   AppIndexRoute: typeof AppIndexRoute
+  AppCoachesIdRoute: typeof AppCoachesIdRoute
   AppCoursesIdRoute: typeof AppCoursesIdRoute
   AppFinanceAnalysisRoute: typeof AppFinanceAnalysisRoute
   AppFinancePricingRoute: typeof AppFinancePricingRoute
   AppProgramsIdRoute: typeof AppProgramsIdRoute
   AppStudentsIdRoute: typeof AppStudentsIdRoute
+  AppCoachesIndexRoute: typeof AppCoachesIndexRoute
   AppCoursesIndexRoute: typeof AppCoursesIndexRoute
   AppFinanceIndexRoute: typeof AppFinanceIndexRoute
   AppPlansIndexRoute: typeof AppPlansIndexRoute
@@ -982,6 +1082,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBannersRoute: AppBannersRoute,
   AppCaloriesRoute: AppCaloriesRoute,
   AppCatalogRoute: AppCatalogRoute,
+  AppChannelsRoute: AppChannelsRoute,
   AppCheckInRoute: AppCheckInRoute,
   AppCheckInsRoute: AppCheckInsRoute,
   AppClassesRoute: AppClassesRoute,
@@ -998,15 +1099,18 @@ const AppRouteChildren: AppRouteChildren = {
   AppReportsRoute: AppReportsRoute,
   AppRequestRoute: AppRequestRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppSubscriptionRoute: AppSubscriptionRoute,
   AppSystemRoute: AppSystemRoute,
   AppTimetableRoute: AppTimetableRoute,
   AppWebsiteRoute: AppWebsiteRoute,
   AppIndexRoute: AppIndexRoute,
+  AppCoachesIdRoute: AppCoachesIdRoute,
   AppCoursesIdRoute: AppCoursesIdRoute,
   AppFinanceAnalysisRoute: AppFinanceAnalysisRoute,
   AppFinancePricingRoute: AppFinancePricingRoute,
   AppProgramsIdRoute: AppProgramsIdRoute,
   AppStudentsIdRoute: AppStudentsIdRoute,
+  AppCoachesIndexRoute: AppCoachesIndexRoute,
   AppCoursesIndexRoute: AppCoursesIndexRoute,
   AppFinanceIndexRoute: AppFinanceIndexRoute,
   AppPlansIndexRoute: AppPlansIndexRoute,
@@ -1025,6 +1129,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
+  WelcomeRoute: WelcomeRoute,
   PCodeRoute: PCodeRoute,
 }
 export const routeTree = rootRouteImport
