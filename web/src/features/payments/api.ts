@@ -6,7 +6,7 @@ export type ReceiptStatus = "WAITING" | "APPROVED" | "REJECTED";
 export type Debt = { course_id: number; title: string; start: string; total: number; paid: number; left: number };
 export type Next = { course_id: number; title: string; amount: number | null; ends: string | null };
 export type Receipt = { id: number; course_id: number | null; for_next: boolean; title: string; amount: number; date: string; status: ReceiptStatus; status_label: string; reject_reason: string | null };
-export type MyPayments = { card: string | null; debts: Debt[]; next: Next[]; receipts: Receipt[]; paid: { id: number; title: string; amount: number; date: string }[] };
+export type MyPayments = { card: string | null; online: boolean; debts: Debt[]; next: Next[]; receipts: Receipt[]; paid: { id: number; title: string; amount: number; date: string }[] };
 
 export type Deposit = { kind: "course" | "order"; id: number; person_id: number | null; name: string; title: string; amount: number; date: string; for_next: boolean; expected: number | null };
 export type Ending = {

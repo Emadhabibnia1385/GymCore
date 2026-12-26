@@ -1,0 +1,1 @@
+import{t as e}from"./useRouter-DNG2cvfu.js";import{xa as t,ya as n}from"./api-Db-Q1YuV.js";var r=t(n(),1);function i(t){let n=e();return r.useCallback(e=>n.navigate({...e,from:e.from??t?.from}),[t?.from,n])}export{i as t};

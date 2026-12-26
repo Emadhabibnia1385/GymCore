@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BottomSheet, Button, CopyField, EmptyState, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, StaticTable, StatusChip } from "@nyxon/nasim";
 import { useState } from "react";
+import { type PayFor, PayOnline } from "@/features/selling";
 import { OrdersCard } from "@/features/site";
 import { AmountField } from "@/shared/AmountField";
 import { FilePick } from "@/shared/FilePick";
@@ -22,14 +23,14 @@ export function PaymentsPage() {
 	return (
 		<div className="flex flex-col gap-4">
 			<PageHeader title={p.title} description={p.hint} />
-			{data.card ? <div className="max-w-md"><CopyField label={p.card} value={data.card} /></div> : <Notice tone="info">{p.noCard}</Notice>}
+			{data.card ? <div className="max-w-md"><CopyField label={p.card} value={data.card} /></div> : data.online ? null : <Notice tone="info">{p.noCard}</Notice>}
 			<OrdersCard />
 			<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
 				<SectionCard title={p.debts}>
 					{data.debts.length === 0 ? <EmptyState title={p.debtsNone} /> : (
 						<ul className="flex flex-col gap-3">
 							{data.debts.map((row) => (
-								<Due key={row.course_id} title={row.title} detail={`${row.start} · ${fill(p.debtOf, { paid: formatToman(row.paid), total: formatToman(row.total) })}`} amount={row.left} waiting={waits(row.course_id, false)} onSend={() => setTarget({ course: row.course_id, title: row.title, amount: row.left, next: false })} />
+								<Due key={row.course_id} title={row.title} detail={`${row.start} · ${fill(p.debtOf, { paid: formatToman(row.paid), total: formatToman(row.total) })}`} amount={row.left} waiting={waits(row.course_id, false)} online={data.online ? { purpose: "COURSE", id: row.course_id } : null} onSend={() => setTarget({ course: row.course_id, title: row.title, amount: row.left, next: false })} />
 							))}
 						</ul>
 					)}
@@ -38,7 +39,7 @@ export function PaymentsPage() {
 					<SectionCard title={p.next}>
 						<ul className="flex flex-col gap-3">
 							{data.next.map((row) => (
-								<Due key={row.course_id} title={row.title} detail={row.ends ? fill(p.nextEnds, { date: row.ends }) : undefined} amount={row.amount} waiting={waits(row.course_id, true)} onSend={() => setTarget({ course: row.course_id, title: `${row.title} · ${p.next}`, amount: row.amount ?? 0, next: true })} />
+								<Due key={row.course_id} title={row.title} detail={row.ends ? fill(p.nextEnds, { date: row.ends }) : undefined} amount={row.amount} waiting={waits(row.course_id, true)} online={data.online ? { purpose: "NEXT", id: row.course_id } : null} onSend={() => setTarget({ course: row.course_id, title: `${row.title} · ${p.next}`, amount: row.amount ?? 0, next: true })} />
 							))}
 						</ul>
 					</SectionCard>
@@ -57,7 +58,7 @@ export function PaymentsPage() {
 	);
 }
 
-function Due({ title, detail, amount, waiting, onSend }: { title: string; detail?: string; amount: number | null; waiting: boolean; onSend: () => void }) {
+function Due({ title, detail, amount, waiting, online, onSend }: { title: string; detail?: string; amount: number | null; waiting: boolean; online: PayFor | null; onSend: () => void }) {
 	return (
 		<li className="flex flex-col gap-3 rounded-field border border-border p-4">
 			<div className="flex items-start justify-between gap-3">
@@ -67,7 +68,12 @@ function Due({ title, detail, amount, waiting, onSend }: { title: string; detail
 				</span>
 				{amount === null ? null : <span className="shrink-0 font-bold tabular-nums">{formatToman(amount)}</span>}
 			</div>
-			{amount === null ? <p className="text-sm text-muted">{p.nextUnknown}</p> : waiting ? <Notice tone="info">{p.waiting}</Notice> : <Button size="sm" className="self-start" onPress={onSend}>{p.send}</Button>}
+			{amount === null ? <p className="text-sm text-muted">{p.nextUnknown}</p> : waiting ? <Notice tone="info">{p.waiting}</Notice> : (
+				<div className="flex flex-wrap gap-2">
+					{online ? <PayOnline what={online} /> : null}
+					<Button size="sm" variant={online ? "secondary" : "primary"} onPress={onSend}>{p.send}</Button>
+				</div>
+			)}
 		</li>
 	);
 }

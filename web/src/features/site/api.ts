@@ -11,7 +11,7 @@ export type RegistrationDetail = Registration & {
 	person_name: string | null; email: string | null; answers: { label: string; value: string | string[] }[]; files: { label: string; url: string }[];
 	coupon: string | null; payment_method: string | null; has_receipt: boolean; reject_reason: string | null; package_id: number | null; days: number | null; made_person: boolean;
 };
-export type Orders = { card: string | null; rows: { id: number; product: string | null; amount: number; date: string; status: OrderStatus; status_label: string; reject_reason: string | null }[] };
+export type Orders = { card: string | null; online: boolean; rows: { id: number; product: string | null; amount: number; date: string; status: OrderStatus; status_label: string; reject_reason: string | null }[] };
 
 const base = "/api/admin/site-registrations";
 const post = <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: "POST", body: body === undefined ? undefined : JSON.stringify(body) });

@@ -1,1 +1,0 @@
-import{n as e}from"./site-CdLOMnaI.js";var t=e;export{t as component};

@@ -33,6 +33,8 @@ export function SettingsPage() {
 					...(panel ? [{ to: "/subscription", title: t.subscription.title, hint: t.subscription.settingsHint }, { to: "/channels", title: t.channels.title, hint: t.channels.settingsHint }] : []),
 					{ to: "/appearance", title: t.appearance.title, hint: t.appearance.settingsHint },
 					{ to: "/assistant-settings", title: t.assistantSetup.title, hint: t.assistantSetup.settingsHint },
+					{ to: "/gateway", title: t.gateway.title, hint: t.gateway.settingsHint },
+					{ to: "/sms", title: t.sms.title, hint: t.sms.settingsHint },
 					{ to: "/website", title: t.website.title, hint: t.website.settingsHint },
 					{ to: "/connections", title: t.connections.title, hint: t.connections.settingsHint },
 					{ to: "/nutrition-rules", title: t.rules.title, hint: t.rules.settingsHint },

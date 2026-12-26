@@ -2,6 +2,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { KeyValueList, PageHeader, SectionCard } from "@nyxon/nasim";
 import { AvatarEditor } from "@/features/avatar";
 import { CampaignChoice } from "@/features/growth";
+import { SmsChoice } from "@/features/selling";
 import { t } from "@/strings";
 import { meQuery } from "./api";
 import { ChangePasswordForm, CreatePasswordForm } from "./forms";
@@ -35,7 +36,7 @@ export function AccountPage() {
 				</SectionCard>
 			)}
 			<DevicesCard />
-			{me.role === "student" ? <CampaignChoice /> : null}
+			{me.role === "student" ? <><CampaignChoice /><SmsChoice /></> : null}
 		</div>
 	);
 }

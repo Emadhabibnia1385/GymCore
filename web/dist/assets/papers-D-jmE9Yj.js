@@ -1,0 +1,1 @@
+import{n as e}from"./papers-BvC1ChyK.js";var t=e;export{t as component};

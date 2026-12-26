@@ -31,6 +31,7 @@ import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
 import { Route as AppDoorRouteImport } from './routes/_app/door'
 import { Route as AppDoorScreenRouteImport } from './routes/_app/door-screen'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
+import { Route as AppGatewayRouteImport } from './routes/_app/gateway'
 import { Route as AppGroupClassesRouteImport } from './routes/_app/group-classes'
 import { Route as AppGrowthRouteImport } from './routes/_app/growth'
 import { Route as AppHabitsRouteImport } from './routes/_app/habits'
@@ -46,11 +47,13 @@ import { Route as AppRegistrationsRouteImport } from './routes/_app/registration
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
 import { Route as AppRequestRouteImport } from './routes/_app/request'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as AppSmsRouteImport } from './routes/_app/sms'
 import { Route as AppSubscriptionRouteImport } from './routes/_app/subscription'
 import { Route as AppSystemRouteImport } from './routes/_app/system'
 import { Route as AppTimetableRouteImport } from './routes/_app/timetable'
 import { Route as AppWebsiteRouteImport } from './routes/_app/website'
 import { Route as PCodeRouteImport } from './routes/p.$code'
+import { Route as PayTokenRouteImport } from './routes/pay.$token'
 import { Route as AppCoachesIndexRouteImport } from './routes/_app/coaches.index'
 import { Route as AppCoachesIdRouteImport } from './routes/_app/coaches.$id'
 import { Route as AppContractsIdRouteImport } from './routes/_app/contracts.$id'
@@ -182,6 +185,11 @@ const AppFollowupsRoute = AppFollowupsRouteImport.update({
   path: '/followups',
   getParentRoute: () => AppRoute,
 } as any)
+const AppGatewayRoute = AppGatewayRouteImport.update({
+  id: '/gateway',
+  path: '/gateway',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppGroupClassesRoute = AppGroupClassesRouteImport.update({
   id: '/group-classes',
   path: '/group-classes',
@@ -257,6 +265,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSmsRoute = AppSmsRouteImport.update({
+  id: '/sms',
+  path: '/sms',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSubscriptionRoute = AppSubscriptionRouteImport.update({
   id: '/subscription',
   path: '/subscription',
@@ -280,6 +293,11 @@ const AppWebsiteRoute = AppWebsiteRouteImport.update({
 const PCodeRoute = PCodeRouteImport.update({
   id: '/p/$code',
   path: '/p/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PayTokenRoute = PayTokenRouteImport.update({
+  id: '/pay/$token',
+  path: '/pay/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppCoachesIndexRoute = AppCoachesIndexRouteImport.update({
@@ -410,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/door': typeof AppDoorRoute
   '/door-screen': typeof AppDoorScreenRoute
   '/followups': typeof AppFollowupsRoute
+  '/gateway': typeof AppGatewayRoute
   '/group-classes': typeof AppGroupClassesRoute
   '/growth': typeof AppGrowthRoute
   '/habits': typeof AppHabitsRoute
@@ -425,11 +444,13 @@ export interface FileRoutesByFullPath {
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
+  '/sms': typeof AppSmsRoute
   '/subscription': typeof AppSubscriptionRoute
   '/system': typeof AppSystemRoute
   '/timetable': typeof AppTimetableRoute
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
+  '/pay/$token': typeof PayTokenRoute
   '/coaches/$id': typeof AppCoachesIdRoute
   '/contracts/$id': typeof AppContractsIdRoute
   '/courses/$id': typeof AppCoursesIdRoute
@@ -473,6 +494,7 @@ export interface FileRoutesByTo {
   '/door': typeof AppDoorRoute
   '/door-screen': typeof AppDoorScreenRoute
   '/followups': typeof AppFollowupsRoute
+  '/gateway': typeof AppGatewayRoute
   '/group-classes': typeof AppGroupClassesRoute
   '/growth': typeof AppGrowthRoute
   '/habits': typeof AppHabitsRoute
@@ -488,11 +510,13 @@ export interface FileRoutesByTo {
   '/reports': typeof AppReportsRoute
   '/request': typeof AppRequestRoute
   '/settings': typeof AppSettingsRoute
+  '/sms': typeof AppSmsRoute
   '/subscription': typeof AppSubscriptionRoute
   '/system': typeof AppSystemRoute
   '/timetable': typeof AppTimetableRoute
   '/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
+  '/pay/$token': typeof PayTokenRoute
   '/': typeof AppIndexRoute
   '/coaches/$id': typeof AppCoachesIdRoute
   '/contracts/$id': typeof AppContractsIdRoute
@@ -539,6 +563,7 @@ export interface FileRoutesById {
   '/_app/door': typeof AppDoorRoute
   '/_app/door-screen': typeof AppDoorScreenRoute
   '/_app/followups': typeof AppFollowupsRoute
+  '/_app/gateway': typeof AppGatewayRoute
   '/_app/group-classes': typeof AppGroupClassesRoute
   '/_app/growth': typeof AppGrowthRoute
   '/_app/habits': typeof AppHabitsRoute
@@ -554,11 +579,13 @@ export interface FileRoutesById {
   '/_app/reports': typeof AppReportsRoute
   '/_app/request': typeof AppRequestRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/_app/sms': typeof AppSmsRoute
   '/_app/subscription': typeof AppSubscriptionRoute
   '/_app/system': typeof AppSystemRoute
   '/_app/timetable': typeof AppTimetableRoute
   '/_app/website': typeof AppWebsiteRoute
   '/p/$code': typeof PCodeRoute
+  '/pay/$token': typeof PayTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/coaches/$id': typeof AppCoachesIdRoute
   '/_app/contracts/$id': typeof AppContractsIdRoute
@@ -606,6 +633,7 @@ export interface FileRouteTypes {
     | '/door'
     | '/door-screen'
     | '/followups'
+    | '/gateway'
     | '/group-classes'
     | '/growth'
     | '/habits'
@@ -621,11 +649,13 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/settings'
+    | '/sms'
     | '/subscription'
     | '/system'
     | '/timetable'
     | '/website'
     | '/p/$code'
+    | '/pay/$token'
     | '/coaches/$id'
     | '/contracts/$id'
     | '/courses/$id'
@@ -669,6 +699,7 @@ export interface FileRouteTypes {
     | '/door'
     | '/door-screen'
     | '/followups'
+    | '/gateway'
     | '/group-classes'
     | '/growth'
     | '/habits'
@@ -684,11 +715,13 @@ export interface FileRouteTypes {
     | '/reports'
     | '/request'
     | '/settings'
+    | '/sms'
     | '/subscription'
     | '/system'
     | '/timetable'
     | '/website'
     | '/p/$code'
+    | '/pay/$token'
     | '/'
     | '/coaches/$id'
     | '/contracts/$id'
@@ -734,6 +767,7 @@ export interface FileRouteTypes {
     | '/_app/door'
     | '/_app/door-screen'
     | '/_app/followups'
+    | '/_app/gateway'
     | '/_app/group-classes'
     | '/_app/growth'
     | '/_app/habits'
@@ -749,11 +783,13 @@ export interface FileRouteTypes {
     | '/_app/reports'
     | '/_app/request'
     | '/_app/settings'
+    | '/_app/sms'
     | '/_app/subscription'
     | '/_app/system'
     | '/_app/timetable'
     | '/_app/website'
     | '/p/$code'
+    | '/pay/$token'
     | '/_app/'
     | '/_app/coaches/$id'
     | '/_app/contracts/$id'
@@ -783,6 +819,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   WelcomeRoute: typeof WelcomeRoute
   PCodeRoute: typeof PCodeRoute
+  PayTokenRoute: typeof PayTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -941,6 +978,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppFollowupsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/gateway': {
+      id: '/_app/gateway'
+      path: '/gateway'
+      fullPath: '/gateway'
+      preLoaderRoute: typeof AppGatewayRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/group-classes': {
       id: '/_app/group-classes'
       path: '/group-classes'
@@ -1046,6 +1090,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/sms': {
+      id: '/_app/sms'
+      path: '/sms'
+      fullPath: '/sms'
+      preLoaderRoute: typeof AppSmsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/subscription': {
       id: '/_app/subscription'
       path: '/subscription'
@@ -1079,6 +1130,13 @@ declare module '@tanstack/react-router' {
       path: '/p/$code'
       fullPath: '/p/$code'
       preLoaderRoute: typeof PCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pay/$token': {
+      id: '/pay/$token'
+      path: '/pay/$token'
+      fullPath: '/pay/$token'
+      preLoaderRoute: typeof PayTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/coaches/': {
@@ -1250,6 +1308,7 @@ interface AppRouteChildren {
   AppDoorRoute: typeof AppDoorRoute
   AppDoorScreenRoute: typeof AppDoorScreenRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
+  AppGatewayRoute: typeof AppGatewayRoute
   AppGroupClassesRoute: typeof AppGroupClassesRoute
   AppGrowthRoute: typeof AppGrowthRoute
   AppHabitsRoute: typeof AppHabitsRoute
@@ -1265,6 +1324,7 @@ interface AppRouteChildren {
   AppReportsRoute: typeof AppReportsRoute
   AppRequestRoute: typeof AppRequestRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppSmsRoute: typeof AppSmsRoute
   AppSubscriptionRoute: typeof AppSubscriptionRoute
   AppSystemRoute: typeof AppSystemRoute
   AppTimetableRoute: typeof AppTimetableRoute
@@ -1312,6 +1372,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDoorRoute: AppDoorRoute,
   AppDoorScreenRoute: AppDoorScreenRoute,
   AppFollowupsRoute: AppFollowupsRoute,
+  AppGatewayRoute: AppGatewayRoute,
   AppGroupClassesRoute: AppGroupClassesRoute,
   AppGrowthRoute: AppGrowthRoute,
   AppHabitsRoute: AppHabitsRoute,
@@ -1327,6 +1388,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppReportsRoute: AppReportsRoute,
   AppRequestRoute: AppRequestRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppSmsRoute: AppSmsRoute,
   AppSubscriptionRoute: AppSubscriptionRoute,
   AppSystemRoute: AppSystemRoute,
   AppTimetableRoute: AppTimetableRoute,
@@ -1362,6 +1424,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   WelcomeRoute: WelcomeRoute,
   PCodeRoute: PCodeRoute,
+  PayTokenRoute: PayTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
