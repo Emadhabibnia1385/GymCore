@@ -64,7 +64,7 @@ class StudentPatch(BaseModel):
 def _student(db: Session, person_id: int) -> Person:
     person = db.get(Person, person_id)
     if person is None or person.role != Role.CLIENT:
-        raise NotFoundError("شاگرد پیدا نشد")
+        raise NotFoundError("ورزشکار پیدا نشد")
     return person
 
 
@@ -77,7 +77,7 @@ def create_student(body: StudentIn, db: Session = Depends(get_db)) -> Created:
         persons_service.update(db, person.id, phone2=body.phone2)
     if body.gender:
         body_service.set_gender(db, person.id, body.gender)
-    return Created(id=person.id, message="شاگرد اضافه شد.")
+    return Created(id=person.id, message="ورزشکار اضافه شد.")
 
 
 @router.patch("/students/{person_id}", response_model=Saved, operation_id="student_update")
@@ -89,7 +89,7 @@ def update_student(person_id: int, body: StudentPatch, db: Session = Depends(get
     )
     if body.gender:
         body_service.set_gender(db, person.id, body.gender)
-    return Saved(message="اطلاعات شاگرد ذخیره شد.")
+    return Saved(message="اطلاعات ورزشکار ذخیره شد.")
 
 
 @router.delete("/students/{person_id}", response_model=Saved, operation_id="student_delete")
@@ -99,11 +99,11 @@ def delete_student(person_id: int, db: Session = Depends(get_db)) -> Saved:
         db, person_id=person.id
     ):
         raise ConflictError(
-            "این شاگرد پرداخت ثبت‌شده دارد و حذفش پرداخت‌ها و گزارش‌های مالی گذشته را عوض می‌کند. "
+            "این ورزشکار پرداخت ثبت‌شده دارد و حذفش پرداخت‌ها و گزارش‌های مالی گذشته را عوض می‌کند. "
             "اگر واقعاً لازم است، از ربات حذفش کن."
         )
     persons_service.delete(db, person.id)
-    return Saved(message="شاگرد حذف شد.")
+    return Saved(message="ورزشکار حذف شد.")
 
 
 # --- courses ---

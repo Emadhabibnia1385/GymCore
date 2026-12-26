@@ -15,25 +15,25 @@ INVALID_NUMBER = "لطفاً یک عدد معتبر وارد کن."
 INVALID_DATE = "تاریخ نامعتبر است. نمونه: 1405/04/28"
 
 # --- students ---
-STUDENTS_TITLE = "👥 مدیریت شاگردان"
+STUDENTS_TITLE = "👥 مدیریت ورزشکاران"
 STUDENTS_HINT = "برای جست‌وجو، نام یا شماره یا آیدی عددی را بفرست، یا از فهرست انتخاب کن:"
-BTN_NEW_STUDENT = "➕ شاگرد جدید"
+BTN_NEW_STUDENT = "➕ ورزشکار جدید"
 BTN_SEARCH = "🔎 جست‌وجو"
-ASK_STUDENT_NAME = "نام و نام خانوادگی شاگرد را بفرست:"
+ASK_STUDENT_NAME = "نام و نام خانوادگی ورزشکار را بفرست:"
 ASK_STUDENT_PHONE = "شماره موبایل را بفرست (یا «⏭ رد کردن»):"
-STUDENT_CREATED = "🟢 شاگرد ثبت شد."
-PROFILE = "پروفایل شاگرد"
+STUDENT_CREATED = "🟢 ورزشکار ثبت شد."
+PROFILE = "پروفایل ورزشکار"
 BTN_COURSES = "📚 دوره‌ها"
 BTN_PROGRAMS = "📄 برنامه‌ها"
 BTN_ATTENDANCE = "✅ حضور و غیاب"
 BTN_PAYMENTS = "💳 پرداخت‌ها"
 BTN_PAUSE = "⏸ غیرفعال‌سازی"
 BTN_ACTIVATE = "🟢 فعال‌سازی"
-BTN_DELETE_STUDENT = "🗑 حذف شاگرد"
+BTN_DELETE_STUDENT = "🗑 حذف ورزشکار"
 BTN_SEND_MESSAGE = "✉️ ارسال پیام"
-ASK_STUDENT_MESSAGE = "متن پیام خصوصی برای این شاگرد را بفرست:"
-MESSAGE_SENT = "🟢 پیام برای شاگرد ارسال شد."
-STUDENT_NO_ACCOUNT = "این شاگرد هنوز ربات را استارت نکرده؛ فعلاً نمی‌توان پیام فرستاد."
+ASK_STUDENT_MESSAGE = "متن پیام خصوصی برای این ورزشکار را بفرست:"
+MESSAGE_SENT = "🟢 پیام برای ورزشکار ارسال شد."
+STUDENT_NO_ACCOUNT = "این ورزشکار هنوز ربات را استارت نکرده؛ فعلاً نمی‌توان پیام فرستاد."
 BTN_STUDENT_GRID = "📋 جدول جلسات"
 BTN_NEW_COURSE_FOR = "➕ دوره جدید"
 BTN_EDIT_STUDENT = "✏️ ویرایش اطلاعات"
@@ -48,7 +48,7 @@ BTN_CLEAR_PHONE = "➖ حذف شماره"
 LABEL_PHONE2 = "شماره دوم"
 EDIT_DONE = "🟢 ویرایش ذخیره شد."
 CLEAR_WORD = "حذف"
-STUDENT_MENU_HINT = "مدیریت این شاگرد 👇"
+STUDENT_MENU_HINT = "مدیریت این ورزشکار 👇"
 NO_ACTIVE_COURSE = "دورهٔ فعالی ندارد."
 LABEL_ACTIVE_COURSE = "دورهٔ فعال"
 LABEL_SESSIONS = "جلسات"
@@ -62,8 +62,8 @@ LABEL_PHONE = "شماره"
 LABEL_STATUS = "وضعیت"
 LABEL_ACTIVE = "فعال"
 LABEL_INACTIVE = "غیرفعال"
-NO_STUDENTS = "هنوز شاگردی ثبت نشده است."
-NO_STUDENTS_OF_TYPE = "در این دسته هنوز شاگردی نیست."
+NO_STUDENTS = "هنوز ورزشکاری ثبت نشده است."
+NO_STUDENTS_OF_TYPE = "در این دسته هنوز ورزشکاری نیست."
 TYPE_LABELS = {"IN_PERSON": "🏋️ حضوری", "ONLINE": "🌐 غیرحضوری"}
 TAB_SELECTED = "✅ {label}"
 LABEL_STUDENT_TYPE = "نوع"
@@ -103,7 +103,7 @@ ASK_COURSE_ALLOWED = (
 ASK_COURSE_START = "تاریخ شروع را به‌صورت شمسی بفرست (نمونه: 1405/04/28):"
 BTN_START_TODAY = "📅 امروز — {date}"
 BTN_ALLOWED_DEFAULT = "✅ {n} (پیش‌فرض)"
-STEP_EXPIRED = "⌛ این مرحله دیگر فعال نیست؛ از پروفایل شاگرد دوباره شروع کن 👇"
+STEP_EXPIRED = "⌛ این مرحله دیگر فعال نیست؛ از پروفایل ورزشکار دوباره شروع کن 👇"
 ASK_COURSE_TIME = "ساعت کلاس را بفرست (نمونه: 18:30) یا «⏭ رد کردن»:"
 ASK_COURSE_TIMES = "⏰ ساعت هر روز کلاس را تعیین کن (اختیاری)، بعد «✅ تأیید ساعت‌ها»:"
 ASK_DAY_TIME = "⏰ ساعت روز {day} را بفرست (نمونه: 18:30) یا «⏭ رد کردن»:"
@@ -119,7 +119,7 @@ ASK_RENEW_SESSIONS = "تعداد جلسات دورهٔ جدید را بفرست 
 CONFIRM_RENEW = (
     "🔄 دورهٔ «{title}» با همین شرایط دوباره فعال شود؟\n"
     "تعداد جلسات به {n} برمی‌گردد و حضور و غیاب از نو شروع می‌شود؛ "
-    "ریز جلسات دورهٔ فعلی برای شاگرد ارسال می‌شود."
+    "ریز جلسات دورهٔ فعلی برای ورزشکار ارسال می‌شود."
 )
 CONFIRM_RENEW_TERM = (
     "🔄 «{title}» برای همین مدت و با همین شهریه تمدید شود؟\n"
@@ -160,7 +160,7 @@ ATTEND_SAVED = "🟢 حضور و غیاب ثبت شد."
 ATTEND_FUTURE = "⏳ این جلسه هنوز فرا نرسیده است؛ پس از رسیدن تاریخ می‌توانی وضعیت را ثبت کنی."
 ATTEND_DAY_TITLE = (
     "📅 حضور و غیاب — {date} ({weekday})\n"
-    "روی هر شاگرد بزن تا وضعیت جلسهٔ آن روزش ثبت شود 👇"
+    "روی هر ورزشکار بزن تا وضعیت جلسهٔ آن روزش ثبت شود 👇"
 )
 NO_SESSIONS_DAY = "این روز جلسه‌ای در برنامه نیست."
 PREV_DAY = "◀️ روز قبل"
@@ -183,7 +183,7 @@ TIMETABLE_DAY_EMPTY = "— کلاسی نیست"
 TIMETABLE_NO_TIME = "بدون ساعت"
 TIMETABLE_COUNT = "{n} کلاس"
 TIMETABLE_DAY_TITLE = "🗓 کلاس‌های {day}"
-TIMETABLE_DAY_HINT = "ساعت · شاگرد · کلاس — روی هر ردیف بزن تا پروفایل شاگرد باز شود 👇"
+TIMETABLE_DAY_HINT = "ساعت · ورزشکار · کلاس — روی هر ردیف بزن تا پروفایل ورزشکار باز شود 👇"
 TIMETABLE_DAY_TRUNCATED = "{shown} کلاس اول از {total} کلاس این روز نمایش داده شده است."
 
 # --- contact links ---
@@ -223,7 +223,7 @@ NO_WEEKDAYS = "حداقل یک روز هفته را انتخاب کن."
 # --- programs ---
 PROGRAMS_TITLE = "📄 مدیریت برنامه‌ها"
 PROGRAMS_HUB_HINT = (
-    "برنامهٔ تغذیه، تمرینی یا ویدیوی تمرین را برای شاگرد بفرست؛ "
+    "برنامهٔ تغذیه، تمرینی یا ویدیوی تمرین را برای ورزشکار بفرست؛ "
     "انواع برنامه را هم از همین‌جا مدیریت کن 👇"
 )
 BTN_PLAN_TYPES = "🗂 انواع برنامه"
@@ -233,13 +233,13 @@ BTN_NEW_PLAN_TYPE = "➕ نوع برنامه جدید"
 PLAN_TYPE_SAVED = "🟢 نوع برنامه ذخیره شد."
 PLAN_TYPE_DELETED = "🗑 نوع برنامه حذف شد."
 PLAN_TYPE_DELETE_CONFIRM = "⚠️ نوع برنامهٔ «{title}» حذف شود؟"
-BTN_ASSIGN_PLAN = "📎 ارسال برنامه به شاگرد"
+BTN_ASSIGN_PLAN = "📎 ارسال برنامه به ورزشکار"
 ASK_PICK_STUDENT = (
-    "📎 ارسال برنامه — شاگرد را انتخاب کن، یا نامش را بفرست تا پیدایش کنم "
+    "📎 ارسال برنامه — ورزشکار را انتخاب کن، یا نامش را بفرست تا پیدایش کنم "
     "(🌐 غیرحضوری‌ها بالاترند):"
 )
-PICK_STUDENT_RESULTS = "نتیجهٔ جست‌وجوی «{query}» — شاگرد را انتخاب کن:"
-PICK_STUDENT_NONE = "شاگردی با این مشخصات پیدا نشد؛ نام یا شمارهٔ دیگری بفرست:"
+PICK_STUDENT_RESULTS = "نتیجهٔ جست‌وجوی «{query}» — ورزشکار را انتخاب کن:"
+PICK_STUDENT_NONE = "ورزشکاری با این مشخصات پیدا نشد؛ نام یا شمارهٔ دیگری بفرست:"
 ASK_PLAN_TYPE_FOR = "📎 برنامه برای «{name}» — نوعش را انتخاب کن:"
 ASK_PLAN_NOTE = (
     "توضیح برنامه را بفرست (اختیاری)، یا همین حالا فایل را بفرست؛ "
@@ -249,18 +249,18 @@ ASK_PLAN_FILE = "فایل برنامه را بفرست — PDF، عکس یا و�
 PLAN_FILE_EXPECTED = "⚠️ این‌جا فایل برنامه لازم است."
 PLAN_EMPTY = "⚠️ برنامهٔ بدون فایل باید متن داشته باشد — متن برنامه را بفرست:"
 ASK_PLAN_TYPE_TITLE = "عنوان نوع برنامه را بفرست (مثلاً «برنامه تمرینی»):"
-PLAN_ASSIGNED = "🟢 برنامه برای شاگرد ثبت و ارسال شد."
-BTN_ANOTHER_PLAN = "📎 برنامهٔ دیگر برای همین شاگرد"
+PLAN_ASSIGNED = "🟢 برنامه برای ورزشکار ثبت و ارسال شد."
+BTN_ANOTHER_PLAN = "📎 برنامهٔ دیگر برای همین ورزشکار"
 PROGRAMS_OF = "📄 برنامه‌های {name}"
-PROGRAMS_RESEND_HINT = "روی هر برنامه بزن تا دوباره برای شاگرد ارسال شود · 🗑 حذف برنامه 👇"
+PROGRAMS_RESEND_HINT = "روی هر برنامه بزن تا دوباره برای ورزشکار ارسال شود · 🗑 حذف برنامه 👇"
 BTN_REMOVE_PLAN = "🗑"
 PLAN_REMOVE_CONFIRM = (
     "⚠️ برنامهٔ «{label}» حذف شود؟\n"
-    "از «برنامه‌های من» شاگرد هم پنهان می‌شود."
+    "از «برنامه‌های من» ورزشکار هم پنهان می‌شود."
 )
 PLAN_REMOVED = "🗑 برنامه حذف شد."
 NO_PROGRAMS_YET = "هنوز برنامه‌ای برایش نفرستاده‌ای."
-PLAN_RESENT = "🟢 برنامه دوباره برای شاگرد ارسال شد."
+PLAN_RESENT = "🟢 برنامه دوباره برای ورزشکار ارسال شد."
 
 # --- payments ---
 PAYMENTS_TITLE = "💳 مدیریت پرداخت‌ها"
@@ -289,8 +289,8 @@ LABEL_OUTSTANDING = "باقی‌مانده"
 # --- notifications ---
 NOTIFY_TITLE = "🔔 اعلان‌ها"
 BTN_BROADCAST = "📢 پیام همگانی"
-ASK_BROADCAST = "متن پیام همگانی را بفرست (به همهٔ شاگردان فعال ارسال می‌شود):"
-BROADCAST_CONFIRM = "این پیام برای {count} شاگرد ارسال شود؟"
+ASK_BROADCAST = "متن پیام همگانی را بفرست (به همهٔ ورزشکاران فعال ارسال می‌شود):"
+BROADCAST_CONFIRM = "این پیام برای {count} ورزشکار ارسال شود؟"
 BROADCAST_QUEUED = "🟢 پیام برای ارسال ثبت شد ({count} گیرنده)."
 BTN_LOW_SESSIONS = "⚠️ یادآوری جلسات کم"
 LOW_SESSIONS_DONE = "🟢 یادآوری‌ها برای دوره‌های کم‌جلسه ارسال شد ({count})."
@@ -334,6 +334,6 @@ SETTINGS_LABELS = {
     "default_allowed_absence": "غیبت مجاز پیش‌فرض",
     "low_session_threshold": "آستانه هشدار جلسات کم",
     "notify_on_attendance": "اعلان خودکار حضور",
-    "web_registration_open": "ثبت‌نام شاگرد در پنل وب",
+    "web_registration_open": "ثبت‌نام ورزشکار در پنل وب",
     "food_library_follow": "افزودن خودکار غذاهای تازهٔ مانکن به بانک غذا",
 }
