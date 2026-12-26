@@ -1,0 +1,1 @@
+import{Li as e,n as t}from"./api-DUtwVc1t.js";var n=n=>e({queryKey:[`admin`,`reports`,n],queryFn:()=>t(`/api/admin/reports${n?`?year=${n}`:``}`)});export{n as t};

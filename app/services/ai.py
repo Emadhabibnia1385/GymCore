@@ -199,6 +199,11 @@ def ask(
     return call(to, system, messages, tools or [], on_text)
 
 
+def _no_credit(status: int, said: str) -> bool:
+    """Services say it with different numbers: 402, 400 (Claude) or 429 (OpenAI)."""
+    return status == 402 or "credit balance" in said or "insufficient_quota" in said
+
+
 def _claude(
     to: Connection, system: list[str], messages: list[dict], tools: list[dict],
     on_text: Callable[[str], None],
@@ -227,9 +232,11 @@ def _claude(
         raise UnavailableError(T.KEY_REFUSED) from exc
     except anthropic.NotFoundError as exc:
         raise UnavailableError(T.MODEL_UNKNOWN) from exc
-    except anthropic.RateLimitError as exc:
-        raise UnavailableError(T.BUSY) from exc
     except anthropic.APIStatusError as exc:
+        if _no_credit(exc.status_code, exc.message):
+            raise UnavailableError(T.NO_CREDIT) from exc
+        if exc.status_code == 429:
+            raise UnavailableError(T.BUSY) from exc
         logger.warning("the model refused a request: %s %s", exc.status_code, exc.message)
         raise UnavailableError(T.BUSY if exc.status_code >= 500 else T.NOT_ACCEPTED) from exc
     except anthropic.APIConnectionError as exc:
@@ -308,6 +315,8 @@ def _openai(
             )
         except httpx.HTTPError as exc:
             raise UnavailableError(T.NO_CONNECTION) from exc
+        if _no_credit(response.status_code, response.text if response.status_code != 200 else ""):
+            raise UnavailableError(T.NO_CREDIT)
         if response.status_code not in (429, 503) or wait is None:
             break
         time.sleep(wait)

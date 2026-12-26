@@ -14,6 +14,8 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
 import { Route as AppAppearanceRouteImport } from './routes/_app/appearance'
+import { Route as AppAssistantRouteImport } from './routes/_app/assistant'
+import { Route as AppAssistantSettingsRouteImport } from './routes/_app/assistant-settings'
 import { Route as AppAttendanceRouteImport } from './routes/_app/attendance'
 import { Route as AppBannersRouteImport } from './routes/_app/banners'
 import { Route as AppCaloriesRouteImport } from './routes/_app/calories'
@@ -69,6 +71,16 @@ const AppAccountRoute = AppAccountRouteImport.update({
 const AppAppearanceRoute = AppAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAssistantRoute = AppAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAssistantSettingsRoute = AppAssistantSettingsRouteImport.update({
+  id: '/assistant-settings',
+  path: '/assistant-settings',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAttendanceRoute = AppAttendanceRouteImport.update({
@@ -237,6 +249,8 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/appearance': typeof AppAppearanceRoute
+  '/assistant': typeof AppAssistantRoute
+  '/assistant-settings': typeof AppAssistantSettingsRoute
   '/attendance': typeof AppAttendanceRoute
   '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
@@ -274,6 +288,8 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/account': typeof AppAccountRoute
   '/appearance': typeof AppAppearanceRoute
+  '/assistant': typeof AppAssistantRoute
+  '/assistant-settings': typeof AppAssistantSettingsRoute
   '/attendance': typeof AppAttendanceRoute
   '/banners': typeof AppBannersRoute
   '/calories': typeof AppCaloriesRoute
@@ -314,6 +330,8 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/appearance': typeof AppAppearanceRoute
+  '/_app/assistant': typeof AppAssistantRoute
+  '/_app/assistant-settings': typeof AppAssistantSettingsRoute
   '/_app/attendance': typeof AppAttendanceRoute
   '/_app/banners': typeof AppBannersRoute
   '/_app/calories': typeof AppCaloriesRoute
@@ -355,6 +373,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/account'
     | '/appearance'
+    | '/assistant'
+    | '/assistant-settings'
     | '/attendance'
     | '/banners'
     | '/calories'
@@ -392,6 +412,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/account'
     | '/appearance'
+    | '/assistant'
+    | '/assistant-settings'
     | '/attendance'
     | '/banners'
     | '/calories'
@@ -431,6 +453,8 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/account'
     | '/_app/appearance'
+    | '/_app/assistant'
+    | '/_app/assistant-settings'
     | '/_app/attendance'
     | '/_app/banners'
     | '/_app/calories'
@@ -507,6 +531,20 @@ declare module '@tanstack/react-router' {
       path: '/appearance'
       fullPath: '/appearance'
       preLoaderRoute: typeof AppAppearanceRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/assistant': {
+      id: '/_app/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AppAssistantRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/assistant-settings': {
+      id: '/_app/assistant-settings'
+      path: '/assistant-settings'
+      fullPath: '/assistant-settings'
+      preLoaderRoute: typeof AppAssistantSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/attendance': {
@@ -739,6 +777,8 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAccountRoute: typeof AppAccountRoute
   AppAppearanceRoute: typeof AppAppearanceRoute
+  AppAssistantRoute: typeof AppAssistantRoute
+  AppAssistantSettingsRoute: typeof AppAssistantSettingsRoute
   AppAttendanceRoute: typeof AppAttendanceRoute
   AppBannersRoute: typeof AppBannersRoute
   AppCaloriesRoute: typeof AppCaloriesRoute
@@ -776,6 +816,8 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAccountRoute: AppAccountRoute,
   AppAppearanceRoute: AppAppearanceRoute,
+  AppAssistantRoute: AppAssistantRoute,
+  AppAssistantSettingsRoute: AppAssistantSettingsRoute,
   AppAttendanceRoute: AppAttendanceRoute,
   AppBannersRoute: AppBannersRoute,
   AppCaloriesRoute: AppCaloriesRoute,

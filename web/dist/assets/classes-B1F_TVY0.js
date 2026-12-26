@@ -1,0 +1,1 @@
+import{t as e}from"./manage-rDDfotHm.js";var t=e;export{t as component};

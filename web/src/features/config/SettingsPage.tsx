@@ -29,6 +29,7 @@ export function SettingsPage() {
 			<div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 				{[
 					{ to: "/appearance", title: t.appearance.title, hint: t.appearance.settingsHint },
+					{ to: "/assistant-settings", title: t.assistantSetup.title, hint: t.assistantSetup.settingsHint },
 					{ to: "/website", title: t.website.title, hint: t.website.settingsHint },
 					{ to: "/nutrition-rules", title: t.rules.title, hint: t.rules.settingsHint },
 					{ to: "/banners", title: t.banners.title, hint: t.banners.settingsHint },

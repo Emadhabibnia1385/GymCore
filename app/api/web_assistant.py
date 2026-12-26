@@ -8,7 +8,7 @@ import logging
 import queue
 import threading
 from collections.abc import Callable, Iterator
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
@@ -72,6 +72,7 @@ class OfferView(BaseModel):
 
 class MessageView(BaseModel):
     id: int
+    at: datetime
     role: Literal["user", "assistant"]
     text: str
     photos: int = 0
@@ -88,7 +89,7 @@ class CardView(BaseModel):
 class ChatRow(BaseModel):
     id: int
     title: str
-    date: str
+    at: datetime
 
 
 class ChatView(ChatRow):
@@ -196,16 +197,14 @@ class StudentState(BaseModel):
 
 
 def _row(chat: AssistantChat) -> ChatRow:
-    return ChatRow(
-        id=chat.id, title=chat.title, date=format_jalali(clock.local_date(chat.updated_at))
-    )
+    return ChatRow(id=chat.id, title=chat.title, at=clock.local_now(chat.updated_at))
 
 
 def _message(db: Session, row: AssistantMessage, tools: list[dict]) -> MessageView:
     offered = row.shown.get("offer")
     product = db.get(Product, offered) if offered else None
     return MessageView(
-        id=row.id, role="user" if row.asked else "assistant",
+        id=row.id, at=clock.local_now(row.created_at), role="user" if row.asked else "assistant",
         text=row.shown.get("text", "") if row.asked else engine.shown_text(db, row),
         photos=row.shown.get("photos", 0), rating=row.rating,
         tools=[ToolView(title=t["title"], ok=t["ok"]) for t in tools],

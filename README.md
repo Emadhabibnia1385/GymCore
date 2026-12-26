@@ -29,8 +29,8 @@ keeps their courses, programs and attendance, because the same phone number is t
 | | Who | What it does |
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
-| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages. |
-| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. |
+| **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, the program builder and exercise bank, body measurements, packages, and an AI assistant that does the panel's work by text or voice. |
+| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. An AI assistant too, once the coach opens it. |
 
 All screenshots below come from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
 
@@ -95,6 +95,21 @@ Amounts are whole Toman. A gym that kept them in thousands (6000 for six million
 <p align="center">
   <img src="./assets/screenshots/student-payments.png" width="100%" alt="The student's payments page: the coach's card number, the debt of a course with a button to send a receipt, the next period's price, receipts and recorded payments.">
 </p>
+
+### The assistant
+
+The coach writes or says what they want, «mark today's attendance», «who owes me», «suggest a program for this student», and the
+assistant does it in the panel. It carries the gym's name, answers nothing outside the coach's work, and learns the coach's habits from
+the conversation as short notes the coach can read and delete. A deletion, a message to many people or a decision about money waits for a press on
+a card that shows exactly what will happen.
+
+Students get their own when the coach opens it. A photo of a meal becomes an estimate of its calories and macros in today's log,
+against the plan the coach sent; a photo or video of a gym machine becomes the exercises to do with it, from the coach's own bank. It
+reads only that student's file, and introduces the coach's courses with today's price and a button to order.
+
+It needs the coach's own key for Claude, OpenAI or a compatible service, typed in «تنظیمات» → «دستیار هوشمند» (stored encrypted, never
+shown again). There the coach also sets its name, their own rules, the models, and limits on how much students may ask, and sees what was used.
+How it works: [docs/assistant.md](docs/assistant.md).
 
 ## Building a program
 
@@ -479,7 +494,7 @@ hardcoded or logged.
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
 | `TELEGRAM_BOT_MODE` / `BALE_BOT_MODE` | `polling` (default, safe) or `webhook` |
 | `SIGNUP_URL` | Optional plan-order form opened by «سفارش برنامه»; the setting in the panel comes first. Neither: the panel's own order page |
-| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`) |
+| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI key, so a new one means typing that key again |
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
@@ -509,11 +524,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0031`; the chain runs `0001 → 0031`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0034`; the chain runs `0001 → 0034`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0034` the assistant's conversations, notes and usage, and the meals students counted.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -594,7 +609,7 @@ tar czf gymcore-uploads-$(date +%F).tar.gz /opt/gymcore/uploads
 
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
-httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · safe file
+httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
 validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
 no default passwords.
 

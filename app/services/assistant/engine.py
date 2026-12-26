@@ -59,7 +59,7 @@ _PHOTO_SIDE = 1280
 _MAX_PIXELS = 50_000_000
 _STEPS = {AssistantSide.COACH: 16, AssistantSide.STUDENT: 8}
 _HISTORY = {AssistantSide.COACH: 160_000, AssistantSide.STUDENT: 40_000}  # characters
-_RESULT = 30_000
+_RESULT = 12_000  # characters: every later step reads a result again
 _KEPT_DAYS = 180
 _COPY = Path(__file__).resolve().parents[2] / "copy"
 _SIGN = re.compile(r"\[\[[A-Z]+(\d*)\]\]")
@@ -233,10 +233,20 @@ def _operations(chat: AssistantChat) -> list[str]:
 # --- answers with nothing personal in them ---
 
 
+_PLAIN_MARKS = str.maketrans(dict.fromkeys(".،,؛;:!؟?\u200c", " "))
+
+
+def _loosened(text: str) -> str:
+    """One question typed two ways. Only listed marks go: a sign the model reads and a person does
+    not see must stay in the key, or a hidden sentence could plant the answer everyone gets."""
+    text = text.translate(str.maketrans("يك", "یک")).translate(_PLAIN_MARKS)
+    return re.sub(" +", " ", text).strip()
+
+
 def _kept_key(db: Session, person: Person, model: str, system: list[str], text: str) -> str:
     """Everything the model would see but today's date, with the question's spelling loosened."""
     has = str(student_tools.has_program(db, person.id))
-    parts = (model, *system[:-1], has, student_tools.banks(db), student_tools.plain(text))
+    parts = (model, *system[:-1], has, student_tools.banks(db), _loosened(text))
     return hashlib.sha256("\x00".join(parts).encode()).hexdigest()
 
 

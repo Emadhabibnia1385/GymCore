@@ -28,7 +28,7 @@ ASK_FIRST = {
 # asks first: an instruction hidden in such a text must not act by itself.
 WRITTEN_BY_OTHERS = {
     "site_list", "site_get", "leads_list", "followups_due", "deposits_waiting", "body_get",
-    "student_meals",
+    "student_meals", "student_progress", "progress_board",
 }
 _LONGEST_VALUE = 300
 
