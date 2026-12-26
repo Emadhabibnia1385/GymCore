@@ -79,21 +79,44 @@ case "$URL" in
     [[ "$DB" == /* ]] || DB="$APP_DIR/${DB#./}"
     [[ -f "$DB" ]] || { say "no database file at $DB yet — nothing to back up"; exit 0; }
     OUT="$BASE.db"
-    python3 - "$DB" "$OUT" <<'PY' || { rm -f "$OUT"; die "SQLite backup of $DB failed"; }
+    # With many coaches there is a file for each beside it (gymcore-ws_7.db) and one for the
+    # platform. All of them go into one .tar, or a restore would bring back only the first coach.
+    PLATFORM_DB="${DB%.*}-platform.${DB##*.}"
+    [[ -f "$PLATFORM_DB" ]] && OUT="$BASE.tar"
+    python3 - "$DB" "$OUT" <<'PY' || { rm -rf "$OUT" "$OUT.parts"; die "SQLite backup of $DB failed"; }
+import shutil
 import sqlite3
 import sys
+import tarfile
 from pathlib import Path
 
-source = sqlite3.connect(Path(sys.argv[1]).resolve().as_uri() + "?mode=ro", uri=True)
-target = sqlite3.connect(sys.argv[2])
-try:
-    source.backup(target)
-    result = target.execute("PRAGMA integrity_check").fetchone()[0]
-finally:
-    target.close()
-    source.close()
-if result != "ok":
-    sys.exit(f"integrity check of the copy failed: {result}")
+
+def copy(path, to):
+    source = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True)
+    target = sqlite3.connect(to)
+    try:
+        source.backup(target)
+        result = target.execute("PRAGMA integrity_check").fetchone()[0]
+    finally:
+        target.close()
+        source.close()
+    if result != "ok":
+        sys.exit(f"integrity check of the copy of {path.name} failed: {result}")
+
+
+main, out = Path(sys.argv[1]), Path(sys.argv[2])
+if out.suffix != ".tar":
+    copy(main, out)
+else:
+    parts = Path(f"{out}.parts")
+    parts.mkdir()
+    own = sorted(main.parent.glob(f"{main.stem}-ws_*{main.suffix}"))
+    with tarfile.open(out, "w") as archive:
+        for path in [main, main.with_name(f"{main.stem}-platform{main.suffix}"), *own]:
+            copy(path, parts / path.name)
+            archive.add(parts / path.name, path.name)
+            (parts / path.name).unlink()
+    shutil.rmtree(parts)
 PY
     ;;
   sqlite:*)

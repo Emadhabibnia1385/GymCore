@@ -12,7 +12,7 @@ from dataclasses import dataclass
 import httpx
 
 from app.copy import sms_texts as T
-from app.core.config import get_settings
+from app.core.config import base_settings
 from app.core.exceptions import DomainError, UnavailableError, ValidationError
 from app.core.phone import normalize_phone
 
@@ -79,7 +79,7 @@ def _call(method: str, url: str, **more) -> tuple[int, dict]:
 
 
 def _kavenegar(config: Config, path: str, body: dict) -> object:
-    base = get_settings().kavenegar_base.rstrip("/")
+    base = base_settings().kavenegar_base.rstrip("/")
     status, data = _call("POST", f"{base}/v1/{config.key}/{path}.json", data=body)
     said = data.get("return") or {}
     _judge(KAVENEGAR, int(said.get("status") or status), 200, said.get("message"))
@@ -87,7 +87,7 @@ def _kavenegar(config: Config, path: str, body: dict) -> object:
 
 
 def _smsir(config: Config, method: str, path: str, body: dict | None = None) -> object:
-    base = get_settings().smsir_base.rstrip("/")
+    base = base_settings().smsir_base.rstrip("/")
     _, data = _call(method, f"{base}/v1/{path}", json=body, headers={"X-API-KEY": config.key})
     _judge(SMSIR, int(data.get("status") or 0), 1, data.get("message"))
     return data.get("data")

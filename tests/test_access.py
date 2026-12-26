@@ -35,6 +35,7 @@ PUBLIC = {
     # Ways in: each checks what it is given.
     "/api/auth/telegram", "/api/auth/bot-login", "/api/auth/bot-login/status",
     "/api/auth/password", "/api/auth/register",
+    "/api/welcome", "/api/welcome/check",
     # A shared program's own secret address.
     "/api/shared/workouts/{code}", "/api/shared/workouts/{code}/exercises/{exercise_id}/image",
 }
@@ -116,7 +117,7 @@ def sara(db):
     db.commit()
     workouts.send(db, workout.id)
     program = plans.list_assignments(db, person_id=person.id)[0]
-    chat = AssistantChat(person_id=person.id, side=AssistantSide.STUDENT, title="سؤال")
+    chat = AssistantChat(person_id=person.id, side=AssistantSide.STUDENT, title="گفتگو")
     db.add(chat)
     db.commit()
     return person, {
@@ -147,6 +148,10 @@ def test_one_student_opens_nothing_of_another(db, sara):
 # Read by their owner alone too, each with a test of its own.
 ELSEWHERE = {
     "/api/me/nutrition/{plan_id}", "/api/me/nutrition/{plan_id}/pdf",  # test_nutrition.py
+    # test_training.py, test_chat.py, test_onboarding.py
+    "/api/me/training/{training_id}", "/api/me/chats/{talk_id}",
+    "/api/me/chats/{talk_id}/messages/{message_id}/file",
+    "/api/me/contracts/{contract_id}", "/api/me/contracts/{contract_id}/pdf",
 }
 
 
@@ -157,6 +162,7 @@ def test_one_student_changes_nothing_of_another(db, sara):
         ("POST", "/api/me/programs/{assignment_id}/send", None),
         ("POST", "/api/me/packages/{package_id}/items/{item_id}/send", None),
         ("PUT", "/api/me/workouts/{workout_id}/tick", {"item_id": 1, "done": True}),
+        ("DELETE", "/api/me/assistant/chats/{chat_id}", None),
     ):
         assert other.request(method, path.format(**ids), json=sent).status_code in (403, 404), path
     picture = io.BytesIO()

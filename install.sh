@@ -139,6 +139,8 @@ fi
 # --- 7. database migrations ---
 green "==> Applying database migrations (alembic upgrade head)..."
 sudo -u "$APP_USER" bash -c "cd '$APP_DIR' && '$APP_DIR/.venv/bin/alembic' upgrade head"
+# Every coach of the platform has a database of their own; does nothing without PLATFORM_DOMAIN.
+sudo -u "$APP_USER" bash -c "cd '$APP_DIR' && '$APP_DIR/.venv/bin/python' -m app.platform.provision"
 
 # --- 8. systemd services (GymCore-only, clearly named) ---
 green "==> Installing systemd services..."
@@ -147,14 +149,16 @@ install -m 0644 "$APP_DIR/deploy/systemd/gymcore-worker.service" /etc/systemd/sy
 
 TELEGRAM_TOKEN=$(read_env TELEGRAM_BOT_TOKEN)
 BALE_TOKEN=$(read_env BALE_BOT_TOKEN)
+# With many coaches both services run: each coach connects their own bots from their panel.
+PLATFORM=$(read_env PLATFORM_DOMAIN)
 SERVICES=(gymcore-api gymcore-worker)
-if [[ -n "$TELEGRAM_TOKEN" ]]; then
+if [[ -n "$TELEGRAM_TOKEN$PLATFORM" ]]; then
   install -m 0644 "$APP_DIR/deploy/systemd/gymcore-telegram.service" /etc/systemd/system/
   SERVICES+=(gymcore-telegram)
 else
   warn "   (TELEGRAM_BOT_TOKEN empty — Telegram bot service not started)"
 fi
-if [[ -n "$BALE_TOKEN" ]]; then
+if [[ -n "$BALE_TOKEN$PLATFORM" ]]; then
   install -m 0644 "$APP_DIR/deploy/systemd/gymcore-bale.service" /etc/systemd/system/
   SERVICES+=(gymcore-bale)
 else

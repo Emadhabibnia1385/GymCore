@@ -1,0 +1,1 @@
+import{n as e}from"./config-DB5MffQ0.js";var t=e;export{t as component};

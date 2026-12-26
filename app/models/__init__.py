@@ -19,6 +19,7 @@ from app.models.banner import Banner, BannerPlace
 from app.models.body import BodyMeasurement, BodyPhoto, BodyProfile, Gender
 from app.models.catalog import OrderQuestion, Product, QuestionKind
 from app.models.channel_identity import ChannelIdentity
+from app.models.chat import ChatKind, ChatMember, ChatMessage, Conversation, FormVerdict
 from app.models.check_in import WeeklyCheckIn
 from app.models.class_type import ClassType
 from app.models.contact_link import ContactLink
@@ -45,10 +46,13 @@ from app.models.enums import (
     StudentType,
 )
 from app.models.expense import Expense, ExpenseCategory
+from app.models.group_class import BookingStatus, ClassBooking, GroupClass
 from app.models.growth import Campaign, DiscountCode
+from app.models.habit import Challenge, ChallengeMember, ChallengeMetric, Habit, HabitKind, HabitLog
 from app.models.import_link import ImportLink
 from app.models.notification import Notification
 from app.models.nutrition import Food, NutritionPlan
+from app.models.onboarding import Contract, ContractStatus, ContractTemplate, HealthForm
 from app.models.package import PackageAssignment, PackageItem, ProgramPackage
 from app.models.payment import Payment
 from app.models.payment_receipt import PaymentReceipt, ReceiptStatus
@@ -58,6 +62,7 @@ from app.models.plan_type import PlanType
 from app.models.progress import CheckIn, ProgressAnalysis, ProgressGoal
 from app.models.setting import Setting
 from app.models.site_registration import OrderStatus, SiteIntent, SiteRegistration
+from app.models.training import TrainingSession, TrainingSet
 from app.models.web_session import WebCredential, WebLoginRequest, WebSession
 from app.models.workout import (
     Exercise,
@@ -70,6 +75,26 @@ from app.models.workout import (
 )
 
 __all__ = [
+    "ChatKind",
+    "ChatMember",
+    "ChatMessage",
+    "Conversation",
+    "FormVerdict",
+    "BookingStatus",
+    "ClassBooking",
+    "GroupClass",
+    "Challenge",
+    "ChallengeMember",
+    "ChallengeMetric",
+    "Habit",
+    "HabitKind",
+    "HabitLog",
+    "Contract",
+    "ContractStatus",
+    "ContractTemplate",
+    "HealthForm",
+    "TrainingSession",
+    "TrainingSet",
     "ApiKey",
     "OPEN_LEAD_STATUSES",
     "OrderStatus",
@@ -88,8 +113,8 @@ __all__ = [
     "BodyProfile",
     "ChannelIdentity",
     "Campaign",
-    "WeeklyCheckIn",
     "CheckIn",
+    "WeeklyCheckIn",
     "ClassType",
     "ContactLink",
     "Course",

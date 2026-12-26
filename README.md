@@ -30,7 +30,7 @@ keeps their courses, programs and attendance, because the same phone number is t
 |---|---|---|
 | **Bot** (Telegram & Bale) | Students, and the coach | A glass inline menu: classes, session grid, programs, contact links. The coach's whole admin panel lives in the same bot. |
 | **Coach panel** (web) | The coach | Dashboard, roster, attendance, weekly timetable, payments and monthly reports, follow-ups, sales and marketing, weekly check-ins, the program builder and exercise bank, body measurements, packages, and an AI assistant that does the panel's work by text or voice. |
-| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. An AI assistant too, once the coach opens it. |
+| **Student panel** (web) | Students | A first page with the coach's slides, what is left of the course, today's training, the week and the weight; the course grid, programs with a daily tick list, body progress, packages, a daily-calorie calculator, one page to order a course or ask for a class, and their own payments: what they owe, the next period's price and their receipts. Live workouts, chat with the coach, habits, challenges, group classes and contracts. An AI assistant too, once the coach opens it. |
 
 All screenshots below come from a demo gym with invented names and numbers — no real student appears anywhere in this repository.
 
@@ -241,6 +241,42 @@ upcoming and recent sessions, and the newest programs — and is nudged to renew
   </tr>
 </table>
 
+### Training live, chat, habits and classes
+
+<p align="center">
+  <img src="./assets/readme/showcase-training.png" width="100%" alt="Four phones: a live workout with sets and a rest timer, the chat with the coach, daily habits, and group classes to book.">
+</p>
+
+- **Live workout.** «شروع تمرین» opens the day's program one set at a time, filled with the last weights. Each saved set
+  starts the rest timer, a new record is marked, and a set logged without internet waits on the phone and is sent later.
+  The end shows time, sets, total weight and records; the coach sees every session in the student's profile.
+- **Chat.** A private talk with the coach and groups the coach makes. Text, pictures, and **form videos** (private talk
+  only, up to 20 MB, deleted after 90 days) that the coach answers with a verdict. Someone who joins a group does not see
+  what was said before. The bot tells people only about the first unread message.
+- **Habits and challenges.** Water, steps, stretching or the person's own habit, with a week and a streak. Challenge
+  scores come from real records (training days, steps, habit days), nobody is in one without joining, and only those
+  who joined are in the table. Sleep, food and energy stay in the weekly check-in and are not asked twice.
+- **Health form and contract.** A student answers a short health form, seen only by them and
+  the coach. The coach writes contract texts and sends one; the student signs with their full name and consent. The signed
+  text is frozen with its time and a SHA-256 seal, and has a PDF. The sample text is a start, not legal advice.
+- **Group classes.** A capacity, a cancelling deadline and a waiting list: when someone cancels, the next in line gets the place
+  and a message. Booking takes no session from a course.
+- **QR at the door.** The coach opens «کد ورود» on a tablet; the code changes every 30 seconds. Scanning it records today's
+  course session and booked class, and a photo of an old code does not work.
+
+Chat and habits are **off until the coach turns them on**, so an update changes nothing for a running gym.
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-chat.png" alt="The coach's chats: the list of talks and the open talk with a student."><br><sub><b>Chats</b> — every student and group in one place, with form videos waiting for an answer.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-classes.png" alt="The coach's group classes with their booked places and waiting list."><br><sub><b>Group classes</b> — places, waiting list and who came.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-challenges.png" alt="A challenge with its goal, its dates and its table."><br><sub><b>Challenges</b> — a goal, two dates and a table from real records.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-papers.png" alt="Health forms to read, unsigned contracts and contract texts."><br><sub><b>Health and contracts</b> — what needs reading and who has not signed.</sub></td>
+  </tr>
+</table>
+
 ### On a phone, and in light
 
 <p align="center">
@@ -292,6 +328,35 @@ password does the same by itself, and a student whose file is paused is signed o
 
 One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
+### Many coaches, by subscription
+
+One installation can serve many coaches. Its owner adds a coach with a name and an address, sends an invite link, and sells
+plans of their own price, length and size after a trial. Each coach gets a panel at their own address, connects **their own Telegram and Bale bots**
+by pasting a token, may bring **their own domain**, and has a **database of their own**: no coach sees another's students, and the owner sees only how many there are.
+A coach pays by card transfer and the owner approves the receipt. When the time runs out there are days of grace, then the panel is read-only, then closed;
+nothing is deleted, and a payment opens it all again. It is off until `PLATFORM_DOMAIN` is set. See [docs/platform.md](docs/platform.md).
+
+<p align="center">
+  <img src="./assets/screenshots/platform-coaches.png" width="100%" alt="The coaches page of the owner: income this month, how many pay, are on trial or stopped, and every coach with the days left.">
+</p>
+<p align="center">
+  <img src="./assets/screenshots/platform-subscription.png" width="32%" alt="A coach's own subscription on a phone.">
+  <img src="./assets/screenshots/platform-channels.png" width="32%" alt="A coach connects their own bots and domain on a phone.">
+</p>
+
+### Your own agent, and the API
+
+Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
+that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
+calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
+reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
+hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
+connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
+
+<p align="center">
+  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
+</p>
+
 ### Selling and keeping students
 
 **«فروش و بازاریابی»** answers one question every morning: where is the money today?
@@ -309,6 +374,7 @@ One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 
 **«چک‌این‌ها»** is the week of an online student in their words: training, food, sleep, energy, stress, weight and a note, in a minute.
 The bot reminds them on the day the coach picked; the coach answers from one list, bad weeks first, and the answer reaches the bot.
+In a week with a monthly report it is not asked for, and the report opens with that week's weight and scores filled in.
 
 Invites and the weekly check-in are **off** until the coach turns them on under «فروش و بازاریابی» → «تنظیمات».
 
@@ -322,19 +388,6 @@ Invites and the weekly check-in are **off** until the coach turns them on under 
     <td width="50%"><img src="./assets/screenshots/student-checkin.png" alt="The student's weekly check-in: five questions, weight and a note, and the coach's answers to earlier weeks."><br><sub><b>My week</b> — five taps and a note.</sub></td>
   </tr>
 </table>
-
-### Your own agent, and the API
-
-Everything the coach does in the panel or the bot, an agent can do for them: Claude Code, Codex, Cursor or any other
-that speaks **MCP** reads the students, writes a training program from the exercise bank, builds a week of meals that meets its
-calories and macros, records attendance and payments, and says who needs a call. A key is made in the panel, is shown once, either only
-reads or also writes, as the coach picks, and can be taken back; one can also act as a single student, for a student app. The panel
-hands over the **OpenAPI document**, a guide for agents and an MCP address, all behind the key. ChatGPT and claude.ai on the web
-connect with OAuth only, so they are not covered yet. See [docs/api.md](docs/api.md).
-
-<p align="center">
-  <img src="./assets/screenshots/coach-connections.png" width="100%" alt="The connections page: the keys with what each may do, ready texts to connect Claude Code, Codex, Cursor or a program, sample requests, and the API documents.">
-</p>
 
 ### Advertising slides
 
@@ -469,6 +522,7 @@ Mini App; Bale sends fresh messages + URL buttons). See
 | In-bot admin panel | `app/admin/` |
 | Notifications + worker | `app/notifications/` |
 | API (health, webhook, web panel, keys, MCP) | `app/api/` |
+| Many coaches: accounts, subscriptions, bots, domains | `app/platform/`, `app/core/tenancy.py` |
 | Web panel | `web/` |
 | Persian copy (single source) | `app/copy/` |
 
@@ -592,12 +646,13 @@ hardcoded or logged.
 | `APP_HOST` / `APP_PORT` | API bind — default **`127.0.0.1:8815`** (loopback, non-privileged) |
 | `APP_DOMAIN` / `APP_BASE_URL` | Webhook mode, and the web panel's public address |
 | `DATABASE_URL` | `postgresql+psycopg://…` (prod) or `sqlite:///./gymcore.db` (dev) |
+| `PLATFORM_DOMAIN` | Optional: many coaches, each at `<name>.PLATFORM_DOMAIN` ([docs/platform.md](docs/platform.md)). Empty: one coach |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_OWNER_IDS` | Telegram bot + **comma-separated** numeric admin IDs |
 | `TELEGRAM_BOT_USERNAME`, `BALE_BOT_USERNAME` | Optional: the bots' names for sign-in and links. Empty: each bot is asked for its own |
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
 | `TELEGRAM_BOT_MODE` / `BALE_BOT_MODE` | `polling` (default, safe) or `webhook` |
 | `SIGNUP_URL` | Optional plan-order form opened by «سفارش برنامه»; the setting in the panel comes first. Neither: the panel's own order page |
-| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI key, so a new one means typing that key again |
+| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI key, so a new one means typing that key again. With many coaches it encrypts their bot tokens too: keep a copy |
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |
@@ -627,11 +682,12 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0036`; the chain runs `0001 → 0036`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0044`; the chain runs `0001 → 0044`. The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted, `0035` monthly reports, goals and analyses, `0036` why a student cancelled or did not renew.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0032` discount codes, campaigns, weekly check-ins and the value of a lead, `0033` the API keys, `0034` the assistant's conversations, notes and usage, and the meals students counted, `0035` monthly reports, goals and analyses, `0036` why a student cancelled or did not renew, `0040` live workouts and their sets, `0041` chats and groups, `0042` habits and challenges, `0043` health forms and contracts, `0044` group classes.
+There is no `0037`, `0038` or `0039`; `0040` follows `0036`.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately
@@ -676,6 +732,11 @@ python scripts/merge_persons.py KEEP_ID EXTRA_ID [EXTRA_ID ...] --apply   # back
 The record that stays keeps its name and role, and **its role covers every account it gains**: merging into a coach
 gives those Telegram and Bale accounts coach access.
 
+### The platform's own tables
+
+With many coaches, `python -m app.platform.provision` (run by `install.sh`, each update and Docker) brings every coach's database to the newest
+revision. The accounts and subscriptions have a small Alembic tree of their own, `migrations_platform/` (latest `p001`).
+
 ## Backups
 
 **Automatic.** Every install and every auto-update backs up the database *before* it changes anything, so no
@@ -696,6 +757,9 @@ integrity-checked; PostgreSQL uses `pg_dump`. Take one by hand:
 ```bash
 sudo bash /opt/gymcore/deploy/backup.sh manual
 ```
+
+With many coaches on SQLite the copy is one `.tar.gz` holding every coach's database and the platform's; unpack it in `/opt/gymcore`
+instead of the `gunzip` line below. On PostgreSQL the one dump holds them all.
 
 **Restoring (SQLite).** Stop the updater and the services, put the copy back, start them again:
 
@@ -719,11 +783,8 @@ from time to time, or keep the monthly Excel file.
 
 Numeric owner-ID whitelist · callback authorization gated in the router (tamper rejection) ·
 callback-data validation · web sign-in by Telegram's signed widget or username and password, with an
-httpOnly cookie and per-visitor throttling · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · no debug in production ·
-
-httpOnly cookie and per-visitor throttling · a changed password ends every other sign-in · secret redaction in logs (tokens never printed) · safe file
-validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · no public API docs · no debug in production ·
+httpOnly cookie and per-visitor throttling · a changed password ends every other sign-in · secret redaction in logs (tokens never printed) · the AI key encrypted in the database and never sent to a browser · safe file
+validation (extension + size limits) · ORM-only queries · one API for the coach's website, behind a key · API keys stored as hashes, each acting as one person, and never able to change a sign-in or a key · no public API docs · the webhook stays shut until `SECRET_KEY` is set · every coach's data in a database of its own, chosen by the address alone · bot tokens of coaches encrypted · chats, health forms, signing and the door code closed to API keys and to the AI · no debug in production ·
 no default passwords.
 
 ## Tests

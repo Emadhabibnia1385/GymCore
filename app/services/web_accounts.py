@@ -21,6 +21,7 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import tenancy
 from app.core.exceptions import AuthError, ConflictError, NotFoundError, ValidationError
 from app.models import Person, Role, StudentType, WebCredential
 from app.services import persons as persons_service
@@ -43,14 +44,14 @@ class Throttled(AuthError):
 
 
 class Window:
-    """At most `limit` events per `seconds`, per key."""
+    """At most `limit` events per `seconds`, per coach and key."""
 
     def __init__(self, limit: int, seconds: int):
         self.limit, self.seconds = limit, seconds
-        self._events: dict[str, deque[float]] = defaultdict(deque)
+        self._events: dict[tuple, deque[float]] = defaultdict(deque)
 
     def _trim(self, key: str, now: float) -> deque[float]:
-        events = self._events[key]
+        events = self._events[tenancy.key(key)]
         while events and now - events[0] > self.seconds:
             events.popleft()
         return events
@@ -63,7 +64,7 @@ class Window:
         self._trim(key, now).append(now)
 
     def clear(self, key: str) -> None:
-        self._events.pop(key, None)
+        self._events.pop(tenancy.key(key), None)
 
     def reset(self) -> None:
         self._events.clear()

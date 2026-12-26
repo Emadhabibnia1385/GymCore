@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard, StatusChip } from "@nyxon/nasim";
 import { useState } from "react";
+import { MyTrainings } from "@/features/training";
 import { formatNumber } from "@/shared/format";
 import { ScrollChips } from "@/shared/ScrollChips";
 import { fill, t } from "@/strings";
@@ -91,6 +92,7 @@ export function ProgramsPage() {
 					</ul>
 				</section>
 			) : null}
+			<MyTrainings />
 		</div>
 	);
 }

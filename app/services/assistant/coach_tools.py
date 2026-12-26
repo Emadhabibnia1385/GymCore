@@ -22,6 +22,10 @@ from app.services.assistant.tools import Call, Outcome, Tool, shape, titled
 ASK_FIRST = {
     "notify_broadcast", "notify_low_sessions", "debt_remind", "student_message", "deposit_approve",
     "deposit_reject", "site_approve", "site_reject", "site_join",
+    "campaign_send", "weekly_check_in_reply",
+    "check_in_review", "analysis_share",
+    "contract_send", "student_habit_add", "group_class_edit", "group_class_call_off",
+    "finance_pricing_apply",  # many students see their next price at once
 }
 # A program stays hidden from the student until it is sent, so writing one never needs a press.
 DRAFTS = {

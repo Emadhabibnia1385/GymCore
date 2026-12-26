@@ -8,12 +8,13 @@ from __future__ import annotations
 
 import time
 
-from app.bots.common.client import BotApiError, build_client
+from app.bots.common.client import BotApiError, build_client, token_of
+from app.core import tenancy
 from app.core.config import get_settings
 from app.models import Platform
 
 _AGAIN = 300  # seconds before a platform that did not answer is asked again
-_known: dict[Platform, tuple[str, float]] = {}
+_known: dict[tuple, tuple[str, float]] = {}  # by the token's owner, so a new bot is asked again
 
 
 def of(platform: Platform) -> str:
@@ -23,7 +24,8 @@ def of(platform: Platform) -> str:
                else settings.bale_bot_username)
     if written.strip():
         return written.strip().lstrip("@")
-    name, asked = _known.get(platform, ("", float("-inf")))
+    mine = tenancy.key(platform, token_of(platform))
+    name, asked = _known.get(mine, ("", float("-inf")))
     if name or time.monotonic() - asked < _AGAIN:
         return name
     try:
@@ -31,5 +33,5 @@ def of(platform: Platform) -> str:
         name = str((client.call("getMe") or {}).get("username") or "") if client else ""
     except BotApiError:
         name = ""
-    _known[platform] = (name, time.monotonic())
+    _known[mine] = (name, time.monotonic())
     return name

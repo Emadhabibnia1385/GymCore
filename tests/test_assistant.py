@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import func, select
 
-from app.api import web_assistant
+from app.api import tools, web_assistant
 from app.api.main import app
 from app.copy import assistant_texts as T
 from app.core import clock
@@ -36,7 +36,7 @@ from app.services import catalog as catalog_service
 from app.services import crm as crm_service
 from app.services import identities as identities_service
 from app.services import persons as persons_service
-from app.services.assistant import config, engine, meals, notes
+from app.services.assistant import coach_tools, config, engine, meals, notes
 
 KEY = "sk-test-1234567890abcd"
 
@@ -564,3 +564,10 @@ def test_claudes_stream_is_read_and_its_marks_are_right(monkeypatch):
     assert (reply.tokens_in, reply.tokens_cached, reply.tokens_out) == (98, 90, 7)
     assert [b.get("cache_control", {}).get("ttl") for b in sent["system"]] == ["1h", "1h", None]
     assert sent["cache_control"] == {"type": "ephemeral"}
+
+
+def test_every_message_to_students_asks_first_and_exists_in_the_panel():
+    names = {tool.name for tool in tools.catalog("coach")}
+    assert names >= coach_tools.ASK_FIRST
+    assert {"campaign_send", "weekly_check_in_reply"} <= coach_tools.ASK_FIRST
+    assert {"weekly_check_ins_board", "student_weekly_check_ins"} <= tools.OUTSIDE_WORDS

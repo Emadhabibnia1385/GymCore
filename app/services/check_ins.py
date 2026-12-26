@@ -17,6 +17,7 @@ from app.core import clock
 from app.core.config import get_settings
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.models import (
+    CheckIn,
     Course,
     CourseStatus,
     NotificationKind,
@@ -138,8 +139,16 @@ def expected(db: Session) -> list[Person]:
     ))
 
 
+def reported(db: Session, since: date) -> set[int]:
+    """Who sent the monthly report since then: it asks the same questions and more."""
+    return set(db.scalars(select(CheckIn.person_id).where(CheckIn.day >= since)))
+
+
 def missing(db: Session) -> list[Person]:
-    sent = set(db.scalars(select(WeeklyCheckIn.person_id).where(WeeklyCheckIn.week == week_of())))
+    """Expected this week and not heard from, in a check-in or in a monthly report."""
+    week = week_of()
+    sent = set(db.scalars(select(WeeklyCheckIn.person_id).where(WeeklyCheckIn.week == week)))
+    sent |= reported(db, week)
     return [person for person in expected(db) if person.id not in sent]
 
 

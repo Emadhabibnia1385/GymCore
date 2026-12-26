@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 
 from sqlalchemy.orm import Session
 
+from app.core import tenancy
 from app.db.session import session_scope
 from app.models import Setting
 from app.services import settings as settings_service
@@ -20,7 +21,7 @@ logger = logging.getLogger(__name__)
 
 EVERY = 60  # seconds
 WORKER, TELEGRAM, BALE = "worker", "telegram", "bale"
-_last: dict[str, float] = {}
+_last: dict[tuple, float] = {}
 
 
 def _key(name: str) -> str:
@@ -29,10 +30,10 @@ def _key(name: str) -> str:
 
 def beat(name: str) -> None:
     """Never raises: a busy database must not stop the bot it reports on."""
-    now = time.monotonic()
-    if now - _last.get(name, float("-inf")) < EVERY:
+    now, mine = time.monotonic(), tenancy.key(name)
+    if now - _last.get(mine, float("-inf")) < EVERY:
         return
-    _last[name] = now
+    _last[mine] = now
     try:
         with session_scope() as db:
             settings_service.set_value(db, _key(name), datetime.now(UTC).isoformat())

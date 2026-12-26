@@ -8,6 +8,9 @@ import { LeaveCard } from "@/features/insights";
 import { PayNotice } from "@/features/payments";
 import { ReportNotice } from "@/features/progress";
 import { OrdersCard } from "@/features/site";
+import { HabitsCard } from "@/features/habits";
+import { NextClassCard } from "@/features/groupclasses";
+import { HomeNotices } from "@/features/waiting";
 import { CardLink } from "@/shared/CardLink";
 import { formatNumber } from "@/shared/format";
 import { PersonAvatar } from "@/shared/PersonAvatar";
@@ -37,6 +40,7 @@ export function StudentHome() {
 			</div>
 			<PayNotice />
 			<ReportNotice />
+			<HomeNotices />
 			<OrdersCard />
 			<CheckInCard />
 			<LeaveCard />
@@ -46,6 +50,8 @@ export function StudentHome() {
 				{slides.length ? null : <TrainingCard training={data.training} week={data.week} />}
 			</div>
 			<QuickLinks />
+			<HabitsCard />
+			<NextClassCard />
 			<div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
 				{slides.length ? <div className="min-w-0 lg:col-span-2"><TrainingCard training={data.training} week={data.week} /></div> : null}
 				<WeightCard weight={data.weight} />

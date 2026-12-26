@@ -1,0 +1,638 @@
+"""The platform in the web panel: the owner's console, a coach's own subscription, bots and
+address, and the page behind a coach's invitation. See docs/platform.md."""
+
+from __future__ import annotations
+
+from datetime import date
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.web import Me, _open_session
+from app.api.web_deps import coach_panel, require_admin, require_owner
+from app.copy import platform_texts as T
+from app.core import clock, tenancy
+from app.core.config import base_settings
+from app.core.exceptions import AuthError
+from app.core.jalali import (
+    JALALI_MONTHS,
+    format_jalali,
+    gregorian_to_jalali,
+    jalali_to_gregorian,
+)
+from app.db.session import get_db
+from app.models import Person, Platform, WebSession
+from app.platform import billing, channels, coaches, periods, provision, registry
+from app.platform.db import platform_scope
+from app.platform.models import (
+    Event,
+    Payment,
+    PaymentState,
+    PeriodKind,
+    Plan,
+    WorkspaceRow,
+    WorkspaceState,
+)
+from app.services import capacity, web_accounts, web_link
+
+owner = APIRouter(
+    prefix="/api/platform", tags=["platform"], dependencies=[Depends(require_owner)]
+)
+coach = APIRouter(
+    prefix="/api/admin", tags=["subscription"],
+    dependencies=[Depends(require_admin), Depends(coach_panel)],
+)
+public = APIRouter(prefix="/api", tags=["platform"])
+
+_MAX_RECEIPT = 15 * 1024 * 1024
+invite_tries = web_accounts.Window(limit=20, seconds=60 * 60)
+
+
+class Done(BaseModel):
+    ok: bool = True
+
+
+class PlanView(BaseModel):
+    id: int
+    title: str
+    description: str | None
+    price: int
+    days: int
+    athletes: int | None
+    active: bool
+
+
+class PlanBody(BaseModel):
+    title: str = Field(max_length=200)
+    description: str | None = Field(default=None, max_length=1000)
+    price: int
+    days: int
+    athletes: int | None = None
+    active: bool = True
+
+
+class PaymentView(BaseModel):
+    id: int
+    workspace_id: int
+    coach: str
+    title: str
+    amount: int
+    method: str
+    reference: str | None
+    state: str
+    reason: str | None
+    date: str
+    has_receipt: bool
+
+
+class Standing(BaseModel):
+    """Where a subscription stands today."""
+
+    access: str  # open | read_only | closed | suspended
+    late: bool  # past its last day, though still open
+    kind: str | None  # TRIAL | PAID | GIFT
+    title: str | None
+    ends: str | None
+    days_left: int | None  # negative once it has ended
+    limit: int | None
+
+
+class CoachRow(BaseModel):
+    id: int
+    name: str
+    phone: str | None
+    host: str
+    state: str  # BUILDING | READY | SUSPENDED
+    problem: str | None
+    standing: Standing
+
+
+class EventView(BaseModel):
+    date: str
+    actor: str
+    text: str
+
+
+class BotView(BaseModel):
+    platform: str
+    username: str
+    linked: bool  # the coach's own account is known, so messages about the panel arrive
+
+
+class DomainView(BaseModel):
+    host: str
+    verified: bool
+
+
+class CoachView(CoachRow):
+    slug: str
+    note: str | None
+    since: str
+    athletes: int | None  # with a running course; None when it cannot be read
+    url: str
+    bots: list[BotView]
+    domain: DomainView | None
+    payments: list[PaymentView]
+    events: list[EventView]
+
+
+class Overview(BaseModel):
+    coaches: int
+    paying: int
+    trial: int
+    ending: int  # within a week
+    stopped: int  # read only, closed or suspended
+    income: int  # of this Jalali month
+    month: str
+    waiting: list[PaymentView]
+    rows: list[CoachRow]
+    domain: str
+    ready_to_sell: bool  # there is a plan and a card to pay to
+
+
+class CoachBody(BaseModel):
+    name: str = Field(max_length=200)
+    slug: str = Field(max_length=60)
+    phone: str | None = Field(default=None, max_length=30)
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class NewCoach(CoachBody):
+    trial_days: int | None = None
+
+
+class Reason(BaseModel):
+    reason: str = Field(max_length=1000)
+
+
+class Gift(Reason):
+    days: int
+
+
+class ManualPayment(BaseModel):
+    plan_id: int
+    amount: int
+    reference: str | None = Field(default=None, max_length=120)
+
+
+class Made(BaseModel):
+    id: int
+    invite: str | None  # shown once; None when the panel could not be built
+
+
+class Link(BaseModel):
+    url: str
+
+
+class Settings(BaseModel):
+    trial_days: str
+    grace_days: str
+    close_days: str
+    card_number: str
+    card_name: str
+    support: str
+    sales_open: str
+
+
+# --- shapes ---
+
+
+def _standing(row: WorkspaceRow, rules: periods.Rules, today: date) -> Standing:
+    held = row.account.periods
+    now, ends = periods.current(held, today), periods.last_day(held)
+    # Someone who bought before the trial ended is a customer already.
+    shown = next((p for p in held if p.kind == PeriodKind.PAID and p.ends_on >= today), now)
+    access = (
+        tenancy.SUSPENDED if row.state == WorkspaceState.SUSPENDED
+        else periods.access(ends, today, rules)
+    )
+    return Standing(
+        access=access, late=ends is not None and ends < today,
+        kind=shown.kind.value if shown else None, title=shown.title if shown else None,
+        ends=format_jalali(ends) if ends else None,
+        days_left=(ends - today).days if ends else None,
+        limit=now.athletes if now else None,
+    )
+
+
+def _host(row: WorkspaceRow) -> str:
+    return next((d.host for d in row.domains if d.verified_at), registry.host_of(row.slug))
+
+
+def _row(row: WorkspaceRow, rules: periods.Rules, today: date) -> CoachRow:
+    return CoachRow(
+        id=row.id, name=row.account.name, phone=row.account.phone, host=_host(row),
+        state=row.state.value, problem=row.problem, standing=_standing(row, rules, today),
+    )
+
+
+def _payment(row: Payment) -> PaymentView:
+    return PaymentView(
+        id=row.id, workspace_id=row.account.workspaces[0].id, coach=row.account.name,
+        title=row.title, amount=row.amount, method=row.method, reference=row.reference,
+        state=row.state.value, reason=row.reason, has_receipt=row.receipt is not None,
+        date=format_jalali(clock.local_date(row.created_at)),
+    )
+
+
+def _plan(row: Plan) -> PlanView:
+    return PlanView.model_validate(row, from_attributes=True)
+
+
+def _bots(row: WorkspaceRow) -> list[BotView]:
+    return [
+        BotView(platform=b.platform, username=b.username, linked=bool(b.owner_ids))
+        for b in sorted(row.bots, key=lambda b: b.platform, reverse=True)
+    ]
+
+
+def _domain(row: WorkspaceRow) -> DomainView | None:
+    return next((DomainView(host=d.host, verified=d.verified_at is not None)
+                 for d in row.domains), None)
+
+
+def _name(session: WebSession = Depends(require_owner), db: Session = Depends(get_db)) -> str:
+    """Who did it, for the history."""
+    return db.get(Person, session.person_id).name
+
+
+# --- the owner ---
+
+
+@owner.get("/overview", response_model=Overview, operation_id="platform_overview")
+def overview() -> Overview:
+    today = clock.today()
+    jy, jm, _ = gregorian_to_jalali(today.year, today.month, today.day)
+    first = jalali_to_gregorian(jy, jm, 1)
+    with platform_scope() as db:
+        rules = periods.rules(db)
+        rows = [_row(r, rules, today) for r in db.scalars(
+            select(WorkspaceRow).order_by(WorkspaceRow.id.desc()))]
+        paid = sum(
+            p.amount for p in db.scalars(
+                select(Payment).where(Payment.state == PaymentState.APPROVED))
+            if clock.local_date(p.decided_at) >= first
+        )
+        waiting = db.scalars(
+            select(Payment).where(Payment.state == PaymentState.WAITING).order_by(Payment.id))
+        live = [r.standing for r in rows if r.standing.access == tenancy.OPEN]
+        return Overview(
+            coaches=len(rows),
+            paying=sum(s.kind == PeriodKind.PAID and not s.late for s in live),
+            trial=sum(s.kind == PeriodKind.TRIAL and not s.late for s in live),
+            ending=sum(s.days_left is not None and s.days_left <= 7 for s in live),
+            stopped=len(rows) - len(live), income=paid, month=JALALI_MONTHS[jm - 1],
+            waiting=[_payment(p) for p in waiting], rows=rows,
+            domain=base_settings().platform_domain,
+            ready_to_sell=bool(billing.plans(db, only_active=True))
+            and bool(periods.setting(db, "card_number")),
+        )
+
+
+@owner.post("/coaches", response_model=Made, status_code=201, operation_id="platform_coach_add")
+def add_coach(body: NewCoach, by: str = Depends(_name)) -> Made:
+    made = coaches.add(body.name, body.slug, body.phone, body.note, body.trial_days, by)
+    with platform_scope() as db:
+        ready = coaches.get(db, made).state == WorkspaceState.READY
+    return Made(id=made, invite=coaches.invite(made, by) if ready else None)
+
+
+@owner.get("/coaches/{coach_id}", response_model=CoachView, operation_id="platform_coach")
+def one_coach(coach_id: int) -> CoachView:
+    """The account and its subscription. Of the coach's athletes only how many there are."""
+    with platform_scope() as db:
+        row = coaches.get(db, coach_id)
+        payments = db.scalars(
+            select(Payment).where(Payment.account_id == row.account_id)
+            .order_by(Payment.id.desc()).limit(30))
+        events = db.scalars(
+            select(Event).where(Event.account_id == row.account_id)
+            .order_by(Event.id.desc()).limit(50))
+        view = CoachView(
+            **_row(row, periods.rules(db), clock.today()).model_dump(),
+            slug=row.slug, note=row.account.note, url=f"https://{_host(row)}",
+            since=format_jalali(clock.local_date(row.created_at)), athletes=None,
+            bots=_bots(row), domain=_domain(row), payments=[_payment(p) for p in payments],
+            events=[
+                EventView(date=format_jalali(clock.local_date(e.created_at)), actor=e.actor,
+                          text=e.text)
+                for e in events
+            ],
+        )
+    if view.state != WorkspaceState.BUILDING:
+        view.athletes = coaches.usage(coach_id)
+    return view
+
+
+@owner.put("/coaches/{coach_id}", response_model=Done, operation_id="platform_coach_edit")
+def edit_coach(coach_id: int, body: CoachBody, by: str = Depends(_name)) -> Done:
+    coaches.edit(coach_id, body.name, body.slug, body.phone, body.note, by)
+    return Done()
+
+
+@owner.post(
+    "/coaches/{coach_id}/build", response_model=Done, operation_id="platform_coach_build"
+)
+def build_coach(coach_id: int) -> Done:
+    with platform_scope() as db:
+        coaches.get(db, coach_id)
+    try:
+        provision.build(coach_id)
+    except Exception:  # logged there, with what went wrong
+        raise HTTPException(status_code=503, detail=T.BUILD_FAILED) from None
+    return Done()
+
+
+@owner.post(
+    "/coaches/{coach_id}/invite", response_model=Link, operation_id="platform_coach_invite"
+)
+def invite_coach(coach_id: int, by: str = Depends(_name)) -> Link:
+    return Link(url=coaches.invite(coach_id, by))
+
+
+@owner.post(
+    "/coaches/{coach_id}/suspend", response_model=Done, operation_id="platform_coach_suspend"
+)
+def suspend_coach(coach_id: int, body: Reason, by: str = Depends(_name)) -> Done:
+    coaches.suspend(coach_id, body.reason, by)
+    return Done()
+
+
+@owner.post(
+    "/coaches/{coach_id}/resume", response_model=Done, operation_id="platform_coach_resume"
+)
+def resume_coach(coach_id: int, by: str = Depends(_name)) -> Done:
+    coaches.resume(coach_id, by)
+    return Done()
+
+
+@owner.post("/coaches/{coach_id}/gift", response_model=Done, operation_id="platform_coach_gift")
+def gift(coach_id: int, body: Gift, by: str = Depends(_name)) -> Done:
+    coaches.give(coach_id, body.days, body.reason, by)
+    return Done()
+
+
+@owner.post(
+    "/coaches/{coach_id}/payments", response_model=Done, operation_id="platform_payment_record"
+)
+def record_payment(coach_id: int, body: ManualPayment, by: str = Depends(_name)) -> Done:
+    billing.record(coach_id, body.plan_id, body.amount, body.reference, by)
+    return Done()
+
+
+@owner.post(
+    "/coaches/{coach_id}/domain", response_model=Done, operation_id="platform_domain_confirm"
+)
+def confirm_domain(coach_id: int, by: str = Depends(_name)) -> Done:
+    channels.confirm_domain(coach_id, by)
+    return Done()
+
+
+@owner.delete(
+    "/coaches/{coach_id}/domain", response_model=Done, operation_id="platform_domain_remove"
+)
+def drop_domain(coach_id: int, by: str = Depends(_name)) -> Done:
+    channels.remove_domain(coach_id, by)
+    return Done()
+
+
+@owner.get("/plans", response_model=list[PlanView], operation_id="platform_plans")
+def list_plans() -> list[PlanView]:
+    with platform_scope() as db:
+        return [_plan(p) for p in billing.plans(db)]
+
+
+def _save_plan(plan_id: int | None, body: PlanBody) -> PlanView:
+    with platform_scope() as db:
+        return _plan(billing.save_plan(db, plan_id, **body.model_dump()))
+
+
+@owner.post("/plans", response_model=PlanView, status_code=201, operation_id="platform_plan_add")
+def add_plan(body: PlanBody) -> PlanView:
+    return _save_plan(None, body)
+
+
+@owner.put("/plans/{plan_id}", response_model=PlanView, operation_id="platform_plan_edit")
+def edit_plan(plan_id: int, body: PlanBody) -> PlanView:
+    return _save_plan(plan_id, body)
+
+
+@owner.post(
+    "/payments/{payment_id}/approve", response_model=Done, operation_id="platform_payment_approve"
+)
+def approve(payment_id: int, by: str = Depends(_name)) -> Done:
+    billing.approve(payment_id, by)
+    return Done()
+
+
+@owner.post(
+    "/payments/{payment_id}/reject", response_model=Done, operation_id="platform_payment_reject"
+)
+def reject(payment_id: int, body: Reason, by: str = Depends(_name)) -> Done:
+    billing.reject(payment_id, body.reason, by)
+    return Done()
+
+
+@owner.get("/payments/{payment_id}/receipt", operation_id="platform_payment_receipt")
+def receipt(payment_id: int) -> Response:
+    with platform_scope() as db:
+        path = billing.receipt_path(db, payment_id)
+    return FileResponse(
+        path, media_type="image/webp", headers={"Cache-Control": "private, no-store"}
+    )
+
+
+@owner.get("/settings", response_model=Settings, operation_id="platform_settings")
+def read_settings() -> Settings:
+    with platform_scope() as db:
+        return Settings(**billing.settings(db))
+
+
+@owner.put("/settings", response_model=Settings, operation_id="platform_settings_save")
+def save_settings(body: Settings) -> Settings:
+    with platform_scope() as db:
+        billing.save_settings(db, body.model_dump())
+        db.flush()
+        saved = Settings(**billing.settings(db))
+    registry.forget()
+    return saved
+
+
+# --- a coach about their own panel ---
+
+
+class MyPayment(BaseModel):
+    id: int
+    title: str
+    amount: int
+    state: str
+    reason: str | None
+    date: str
+
+
+class Subscription(BaseModel):
+    standing: Standing
+    athletes: int
+    read_only_on: str | None  # when nothing more can be changed, if it is not renewed
+    plans: list[PlanView]
+    sales_open: bool
+    card_number: str
+    card_name: str
+    support: str
+    payments: list[MyPayment]
+    waiting: bool
+
+
+@coach.get("/subscription", response_model=Subscription, operation_id="subscription")
+def subscription(db: Session = Depends(get_db)) -> Subscription:
+    today, athletes = clock.today(), capacity.used(db)
+    with platform_scope() as books:
+        row = coaches.get(books, tenancy.current().id)
+        rules, ends = periods.rules(books), periods.last_day(row.account.periods)
+        paid = list(books.scalars(
+            select(Payment).where(Payment.account_id == row.account_id)
+            .order_by(Payment.id.desc()).limit(30)))
+        said = billing.settings(books)
+        return Subscription(
+            standing=_standing(row, rules, today), athletes=athletes,
+            read_only_on=format_jalali(periods.read_only_from(ends, rules)) if ends else None,
+            plans=[_plan(p) for p in billing.plans(books, only_active=True)],
+            sales_open=said["sales_open"] == "1" and bool(said["card_number"]),
+            card_number=said["card_number"], card_name=said["card_name"], support=said["support"],
+            payments=[
+                MyPayment(id=p.id, title=p.title, amount=p.amount, state=p.state.value,
+                          reason=p.reason, date=format_jalali(clock.local_date(p.created_at)))
+                for p in paid
+            ],
+            waiting=any(p.state == PaymentState.WAITING for p in paid),
+        )
+
+
+@coach.post(
+    "/subscription/payments", response_model=Done, status_code=201, operation_id="subscription_pay"
+)
+def pay(plan_id: int = Form(), file: UploadFile = File()) -> Done:
+    billing.send_receipt(plan_id, file.file.read(_MAX_RECEIPT + 1))
+    return Done()
+
+
+class Channels(BaseModel):
+    bots: list[BotView]
+    telegram_linked: bool  # this person's web account and their Telegram are one
+    own_host: str  # the address every panel has
+    domain: DomainView | None
+    point_to: str  # what the coach's domain must lead to
+
+
+@coach.get("/channels", response_model=Channels, operation_id="channels")
+def read_channels(
+    session: WebSession = Depends(require_admin), db: Session = Depends(get_db)
+) -> Channels:
+    with platform_scope() as books:
+        row = coaches.get(books, tenancy.current().id)
+        return Channels(
+            bots=_bots(row), telegram_linked=web_link.has_telegram(db, session.person_id),
+            own_host=registry.host_of(row.slug), domain=_domain(row),
+            point_to=base_settings().platform_domain,
+        )
+
+
+class BotBody(BaseModel):
+    token: str = Field(max_length=200)
+
+
+class BotSet(BaseModel):
+    username: str
+
+
+@coach.put("/channels/bots/{platform}", response_model=BotSet, operation_id="channel_bot_set")
+def set_bot(platform: Platform, body: BotBody, db: Session = Depends(get_db)) -> BotSet:
+    return BotSet(username=channels.set_bot(platform, body.token, db))
+
+
+@coach.delete("/channels/bots/{platform}", response_model=Done, operation_id="channel_bot_remove")
+def remove_bot(platform: Platform) -> Done:
+    channels.remove_bot(platform)
+    return Done()
+
+
+class DomainBody(BaseModel):
+    host: str = Field(max_length=300)
+
+
+class Checked(BaseModel):
+    verified: bool
+
+
+@coach.put("/channels/domain", response_model=Checked, operation_id="channel_domain_set")
+def set_domain(body: DomainBody) -> Checked:
+    """Kept, and looked up at once: it may lead here already."""
+    channels.set_domain(body.host)
+    return Checked(verified=channels.check_domain())
+
+
+@coach.post("/channels/domain/check", response_model=Checked, operation_id="channel_domain_check")
+def check_domain() -> Checked:
+    return Checked(verified=channels.check_domain())
+
+
+@coach.delete("/channels/domain", response_model=Done, operation_id="channel_domain_remove")
+def remove_domain() -> Done:
+    channels.remove_domain(tenancy.current().id)
+    return Done()
+
+
+# --- for everyone ---
+
+
+class InviteCheck(BaseModel):
+    token: str = Field(max_length=200)
+
+
+class Invited(BaseModel):
+    name: str
+
+
+class Accept(InviteCheck):
+    username: str = Field(max_length=64)
+    password: str = Field(max_length=200)
+
+
+def _slowly(request: Request) -> None:
+    client = request.client.host if request.client else "unknown"
+    if invite_tries.blocked(client):
+        raise HTTPException(status_code=429, detail=web_accounts.THROTTLED)
+    invite_tries.hit(client)
+
+
+@public.post(
+    "/welcome/check", response_model=Invited, operation_id="welcome_check",
+    dependencies=[Depends(_slowly), Depends(coach_panel)],
+)
+def check_invite(body: InviteCheck) -> Invited:
+    return Invited(name=coaches.invited_name(body.token))
+
+
+@public.post(
+    "/welcome", response_model=Me, operation_id="welcome_accept",
+    dependencies=[Depends(_slowly), Depends(coach_panel)],
+)
+def accept_invite(
+    body: Accept, request: Request, response: Response, db: Session = Depends(get_db)
+) -> Me:
+    """The coach's username and password, and the first session with them."""
+    try:
+        person = coaches.accept(db, body.token, body.username, body.password)
+    except AuthError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    return _open_session(db, person, None, request, response)
+
+
+@public.get("/edge/host", operation_id="edge_host", include_in_schema=False)
+def known_host(domain: str) -> Response:
+    """Asked by the web server before it gets a certificate for a name (deploy/caddy)."""
+    known = tenancy.is_multi() and registry.by_host(domain) is not None
+    return Response(status_code=204 if known else 404)

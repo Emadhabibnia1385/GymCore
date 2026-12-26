@@ -13,7 +13,7 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from functools import lru_cache
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from app.core.config import get_settings
+from app.core.config import base_settings
 
 # Iran has kept standard time all year since 2022 — the fallback when the
 # server has no tz database.
@@ -34,7 +34,7 @@ def local_now(now: datetime | None = None) -> datetime:
     moment = now or datetime.now(UTC)
     if moment.tzinfo is None:
         moment = moment.replace(tzinfo=UTC)
-    return moment.astimezone(_zone(get_settings().timezone))
+    return moment.astimezone(_zone(base_settings().timezone))
 
 
 def today(now: datetime | None = None) -> date:

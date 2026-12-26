@@ -197,6 +197,13 @@ class BotClient:
         self._http.close()
 
 
+def token_of(platform: Platform) -> str:
+    """The current coach's token for a platform; empty without one."""
+    settings = get_settings()
+    return (settings.telegram_bot_token if platform is Platform.TELEGRAM
+            else settings.bale_bot_token)
+
+
 def build_client(platform: Platform) -> BotClient | None:
     """Build a client for a platform, or None when its token isn't configured."""
     settings = get_settings()

@@ -1,0 +1,37 @@
+"""Words of the conversations between the coach and the athletes."""
+
+COACH = "مربی"
+OFF = "گفت‌وگو هنوز روشن نشده است"
+NOT_FOUND = "این گفت‌وگو پیدا نشد"
+MESSAGE_NOT_FOUND = "این پیام پیدا نشد"
+CLOSED = "این گفت‌وگو بسته شده است"
+READ_ONLY = "در این گروه فقط مربی پیام می‌گذارد"
+EMPTY = "پیام خالی است"
+TOO_LONG = "پیام حداکثر {n} نویسه باشد"
+TOO_FAST = "پیام‌ها پشت‌سرهم فرستاده شد؛ یک دقیقه صبر کن"
+TITLE = "نام گروه را بنویس"
+NO_MEMBERS = "دست‌کم یک ورزشکار انتخاب کن"
+STUDENT_NOT_FOUND = "ورزشکار پیدا نشد"
+NOT_YOURS = "فقط پیام خودت را می‌توانی پاک کنی"
+FILE_MISSING = "فایل این پیام دیگر روی سرور نیست"
+VIDEO_LARGE = "حجم ویدیو حداکثر {n} مگابایت باشد؛ ۱۵ تا ۲۰ ثانیه کافی است"
+VIDEO_KIND = "این فایل ویدیوی قابل پخش نیست (MP4، MOV یا WebM)"
+VIDEO_GROUP = "ویدیو را در گفت‌وگوی خصوصی با مربی بفرست"
+NOT_A_FORM = "این پیام ویدیوی اصلاح فرم نیست"
+EXERCISE = "نام حرکت را بنویس"
+DISK = "فضای سرور برای ویدیو کافی نیست؛ به مربی خبر بده"
+
+PHOTO, VIDEO = "📷 عکس", "🎬 ویدیو"
+FORM = "🎬 اصلاح فرم: {exercise}"
+VERDICT = {"GOOD": "فرم «{exercise}» درست بود ✅", "FIX": "فرم «{exercise}» را اصلاح کن 🔧"}
+
+# --- through the bot; sent once until the reader opens the conversation ---
+TO_ATHLETE = "💬 پیام تازه از مربی\n\n{text}"
+TO_ATHLETE_GROUP = "💬 پیام تازهٔ مربی در گروه «{title}»\n\n{text}"
+TO_COACH = "💬 پیام تازه از {name}\n\n{text}"
+TO_COACH_GROUP = "💬 پیام تازه از {name} در گروه «{title}»\n\n{text}"
+OPEN = "\n\nپاسخ در پنل: {url}"
+
+DELETED = "پیام پاک شد."
+GROUP_DELETED = "گروه و پیام‌هایش پاک شد."
+LEFT = "از گروه بیرون آمدی."

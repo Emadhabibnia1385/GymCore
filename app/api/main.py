@@ -34,17 +34,22 @@ from app.api import (
     web_calendar,
     web_calories,
     web_catalog,
+    web_chat,
     web_check_ins,
     web_coach,
     web_config,
     web_crm,
     web_exits,
+    web_group_classes,
     web_growth,
+    web_habits,
     web_insights,
     web_manage,
     web_nutrition,
+    web_onboarding,
     web_payments,
     web_period,
+    web_platform,
     web_programs,
     web_progress,
     web_reports,
@@ -52,10 +57,14 @@ from app.api import (
     web_site,
     web_student,
     web_system,
+    web_training,
+    web_waiting,
     web_workouts,
 )
 from app.api import web as web_api
-from app.core.config import DEFAULT_SECRET, get_settings
+from app.api.workspaces import WorkspaceMiddleware
+from app.core import tenancy
+from app.core.config import DEFAULT_SECRET, base_settings, get_settings
 from app.core.exceptions import (
     AuthError,
     ConflictError,
@@ -71,16 +80,15 @@ from app.models import Platform
 from app.services import bootstrap
 
 _PLATFORMS = {"telegram": Platform.TELEGRAM, "bale": Platform.BALE}
-_dispatchers: dict[Platform, object] = {}
+_dispatchers: dict[tuple, object] = {}
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
-    settings = get_settings()
-    settings.upload_dir.mkdir(parents=True, exist_ok=True)
+    base_settings().upload_dir.mkdir(parents=True, exist_ok=True)
     init_dev_schema()
-    with session_scope() as db:
+    with tenancy.use(tenancy.main()), session_scope() as db:
         bootstrap.seed_all(db)
     yield
 
@@ -89,6 +97,10 @@ app = FastAPI(
     title="GymCore", version=__version__, lifespan=lifespan, docs_url=None, redoc_url=None,
     openapi_url=None,  # /api/openapi.json, for whoever is signed in or has a key
 )
+app.add_middleware(WorkspaceMiddleware)
+app.include_router(web_platform.owner)
+app.include_router(web_platform.coach)
+app.include_router(web_platform.public)
 app.include_router(web_api.router)
 app.include_router(web_student.router)
 app.include_router(web_admin.router)
@@ -113,6 +125,18 @@ app.include_router(web_sheet.router)
 app.include_router(web_avatar.router)
 app.include_router(web_workouts.admin)
 app.include_router(web_workouts.public)
+app.include_router(web_training.admin)
+app.include_router(web_training.student)
+app.include_router(web_chat.admin)
+app.include_router(web_chat.student)
+app.include_router(web_habits.admin)
+app.include_router(web_habits.student)
+app.include_router(web_onboarding.admin)
+app.include_router(web_onboarding.student)
+app.include_router(web_group_classes.admin)
+app.include_router(web_group_classes.student)
+app.include_router(web_waiting.admin)
+app.include_router(web_waiting.student)
 app.include_router(web_body.admin)
 app.include_router(web_nutrition.router)
 app.include_router(web_nutrition.public)
@@ -132,11 +156,11 @@ app.include_router(web_banners.public)
 app.include_router(web_banners.admin)
 app.include_router(web_brand.public)
 app.include_router(web_brand.admin)
+app.include_router(web_system.router)
 app.include_router(web_calendar.router)
 app.include_router(web_api_keys.admin)
 app.include_router(web_api_keys.docs)
 app.include_router(mcp.router)
-app.include_router(web_system.router)
 
 _DOMAIN_STATUS = {
     NotFoundError: 404, ValidationError: 422, ConflictError: 409, AuthError: 403,
@@ -193,16 +217,17 @@ def readiness():
 
 def _get_dispatcher(platform: Platform):
     """Lazily build and cache a dispatcher for webhook delivery."""
-    from app.bots.common.client import build_client
+    from app.bots.common.client import build_client, token_of
     from app.bots.common.context import make_context
     from app.bots.common.router import Dispatcher
 
-    if platform not in _dispatchers:
+    mine = tenancy.key(platform, token_of(platform))
+    if mine not in _dispatchers:
         client = build_client(platform)
         if client is None:
             return None
-        _dispatchers[platform] = Dispatcher(make_context(client))
-    return _dispatchers[platform]
+        _dispatchers[mine] = Dispatcher(make_context(client))
+    return _dispatchers[mine]
 
 
 @app.post("/webhook/{platform}/{secret}", include_in_schema=False)

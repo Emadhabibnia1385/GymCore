@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import httpx
 
-from app.core.config import get_settings
+from app.core.config import base_settings
 from app.core.exceptions import UnavailableError, ValidationError
 from app.copy import gateway_texts as T
 
@@ -102,7 +102,7 @@ def start(
 ) -> Started:
     if amount_toman < MIN_TOMAN:
         raise ValidationError(T.TOO_SMALL.format(amount=MIN_TOMAN))
-    cfg = get_settings()
+    cfg = base_settings()
     if config.provider == ZARINPAL:
         base = cfg.zarinpal_base.rstrip("/")
         data = _post(f"{base}/pg/v4/payment/request.json", {
@@ -132,7 +132,7 @@ def verify(config: Config, authority: str, amount_toman: int) -> Verified:
     Raises UnavailableError when the gateway gave no clear answer: that is neither yes nor no,
     and the caller must ask again later.
     """
-    cfg = get_settings()
+    cfg = base_settings()
     if config.provider == ZARINPAL:
         data = _post(f"{cfg.zarinpal_base.rstrip('/')}/pg/v4/payment/verify.json", {
             "merchant_id": config.merchant, "amount": amount_toman * RIAL, "authority": authority,

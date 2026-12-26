@@ -51,19 +51,24 @@ export function RegisterForm({ onDone }: { onDone: (me: Me) => void }) {
 	);
 }
 
+/** A username and password chosen for the first time. */
+export function AccountForm({ submit, error, onSubmit }: { submit: string; error: Error | null; onSubmit: (values: { username: string; password: string }) => void }) {
+	const form = useForm({ resolver: zodResolver(z.object({ username, password })), defaultValues: { username: "", password: "" } });
+	return (
+		<FormRoot form={form} onSubmit={onSubmit} className="flex flex-col gap-4">
+			<ServerError error={error} />
+			<TextField name="username" label={l.username} description={l.usernameHint} dir="ltr" autoComplete="username" isRequired />
+			<TextField name="password" label={l.password} description={l.passwordHint} type="password" dir="ltr" autoComplete="new-password" isRequired />
+			<SubmitButton>{submit}</SubmitButton>
+		</FormRoot>
+	);
+}
+
 /** A Telegram-only person adds a username and password of their own. */
 export function CreatePasswordForm() {
 	const queryClient = useQueryClient();
-	const form = useForm({ resolver: zodResolver(z.object({ username, password })), defaultValues: { username: "", password: "" } });
 	const create = useMutation({ mutationFn: setPassword, onSuccess: (me) => queryClient.setQueryData(meQuery.queryKey, me) });
-	return (
-		<FormRoot form={form} onSubmit={(values) => create.mutate(values)} className="flex flex-col gap-4">
-			<ServerError error={create.error} />
-			<TextField name="username" label={l.username} description={l.usernameHint} dir="ltr" autoComplete="username" isRequired />
-			<TextField name="password" label={l.password} description={l.passwordHint} type="password" dir="ltr" autoComplete="new-password" isRequired />
-			<SubmitButton>{t.account.createSubmit}</SubmitButton>
-		</FormRoot>
-	);
+	return <AccountForm submit={t.account.createSubmit} error={create.error} onSubmit={(values) => create.mutate(values)} />;
 }
 
 export function ChangePasswordForm() {

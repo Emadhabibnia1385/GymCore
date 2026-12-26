@@ -1,0 +1,1 @@
+import{i as e}from"./platform-ARG2L4MN.js";var t=e;export{t as component};

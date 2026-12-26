@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import logging
 
-from app.core.config import get_settings
+from app.core.config import base_settings
 from app.db.base import Base
 from app.db.session import engine
 
@@ -21,7 +21,7 @@ def init_dev_schema() -> None:
     """Create tables for SQLite; no-op (migration-managed) for other engines."""
     import app.models  # noqa: F401 — register every table on Base.metadata
 
-    if get_settings().is_sqlite:
+    if base_settings().is_sqlite:
         Base.metadata.create_all(bind=engine)
     else:
         logger.info("Non-SQLite database detected — schema is managed by Alembic")

@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard, TrendChip, UsageBar } from "@nyxon/nasim";
-import { boardQuery as checkInsQuery } from "@/features/checkins/api";
+import { boardQuery } from "@/features/checkins/api";
 import { riskQuery } from "@/features/growth/api";
 import { depositsQuery } from "@/features/payments";
-import { boardQuery } from "@/features/progress";
+import { boardQuery as progressBoardQuery } from "@/features/progress";
 import { reportQuery } from "@/features/reports/api";
 import { systemQuery } from "@/features/system";
 import { formatNumber, formatToman } from "@/shared/format";
@@ -38,11 +38,11 @@ export function AdminDashboard() {
 	// The report adds what the dashboard alone doesn't know: last month, attendance, ending courses.
 	const report = useQuery(reportQuery(null)).data;
 	const deposits = useQuery(depositsQuery).data ?? [];
-	const checkIns = useQuery(checkInsQuery).data?.waiting.length ?? 0;
-	const atRisk = (useQuery(riskQuery).data ?? []).filter((row) => !row.contacted).length;
-	const reports = (useQuery(boardQuery).data ?? []).reduce((sum, row) => sum + row.unread, 0);
 	const setup = useQuery(setupQuery).data;
 	const system = useQuery(systemQuery).data;
+	const reports = (useQuery(progressBoardQuery).data ?? []).reduce((sum, row) => sum + row.unread, 0);
+	const checkIns = useQuery(boardQuery).data?.waiting.length ?? 0;
+	const atRisk = (useQuery(riskQuery).data ?? []).filter((row) => !row.contacted).length;
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 
