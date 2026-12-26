@@ -169,7 +169,7 @@ def test_a_changed_service_forgets_the_key_and_a_local_address_is_refused(db, co
     assert coach.put("/api/admin/assistant/config", json={**body, "key": "کلید من"}).status_code == 422
 
 
-def test_without_a_key_everything_opens_and_says_what_is_missing(db, coach):
+def test_without_a_key_everything_opens_and_says_what_is_missing(db, coach, panel):
     ai.set_key(db, "")
     assert coach.get("/api/admin/assistant").json()["ready"] is False
     assert ask(coach) == [{"type": "error", "message": T.NOT_READY}]
