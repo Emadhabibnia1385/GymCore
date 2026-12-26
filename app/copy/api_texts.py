@@ -23,6 +23,9 @@ RECORDED_JUST_NOW = (
 )
 AGAIN = "true only when a second, identical one really happened within the hour"
 
+# What a person may call it, and what the panel does. `tools.search` reads both.
+SAME_WORDS = {"شاگرد": "ورزشکار"}
+
 # --- running an operation ---
 UNKNOWN_TOOL = "عملیاتی به نام «{name}» وجود ندارد"
 BAD_ARGUMENTS = "ورودی‌ها درست نیست: {errors}"

@@ -128,7 +128,7 @@ def send_text_program(
         created_by=_by(session), notify=True,
     )
     return Created(
-        id=assignment.id, message="برنامه برای ورزشکار ثبت شد؛ از «برنامه‌های من» می‌بیند."
+        id=assignment.id, message="برنامه برای ورزشکار ثبت شد؛ از «برنامه‌های من» می‌بیند.",
     )
 
 
