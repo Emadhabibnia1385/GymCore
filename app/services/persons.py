@@ -192,6 +192,7 @@ def delete(db: Session, person_id: int) -> None:
     """
     from app.services import body as body_service
     from app.services import chat as chat_service
+    from app.services import coach_page
     from app.services import receipts as receipts_service
     from app.services import site_registrations as site_service
 
@@ -199,6 +200,7 @@ def delete(db: Session, person_id: int) -> None:
     photos = [
         *body_service.photo_files(db, person_id), *site_service.receipt_files(db, person_id),
         *receipts_service.files(db, person_id), *chat_service.files_of(db, person_id),
+        *coach_page.files_of(db, person_id),
     ]
     course_ids = list(db.scalars(select(Course.id).where(Course.client_id == person_id)))
     if course_ids:

@@ -1,0 +1,1 @@
+import{i as e}from"./groupclasses-Bbi_rQzr.js";var t=e;export{t as component};

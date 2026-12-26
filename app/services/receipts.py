@@ -118,6 +118,14 @@ def files(db: Session, person_id: int) -> list[Path]:
     return [_folder() / name for name in rows]
 
 
+def next_title(course: Course) -> str:
+    return f"{course.class_type.title} · {P.NEXT_PERIOD}"
+
+
+def renewed_line(course: Course) -> str:
+    return P.RENEWED.format(start=format_jalali(course.start_date))
+
+
 def title(row: PaymentReceipt) -> str:
     name = row.course.class_type.title if row.course else "—"
     return f"{name} · {P.NEXT_PERIOD}" if row.for_next else name
@@ -204,7 +212,7 @@ def _claim(db: Session, row: PaymentReceipt, status: ReceiptStatus, by: str, **m
         raise ConflictError(P.REVIEWED)
 
 
-def _open_next(db: Session, old: Course) -> Course:
+def open_next(db: Session, old: Course) -> Course:
     """The period this money buys: opened now, unless the coach already did. Sessions still
     unused were paid for, so they move along."""
     newer = courses_service.newer(db, old)
@@ -226,7 +234,7 @@ def approve(db: Session, receipt_id: int, amount: int, by: str) -> PaymentReceip
     _claim(db, row, ReceiptStatus.APPROVED, by, reject_reason=None)
     try:
         if course is not None and row.for_next:
-            course = opened = _open_next(db, course)
+            course = opened = open_next(db, course)
         payment = payments_service.record(
             db, row.person_id, amount, PaymentKind.TUITION if course else PaymentKind.OTHER,
             clock.today(), course_id=course.id if course else None, method=P.METHOD,
@@ -243,8 +251,8 @@ def approve(db: Session, receipt_id: int, amount: int, by: str) -> PaymentReceip
     db.refresh(row)
     text = P.APPROVED.format(title=label, amount=amount)
     if opened is not None:
-        text += P.RENEWED.format(start=format_jalali(opened.start_date))
-    notifications.notify_person(db, row.person, text)
+        text += renewed_line(opened)
+    notifications.notify_person(db, row.person, text, by_sms=True)
     return row
 
 
@@ -257,7 +265,8 @@ def reject(db: Session, receipt_id: int, reason: str, by: str) -> PaymentReceipt
     db.commit()
     db.refresh(row)
     notifications.notify_person(
-        db, row.person, P.REJECTED.format(title=title(row), amount=row.amount, reason=reason)
+        db, row.person, P.REJECTED.format(title=title(row), amount=row.amount, reason=reason),
+        by_sms=True,
     )
     return row
 
@@ -287,7 +296,7 @@ def remind_debt(db: Session, course_id: int, by: str) -> None:
     left = payments_service.course_balance(db, course)["outstanding"]
     if not left:
         raise ConflictError(P.NOTHING_OWED)
-    if not notifications.person_targets(course.client):
+    if not notifications.reaches(db, course.client):
         raise ConflictError(P.NO_BOT)
     text = P.OWES.format(name=course.client.name, title=course.class_type.title, amount=left)
     key = f"debt:{course.id}:{clock.today().isoformat()}"
@@ -320,7 +329,7 @@ def set_next_price(
     course = courses_service.set_next_fees(db, course_id, tuition, gym_fee)
     if not tell or tuition is None:
         return None
-    if not notifications.person_targets(course.client):
+    if not notifications.reaches(db, course.client):
         return False
     text = _next_price_text(db, course)
     # Told near the end: the automatic reminder has nothing to add.

@@ -22,10 +22,12 @@ from app.models.setting import (
     KEY_CHECKIN_ON,
     KEY_CHECKIN_REMIND,
     KEY_COACH_NAME,
+    KEY_COACH_PAGE_ON,
     KEY_CONTACT_INTRO,
     KEY_COURSE_END_MESSAGE,
     KEY_DEFAULT_ALLOWED_ABSENCE,
     KEY_FOLLOW_FOODS,
+    KEY_GATEWAY_ON,
     KEY_GYM_NAME,
     KEY_HABITS_ON,
     KEY_LOW_SESSION_THRESHOLD,
@@ -42,6 +44,8 @@ from app.models.setting import (
     KEY_SALES_GOAL,
     KEY_SIGNUP_URL,
     KEY_SITE_TITLE,
+    KEY_SMS_DAILY,
+    KEY_SMS_ON,
     KEY_WEB_REGISTRATION,
 )
 
@@ -85,6 +89,10 @@ def _defaults() -> dict[str, str]:
         KEY_FOLLOW_FOODS: "1",
         # Off until the coach turns them on: each one is seen by, or sent to, students.
         KEY_REFERRAL_ON: "0",
+        KEY_GATEWAY_ON: "0",
+        KEY_SMS_ON: "0",
+        KEY_SMS_DAILY: "100",
+        KEY_COACH_PAGE_ON: "0",
         KEY_REFERRAL_FRIEND: "10",
         KEY_REFERRAL_REWARD: "10",
         KEY_CHECKIN_ON: "0",

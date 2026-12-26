@@ -6,6 +6,7 @@ import { useState } from "react";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
 import { deleteWorkout, workoutsQuery, type WorkoutRow } from "./api";
+import { TemplateDialog } from "./TemplateDialog";
 import { CopyDialog, CreateDialog } from "./WorkoutDialogs";
 
 const w = t.workouts;
@@ -27,6 +28,7 @@ export function StudentWorkoutsPage({ id }: { id: number }) {
 	const query = useQuery(workoutsQuery);
 	const [creating, setCreating] = useState(false);
 	const [copying, setCopying] = useState<Row | null>(null);
+	const [keeping, setKeeping] = useState<Row | null>(null);
 	const [removing, setRemoving] = useState<Row | null>(null);
 	const list = useListState(LIST);
 	const all: Row[] = (query.data ?? []).filter((row) => row.person_id === id).map((row) => ({ ...row, id: String(row.id), status: row.sent ? "sent" : "draft" }));
@@ -62,13 +64,14 @@ export function StudentWorkoutsPage({ id }: { id: number }) {
 				rowActions={(row) => (
 					<RowActions
 						label={fill(w.actionsOf, { name: row.title })}
-						items={[{ id: "open", label: w.open }, { id: "copy", label: w.copy }, ...(row.sent ? [] : [{ id: "remove", label: w.remove, tone: "danger" as const }])]}
-						onAction={(action) => (action === "open" ? open(row.id) : action === "copy" ? setCopying(row) : setRemoving(row))}
+						items={[{ id: "open", label: w.open }, { id: "copy", label: w.copy }, { id: "keep", label: t.templates.save }, ...(row.sent ? [] : [{ id: "remove", label: w.remove, tone: "danger" as const }])]}
+						onAction={(action) => (action === "open" ? open(row.id) : action === "copy" ? setCopying(row) : action === "keep" ? setKeeping(row) : setRemoving(row))}
 					/>
 				)}
 			/>
 			{creating ? <CreateDialog person={name ? { id, name } : null} onClose={() => setCreating(false)} onMade={open} /> : null}
 			{copying ? <CopyDialog row={copying} onClose={() => setCopying(null)} onMade={open} /> : null}
+			{keeping ? <TemplateDialog row={keeping} onClose={() => setKeeping(null)} /> : null}
 			<ConfirmDialog isOpen={removing !== null} onOpenChange={(isOpen) => !isOpen && setRemoving(null)} tone="danger" title={w.removeTitle} description={w.removeBody} confirmLabel={t.manage.deleteGo} isPending={remove.isPending} onConfirm={() => { if (removing) remove.mutate(removing); }}>
 				{remove.isError ? <Notice tone="danger" role="alert">{remove.error.message}</Notice> : null}
 			</ConfirmDialog>

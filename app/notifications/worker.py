@@ -22,7 +22,18 @@ from app.db.init import init_dev_schema
 from app.db.session import session_scope
 from app.notifications import service
 from app.platform import channels, notices, registry
-from app.services import bootstrap, chat, check_ins, foods, heartbeat, progress, receipts
+from app.services import (
+    bootstrap,
+    chat,
+    check_ins,
+    foods,
+    heartbeat,
+    online_payments,
+    progress,
+    receipts,
+    sequences,
+    sms,
+)
 from app.services import courses as courses_service
 
 logger = logging.getLogger(__name__)
@@ -39,6 +50,7 @@ def run_once(now: datetime | None = None) -> tuple[int, int]:
             queued = (
                 service.generate_reminders(db) + receipts.remind_ending(db) + check_ins.remind(db)
                 + progress.remind(db)
+                + sequences.run(db)
             )
         delivered = service.dispatch_due(db, now=now)
     return queued, delivered
@@ -95,11 +107,22 @@ def cycle() -> None:
     follow_food_library()
 
 
+def every_minute() -> None:
+    """What cannot wait for the next cycle: money on its way from the bank, and text messages."""
+    heartbeat.beat(heartbeat.WORKER)
+    for work in (online_payments.follow_up, sms.dispatch, sms.follow_up):
+        try:
+            with session_scope() as db:
+                work(db)
+        except Exception:
+            logger.exception("%s.%s failed", work.__module__, work.__name__)
+
+
 def rest(seconds: int) -> None:
     """Sleep until the next cycle, still showing that the worker is alive."""
     until = time.monotonic() + seconds
     while (left := until - time.monotonic()) > 0:
-        for_every_coach(lambda: heartbeat.beat(heartbeat.WORKER))
+        for_every_coach(every_minute)
         time.sleep(min(left, heartbeat.EVERY))
 
 

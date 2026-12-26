@@ -22,6 +22,7 @@ from app.models.channel_identity import ChannelIdentity
 from app.models.chat import ChatKind, ChatMember, ChatMessage, Conversation, FormVerdict
 from app.models.check_in import WeeklyCheckIn
 from app.models.class_type import ClassType
+from app.models.coach_page import PageReview, PageSample, SampleStatus
 from app.models.contact_link import ContactLink
 from app.models.course import Course
 from app.models.course_exit import CourseExit, ExitKind, ExitReason, ExitSource
@@ -53,6 +54,7 @@ from app.models.import_link import ImportLink
 from app.models.notification import Notification
 from app.models.nutrition import Food, NutritionPlan
 from app.models.onboarding import Contract, ContractStatus, ContractTemplate, HealthForm
+from app.models.online_payment import OnlineFor, OnlinePayment, OnlineStatus
 from app.models.package import PackageAssignment, PackageItem, ProgramPackage
 from app.models.payment import Payment
 from app.models.payment_receipt import PaymentReceipt, ReceiptStatus
@@ -60,8 +62,10 @@ from app.models.person import Person
 from app.models.plan_assignment import PlanAssignment
 from app.models.plan_type import PlanType
 from app.models.progress import CheckIn, ProgressAnalysis, ProgressGoal
+from app.models.selling import MessageSequence, ProgramTemplate
 from app.models.setting import Setting
 from app.models.site_registration import OrderStatus, SiteIntent, SiteRegistration
+from app.models.sms import SmsMessage, SmsStatus
 from app.models.training import TrainingSession, TrainingSet
 from app.models.web_session import WebCredential, WebLoginRequest, WebSession
 from app.models.workout import (
@@ -140,6 +144,14 @@ __all__ = [
     "NotificationKind",
     "NotificationStatus",
     "NutritionPlan",
+    "OnlineFor",
+    "PageReview",
+    "PageSample",
+    "SampleStatus",
+    "MessageSequence",
+    "ProgramTemplate",
+    "OnlinePayment",
+    "OnlineStatus",
     "PackageAssignment",
     "PackageItem",
     "Payment",
@@ -163,6 +175,8 @@ __all__ = [
     "BannerPlace",
     "Product",
     "QuestionKind",
+    "SmsMessage",
+    "SmsStatus",
     "StudentType",
     "WebCredential",
     "WebLoginRequest",

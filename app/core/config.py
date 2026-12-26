@@ -86,6 +86,12 @@ class Settings(BaseSettings):
     bale_bot_mode: str = "polling"
     bale_api_base: str = "https://tapi.bale.ai"
 
+    # --- Services a coach connects in the panel; their keys are in the database ---
+    zarinpal_base: str = "https://payment.zarinpal.com"
+    zibal_base: str = "https://gateway.zibal.ir"
+    kavenegar_base: str = "https://api.kavenegar.com"
+    smsir_base: str = "https://api.sms.ir"
+
     # --- Plan-order signup (opened when a client taps «سفارش برنامه») ---
     signup_url: str = ""
 

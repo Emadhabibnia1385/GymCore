@@ -16,8 +16,8 @@ from app.core.jalali import format_jalali
 from app.db.session import get_db
 from app.models import Course, OrderStatus, PaymentReceipt, Person, WebSession
 from app.services import courses as courses_service
+from app.services import online_payments, pictures
 from app.services import payments as payments_service
-from app.services import pictures
 from app.services import receipts as receipts_service
 from app.services import site_registrations as site_service
 
@@ -73,6 +73,7 @@ class PaidView(BaseModel):
 
 class MyPayments(BaseModel):
     card: str | None
+    online: bool  # can be paid at the bank
     debts: list[DebtView]
     next: list[NextView]
     receipts: list[ReceiptView]
@@ -93,7 +94,7 @@ def my_payments(
     person: Person = Depends(current_person), db: Session = Depends(get_db)
 ) -> MyPayments:
     return MyPayments(
-        card=receipts_service.card(db),
+        card=receipts_service.card(db), online=online_payments.is_on(db),
         debts=[DebtView(
             course_id=d.course.id, title=d.course.class_type.title,
             start=format_jalali(d.course.start_date), total=d.total, paid=d.paid, left=d.left,

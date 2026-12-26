@@ -28,6 +28,7 @@ _PEOPLE_ONLY = (
     "/api/admin/assistant", "/api/me/assistant",
     "/api/admin/chats", "/api/me/chats", "/api/admin/health", "/api/me/health",
     "/api/me/contracts", "/api/admin/door", "/api/me/door",
+    "/api/admin/gateway", "/api/me/payments/online", "/api/me/coach-page", "/api/admin/sms",
     "/api/platform", "/api/admin/subscription", "/api/admin/channels",
 )
 _RENEWING = "/api/admin/subscription"  # what a coach may still do when their time is up

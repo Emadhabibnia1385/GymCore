@@ -2,7 +2,7 @@
 export const growth = {
 	title: "فروش و بازاریابی",
 	hint: "امروز از کجا می‌شود بیشتر فروخت، چه کسی دارد می‌رود و پیام‌ها چه نتیجه‌ای داده‌اند.",
-	tabs: { advice: "پیشنهادها", risk: "در خطر رفتن", campaigns: "کمپین‌ها", codes: "کد تخفیف", report: "گزارش فروش", settings: "تنظیمات" },
+	tabs: { advice: "پیشنهادها", risk: "در خطر رفتن", campaigns: "کمپین‌ها", auto: "پیام خودکار", codes: "کد تخفیف", report: "گزارش فروش", settings: "تنظیمات" },
 	goal: "درآمد این ماه",
 	goalOf: "از {goal}",
 	goalLeft: "{left} مانده؛ روزی {day} برای {n} روز",

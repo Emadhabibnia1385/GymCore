@@ -35,6 +35,7 @@ from app.models import (
 from app.models.setting import KEY_LOW_SESSION_THRESHOLD
 from app.services import courses as courses_service
 from app.services import settings as settings_service
+from app.services import sms
 
 logger = logging.getLogger(__name__)
 
@@ -117,6 +118,9 @@ def deliver(db: Session, notification: Notification, now: datetime | None = None
     stamp = now or utcnow()
     targets = _targets(db, notification.person_id)
     if not targets:
+        person = db.get(Person, notification.person_id) if notification.person_id else None
+        if person is not None and notification.kind != NotificationKind.BROADCAST:
+            sms.queue(db, person, notification.body, key=f"note:{notification.id}")
         # Nothing to deliver to — mark sent (no-op) so it never retries forever.
         notification.status = NotificationStatus.SENT
         notification.sent_at = stamp
