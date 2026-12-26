@@ -64,6 +64,7 @@ FUTURE_DATE = "تاریخ نمی‌تواند در آینده باشد"
 FIELDS = {
     "weight": "وزن", "chest": "سینه", "waist": "کمر", "abdomen": "شکم", "hip": "باسن",
     "thigh": "ران", "calf": "ساق پا", "biceps": "بازو", "wrist": "مچ دست", "height_cm": "قد",
+    "neck": "گردن", "shoulder": "سرشانه", "forearm": "ساعد", "body_fat": "درصد چربی",
 }
 
 # --- the program as a PDF ---

@@ -64,6 +64,10 @@ export const coach = {
 	},
 	money: {
 		title: "مالی",
+		vsSameDays: "نسبت به همین روزهای ماه قبل",
+		vsSameDaysYear: "نسبت به همین روزهای سال قبل",
+		emptyTitle: "هنوز پول و هزینه‌ای ثبت نشده",
+		emptyHint: "با ثبت اولین پرداخت یا هزینه، بدهی‌ها، نمودار و جدول سال اینجا می‌آید.",
 		month: "گزارش ماه",
 		prevMonth: "ماه قبل",
 		nextMonth: "ماه بعد",

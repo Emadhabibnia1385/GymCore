@@ -48,6 +48,10 @@ class Sizes(BaseModel):
     calf: float | None = None
     biceps: float | None = None
     wrist: float | None = None
+    neck: float | None = None
+    shoulder: float | None = None
+    forearm: float | None = None
+    body_fat: float | None = None
 
 
 class MeasurementIn(Sizes):
@@ -64,6 +68,7 @@ class MeasurementView(Sizes):
     date: str
     iso: str
     photos: list[PhotoView]
+    by_student: bool = False
 
 
 class Progress(BaseModel):
@@ -80,6 +85,7 @@ class Saved(BaseModel):
 def _measurement(row: BodyMeasurement) -> MeasurementView:
     return MeasurementView(
         id=row.id, date=format_jalali(row.measured_on), iso=row.measured_on.isoformat(),
+        by_student=row.by_student,
         photos=[PhotoView(slot=p.slot, version=p.file[:8]) for p in row.photos],
         **{key: getattr(row, key) for key in body_service.SIZES},
     )

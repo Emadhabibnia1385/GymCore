@@ -63,6 +63,7 @@ every test still passes.
    never be duplicated between the Telegram and Bale paths — there is only one
    path, adapted by `BotContext`.
 10. **The web panel is `web/`, on `/api`.** Do not serve HTML pages from FastAPI. `docs_url=None` and `redoc_url=None` stay off.
+    A route is also a tool for agents (MCP, the assistant): give it an `operation_id` and words, see `docs/api.md`.
     One exception, asked for by the owner: `/api/site/*`, called by the coach's website with `SITE_API_KEY` (`docs/site-forms.md`). Put nothing about one
     website, form or coach in the code; the website's mapping decides.
 
@@ -87,15 +88,19 @@ app/
   admin/         in-bot admin panel, one module per section
   notifications/ queued/idempotent notifications + worker + the coach's digest
   api/           FastAPI: /health, /health/ready, optional webhook
-migrations/      Alembic (head: 0031)
+migrations/      Alembic (head: 0036)
 tests/           pytest with fakes — never touches the network
 deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```
 
 **Services** (`app/services/`): `persons` · `identities` · `classes` ·
-`courses` · `attendance` · `schedule` · `payments` · `finance` · `plans` ·
+`courses` · `attendance` · `schedule` · `payments` · `finance` ·
+`finance_insights` · `pricing` · `exits` · `plans` ·
 `packages` · `crm` · `contact_links` · `settings` · `auth` · `notifications` ·
-`stats` · `heartbeat` · `system` · `setup_guide` · `export` · `bootstrap` · `nutrition` · `meals` · `foods` · `food_lookup`.
+`stats` · `heartbeat` · `system` · `setup_guide` · `export` ·
+`sales` · `discounts` · `campaigns` · `retention` ·
+`check_ins` · `bootstrap` · `nutrition` · `meals` · `foods` · `food_lookup` ·
+`ai` (the one door to a language model) · `assistant/` (see `docs/assistant.md`).
 
 **Admin sections** (`app/admin/`), routed by `panel.py::SECTIONS`:
 `students` · `classes` · `courses` · `attend` · `plans` · `pkg` (packages) ·

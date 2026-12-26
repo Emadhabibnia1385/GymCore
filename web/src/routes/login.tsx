@@ -12,15 +12,17 @@ import {
 	type Me,
 } from "@/features/auth";
 import { Contacts, LoginPoster, NyxonCredit } from "@/features/brand";
+import { type OrderSearch, orderSearch } from "@/shared/orderSearch";
 import { t } from "@/strings";
 
 export const Route = createFileRoute("/login")({
-	// `?order=true` is the address a website can link to: sign up or in, then the order form.
-	validateSearch: (search: Record<string, unknown>): { order?: boolean } => (search.order === true || search.order === "true" ? { order: true } : {}),
+	// `?order=true` is the address a website can link to: sign up or in, then the order form, with
+	// the `product` and the discount `code` of the link in it.
+	validateSearch: (search: Record<string, unknown>): { order?: boolean } & OrderSearch => (search.order === true || search.order === "true" ? { order: true, ...orderSearch(search) } : {}),
 	// Already signed in on this device: straight to the app.
 	beforeLoad: async ({ context, search }) => {
 		const me = await context.queryClient.fetchQuery(meQuery).catch(() => null);
-		if (me) throw redirect({ to: search.order && me.role === "student" ? "/order" : "/" });
+		if (me) throw search.order && me.role === "student" ? redirect({ to: "/order", search: orderSearch(search) }) : redirect({ to: "/" });
 	},
 	component: Login,
 });
@@ -28,13 +30,13 @@ export const Route = createFileRoute("/login")({
 function Login() {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
-	const { order = false } = Route.useSearch();
+	const { order = false, product, code } = Route.useSearch();
 	const config = useQuery(loginConfigQuery);
 	const [mode, setMode] = useState<"in" | "up">(() => (order ? "up" : "in"));
 
 	async function signedIn(me: Me) {
 		queryClient.setQueryData(meQuery.queryKey, me);
-		await navigate({ to: order && me.role === "student" ? "/order" : "/" });
+		await (order && me.role === "student" ? navigate({ to: "/order", search: { product, code } }) : navigate({ to: "/" }));
 	}
 	const dev = useMutation({ mutationFn: (who: "coach" | "student") => loginDev(who === "student"), onSuccess: signedIn });
 	const canSignUp = config.data?.registration_open ?? false;

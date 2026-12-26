@@ -19,7 +19,11 @@ from app.core.exceptions import NotFoundError, ValidationError
 from app.models import BodyMeasurement, BodyPhoto, BodyProfile, Gender
 from app.services import pictures
 
-SIZES = ("weight", "chest", "waist", "abdomen", "hip", "thigh", "calf", "biceps", "wrist")
+SIZES = (
+    "weight", "chest", "waist", "abdomen", "hip", "thigh", "calf", "biceps", "wrist",
+    "neck", "shoulder", "forearm", "body_fat",
+)
+_RANGES = {"weight": (20, 400), "body_fat": (2, 70)}  # the rest are sizes in cm
 SLOTS = (1, 2, 3)
 PHOTO_SIDE = 1600
 _TEXTS = {"job": 150, "goal": 300, "injuries": 500, "description": 3000}
@@ -37,6 +41,10 @@ def _checked(name: str, value: float | None, low: float, high: float) -> float |
     if value is not None and not low <= value <= high:
         raise ValidationError(W.MEASUREMENT_RANGE.format(field=W.FIELDS[name]))
     return value
+
+
+def range_of(size: str) -> tuple[float, float]:
+    return _RANGES.get(size, (5, 300))
 
 
 # --- profile ---
@@ -105,17 +113,19 @@ def get(db: Session, measurement_id: int) -> BodyMeasurement:
 
 def save_measurement(
     db: Session, person_id: int, measured_on: date, sizes: dict[str, float | None],
-    measurement_id: int | None = None,
+    measurement_id: int | None = None, by_student: bool = False,
 ) -> BodyMeasurement:
     if measured_on > clock.today():
         raise ValidationError(W.FUTURE_DATE)
     values = {
-        key: _checked(key, sizes.get(key), *((20, 400) if key == "weight" else (5, 300)))
+        key: _checked(key, sizes.get(key), *range_of(key))
         for key in SIZES
     }
     if not any(v is not None for v in values.values()):
         raise ValidationError(W.MEASUREMENT_EMPTY)
-    row = get(db, measurement_id) if measurement_id else BodyMeasurement(person_id=person_id)
+    row = get(db, measurement_id) if measurement_id else BodyMeasurement(
+        person_id=person_id, by_student=by_student
+    )
     row.measured_on = measured_on
     for key, value in values.items():
         setattr(row, key, value)

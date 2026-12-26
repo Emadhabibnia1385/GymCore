@@ -4,15 +4,35 @@ Import order matters only in that each module's dependencies are imported first;
 SQLAlchemy resolves string-based relationships once all classes are loaded.
 """
 
+from app.models.api_key import ApiKey
+from app.models.assistant import (
+    AssistantChat,
+    AssistantKept,
+    AssistantMessage,
+    AssistantNote,
+    AssistantSide,
+    AssistantUsage,
+    MealEntry,
+)
 from app.models.attendance import AttendanceEvent
 from app.models.banner import Banner, BannerPlace
 from app.models.body import BodyMeasurement, BodyPhoto, BodyProfile, Gender
 from app.models.catalog import OrderQuestion, Product, QuestionKind
 from app.models.channel_identity import ChannelIdentity
+from app.models.check_in import WeeklyCheckIn
 from app.models.class_type import ClassType
 from app.models.contact_link import ContactLink
 from app.models.course import Course
-from app.models.crm import OPEN_LEAD_STATUSES, FollowUp, Lead, LeadSource, LeadStatus, PersonNote
+from app.models.course_exit import CourseExit, ExitKind, ExitReason, ExitSource
+from app.models.crm import (
+    OPEN_LEAD_STATUSES,
+    FollowUp,
+    Lead,
+    LeadSource,
+    LeadStatus,
+    LostReason,
+    PersonNote,
+)
 from app.models.enums import (
     SESSION_CONSUMING_STATUSES,
     AttendanceStatus,
@@ -25,6 +45,7 @@ from app.models.enums import (
     StudentType,
 )
 from app.models.expense import Expense, ExpenseCategory
+from app.models.growth import Campaign, DiscountCode
 from app.models.import_link import ImportLink
 from app.models.notification import Notification
 from app.models.nutrition import Food, NutritionPlan
@@ -34,6 +55,7 @@ from app.models.payment_receipt import PaymentReceipt, ReceiptStatus
 from app.models.person import Person
 from app.models.plan_assignment import PlanAssignment
 from app.models.plan_type import PlanType
+from app.models.progress import CheckIn, ProgressAnalysis, ProgressGoal
 from app.models.setting import Setting
 from app.models.site_registration import OrderStatus, SiteIntent, SiteRegistration
 from app.models.web_session import WebCredential, WebLoginRequest, WebSession
@@ -48,21 +70,37 @@ from app.models.workout import (
 )
 
 __all__ = [
+    "ApiKey",
     "OPEN_LEAD_STATUSES",
     "OrderStatus",
     "SESSION_CONSUMING_STATUSES",
+    "AssistantChat",
+    "AssistantKept",
+    "AssistantMessage",
+    "AssistantNote",
+    "AssistantSide",
+    "AssistantUsage",
+    "MealEntry",
     "AttendanceEvent",
     "AttendanceStatus",
     "BodyMeasurement",
     "BodyPhoto",
     "BodyProfile",
     "ChannelIdentity",
+    "Campaign",
+    "CheckIn",
+    "WeeklyCheckIn",
     "ClassType",
     "ContactLink",
     "Course",
+    "CourseExit",
     "CourseStatus",
+    "DiscountCode",
     "Exercise",
     "ExerciseRecord",
+    "ExitKind",
+    "ExitReason",
+    "ExitSource",
     "Expense",
     "ExpenseCategory",
     "FollowUp",
@@ -72,6 +110,7 @@ __all__ = [
     "Lead",
     "LeadSource",
     "LeadStatus",
+    "LostReason",
     "Notification",
     "NotificationKind",
     "NotificationStatus",
@@ -88,6 +127,8 @@ __all__ = [
     "PlanType",
     "Platform",
     "ProgramPackage",
+    "ProgressAnalysis",
+    "ProgressGoal",
     "Role",
     "Setting",
     "SiteIntent",

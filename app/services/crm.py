@@ -33,6 +33,7 @@ from app.models import (
     Lead,
     LeadSource,
     LeadStatus,
+    LostReason,
     Person,
     PersonNote,
     Role,
@@ -191,7 +192,17 @@ def set_lead_phone(db: Session, lead_id: int, phone: str | None) -> Lead:
     return lead
 
 
-def set_lead_status(db: Session, lead_id: int, status: LeadStatus) -> Lead:
+def set_lead_value(db: Session, lead_id: int, value: int) -> Lead:
+    """What they would pay if they register; 0 clears it."""
+    lead = get_lead(db, lead_id)
+    lead.value = value or None
+    db.commit()
+    return lead
+
+
+def set_lead_status(
+    db: Session, lead_id: int, status: LeadStatus, lost_reason: LostReason | None = None
+) -> Lead:
     """Move a lead between NEW / CONTACTED / TRIAL / LOST.
 
     WON only comes from :func:`convert_lead`, and a converted lead stays WON.
@@ -203,6 +214,8 @@ def set_lead_status(db: Session, lead_id: int, status: LeadStatus) -> Lead:
     if status == LeadStatus.WON:
         raise ValidationError(C.ERR_USE_CONVERT)
     lead.status = status
+    # Why they were lost; open again, there is no reason any more.
+    lead.lost_reason = (lost_reason or lead.lost_reason) if status == LeadStatus.LOST else None
     if status == LeadStatus.LOST:
         for follow_up in lead.follow_ups:
             if not follow_up.done:
@@ -440,12 +453,13 @@ def count_due(db: Session, today: date | None = None) -> int:
     ) or 0
 
 
-def open_follow_ups(db: Session, person_id: int) -> list[FollowUp]:
-    """The student's follow-ups not done yet, soonest first."""
+def open_follow_ups(db: Session, person_id: int | None = None) -> list[FollowUp]:
+    """Follow-ups not done yet, soonest first; of one student if given."""
+    mine = [FollowUp.person_id == person_id] if person_id is not None else []
     return list(
         db.scalars(
             select(FollowUp)
-            .where(FollowUp.person_id == person_id, FollowUp.done.is_(False))
+            .where(FollowUp.done.is_(False), *mine)
             .order_by(FollowUp.due_on, FollowUp.id)
         )
     )

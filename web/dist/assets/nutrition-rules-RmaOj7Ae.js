@@ -1,1 +1,0 @@
-import{n as e}from"./nutrition-BBfzvn1a.js";var t=e;export{t as component};

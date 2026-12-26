@@ -1,10 +1,14 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/api";
 import { uploadFile } from "@/shared/upload";
+import { formatNumber } from "@/shared/format";
+import { t } from "@/strings";
 
-export const SIZES = ["weight", "chest", "waist", "abdomen", "hip", "thigh", "calf", "biceps", "wrist"] as const;
+export const SIZES = ["weight", "chest", "waist", "abdomen", "hip", "thigh", "calf", "biceps", "wrist", "neck", "shoulder", "forearm", "body_fat"] as const;
 export type Size = (typeof SIZES)[number];
 export type Sizes = Record<Size, number | null>;
+export const unitOf = (size: Size) => (size === "weight" ? t.body.units.weight : size === "body_fat" ? t.body.units.fat : t.body.units.size);
+export const withUnit = (value: number, size: Size) => `${formatNumber(value)} ${unitOf(size)}`;
 export type BodyProfile = {
 	gender: "MALE" | "FEMALE" | null;
 	birth_date: string | null;
@@ -15,7 +19,7 @@ export type BodyProfile = {
 	description: string | null;
 	age: number | null;
 };
-export type Measurement = Sizes & { id: number; date: string; iso: string; photos: { slot: number; version: string }[] };
+export type Measurement = Sizes & { id: number; date: string; iso: string; photos: { slot: number; version: string }[]; by_student: boolean };
 export type Progress = { name: string; profile: BodyProfile; measurements: Measurement[] };
 
 const send = <T>(method: string, path: string, body?: unknown) => apiFetch<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });

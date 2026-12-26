@@ -149,8 +149,18 @@ def course_list(items: list[tuple[int, str, str, bool]]) -> dict:
     return _inline(rows)
 
 
-def course_detail_nav(course_id: int | None = None) -> dict:
-    rows = []
+def exit_button(course_id: int, label: str) -> dict:
+    return button(label, cb.exit_reason(course_id))
+
+
+def exit_reasons(course_id: int, reasons: dict[str, str]) -> dict:
+    rows = [[button(label, cb.exit_reason(course_id, key))] for key, label in reasons.items()]
+    rows.append([button(texts.BTN_BACK, cb.course(course_id), STYLE_DANGER)])
+    return _inline(rows)
+
+
+def course_detail_nav(course_id: int | None = None, extra: list[dict] | None = None) -> dict:
+    rows = [extra] if extra else []
     if course_id is not None:
         rows.append([button(texts.BTN_SCHEDULE, cb.schedule(course_id), STYLE_SUCCESS)])
     rows.append([button(texts.BTN_BACK, cb.COURSES, STYLE_DANGER)])

@@ -9,7 +9,19 @@ from __future__ import annotations
 import enum
 from datetime import date, datetime
 
-from sqlalchemy import Date, DateTime, Enum, Float, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Boolean,
+    Date,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    String,
+    Text,
+    UniqueConstraint,
+    false,
+    func,
+)
 from sqlalchemy.orm import Mapped, backref, mapped_column, relationship
 
 from app.db.base import Base
@@ -43,7 +55,8 @@ class BodyProfile(Base):
 
 
 class BodyMeasurement(Base):
-    """What was measured on one day. Weight in kg, the rest in cm; NULL is not measured."""
+    """What was measured on one day. Weight in kg, body fat in percent, the rest in cm;
+    NULL is not measured."""
 
     __tablename__ = "body_measurements"
 
@@ -61,6 +74,11 @@ class BodyMeasurement(Base):
     calf: Mapped[float | None] = mapped_column(Float)
     biceps: Mapped[float | None] = mapped_column(Float)
     wrist: Mapped[float | None] = mapped_column(Float)
+    neck: Mapped[float | None] = mapped_column(Float)
+    shoulder: Mapped[float | None] = mapped_column(Float)
+    forearm: Mapped[float | None] = mapped_column(Float)
+    body_fat: Mapped[float | None] = mapped_column(Float)  # from a device; never an estimate
+    by_student: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

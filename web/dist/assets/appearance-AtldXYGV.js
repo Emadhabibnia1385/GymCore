@@ -1,1 +1,0 @@
-import{k as e}from"./index-gU2NC_RD.js";var t=e;export{t as component};

@@ -1,0 +1,1 @@
+import{t as e}from"./followups-CV8zw0sk.js";var t=e;export{t as component};

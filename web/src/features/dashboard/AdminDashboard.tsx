@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ErrorState, PageHeader, PageSkeleton, SectionCard, StatCard, TrendChip, UsageBar } from "@nyxon/nasim";
+import { boardQuery } from "@/features/checkins/api";
+import { riskQuery } from "@/features/growth/api";
 import { depositsQuery } from "@/features/payments";
+import { boardQuery as progressBoardQuery } from "@/features/progress";
 import { reportQuery } from "@/features/reports/api";
 import { systemQuery } from "@/features/system";
 import { formatNumber, formatToman } from "@/shared/format";
@@ -37,6 +40,9 @@ export function AdminDashboard() {
 	const deposits = useQuery(depositsQuery).data ?? [];
 	const setup = useQuery(setupQuery).data;
 	const system = useQuery(systemQuery).data;
+	const reports = (useQuery(progressBoardQuery).data ?? []).reduce((sum, row) => sum + row.unread, 0);
+	const checkIns = useQuery(boardQuery).data?.waiting.length ?? 0;
+	const atRisk = (useQuery(riskQuery).data ?? []).filter((row) => !row.contacted).length;
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 
@@ -47,9 +53,12 @@ export function AdminDashboard() {
 	const counted = attendance ? attendance.present + attendance.absent_allowed + attendance.absent_unauthorized : 0;
 	const todo = [
 		{ to: "/finance", label: t.pay.deposits, count: deposits.length },
+		{ to: "/monitor", label: t.progress.board.attention, count: reports },
 		{ to: "/followups", label: d.dueToday, count: data.follow_ups.due },
 		{ to: "/followups", label: d.renewals, count: data.follow_ups.renewals },
 		{ to: "/followups", label: d.openLeads, count: data.follow_ups.open_leads },
+		{ to: "/check-ins", label: t.checkin.title, count: checkIns },
+		{ to: "/growth", label: t.growth.tabs.risk, count: atRisk },
 		{ to: "/reports", label: d.ending, count: k?.ending_soon ?? 0 },
 		{ to: "/system", label: t.system.problem, count: system?.problems ?? 0 },
 	].filter((row) => row.count > 0);

@@ -1,1 +1,0 @@
-import{c as e}from"./link-C5HiNfoM.js";import{c as t}from"./auth-BitokCk9.js";async function n(n,r){if((await n.ensureQueryData(t)).role!==r)throw e({to:`/`})}export{n as t};

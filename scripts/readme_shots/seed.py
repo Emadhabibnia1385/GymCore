@@ -27,6 +27,7 @@ from app.models import (
     LeadSource,
     PaymentKind,
     Platform,
+    Role,
     StudentType,
 )
 from app.models.crm import LeadStatus
@@ -148,6 +149,34 @@ for k, n in enumerate(
     a = persons.create(db, name=n, phone=f"0913{200 + k:03d}{5000 + k * 7:04d}")
     persons.set_active(db, a.id, False)
     alumni.append(a.id)
+# periods that ended in the last half year: most went on to a next one, a few left and said why
+from app.models import ExitReason
+from app.services import exits, pricing
+
+past = [("فیتنس", 12, 2_200_000), ("پیلاتس", 8, 1_650_000), ("کراس‌فیت", 12, 2_800_000)]
+for k, person_id in enumerate(alumni + alumni[:3]):
+    title, total, tuition = past[k % 3]
+    for period in range(4 if k < 4 else 2):
+        start = today - timedelta(days=170 - k * 3 - period * 32)
+        c = courses.create(db, client_id=person_id, class_type_id=cls[title].id, sessions_total=total,
+                           tuition=tuition, start_date=start, weekdays="0,2,4")
+        for d in itertools.islice(schedule.iter_scheduled(start, [0, 2, 4]), total):
+            attendance.record(db, c.id, d, S.PRESENT, notify=False)
+        payments.record(db, person_id, tuition, PaymentKind.TUITION, start, course_id=c.id, notify=False)
+        courses.finish_if_exhausted(db, c.id)
+for person_id, why, note in [
+    (alumni[0], ExitReason.TIME, "ساعت کلاس با کارم جور نشد"),
+    (alumni[1], ExitReason.PRICE, None),
+    (alumni[2], ExitReason.MOVED, None),
+    (alumni[4], ExitReason.TIME, "عصرها دیگر نمی‌رسم"),
+    (alumni[5], ExitReason.MOTIVATION, None),
+]:
+    last = max(c.id for c in courses.list_courses(db, client_id=person_id))
+    exits.record_by_coach(db, last, why, note)
+exits.answer(db, persons.get(db, 5), courses.active_course(db, 5).id, ExitReason.TIME,
+             "شیفت کاری‌ام عوض شده")
+pricing.save_settings(db, 25_000_000, None)
+
 online_people = [p for p in db.query(Person).filter(Person.student_type == StudentType.ONLINE)]
 for back in range(0, 340, 2):
     day = today - timedelta(days=back)
@@ -287,6 +316,101 @@ owing = [course for course, _ in payments.outstanding_courses(db)][:2]
 for course in owing:
     left = payments.course_balance(db, course)["outstanding"]
     receipts.submit(db, course.client, course.id, left, blank.getvalue())
+
+# monthly progress: goals, reports and the analysis the coach sent (all invented)
+from app.models import CheckIn, ProgressAnalysis
+from app.services import progress
+
+kept = body.measurements(db, 1)
+first = kept[0]
+progress.save_goal(db, 1, "weight", first.weight - 8, today + timedelta(days=60),
+                   first.weight, first.measured_on)
+progress.save_goal(db, 1, "waist", first.waist - 10, today + timedelta(days=45),
+                   first.waist, first.measured_on)
+marks = [(2, 2, 3, 2, 3), (3, 2, 3, 3, 3), (3, 3, 3, 3, 2), (4, 3, 4, 4, 3), (4, 4, 3, 4, 4),
+         (5, 4, 4, 5, 4)]
+for row, scores in zip(kept, marks, strict=False):
+    db.add(CheckIn(person_id=1, measurement_id=row.id, day=row.measured_on,
+                   **dict(zip(progress.SCORES, scores, strict=True)), win="همهٔ جلسه‌ها را آمدم",
+                   obstacle="هفتهٔ آخر سفر بودم", reviewed_at=progress.utcnow()))
+db.commit()
+db.query(CheckIn).filter(CheckIn.measurement_id == kept[-1].id).update(
+    {"reviewed_at": None, "question": "برای صبحانه چه چیزی جایگزین نان کنم؟"})
+db.add(ProgressAnalysis(
+    person_id=1, shared_at=progress.utcnow(),
+    coach_text="وزن و کمر هر دو در جهت هدف پایین آمده‌اند. پایبندی به غذا از دو به چهار رسیده "
+               "و رکوردها حفظ شده‌اند.\nپیشنهاد ماه بعد: وزنهٔ حرکت‌های اصلی کمی بیشتر شود، "
+               "پروتئین صبحانه بالا برود و خواب هر هفته پرسیده شود.",
+    student_text="آفرین! کمرت ماه‌به‌ماه کوچک‌تر شده و جلسه‌هایت را منظم آمده‌ای. "
+                 "ماه بعد فقط روی یک چیز تمرکز کن: صبحانهٔ پروتئینی، هر روز."))
+db.commit()
+for n, change in enumerate((-0.6, 0.9, -2.1)):
+    person = persons.get(db, n + 2)
+    body.save_measurement(db, person.id, today - timedelta(days=62 - n), {"weight": 78, "waist": 90})
+    progress.save_goal(db, person.id, "weight", 72, today + timedelta(days=60))
+    body.save_measurement(db, person.id, today - timedelta(days=20 + 6 * n),
+                          {"weight": 78 + change, "waist": 89})
+
+# two keys nobody has: one for an agent that writes, one that only reads
+from app.services import api_keys
+
+coach = db.query(Person).filter(Person.role != Role.CLIENT).first()
+if coach is None:
+    coach = Person(name="مربی نمونه", role=Role.COACH)
+    db.add(coach)
+    db.commit()
+api_keys.create(db, "گزارش هفتگی", coach.id, "111", can_write=False, days=90)
+api_keys.create(db, "Claude Code لپ‌تاپ", coach.id, "111", can_write=True, days=365)
+
+# selling: a code, invites between students, orders that came of them, one campaign and a goal
+from app.models import WeeklyCheckIn, LostReason
+from app.models.setting import KEY_CHECKIN_ON, KEY_REFERRAL_ON, KEY_SALES_GOAL
+from app.notifications import service as ledger
+from app.services import campaigns, catalog, check_ins, discounts, site_registrations
+
+ledger.sender = lambda platform, chat, text: True  # nothing leaves this machine
+for key, value in ((KEY_REFERRAL_ON, "1"), (KEY_CHECKIN_ON, "1"), (KEY_SALES_GOAL, "60000000")):
+    settings.set_value(db, key, value)
+month = catalog.save_product(db, None, "برنامهٔ شخصی یک‌ماهه", 1_200_000, "تمرین و تغذیه", days=30)
+season = catalog.save_product(db, None, "برنامهٔ شخصی سه‌ماهه", 3_000_000, "تمرین و تغذیه", days=90)
+winter = discounts.save(db, None, "WINTER20", title="کمپین زمستان", percent=20,
+                        expires_on=today + timedelta(days=20), max_uses=30)
+discounts.save(db, None, "FIRST", title="خرید اول", amount=200_000, new_only=True)
+facts = {"gender": "FEMALE", "birth_date": "1998-05-04", "height_cm": 166, "job": None}
+friend = persons.create(db, name="سمیرا فراهانی", student_type=StudentType.ONLINE)
+invite = discounts.invite_code(db, persons.get(db, 1))
+for person, product, code, state in (
+    (online_people[0], season, "WINTER20", "paid"), (friend, month, invite.code, "paid"),
+    (online_people[2], season, "WINTER20", "waiting"),
+    (online_people[3], month, None, "paid"),
+):
+    order = site_registrations.order(db, person, product.id, phone=None, coupon=code, answers={},
+                                     facts=facts, sizes={"weight": 68.0})
+    if state == "paid":
+        site_registrations.approve(db, order.id, order.amount, None, "demo")
+for n, row in enumerate(online_people):
+    identities.link_identity(db, row.id, Platform.TELEGRAM, f"61{n}")
+for n in (4, 9, 10):
+    identities.link_identity(db, n, Platform.TELEGRAM, f"62{n}")
+campaigns.send(db, "تخفیف زمستان", "all", "سلام {نام}، تا آخر ماه با این کد دوره‌ات را ارزان‌تر بگیر.",
+               code_id=winter.id)
+ledger.dispatch_due(db)
+for lead in crm.list_leads(db):
+    crm.set_lead_value(db, lead.id, 2_400_000)
+gone = crm.create_lead(db, "آرزو قادری", source=LeadSource.INSTAGRAM, interest="فیتنس")
+crm.set_lead_status(db, gone.id, LeadStatus.LOST, LostReason.PRICE)
+
+# the weekly check-in: past weeks answered, this week waiting for the coach
+for back in (3, 2, 1):
+    db.add(WeeklyCheckIn(person_id=1, week=check_ins.week_of(today) - timedelta(weeks=back), training=5 - back % 2,
+                   food=4, sleep=3, energy=6 - back, stress=back, weight=70.0 + back / 2,
+                   reply="عالی پیش می‌روی، همین‌طور ادامه بده.", replied_at=ledger.utcnow()))
+db.commit()
+score = check_ins.submit
+score(db, online_people[0], {"training": 2, "food": 2, "sleep": 1, "energy": 2, "stress": 5}, 67.4,
+      "این هفته امتحان داشتم و دو جلسه را نرسیدم.")
+score(db, online_people[1], {"training": 5, "food": 4, "sleep": 4, "energy": 4, "stress": 2}, 61.2,
+      "وزنه‌ی اسکات را زیاد کردم.")
 
 # a gym past its first days: the getting-started list closed, the worker and the backup alive
 from datetime import UTC, datetime

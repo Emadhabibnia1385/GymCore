@@ -24,12 +24,18 @@ CONTACT = "con"
 ADMIN = "adm"
 SCHEDULE = "sch"
 NOOP = "noop"
+EXIT = "why"  # asking to stop a course, or saying why it was not renewed
 SITE_LINK = "sl"  # joining the account a website form made
 WEB_LOGIN = "wl"  # approving or refusing a web-panel sign-in
 
 
 def course(course_id: int) -> str:
     return f"{COURSES}{SEP}{course_id}"
+
+
+def exit_reason(course_id: int, reason: str | None = None) -> str:
+    """The question about one course, e.g. 'why:12', or an answer, 'why:12:PRICE'."""
+    return f"{EXIT}{SEP}{course_id}" + (f"{SEP}{reason}" if reason else "")
 
 
 def schedule(course_id: int, page: int = 1) -> str:

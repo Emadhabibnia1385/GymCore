@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { isoDay } from "@/shared/DatePick";
 import { formatNumber } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { bodyQuery, type BodyProfile, deleteMeasurement, type Measurement, photoUrl, removePhoto, saveMeasurement, saveProfile, setPhoto, type Size, SIZES, type Sizes } from "./api";
+import { bodyQuery, type BodyProfile, deleteMeasurement, type Measurement, photoUrl, removePhoto, saveMeasurement, saveProfile, setPhoto, type Size, SIZES, type Sizes, unitOf } from "./api";
 import { ProfileFacts, ProgressView } from "./ProgressView";
 
 const b = t.body;
@@ -91,7 +91,7 @@ function MeasurementDialog({ person, row, onClose, onSaved }: { person: number; 
 				<DateField label={b.date} value={date} maxValue={isoDay(0)} onChange={(value) => setDate(value || date)} isRequired />
 				<div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
 					{SIZES.map((size: Size) => (
-						<NumberField key={size} label={`${b.fields[size]} (${size === "weight" ? b.units.weight : b.units.size})`} value={sizes[size] ?? undefined} onChange={(value) => setSizes((now) => ({ ...now, [size]: value ?? null }))} reportWhileTyping formatOptions={{ maximumFractionDigits: 2 }} hideSteppers />
+						<NumberField key={size} label={`${b.fields[size]} (${unitOf(size)})`} value={sizes[size] ?? undefined} onChange={(value) => setSizes((now) => ({ ...now, [size]: value ?? null }))} reportWhileTyping formatOptions={{ maximumFractionDigits: 2 }} hideSteppers />
 					))}
 				</div>
 				<fieldset className="flex flex-col gap-2">
@@ -109,13 +109,13 @@ function MeasurementDialog({ person, row, onClose, onSaved }: { person: number; 
 	);
 }
 
-function PhotoSlot({ slot, file, src, onPick, onRemove }: { slot: number; file: File | undefined; src: string | null; onPick: (file: File) => void; onRemove?: () => void }) {
+export function PhotoSlot({ slot, name, file, src, onPick, onRemove }: { slot: number; /** What the photo shows; its number when left out. */ name?: string; file: File | undefined; src: string | null; onPick: (file: File) => void; onRemove?: () => void }) {
 	const input = useRef<HTMLInputElement>(null);
 	const n = formatNumber(slot);
 	return (
 		<div className="flex flex-col gap-2">
-			<button type="button" aria-label={fill(b.photoAdd, { n })} onClick={() => input.current?.click()} className="flex h-32 items-center justify-center overflow-hidden rounded-field border border-dashed border-border bg-surface-secondary p-1 text-center text-xs text-muted outline-none focus-visible:ring-2 focus-visible:ring-accent">
-				{file ? <span className="line-clamp-3 break-all" dir="auto">{file.name}</span> : src ? <img src={src} alt="" className="h-full w-full object-cover" /> : fill(b.photo, { n })}
+			<button type="button" aria-label={fill(b.photoAdd, { n: name ?? n })} onClick={() => input.current?.click()} className="flex h-32 items-center justify-center overflow-hidden rounded-field border border-dashed border-border bg-surface-secondary p-1 text-center text-xs text-muted outline-none focus-visible:ring-2 focus-visible:ring-accent">
+				{file ? <span className="line-clamp-3 break-all" dir="auto">{file.name}</span> : src ? <img src={src} alt="" className="h-full w-full object-cover" /> : name ?? fill(b.photo, { n })}
 			</button>
 			{src && !file && onRemove ? <Button size="sm" variant="danger-soft" aria-label={fill(b.photoRemove, { n })} onPress={onRemove}>{t.common.delete}</Button> : null}
 			<input ref={input} type="file" accept={PICTURES} className="sr-only" tabIndex={-1} aria-hidden onChange={(event) => { const picked = event.target.files?.[0]; if (picked) onPick(picked); event.target.value = ""; }} />

@@ -146,7 +146,7 @@ def fill(db: Session, person_id: int, other_id: int) -> None:
         (3, 65.2, 92, 74, 81, 97, 56.5, 36.5, 30.5, 15.5),
     ):
         body.save_measurement(
-            db, person_id, today - timedelta(days=back), dict(zip(body.SIZES, sizes, strict=True))
+            db, person_id, today - timedelta(days=back), dict(zip(body.SIZES, sizes, strict=False))
         )
     for name, back, weight, reps in (
         ("Incline Bench Cable Row", 40, 40, 10), ("Incline Bench Cable Row", 8, 45, 10),

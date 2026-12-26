@@ -15,6 +15,7 @@ from app.api.main import app
 from app.core import clock
 from app.core.config import get_settings
 from app.models import Exercise, PaymentKind, WorkoutItem
+from app.models.assistant import AssistantChat, AssistantSide
 from app.models.workout import WorkoutSection
 from app.services import (
     body,
@@ -115,10 +116,13 @@ def sara(db):
     db.commit()
     workouts.send(db, workout.id)
     program = plans.list_assignments(db, person_id=person.id)[0]
+    chat = AssistantChat(person_id=person.id, side=AssistantSide.STUDENT, title="گفتگو")
+    db.add(chat)
+    db.commit()
     return person, {
         "course_id": course.id, "measurement_id": measured.id, "slot": 1,
         "package_id": package.id, "item_id": item.id, "workout_id": workout.id,
-        "assignment_id": program.id,
+        "assignment_id": program.id, "chat_id": chat.id,
     }
 
 
@@ -153,6 +157,7 @@ def test_one_student_changes_nothing_of_another(db, sara):
         ("POST", "/api/me/programs/{assignment_id}/send", None),
         ("POST", "/api/me/packages/{package_id}/items/{item_id}/send", None),
         ("PUT", "/api/me/workouts/{workout_id}/tick", {"item_id": 1, "done": True}),
+        ("DELETE", "/api/me/assistant/chats/{chat_id}", None),
     ):
         assert other.request(method, path.format(**ids), json=sent).status_code in (403, 404), path
     picture = io.BytesIO()
