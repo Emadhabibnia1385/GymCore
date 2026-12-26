@@ -1,0 +1,1 @@
+import{aa as e,x as t}from"./api-BWUJwFl4.js";import{n}from"./TextField-Ik7DCAQS.js";var r=e();function i({closeLabel:e=t.common.close,...i}){return(0,r.jsx)(n,{...i,closeLabel:e,placement:`bottom`,footerLayout:`stacked`})}export{i as t};

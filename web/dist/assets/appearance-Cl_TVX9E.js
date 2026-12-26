@@ -1,0 +1,1 @@
+import{k as e}from"./index-C1r2upep.js";var t=e;export{t as component};

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { EmptyState, ErrorState, PageHeader, PageSkeleton, SectionCard, StatusChip, type StatusTone } from "@nyxon/nasim";
 import { BannerSlider, slidesQuery } from "@/features/banners";
+import { LeaveCard } from "@/features/insights";
 import { PayNotice } from "@/features/payments";
 import { OrdersCard } from "@/features/site";
 import { CardLink } from "@/shared/CardLink";
@@ -33,6 +34,7 @@ export function StudentHome() {
 			</div>
 			<PayNotice />
 			<OrdersCard />
+			<LeaveCard />
 			<div className={slides.length ? "grid grid-cols-1 gap-4 lg:grid-cols-3" : "grid grid-cols-1 gap-4 lg:grid-cols-2"}>
 				{slides.length ? <div className="min-w-0 lg:col-span-2"><BannerSlider slides={slides} place="HOME" /></div> : null}
 				<CourseRing data={data} />

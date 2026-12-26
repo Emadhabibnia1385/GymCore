@@ -12,6 +12,7 @@ from app.models.channel_identity import ChannelIdentity
 from app.models.class_type import ClassType
 from app.models.contact_link import ContactLink
 from app.models.course import Course
+from app.models.course_exit import CourseExit, ExitKind, ExitReason, ExitSource
 from app.models.crm import OPEN_LEAD_STATUSES, FollowUp, Lead, LeadSource, LeadStatus, PersonNote
 from app.models.enums import (
     SESSION_CONSUMING_STATUSES,
@@ -60,9 +61,13 @@ __all__ = [
     "ClassType",
     "ContactLink",
     "Course",
+    "CourseExit",
     "CourseStatus",
     "Exercise",
     "ExerciseRecord",
+    "ExitKind",
+    "ExitReason",
+    "ExitSource",
     "Expense",
     "ExpenseCategory",
     "FollowUp",

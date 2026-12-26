@@ -76,6 +76,30 @@ by itself when it ends. Later payments are recorded from the student's profile.
   </tr>
 </table>
 
+### The money, read for the coach
+
+«مالی» has three pages: the books, **«تحلیل»** and **«قیمت‌گذاری»**. They use only the gym's own records, and a figure
+with too little behind it says so instead of guessing.
+
+<table>
+  <tr>
+    <td width="50%"><img src="./assets/screenshots/coach-analysis.png" alt="Financial analysis: renewal rate, income per student, the next 30 days, break-even, a list of what to do, and charts."><br><sub><b>Analysis</b> — what is happening to the money, and what to do about it.</sub></td>
+    <td width="50%"><img src="./assets/screenshots/coach-pricing.png" alt="Price advice for each class with its reasons, a monthly goal, and a price simulator."><br><sub><b>Pricing</b> — an advice for each class, with the figures it rests on.</sub></td>
+  </tr>
+</table>
+
+- **Analysis**: the renewal rate, a month's income per student, what renewals should bring in the next 30 days, how many
+  paying students cover the costs, debts by age, and a year of charts. **«چه کار کنم؟»** lists what needs the coach, the
+  urgent first: old debts, requests to cancel, a jump in costs, courses with no next price.
+- **Price advice** for each class: raise, hold, or not enough data. It weighs renewals, how many left because of the price,
+  last year's price against the inflation the coach enters, and a session's share of the costs. One press sets the accepted
+  price for the **next** period of the running courses that have none yet; nobody's current fee changes.
+- **A goal and a simulator**: the net income the coach wants, what price or how many students it takes, and what a change of
+  price does if some students leave.
+- **Why students leave.** A student can ask to stop a course, with a reason, from the panel or the bots. The course stays open:
+  the coach is told, sees what a settlement would be today, and either keeps them («ماند») or closes it. A student who has
+  not renewed a week after the end is asked why in the panel, and the coach is asked when closing a course early.
+
 ### Payments, from the card to the books
 
 The student pays the coach's card outside the panel; everything around it is in one place:
@@ -252,7 +276,7 @@ ready WordPress plugin and its key; in WordPress each form's fields are picked f
 |---|---|
 | 🏋️ ثبت‌نام در کلاس‌ها | Shows the coach's contact links to arrange a class (no form, no phone prompt) |
 | 📋 سفارش برنامه | Opens the signup form (Telegram Mini App / Bale URL) |
-| 🗓 کلاس‌های من | Courses with **remaining sessions derived from attendance**, Jalali history, financials, and the read-only **📋 جدول جلسات** |
+| 🗓 کلاس‌های من | Courses with **remaining sessions derived from attendance**, Jalali history, financials, the read-only **📋 جدول جلسات**, and asking to stop a course with a reason |
 | 📄 برنامه‌های من | Packages first (📦 bundles the coach built: diet, training videos, text — opened item by item), then single programs (PDF, photo, video or text) |
 | 📞 راه‌های ارتباطی ما | All active contact links |
 
@@ -509,11 +533,11 @@ alembic downgrade -1                                   # roll back one
 ```
 
 Migrations are forward-only and data-preserving — the schema is never reset. The latest revision is
-`0031`; the chain runs `0001 → 0031`. The recent ones add the web panel's tables: `0018` sessions, `0019`
+`0036`; the chain runs `0001 → 0036` (`0032`–`0035` are kept for branches in progress). The recent ones add the web panel's tables: `0018` sessions, `0019`
 username and password credentials, `0020` login requests, `0021` link requests, `0022` student photos,
 `0023` the exercise bank, built programs with their ticks, and body measurements, `0024` exercise
 records, the food bank, nutrition plans with their week of meals, and the end date of an online student's course,
-`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with.
+`0025` courses for sale, order questions, and orders from the panel or the website, `0026` the advertising slides, `0027` the avatar a person picked, `0028` payment receipts and the price of a course's next period, `0029` the muscles and equipment of an exercise, `0030` the coach's own start and peak pictures and a program's private link, `0031` the formula a nutrition plan was made with, `0036` why a student cancelled or did not renew.
 Run `alembic current` to see where a deployment sits.
 
 `reminder_logs` is a retired v1 table. Its rows are kept for audit history, so the table is deliberately

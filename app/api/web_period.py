@@ -1,8 +1,8 @@
 """Money over any period: a month, a whole year, the last N days, or from one date to another.
 
 One answer for all of them — totals by kind and category, the expense list, a series for the
-chart, and the same figures for the period just before it (the same length), so the page can
-say whether things went up or down.
+chart, and the same figures for the period just before it (the same length, or as many days as
+have passed of a month or year still running), so the page can say whether things went up or down.
 """
 
 from __future__ import annotations
@@ -174,6 +174,9 @@ def finance_period(
     else:
         before_last = first - timedelta(days=1)
         before_first = before_last - timedelta(days=days - 1)
+    if kind in ("month", "year") and final == today:
+        # Not over yet: five days of this month against the same five of the last, not all of it.
+        before_last = min(before_last, before_first + timedelta(days=days - 1))
 
     if kind == "month":
         jy_, jm_ = finance_service.month_of(first)

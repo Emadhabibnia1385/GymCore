@@ -3,6 +3,7 @@ import { reports } from "./reports";
 import { banners, home } from "./banners";
 import { catalog, order } from "./catalog";
 import { calories, orders, site } from "./site";
+import { insights } from "./insights";
 import { nutrition } from "./nutrition";
 import { pay } from "./payments";
 import { appearance, credit, rules, website } from "./setup";
@@ -12,6 +13,7 @@ import { body, contacts, workouts } from "./workouts";
 export const t = {
 	...coach,
 	reports,
+	insights,
 	workouts,
 	body,
 	contacts,

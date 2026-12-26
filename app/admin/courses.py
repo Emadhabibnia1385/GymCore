@@ -8,13 +8,15 @@ from app.admin import common
 from app.admin.common import AdminReq
 from app.bots.common import formatting
 from app.copy import admin_texts as A
+from app.copy import exit_texts as X
 from app.copy import texts
 from app.core import clock
 from app.core.jalali import format_jalali
-from app.models import CourseStatus
+from app.models import CourseStatus, ExitReason
 from app.models.setting import KEY_DEFAULT_ALLOWED_ABSENCE
 from app.services import classes as classes_service
 from app.services import courses as courses_service
+from app.services import exits as exits_service
 from app.services import persons as persons_service
 from app.services import schedule as schedule_service
 from app.services import settings as settings_service
@@ -41,8 +43,19 @@ def handle_callback(req: AdminReq, args: str) -> None:
             new_status = CourseStatus[status]
             courses_service.set_status(req.db, int(course_id), new_status)
             if new_status == CourseStatus.FINISHED:
-                _send_attendance_report(req.db, courses_service.get(req.db, int(course_id)))
+                course = courses_service.get(req.db, int(course_id))
+                _send_attendance_report(req.db, course)
+                if exits_service.ended_early(req.db, course):
+                    _ask_why(req, course.id)
+                    return
             _view(req, int(course_id))
+    elif action == "why":
+        course_id, _, reason = rest.partition(":")
+        if course_id.isdigit() and reason in X.COACH_REASONS:
+            exits_service.record_by_coach(
+                req.db, int(course_id), ExitReason(reason), by=str(req.user_id)
+            )
+            _view(req, int(course_id), flash=X.SAVED_COACH)
     elif action == "renew" and rest.isdigit():
         course = courses_service.get(req.db, int(rest))
         common.render(
@@ -468,6 +481,18 @@ def _edit_menu(req: AdminReq, course_id: int) -> None:
         ],
     ]
     common.render(req, body, common.with_back(rows, ("courses", "view", course.id)))
+
+
+def _ask_why(req: AdminReq, course_id: int) -> None:
+    """Closed with something left: one tap says why, or skip straight to the course."""
+    rows = [[common.button(label, "courses", "why", course_id, key)]
+            for key, label in X.COACH_REASONS.items()]
+    rows.append([common.button(A.SKIP, "courses", "view", course_id)])
+    # Closed by mistake: the way back stays one tap away.
+    rows.append(
+        [common.button(A.BTN_REACTIVATE_COURSE, "courses", "status", course_id, "ACTIVE")]
+    )
+    common.render(req, X.ASK_COACH, common.inline(rows))
 
 
 def _allowance_label(allowed_absence: int) -> str:

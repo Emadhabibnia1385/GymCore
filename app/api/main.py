@@ -33,6 +33,8 @@ from app.api import (
     web_coach,
     web_config,
     web_crm,
+    web_exits,
+    web_insights,
     web_manage,
     web_nutrition,
     web_payments,
@@ -87,6 +89,9 @@ app.include_router(web_config.router)
 app.include_router(web_period.router)
 app.include_router(web_programs.router)
 app.include_router(web_reports.router)
+app.include_router(web_insights.router)
+app.include_router(web_exits.admin)
+app.include_router(web_exits.student)
 app.include_router(web_sheet.router)
 app.include_router(web_avatar.router)
 app.include_router(web_workouts.admin)
