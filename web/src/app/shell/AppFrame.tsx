@@ -5,6 +5,7 @@ import { AccountMenu, AppShell, OfflineBanner, ThemeToggle } from "@nyxon/nasim"
 import DownloadIcon from "~icons/solar/download-minimalistic-linear";
 import UserIcon from "~icons/solar/user-circle-linear";
 import LogoutIcon from "~icons/solar/logout-2-linear";
+import { studentStateQuery } from "@/features/assistant";
 import { logout, type Me } from "@/features/auth";
 import { BrandMark, NyxonCredit, useSections } from "@/features/brand";
 import { depositsQuery } from "@/features/payments";
@@ -19,6 +20,7 @@ export function AppFrame({ me }: { me: Me }) {
 	// The page on screen, not the address: that one changes while the next page is still loading.
 	const shown = useRouterState({ select: (state) => state.matches.at(-1)?.pathname ?? "" });
 	const waiting = useQuery({ ...depositsQuery, enabled: me.role === "admin", refetchInterval: 60_000 }).data?.length;
+	const hasAssistant = useQuery({ ...studentStateQuery, enabled: me.role === "student" }).data?.open ?? false;
 	const navigate = useNavigate();
 	const queryClient = useQueryClient();
 	const install = useInstall();
@@ -50,12 +52,12 @@ export function AppFrame({ me }: { me: Me }) {
 				// On a phone the logo sits in the middle of the top bar; from lg up it lives atop the sidebar.
 				header={<div className="flex w-full justify-center lg:hidden"><BrandMark /></div>}
 				navLabel={t.nav.label}
-				nav={navFor(me.role, isShown).map(({ to, label, Icon }) => ({
+				nav={navFor(me.role, isShown, hasAssistant).map(({ to, label, Icon }) => ({
 					href: to,
 					label,
 					icon: <Icon className="size-6" />,
 					badge: to === "/finance" ? waiting : undefined,
-					isCurrent: to === "/" ? pathname === "/" : pathname.startsWith(to),
+					isCurrent: to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`),
 				}))}
 				// Below lg only: on a desktop the bar would hold this one button, so it is gone (index.css).
 				topbar={<ThemeToggle lightLabel={t.theme.light} darkLabel={t.theme.dark} />}

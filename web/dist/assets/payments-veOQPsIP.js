@@ -1,0 +1,1 @@
+import{r as e}from"./money-hNou-rvC.js";var t=e;export{t as component};

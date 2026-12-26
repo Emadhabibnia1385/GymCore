@@ -1,1 +1,0 @@
-import{t as e}from"./body-MKHK_J99.js";var t=e;export{t as component};

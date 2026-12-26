@@ -1,1 +1,0 @@
-import{t as e}from"./manage-BWkH_TI3.js";var t=e;export{t as component};

@@ -26,6 +26,7 @@ from app.api import (
     mcp,
     web_admin,
     web_api_keys,
+    web_assistant,
     web_avatar,
     web_banners,
     web_body,
@@ -88,6 +89,9 @@ app.include_router(web_api.router)
 app.include_router(web_student.router)
 app.include_router(web_admin.router)
 app.include_router(web_coach.router)
+app.include_router(web_assistant.admin)
+app.include_router(web_assistant.student)
+app.include_router(web_assistant.meals_admin)
 app.include_router(web_manage.router)
 app.include_router(web_crm.router)
 app.include_router(web_config.router)

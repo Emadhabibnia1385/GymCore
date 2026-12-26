@@ -1,0 +1,1 @@
+import{c as e}from"./brand-DOlhl18A.js";var t=e;export{t as component};
