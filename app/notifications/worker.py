@@ -21,7 +21,7 @@ from app.core.logging import setup_logging
 from app.db.init import init_dev_schema
 from app.db.session import session_scope
 from app.notifications import service
-from app.platform import channels, notices, registry
+from app.platform import channels, notices, online, registry
 from app.services import (
     bootstrap,
     chat,
@@ -110,6 +110,11 @@ def cycle() -> None:
 def every_minute() -> None:
     """What cannot wait for the next cycle: money on its way from the bank, and text messages."""
     heartbeat.beat(heartbeat.WORKER)
+    if tenancy.is_multi() and tenancy.current().is_main:
+        try:
+            online.follow_up()
+        except Exception:
+            logger.exception("asking about the coaches' payments failed")
     for work in (online_payments.follow_up, sms.dispatch, sms.follow_up):
         try:
             with session_scope() as db:

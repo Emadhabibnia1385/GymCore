@@ -47,7 +47,7 @@ def log(db: Session, account_id: int | None, actor: str, text: str) -> None:
     db.add(Event(account_id=account_id, actor=actor[:80], text=text[:400]))
 
 
-def _slug(raw: str) -> str:
+def clean_slug(raw: str) -> str:
     slug = (raw or "").strip().lower()
     if not 3 <= len(slug) <= 30 or not _SLUG.match(slug):
         raise ValidationError(T.BAD_SLUG)
@@ -56,7 +56,7 @@ def _slug(raw: str) -> str:
     return slug
 
 
-def _name(raw: str) -> str:
+def clean_name(raw: str) -> str:
     name = " ".join((raw or "").split())
     if not name:
         raise ValidationError(T.COACH_NAME)
@@ -70,7 +70,7 @@ def _phone(raw: str | None) -> str | None:
     return phone or None
 
 
-def _free_slug(db: Session, slug: str, except_id: int | None = None) -> None:
+def free_slug(db: Session, slug: str, except_id: int | None = None) -> None:
     taken = db.scalar(select(WorkspaceRow.id).where(WorkspaceRow.slug == slug))
     if taken is not None and taken != except_id:
         raise ConflictError(T.TAKEN_SLUG)
@@ -85,16 +85,20 @@ def get(db: Session, workspace_id: int) -> WorkspaceRow:
 
 def add(
     name: str, slug: str, phone: str | None, note: str | None, trial_days: int | None, actor: str,
+    self_made: bool = False,
 ) -> int:
     """A coach with a panel of their own. The row is kept even when building its database
     fails, so that it can be tried again rather than entered again."""
-    name, slug, phone = _name(name), _slug(slug), _phone(phone)
+    name, slug, phone = clean_name(name), clean_slug(slug), _phone(phone)
     with platform_scope() as db:
-        _free_slug(db, slug)
+        free_slug(db, slug)
         days = int(periods.setting(db, "trial_days")) if trial_days is None else trial_days
         if not 1 <= days <= 730:
             raise ValidationError(T.BAD_DAYS)
-        account = Account(name=name, phone=phone, note=(note or "").strip()[:2000] or None)
+        account = Account(
+            name=name, phone=phone, note=(note or "").strip()[:2000] or None,
+            self_made=self_made,
+        )
         row = WorkspaceRow(account=account, slug=slug)
         db.add_all([account, row])
         db.flush()
@@ -146,10 +150,10 @@ def _reason(raw: str) -> str:
 def edit(
     workspace_id: int, name: str, slug: str, phone: str | None, note: str | None, actor: str
 ) -> None:
-    name, slug, phone = _name(name), _slug(slug), _phone(phone)
+    name, slug, phone = clean_name(name), clean_slug(slug), _phone(phone)
     with platform_scope() as db:
         row = get(db, workspace_id)
-        _free_slug(db, slug, except_id=row.id)
+        free_slug(db, slug, except_id=row.id)
         if row.slug != slug:
             log(db, row.account_id, actor, T.E_SLUG.format(old=row.slug, new=slug))
             row.slug = slug

@@ -70,6 +70,7 @@ function Login() {
 					{config.data?.orders_open && !order ? (
 						<Button fullWidth size="lg" variant="secondary" onPress={() => { setMode("up"); void navigate({ to: "/login", search: { order: true } }); }}>{t.order.loginAction}</Button>
 					) : null}
+					{config.data?.coach_signup && !order ? <Button fullWidth size="lg" variant="secondary" onPress={() => void navigate({ to: "/start" })}>{t.start.login}</Button> : null}
 					<div className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-separator after:h-px after:flex-1 after:bg-separator">{t.login.or}</div>
 					{dev.isError ? (
 						<Notice tone="danger" title={t.login.failed} role="alert">

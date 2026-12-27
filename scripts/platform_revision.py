@@ -1,7 +1,8 @@
 """Write a new revision of the platform's own tables: python scripts/platform_revision.py "words".
 
 It compares app/platform/models.py with an empty throwaway SQLite database brought to the newest
-revision, so nothing real is read or changed. Look the file over before committing it.
+revision, so nothing real is read or changed. Look the file over before committing it, and
+write the schema in as p002 does: `schema="platform"`, and `_schema()` for a changed table.
 """
 
 import os

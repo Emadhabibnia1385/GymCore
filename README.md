@@ -333,13 +333,15 @@ One line at the foot of every page names the maker, [NYXON](https://nyxon.tech).
 One installation can serve many coaches. Its owner adds a coach with a name and an address, sends an invite link, and sells
 plans of their own price, length and size after a trial. Each coach gets a panel at their own address, connects **their own Telegram and Bale bots**
 by pasting a token, may bring **their own domain**, and has a **database of their own**: no coach sees another's students, and the owner sees only how many there are.
-A coach pays by card transfer and the owner approves the receipt. When the time runs out there are days of grace, then the panel is read-only, then closed;
+A coach pays online, to the owner's Zarinpal or Zibal gateway, or by card transfer with a receipt the owner approves. The owner may also let coaches **sign up by themselves**: a name, a mobile number
+and an address, and the panel is there. When the time runs out there are days of grace, then the panel is read-only, then closed;
 nothing is deleted, and a payment opens it all again. It is off until `PLATFORM_DOMAIN` is set. See [docs/platform.md](docs/platform.md).
 
 <p align="center">
   <img src="./assets/screenshots/platform-coaches.png" width="100%" alt="The coaches page of the owner: income this month, how many pay, are on trial or stopped, and every coach with the days left.">
 </p>
 <p align="center">
+  <img src="./assets/screenshots/platform-start.png" width="32%" alt="A coach signs up alone on a phone.">
   <img src="./assets/screenshots/platform-subscription.png" width="32%" alt="A coach's own subscription on a phone.">
   <img src="./assets/screenshots/platform-channels.png" width="32%" alt="A coach connects their own bots and domain on a phone.">
 </p>
@@ -763,7 +765,7 @@ gives those Telegram and Bale accounts coach access.
 ### The platform's own tables
 
 With many coaches, `python -m app.platform.provision` (run by `install.sh`, each update and Docker) brings every coach's database to the newest
-revision. The accounts and subscriptions have a small Alembic tree of their own, `migrations_platform/` (latest `p001`).
+revision. The accounts and subscriptions have a small Alembic tree of their own, `migrations_platform/` (latest `p002`).
 
 ## Backups
 

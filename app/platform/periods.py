@@ -21,6 +21,7 @@ from app.platform.models import Period, PlatformSetting
 DEFAULTS = {
     "trial_days": "14", "grace_days": "5", "close_days": "30",
     "card_number": "", "card_name": "", "support": "", "sales_open": "1",
+    "signup_open": "0", "signup_daily": "20",
 }
 
 

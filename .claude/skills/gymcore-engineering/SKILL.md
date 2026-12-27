@@ -93,9 +93,9 @@ app/
   admin/         in-bot admin panel, one module per section
   notifications/ queued/idempotent notifications + worker + the coach's digest
   api/           FastAPI: /health, /health/ready, optional webhook
-  platform/      many coaches: accounts, periods, payments, bots, domains, provision
+  platform/      many coaches: accounts, periods, payments, online, signup, bots, domains, provision
 migrations/      Alembic (head: 0047), applied to every coach
-migrations_platform/  Alembic of the platform's own tables (head: p001)
+migrations_platform/  Alembic of the platform's own tables (head: p002)
 tests/           pytest with fakes — never touches the network
 deploy/systemd/  gymcore-{api,telegram,bale,worker}.service
 ```

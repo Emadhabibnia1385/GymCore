@@ -1,0 +1,1 @@
+import{_ as e}from"./Notice-DGX4e5rw.js";import{ga as t}from"./api-qfDXtl8F.js";var n=t(),r=({...t})=>(0,n.jsx)(e,{...t});r.displayName=`HeroUI.Form`;var i=Object.assign(r,{Root:r});export{i as t};

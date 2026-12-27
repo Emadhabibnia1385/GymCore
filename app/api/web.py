@@ -21,6 +21,7 @@ from app.core.jalali import JALALI_MONTHS, format_jalali
 from app.db.session import get_db
 from app.models import ChannelIdentity, Person, Platform, WebSession
 from app.models.setting import KEY_WEB_REGISTRATION
+from app.platform import signup
 from app.services import avatars as avatars_service
 from app.services import bot_names, catalog, web_accounts, web_auth, web_link, web_login
 from app.services import crm as crm_service
@@ -43,6 +44,7 @@ class LoginConfig(BaseModel):
     dev_login: bool = False
     registration_open: bool = True
     orders_open: bool = False  # the coach has something for sale
+    coach_signup: bool = False  # a coach can make a panel of their own here (/start)
 
 
 class PanelState(BaseModel):
@@ -163,6 +165,7 @@ def login_config(db: Session = Depends(get_db)) -> LoginConfig:
         dev_login=settings.web_dev_login,
         registration_open=settings_service.get_bool(db, KEY_WEB_REGISTRATION, True),
         orders_open=bool(catalog.products(db, only_active=True)),
+        coach_signup=tenancy.current().is_main and signup.is_open(),
     )
 
 

@@ -8,6 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
 import pytest
+from alembic import command
 from fastapi.testclient import TestClient
 from PIL import Image
 from sqlalchemy import select, text
@@ -19,15 +20,25 @@ from app.bots.common.client import BotApiError, BotClient
 from app.bots.common.router import Dispatcher
 from app.core import clock, tenancy
 from app.core.config import base_settings, get_settings
+from app.core.exceptions import UnavailableError
 from app.db import session as sessions
 from app.db.session import SessionLocal, session_scope
 from app.models import ChannelIdentity, Person, Platform, Role, Setting
 from app.models.setting import KEY_GYM_NAME
 from app.notifications import worker
-from app.platform import billing, channels, coaches, periods, provision, registry
+from app.platform import billing, channels, coaches, online, periods, provision, registry
 from app.platform import db as platform_db
-from app.platform.models import Bot, Period, WorkspaceRow
-from app.services import ai, notifications, persons, web_accounts, web_auth
+from app.platform.models import Account, Bot, OnlinePayment, Period, PhoneCode, WorkspaceRow, utcnow
+from app.services import (
+    ai,
+    gateways,
+    notifications,
+    persons,
+    sms,
+    sms_panels,
+    web_accounts,
+    web_auth,
+)
 from app.services import classes as classes_service
 from app.services import courses as courses_service
 from app.services import settings as settings_service
@@ -54,6 +65,7 @@ def owner(db, monkeypatch, tmp_path):
     db.commit()
     registry.forget()
     web_platform.invite_tries.reset()
+    web_platform.signup_tries.reset()
     provision.migrate_platform()
     api = TestClient(app, base_url=f"http://{DOMAIN}")
     api.cookies.set("gc_session", web_auth.start_session(db, person, "111"))
@@ -640,3 +652,252 @@ def test_money_is_only_added(owner, two):
         if "payment" in path and path.startswith(("/api/platform", "/api/admin/subscription")):
             assert not {"put", "patch", "delete"} & set(methods), path
     assert billing.MAX_PRICE == 10_000_000_000
+
+
+def test_the_platforms_migrations_make_what_the_models_say(owner):
+    command.check(provision._config("migrations_platform"))
+
+
+# --- paying at the bank ---
+
+CODE = "12345678-1234-1234-1234-123456789012"
+
+
+@pytest.fixture()
+def bank(owner, monkeypatch):
+    """The owner's gateway, connected and on; `bank.paid` is what it answers."""
+
+    class Bank:
+        paid, asked, started = True, 0, []
+
+    def start(config, amount, callback_url, description, mobile=None):
+        Bank.started.append((config.merchant, amount, callback_url))
+        return gateways.Started(f"A{len(Bank.started)}", f"https://bank.test/{len(Bank.started)}")
+
+    def verify(config, authority, amount):
+        Bank.asked += 1
+        if Bank.paid is None:
+            raise UnavailableError("no answer")
+        return gateways.Verified(Bank.paid, "778899" if Bank.paid else "")
+
+    Bank.started = []
+    monkeypatch.setattr(gateways, "start", start)
+    monkeypatch.setattr(gateways, "verify", verify)
+    saved = owner.put("/api/platform/gateway", json={"provider": "zarinpal", "code": CODE})
+    assert saved.json() == {
+        "provider": "zarinpal", "code_end": "9012", "on": False, "has_address": True}
+    assert owner.put("/api/platform/gateway/on", json={"on": True}).json()["on"]
+    Bank.started.clear()
+    return Bank
+
+
+def _buy(api, plan):
+    return api.post("/api/admin/subscription/online", json={"plan_id": plan})
+
+
+def _back(owner, bank, number=-1):
+    """The way back from the bank, at the installation's own address."""
+    where = bank.started[number][2].removeprefix(f"https://{DOMAIN}")
+    return owner.get(where, follow_redirects=False)
+
+
+def test_a_coach_pays_at_the_bank_and_the_days_are_added_once(owner, two, bank, monkeypatch):
+    one, other = two
+    told = []
+    monkeypatch.setattr(notifications, "notify_owner",
+                        lambda text: told.append((tenancy.current().slug, text)))
+    plan = _plan(owner)
+    assert owner.get("/api/platform/overview").json()["ready_to_sell"]  # with no card at all
+    mine = one.get("/api/admin/subscription").json()
+    assert mine["online"] and mine["sales_open"] and not mine["card_number"]
+    assert _buy(one, plan).json()["url"] == "https://bank.test/1"
+    assert bank.started[0][:2] == (CODE, 500_000)
+    # The price changes while the coach is at the bank.
+    owner.put(f"/api/platform/plans/{plan}", json={
+        "title": "گران", "price": 900_000, "days": 10, "athletes": 5})
+    with ThreadPoolExecutor(4) as pool:
+        backs = list(pool.map(lambda _: _back(owner, bank), range(4)))
+    assert {b.headers["location"] for b in backs} == {
+        f"https://arash.{DOMAIN}/subscription?payment=paid"}
+    mine = one.get("/api/admin/subscription").json()
+    assert mine["standing"]["days_left"] == 13 + 30
+    assert [(p["amount"], p["state"]) for p in mine["payments"]] == [(500_000, "APPROVED")]
+    assert [who for who, _ in told] == ["arash", "main"] and "778899" in told[1][1]
+    assert other.get("/api/admin/subscription").json()["payments"] == []
+    # The way back is not a door into a coach's panel, and a made-up one leads nowhere.
+    path = bank.started[0][2].removeprefix(f"https://{DOMAIN}")
+    assert one.get(path, follow_redirects=False).status_code == 404
+    assert owner.get("/api/subscription-pay/nope/return").status_code == 404
+
+
+def test_coming_back_proves_nothing(owner, two, bank):
+    one, _ = two
+    plan = _plan(owner)
+    _buy(one, plan)
+    bank.paid = False
+    assert _back(owner, bank).headers["location"].endswith("payment=failed")
+    assert one.get("/api/admin/subscription").json()["standing"]["days_left"] == 13
+
+
+def test_a_closed_browser_loses_no_money(owner, two, bank, monkeypatch):
+    one, _ = two
+    plan = _plan(owner)
+    _buy(one, plan)
+    bank.paid = None
+    assert _back(owner, bank).headers["location"].endswith("payment=waiting")
+    bank.paid = True
+    online.follow_up()  # too early to ask
+    assert one.get("/api/admin/subscription").json()["payments"] == []
+    # Buying again asks about the first one before anything is taken twice.
+    assert _buy(one, plan).status_code == 409
+    assert one.get("/api/admin/subscription").json()["standing"]["days_left"] == 43
+    assert _buy(one, plan).status_code == 200
+    # And one nobody comes back for is found by the worker.
+    with platform_db.platform_scope() as db:
+        for row in db.scalars(select(OnlinePayment)):
+            row.created_at -= timedelta(minutes=5)
+    with tenancy.use(tenancy.main()):
+        worker.every_minute()
+    assert one.get("/api/admin/subscription").json()["standing"]["days_left"] == 73
+
+
+def test_a_booking_that_fails_is_done_later(owner, two, bank, monkeypatch):
+    one, _ = two
+    _buy(one, _plan(owner))
+    with monkeypatch.context() as broken:
+        broken.setattr(billing, "open_days", lambda *_: 1 / 0)
+        assert _back(owner, bank).headers["location"].endswith("payment=waiting")
+    assert one.get("/api/admin/subscription").json()["payments"] == []
+    assert _back(owner, bank).headers["location"].endswith("payment=paid")
+    assert one.get("/api/admin/subscription").json()["standing"]["days_left"] == 43
+
+
+def test_the_owner_is_told_when_the_bank_never_answers(owner, two, bank, monkeypatch):
+    told = []
+    monkeypatch.setattr(notifications, "notify_owner", told.append)
+    _buy(two[0], _plan(owner))
+    bank.paid = None
+    online.follow_up(utcnow() + timedelta(days=2))
+    online.follow_up(utcnow() + timedelta(days=2))
+    assert len(told) == 1 and "A1" in told[0]
+
+
+def test_only_when_the_owner_allows_it(owner, two, bank):
+    one, _ = two
+    plan = _plan(owner)
+    assert one.get("/api/platform/gateway").status_code == 403
+    assert CODE not in owner.get("/api/platform/gateway").text
+    with platform_db.platform_scope() as db:
+        assert CODE not in "".join(online._get(db, k) for k in ("gateway", "gateway_code"))
+    owner.put("/api/platform/gateway/on", json={"on": False})
+    assert _buy(one, plan).status_code == 409
+    owner.put("/api/platform/gateway/on", json={"on": True})
+    _end(one.id, 60)  # closed: paying is the one thing left
+    assert _buy(one, plan).status_code == 200
+    assert _back(owner, bank).headers["location"].endswith("payment=paid")
+    assert one.get("/api/auth/me").json()["panel"]["access"] == "open"
+    assert owner.delete("/api/platform/gateway").json()["provider"] == ""
+    assert _buy(one, plan).status_code == 409
+
+
+# --- signing up alone ---
+
+
+def _open_doors(owner, **more):
+    owner.put("/api/platform/settings", json={**periods.DEFAULTS, "signup_open": "1", **more})
+
+
+def _stranger():
+    return TestClient(app, base_url=f"http://{DOMAIN}")
+
+
+ME = {"name": "نازنین", "slug": "nazanin", "phone": "۰۹۱۲۰۰۰۰۰۰۱"}
+
+
+def test_a_coach_signs_up_and_is_in_their_own_panel(owner, monkeypatch):
+    told = []
+    monkeypatch.setattr(notifications, "notify_owner", told.append)
+    guest = _stranger()
+    assert not guest.get("/api/start").json()["open"]
+    assert not guest.get("/api/auth/config").json()["coach_signup"]
+    assert guest.post("/api/start", json=ME).status_code == 409
+    _open_doors(owner)
+    _plan(owner)
+    offer = guest.get("/api/start").json()
+    assert (offer["open"], offer["trial_days"], offer["needs_code"]) == (True, 14, False)
+    assert offer["domain"] == DOMAIN and len(offer["plans"]) == 1
+    assert guest.get("/api/auth/config").json()["coach_signup"]
+    made = guest.post("/api/start", json=ME)
+    assert made.status_code == 201, made.text
+    assert made.json()["url"].startswith(f"https://nazanin.{DOMAIN}/welcome#")
+    api = _join({"invite": made.json()["url"]}, "nazanin")
+    assert api.get("/api/admin/subscription").json()["standing"]["days_left"] == 13
+    assert "nazanin" in told[0]
+    # One panel for a number, and an address only once.
+    assert guest.post("/api/start", json={**ME, "slug": "other"}).status_code == 409
+    assert guest.post("/api/start", json={**ME, "phone": "09120000002"}).status_code == 409
+    assert guest.post("/api/start", json={
+        "name": "x", "slug": "home-line", "phone": "02122223333"}).status_code == 422
+    # In a coach's own panel nobody signs up as a coach.
+    assert api.get("/api/start").status_code == 404
+    assert api.post("/api/start", json=ME).status_code == 404
+
+
+def test_so_many_panels_a_day(owner):
+    _open_doors(owner, signup_daily="1")
+    guest = _stranger()
+    _add(owner, "آرش", "arash")  # the owner's own do not count
+    assert guest.post("/api/start", json=ME).status_code == 201
+    again = guest.post("/api/start", json={**ME, "slug": "second", "phone": "09120000002"})
+    assert again.status_code == 409
+
+
+def test_the_number_is_proven_when_sms_is_on(owner, monkeypatch):
+    sent = []
+    monkeypatch.setattr(sms, "is_on", lambda db: True)
+    monkeypatch.setattr(sms, "config", lambda db: "panel")
+    monkeypatch.setattr(sms_panels, "send", lambda config, phone, text: sent.append((phone, text)))
+    _open_doors(owner)
+    guest, phone = _stranger(), {"phone": ME["phone"]}
+    assert guest.get("/api/start").json()["needs_code"]
+    assert guest.post("/api/start", json=ME).status_code == 422  # no code
+    assert guest.post("/api/start/code", json=phone).status_code == 200
+    assert guest.post("/api/start/code", json=phone).status_code == 409  # a minute apart
+    code = re.search(r"\d{5}", sent[0][1]).group()
+    assert sent[0][0] == "09120000001"
+    with platform_db.platform_scope() as db:
+        assert code not in db.scalar(select(PhoneCode.code_hash))
+    wrong = "11111" if code != "11111" else "22222"
+    for _ in range(4):
+        assert guest.post("/api/start", json={**ME, "code": wrong}).status_code == 422
+    # A taken address does not spend the code.
+    _add(owner, "آرش", "arash")
+    assert guest.post(
+        "/api/start", json={**ME, "slug": "arash", "code": code}).status_code == 409
+    farsi = code.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+    assert guest.post("/api/start", json={**ME, "code": farsi}).status_code == 201
+
+
+def test_five_guesses_and_the_code_is_dead(owner, monkeypatch):
+    sent = []
+    monkeypatch.setattr(sms, "is_on", lambda db: True)
+    monkeypatch.setattr(sms, "config", lambda db: "panel")
+    monkeypatch.setattr(sms_panels, "send", lambda config, phone, text: sent.append(text))
+    _open_doors(owner)
+    guest = _stranger()
+    guest.post("/api/start/code", json={"phone": ME["phone"]})
+    code = re.search(r"\d{5}", sent[0]).group()
+    for _ in range(5):
+        guest.post("/api/start", json={**ME, "code": "00000"})
+    assert guest.post("/api/start", json={**ME, "code": code}).status_code == 422
+    with platform_db.platform_scope() as db:
+        assert db.scalar(select(Account.id).where(Account.self_made)) is None
+
+
+def test_a_sign_up_whose_panel_was_not_built_reaches_the_owner(owner, monkeypatch):
+    told = []
+    monkeypatch.setattr(notifications, "notify_owner", told.append)
+    _open_doors(owner)
+    monkeypatch.setattr(provision, "build", lambda _: 1 / 0)
+    made = _stranger().post("/api/start", json=ME)
+    assert made.json() == {"url": None} and "ساخت دوباره" in told[0]

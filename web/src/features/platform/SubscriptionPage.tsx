@@ -4,24 +4,25 @@ import { useState } from "react";
 import { FilePick } from "@/shared/FilePick";
 import { formatNumber, formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { type Plan, sendReceipt, type Subscription, subscriptionQuery } from "./api";
+import { payPlanOnline, type Plan, sendReceipt, type Subscription, subscriptionQuery } from "./api";
 import { planLine } from "./PlansTab";
 import { daysText, PAYMENT_TONE, StandingChip } from "./standing";
 
 const s = t.subscription;
 
 /** A coach's own subscription: what is left, what to buy, and where each receipt stands. */
-export function SubscriptionPage() {
+export function SubscriptionPage({ payment }: { payment?: "paid" | "failed" | "waiting" }) {
 	const { data, isPending, isError, refetch } = useQuery({ ...subscriptionQuery, refetchInterval: (query) => (query.state.data?.waiting ? 30_000 : false) });
 	const [plan, setPlan] = useState<Plan | null>(null);
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 	const { standing, athletes } = data;
-	const canBuy = data.sales_open && data.card_number !== "";
+	const canBuy = data.sales_open;
 	return (
 		<div className="flex flex-col gap-4">
 			<PageHeader title={s.title} description={s.hint} />
 			{standing.access === "closed" ? <Notice tone="danger">{s.closed}</Notice> : standing.access === "read_only" ? <Notice tone="danger">{s.readOnly}</Notice> : standing.late ? <Notice tone="warning">{fill(s.late, { date: data.read_only_on ?? "" })}</Notice> : null}
+			{payment ? <Notice tone={payment === "paid" ? "success" : payment === "failed" ? "danger" : "info"} role="status">{s.back[payment]}</Notice> : null}
 			{data.waiting ? <Notice tone="info" role="status">{s.waiting}</Notice> : null}
 			<div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
 				<SectionCard title={s.now} actions={<StandingChip row={{ state: "READY", standing }} />}>
@@ -81,14 +82,26 @@ function Pay({ plan, data, onDone }: { plan: Plan; data: Subscription; onDone: (
 		mutationFn: (receipt: File) => sendReceipt(plan.id, receipt),
 		onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: subscriptionQuery.queryKey }); onDone(); },
 	});
+	const bank = useMutation({ mutationFn: () => payPlanOnline(plan.id), onSuccess: ({ url }) => window.location.assign(url) });
+	const isOnline = data.online && plan.price > 0;
 	return (
 		<div className="flex flex-col gap-4">
+			{bank.isError ? <Notice tone="danger" role="alert">{bank.error.message}</Notice> : null}
+			{isOnline ? (
+				<>
+					<p className="text-sm text-muted">{formatToman(plan.price)} · {s.onlineHint}</p>
+					<Button size="lg" isPending={bank.isPending || bank.isSuccess} onPress={() => bank.mutate()}>{s.online}</Button>
+				</>
+			) : null}
+			{data.card_number ? <>
+			{isOnline ? <div className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-separator after:h-px after:flex-1 after:bg-separator">{s.or}</div> : null}
 			{send.isError ? <Notice tone="danger" role="alert">{send.error.message}</Notice> : null}
 			<p>{fill(s.payStep, { amount: formatToman(plan.price) })}</p>
 			<CopyField label={s.card} value={data.card_number} />
 			{data.card_name ? <p className="text-sm text-muted">{fill(s.cardOf, { name: data.card_name })}</p> : null}
 			<FilePick label={s.receipt} file={file} onChange={setFile} accept="image/jpeg,image/png,image/webp" />
-			<Button size="lg" isDisabled={!file} isPending={send.isPending} onPress={() => { if (file) send.mutate(file); }}>{s.send}</Button>
+			<Button size="lg" variant={isOnline ? "secondary" : "primary"} isDisabled={!file} isPending={send.isPending} onPress={() => { if (file) send.mutate(file); }}>{s.send}</Button>
+			</> : null}
 		</div>
 	);
 }

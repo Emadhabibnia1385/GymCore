@@ -35,7 +35,8 @@ from app.services import notifications, pictures
 logger = logging.getLogger(__name__)
 
 MAX_PRICE = 10_000_000_000
-_NUMBERS = {"trial_days": (1, 365), "grace_days": (0, 60), "close_days": (0, 365)}
+_NUMBERS = {"trial_days": (1, 365), "grace_days": (0, 60), "close_days": (0, 365),
+            "signup_daily": (1, 500)}
 
 
 # --- plans ---
@@ -90,7 +91,7 @@ def save_settings(db: Session, values: dict[str, str]) -> None:
             value = "".join(c for c in value if not c.isspace() and c != "-")
             if value and not (value.isascii() and value.isdigit() and len(value) == 16):
                 raise ValidationError(T.BAD_SETTING.format(name=T.SETTING_NAMES[key]))
-        if key == "sales_open":
+        if key in ("sales_open", "signup_open"):
             value = "1" if value in ("1", "true", "True") else "0"
         row = db.get(PlatformSetting, key)
         if row is None:
@@ -118,25 +119,31 @@ def _new(account: Account, plan: Plan, amount: int, method: str, **more) -> Paym
     )
 
 
+def buying(db: Session, plan_id: int) -> tuple[Account, Plan]:
+    """The coach of the current panel and the plan they picked, or why they cannot buy it now."""
+    # Locked where the database can, so two presses cannot both find nothing waiting.
+    account = db.scalar(
+        select(Account).join(WorkspaceRow)
+        .where(WorkspaceRow.id == tenancy.current().id).with_for_update(of=Account)
+    )
+    plan = db.get(Plan, plan_id)
+    if plan is None:
+        raise NotFoundError(T.PLAN_NOT_FOUND)
+    if not plan.active:
+        raise ConflictError(T.PLAN_CLOSED)
+    if periods.setting(db, "sales_open") != "1":
+        raise ConflictError(T.SALES_CLOSED)
+    if db.scalar(select(Payment.id).where(
+        Payment.account_id == account.id, Payment.state == PaymentState.WAITING
+    ).limit(1)):
+        raise ConflictError(T.ALREADY_WAITING)
+    return account, plan
+
+
 def send_receipt(plan_id: int, content: bytes) -> int:
     """The coach of the current panel paid by card and sends the picture."""
     with platform_scope() as db:
-        # Locked where the database can, so two presses cannot both find nothing waiting.
-        account = db.scalar(
-            select(Account).join(WorkspaceRow)
-            .where(WorkspaceRow.id == tenancy.current().id).with_for_update(of=Account)
-        )
-        plan = db.get(Plan, plan_id)
-        if plan is None:
-            raise NotFoundError(T.PLAN_NOT_FOUND)
-        if not plan.active:
-            raise ConflictError(T.PLAN_CLOSED)
-        if periods.setting(db, "sales_open") != "1":
-            raise ConflictError(T.SALES_CLOSED)
-        if db.scalar(select(Payment.id).where(
-            Payment.account_id == account.id, Payment.state == PaymentState.WAITING
-        ).limit(1)):
-            raise ConflictError(T.ALREADY_WAITING)
+        account, plan = buying(db, plan_id)
         name = f"{uuid.uuid4().hex}.webp"
         pictures.save(content, _folder() / name, 1600)
         row = _new(account, plan, plan.price, "card", receipt=name)
@@ -175,7 +182,7 @@ def _claim(db: Session, payment_id: int, state: PaymentState, reason: str | None
     return row
 
 
-def _open(db: Session, row: Payment, actor: str) -> str:
+def open_days(db: Session, row: Payment, actor: str) -> str:
     """The days that were paid for, added once; their last day, in words."""
     account = db.scalar(select(Account).where(Account.id == row.account_id).with_for_update())
     period = coaches._give(
@@ -189,10 +196,10 @@ def _open(db: Session, row: Payment, actor: str) -> str:
 def approve(payment_id: int, actor: str) -> None:
     with platform_scope() as db:
         row = _claim(db, payment_id, PaymentState.APPROVED)
-        until = _open(db, row, actor)
+        until = open_days(db, row, actor)
         told, account_id = T.COACH_APPROVED.format(title=row.title, until=until), row.account_id
     registry.forget()
-    _tell(account_id, told)
+    tell(account_id, told)
 
 
 def reject(payment_id: int, reason: str, actor: str) -> None:
@@ -203,15 +210,15 @@ def reject(payment_id: int, reason: str, actor: str) -> None:
             db, row.account_id, actor, T.E_REJECTED.format(title=row.title, reason=reason)
         )
         told, account_id = T.COACH_REJECTED.format(title=row.title, reason=reason), row.account_id
-    _tell(account_id, told)
+    tell(account_id, told)
 
 
 def record(
     workspace_id: int, plan_id: int, amount: int, reference: str | None, actor: str,
     method: str = "manual",
 ) -> None:
-    """Money that has already arrived: noted by the owner, or proven by a gateway. A gateway
-    passes its reference, and the same one never counts twice."""
+    """Money that has already arrived: noted by the owner, or with a reference; the same one
+    never counts twice."""
     if not 0 <= amount <= MAX_PRICE:
         raise ValidationError(T.BAD_AMOUNT)
     reference = (reference or "").strip()[:120] or None
@@ -227,13 +234,13 @@ def record(
         )
         db.add(row)
         db.flush()
-        until = _open(db, row, actor)
+        until = open_days(db, row, actor)
         told, account_id = T.COACH_APPROVED.format(title=row.title, until=until), account.id
     registry.forget()
-    _tell(account_id, told)
+    tell(account_id, told)
 
 
-def _tell(account_id: int, text: str) -> None:
+def tell(account_id: int, text: str) -> None:
     """Through the coach's own bot. The money is settled already, so a failure is only logged."""
     try:
         with platform_scope() as db:

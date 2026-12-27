@@ -1,1 +1,0 @@
-import{t as e}from"./config-D_t9p_Mz.js";var t=e;export{t as component};

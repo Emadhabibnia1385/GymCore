@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { Me } from "@/features/auth";
+import type { Gateway, GatewayName } from "@/features/selling";
 import { apiFetch } from "@/shared/api";
 import { uploadFile } from "@/shared/upload";
 
@@ -14,9 +15,9 @@ export type CoachView = CoachRow & { slug: string; note: string | null; since: s
 export type PlanBody = { title: string; description: string | null; price: number; days: number; athletes: number | null; active: boolean };
 export type Plan = PlanBody & { id: number };
 export type CoachBody = { name: string; slug: string; phone: string | null; note: string | null };
-export type PlatformSettings = { trial_days: string; grace_days: string; close_days: string; card_number: string; card_name: string; support: string; sales_open: string };
+export type PlatformSettings = { trial_days: string; grace_days: string; close_days: string; card_number: string; card_name: string; support: string; sales_open: string; signup_open: string; signup_daily: string };
 export type Subscription = {
-	standing: Standing; athletes: number; read_only_on: string | null; plans: Plan[]; sales_open: boolean; card_number: string; card_name: string; support: string;
+	standing: Standing; athletes: number; read_only_on: string | null; plans: Plan[]; sales_open: boolean; card_number: string; card_name: string; online: boolean; support: string;
 	payments: { id: number; title: string; amount: number; state: string; reason: string | null; date: string }[]; waiting: boolean;
 };
 export type Channels = { bots: Bot[]; telegram_linked: boolean; own_host: string; domain: Domain | null; point_to: string };
@@ -40,8 +41,15 @@ export const approvePayment = (id: number) => send("POST", `/api/platform/paymen
 export const rejectPayment = (id: number, reason: string) => send("POST", `/api/platform/payments/${id}/reject`, { reason });
 export const paymentReceiptUrl = (id: number) => `/api/platform/payments/${id}/receipt`;
 
+export const platformGatewayQuery = queryOptions({ queryKey: [...PLATFORM, "gateway"], queryFn: () => apiFetch<Gateway>("/api/platform/gateway") });
+export const connectPlatformGateway = (body: { provider: GatewayName; code: string }) => send<Gateway>("PUT", "/api/platform/gateway", body);
+export const switchPlatformGateway = (on: boolean) => send<Gateway>("PUT", "/api/platform/gateway/on", { on });
+export const disconnectPlatformGateway = () => send<Gateway>("DELETE", "/api/platform/gateway");
+
 export const subscriptionQuery = queryOptions({ queryKey: ["admin", "subscription"], queryFn: () => apiFetch<Subscription>("/api/admin/subscription") });
 export const sendReceipt = (plan: number, file: File) => uploadFile("/api/admin/subscription/payments", file, { plan_id: String(plan) });
+
+export const payPlanOnline = (plan: number) => send<{ url: string }>("POST", "/api/admin/subscription/online", { plan_id: plan });
 
 export const channelsQuery = queryOptions({ queryKey: ["admin", "channels"], queryFn: () => apiFetch<Channels>("/api/admin/channels") });
 export const setBot = (platform: BotPlatform, token: string) => send<{ username: string }>("PUT", `/api/admin/channels/bots/${platform}`, { token });
@@ -49,6 +57,11 @@ export const removeBot = (platform: BotPlatform) => send("DELETE", `/api/admin/c
 export const setDomain = (host: string) => send<{ verified: boolean }>("PUT", "/api/admin/channels/domain", { host });
 export const checkDomain = () => send<{ verified: boolean }>("POST", "/api/admin/channels/domain/check");
 export const removeDomain = () => send("DELETE", "/api/admin/channels/domain");
+
+export type Offer = { open: boolean; trial_days: number; domain: string; needs_code: boolean; support: string; plans: Plan[] };
+export const offerQuery = queryOptions({ queryKey: ["start"], queryFn: () => apiFetch<Offer>("/api/start") });
+export const sendStartCode = (phone: string) => send("POST", "/api/start/code", { phone });
+export const signUpCoach = (body: { name: string; slug: string; phone: string; code: string }) => send<{ url: string | null }>("POST", "/api/start", body);
 
 export const checkInvite = (token: string) => send<{ name: string }>("POST", "/api/welcome/check", { token });
 export const acceptInvite = (body: { token: string; username: string; password: string }) => send<Me>("POST", "/api/welcome", body);
