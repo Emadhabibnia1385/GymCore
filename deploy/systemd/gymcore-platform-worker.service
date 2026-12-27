@@ -1,0 +1,22 @@
+[Unit]
+Description=GymCore platform: reminders, payments and follow-ups
+After=network-online.target gymcore-platform-api.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gymcore
+Group=gymcore
+# The code is the main installation's; the settings, the databases and the files are its own.
+WorkingDirectory=/var/lib/gymcore-platform
+EnvironmentFile=/var/lib/gymcore-platform/.env
+Environment=PYTHONPATH=/opt/gymcore
+ExecStart=/opt/gymcore/.venv/bin/python -m app.notifications.worker
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+ProtectSystem=full
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

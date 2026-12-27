@@ -1,1 +1,0 @@
-import{t as e}from"./assistant-L3vMhFLe.js";var t=e;export{t as component};

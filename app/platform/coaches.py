@@ -17,7 +17,7 @@ from app.core.exceptions import ConflictError, NotFoundError, ValidationError
 from app.core.phone import is_valid_phone, normalize_phone
 from app.db.session import session_scope
 from app.models import Person, Role, StudentType, WebSession
-from app.platform import periods, provision, registry
+from app.platform import leads, periods, provision, registry
 from app.platform.db import platform_scope
 from app.platform.models import (
     Account,
@@ -85,7 +85,7 @@ def get(db: Session, workspace_id: int) -> WorkspaceRow:
 
 def add(
     name: str, slug: str, phone: str | None, note: str | None, trial_days: int | None, actor: str,
-    self_made: bool = False,
+    self_made: bool = False, lead_id: int | None = None,
 ) -> int:
     """A coach with a panel of their own. The row is kept even when building its database
     fails, so that it can be tried again rather than entered again."""
@@ -102,6 +102,7 @@ def add(
         row = WorkspaceRow(account=account, slug=slug)
         db.add_all([account, row])
         db.flush()
+        leads.attach(db, account, lead_id)
         _give(db, account, PeriodKind.TRIAL, T.TRIAL_TITLE, days)
         log(db, account.id, actor, T.E_CREATED.format(days=days))
         workspace_id = row.id

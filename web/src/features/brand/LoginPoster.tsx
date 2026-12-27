@@ -12,6 +12,7 @@ import PlayIcon from "~icons/solar/play-circle-linear";
 import PlainIcon from "~icons/solar/plain-linear";
 import { useQuery } from "@tanstack/react-query";
 import { BannerSlider } from "@/features/banners/BannerSlider";
+import { loginConfigQuery } from "@/features/auth/api";
 import { slidesQuery } from "@/features/banners/api";
 import { t } from "@/strings";
 import { type ContactKind, logoUrl } from "./api";
@@ -23,6 +24,8 @@ const ICONS: Record<ContactKind, ComponentType<SVGProps<SVGSVGElement>>> = { web
 /** The coach's side of the login page: a band on a phone, a full-height poster beside the form on a desktop. */
 export function LoginPoster() {
 	const brand = useBrand();
+	// Where no athlete trains, the poster speaks to coaches.
+	const says = useQuery(loginConfigQuery).data?.only_platform ? { title: t.finder.poster, text: t.finder.posterText } : { title: t.login.posterTitle, text: t.login.posterText };
 	const slides = useQuery(slidesQuery("LOGIN")).data ?? [];
 	if (slides.length) {
 		return (
@@ -38,8 +41,8 @@ export function LoginPoster() {
 			<ProductMark className="absolute -bottom-6 -end-10 -z-10 h-28 opacity-10 lg:-bottom-10 lg:-end-20 lg:h-72" />
 			<PosterMark onAccent />
 			<div className="flex flex-col gap-2 lg:max-w-sm lg:gap-5">
-				<p className="max-w-56 text-xl font-black leading-snug lg:max-w-none lg:text-5xl lg:leading-tight">{brand.login_title || t.login.posterTitle.map((line) => <span key={line} className="lg:block">{line} </span>)}</p>
-				<p className="hidden text-lg leading-relaxed lg:block">{brand.login_text || (brand.login_title ? null : t.login.posterText)}</p>
+				<p className="max-w-56 text-xl font-black leading-snug lg:max-w-none lg:text-5xl lg:leading-tight">{brand.login_title || says.title.map((line) => <span key={line} className="lg:block">{line} </span>)}</p>
+				<p className="hidden text-lg leading-relaxed lg:block">{brand.login_text || (brand.login_title ? null : says.text)}</p>
 			</div>
 			<Contacts className="hidden lg:block" />
 		</div>

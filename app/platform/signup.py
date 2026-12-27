@@ -24,7 +24,7 @@ from app.core.config import base_settings
 from app.core.exceptions import ConflictError, DomainError, UnavailableError, ValidationError
 from app.core.phone import normalize_phone
 from app.db.session import session_scope
-from app.platform import coaches, online, periods, registry
+from app.platform import coaches, leads, online, periods, registry
 from app.platform.db import platform_scope
 from app.platform.models import Account, PhoneCode, WorkspaceState, utcnow
 from app.services import sms, sms_panels
@@ -132,7 +132,29 @@ def _use_code(phone: str, code: str) -> None:
             raise ValidationError(T.SIGNUP_CODE)
 
 
-def register(name: str, slug: str, raw_phone: str, code: str) -> str | None:
+def _about(about: leads.About) -> str:
+    """What the owner reads of it in the bot, a line for each thing that was written."""
+    said = [
+        about.business, about.city, T.LEAD_KINDS.get(about.kind or ""),
+        T.LEAD_SIZES.get(about.size or ""), about.wants,
+    ]
+    return "".join(f"\n{line.strip()[:300]}" for line in said if line and line.strip())
+
+
+def order(name: str, raw_phone: str, about: leads.About) -> None:
+    """Only the request: the owner calls them back and makes the panel."""
+    name, phone = coaches.clean_name(name), normalize_phone(raw_phone)
+    if not _MOBILE.fullmatch(phone):
+        raise ValidationError(T.SIGNUP_PHONE)
+    with platform_scope() as db:
+        # Somebody with a panel already gets no hint of it here; it is one more person to call.
+        leads.order(db, name, phone, about)
+    online.tell_owner(T.OWNER_ORDER.format(name=name, phone=phone, about=_about(about)))
+
+
+def register(
+    name: str, slug: str, raw_phone: str, code: str, about: leads.About | None = None
+) -> str | None:
     """The link to the new panel, where the coach picks a username and password. None when it
     was not built: the owner is told and finishes it."""
     with platform_scope() as db:
@@ -142,12 +164,19 @@ def register(name: str, slug: str, raw_phone: str, code: str) -> str | None:
         coaches.free_slug(db, slug)
     if needs_code():
         _use_code(phone, code)
-    made = coaches.add(name, slug, phone, None, None, T.SIGNUP_ACTOR, self_made=True)
+    about = about or leads.About()
+    with platform_scope() as db:
+        lead_id = leads.order(db, name, phone, about).id
+    made = coaches.add(
+        name, slug, phone, None, None, T.SIGNUP_ACTOR, self_made=True, lead_id=lead_id
+    )
     with platform_scope() as db:
         is_ready = coaches.get(db, made).state == WorkspaceState.READY
     if not is_ready:
         online.tell_owner(T.OWNER_SIGNUP_FAILED.format(name=name, phone=phone))
         return None
     link = coaches.invite(made, T.SIGNUP_ACTOR)
-    online.tell_owner(T.OWNER_SIGNUP.format(name=name, phone=phone, host=registry.host_of(slug)))
+    online.tell_owner(
+        T.OWNER_SIGNUP.format(name=name, phone=phone, host=registry.host_of(slug)) + _about(about)
+    )
     return link

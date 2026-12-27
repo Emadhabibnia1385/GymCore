@@ -19,13 +19,47 @@ students stay where they are. That panel gets one more page, «مربی‌ها»
 
 The owner sees how many athletes a coach has, and nothing else of the coach's data.
 
+Two more pages, «درآمد» and «مشتری‌ها», are about the owner's own trade:
+
+- **Income**: received this month and in the last 12 Jalali months, the monthly income of the subscriptions running today, what the next 30
+  days' renewals are worth, how many went from the trial to buying, how many stayed through the last 30 days, and who renews within two weeks.
+- **Customers**: everyone who ordered, asked or bought, each with a phone, the gym, the city, what they need, notes and a day to follow up.
+  Where a customer with a panel stands (on trial, subscriber, ended) comes from the subscription and is never typed. A panel can be made from a
+  customer's page. From 9 in the morning the owner's bot says, once a day, how many are to be called.
+
+## An installation that is only the platform
+
+With `PLATFORM_ONLY=true` beside `PLATFORM_DOMAIN` the first panel is nobody's gym: its menu is income, customers, coaches and settings, and its owner needs
+no messenger account. The first way in is a link that works once, within 2 days:
+
+    python -m app.platform.owner "name" --month 999000
+
+makes the owner and prints the link, where they pick a username and password. `--month` also makes a monthly plan at that price (Toman) and opens
+ordering, when there is no plan yet. Run it again when the password is lost.
+
+- `/` is the **landing page** for a visitor who has not signed in (`web/landing/`, built to `web/dist/landing/index.html`); the web server chooses, see
+  [gymcore-platform.conf](../deploy/nginx/gymcore-platform.conf). It reads the price and the trial days from the platform's settings.
+- `/start` is the order: a panel at once, or `/start?ask=true`, which only leaves a number for the owner to call.
+- `/login` asks a coach for their panel's address and takes them there; the owner signs in under it.
+
+### Beside a panel that is already on the server
+
+    sudo bash /opt/gymcore/deploy/platform.sh install gymcore.example      # port 8825, or give another
+    sudo bash /opt/gymcore/deploy/platform.sh owner "name" --month 999000
+
+It runs the code of `/opt/gymcore` with settings, a secret key, databases and files of its own in `/var/lib/gymcore-platform`, as the services
+`gymcore-platform-{api,worker,telegram,bale}`. The panel that was there is not touched. `install.sh` restarts it after every update; as it starts it backs up
+and migrates its databases. Backups are in `/var/backups/gymcore-platform`, each night and before new migrations. The web server is yours to set up:
+copy [gymcore-platform.conf](../deploy/nginx/gymcore-platform.conf), with a certificate for the domain and `*.` under it.
+
 ## Coaches signing up by themselves
 
 Off until the owner turns on «مربی‌ها خودشان ثبت‌نام کنند». Then `<first panel>/start` takes a name, a mobile number and an address, builds the panel with
 the trial days, and leads to the page where the coach picks a username and password. The owner's bot says who came.
 
 Every panel is a database, so there are limits: one panel for a mobile number, a ceiling of new panels a day (20, in the settings), and a few tries from one
-visitor. When the SMS panel of the owner's own gym is on, the number is proven with a code first; without it the number is only written down.
+visitor. The form also takes the name of the gym, the city, the kind of work, how many athletes, and what is needed; all of it optional, and kept on the
+customer's page. Whoever only wants a call is written there too, also while signing up is off. When the SMS panel of the owner's own gym is on, the number is proven with a code first; without it the number is only written down.
 
 ## What a coach does
 

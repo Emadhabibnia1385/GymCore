@@ -37,6 +37,12 @@ bun run typecheck && bun run test && bun run build
 Sign-in: Telegram's widget → `POST /api/auth/telegram` verifies the signature → an httpOnly cookie
 keeps the browser signed in for a year of use. Admin rights are the bot's own owner whitelist.
 
+## The landing page
+
+`landing/` is a page of its own, for the address of a platform (`PLATFORM_ONLY`, see `docs/platform.md`): plain HTML, one stylesheet and a small script, none of
+the app's code. `bun run build` writes it to `dist/landing/index.html`; while developing it is at `/landing/index.html`. Its pictures come from the README's
+screenshots: `python scripts/landing_shots.py` cuts them again after those are retaken.
+
 ## Shipping a change
 
 `web/dist` is committed: the server has no build tools and serves it as it is (nginx,

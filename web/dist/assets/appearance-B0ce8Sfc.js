@@ -1,0 +1,1 @@
+import{S as e}from"./brand-B2prIjID.js";var t=e;export{t as component};

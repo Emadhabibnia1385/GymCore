@@ -12,7 +12,9 @@ export function SettingsPage() {
 	const queryClient = useQueryClient();
 	const settings = useQuery(settingsQuery);
 	const contacts = useQuery(contactsQuery);
-	const panel = useQuery(meQuery).data?.panel;
+	const me = useQuery(meQuery).data;
+	const panel = me?.panel;
+	const only = me?.only_platform ?? false; // no gym here: only what the platform itself uses
 	const [editing, setEditing] = useState<Setting | null>(null);
 	const [link, setLink] = useState<Contact | "new" | null>(null);
 	const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin"] });
@@ -44,7 +46,7 @@ export function SettingsPage() {
 					{ to: "/catalog", title: t.catalog.title, hint: t.catalog.settingsHint },
 					{ to: "/messages", title: t.nav.messages, hint: s.messagesHint },
 					{ to: "/system", title: t.system.title, hint: t.system.settingsHint },
-				].map((item) => (
+				].filter((item) => !only || ["/appearance", "/sms", "/banners", "/system"].includes(item.to)).map((item) => (
 					<Link key={item.to} to={item.to} className="flex flex-col gap-1 rounded-2xl border border-border bg-surface p-4 outline-none hover:bg-surface-secondary focus-visible:ring-2 focus-visible:ring-accent">
 						<span className="font-semibold">{item.title}</span>
 						<span className="text-sm text-muted">{item.hint}</span>
@@ -52,7 +54,7 @@ export function SettingsPage() {
 				))}
 			</div>
 			<div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
-			<SectionCard title={s.title}>
+			{only ? null : <SectionCard title={s.title}>
 				<ul className="flex flex-col gap-2">
 					{settings.data.map((row) => (
 						<li key={row.key}>
@@ -70,7 +72,7 @@ export function SettingsPage() {
 						</li>
 					))}
 				</ul>
-			</SectionCard>
+			</SectionCard>}
 			<div className="flex min-w-0 flex-col gap-4">
 			<SectionCard title={s.contacts} description={s.contactsHint}>
 				<ul className="flex flex-col gap-2">

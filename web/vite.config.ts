@@ -20,5 +20,14 @@ export default defineConfig({
 		Icons({ compiler: "jsx", jsx: "react", autoInstall: false }),
 	],
 	resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
+	// Two pages: the panel, and the landing page of a platform (served at / by the web server).
+	build: {
+		rollupOptions: {
+			input: {
+				main: fileURLToPath(new URL("./index.html", import.meta.url)),
+				landing: fileURLToPath(new URL("./landing/index.html", import.meta.url)),
+			},
+		},
+	},
 	server: { proxy: { "/api": { target: api, changeOrigin: false } } },
 });

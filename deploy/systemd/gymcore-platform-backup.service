@@ -1,0 +1,7 @@
+[Unit]
+Description=GymCore platform: nightly backup (to /var/backups/gymcore-platform)
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/gymcore/deploy/platform.sh backup daily
+Nice=10

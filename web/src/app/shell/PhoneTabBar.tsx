@@ -4,7 +4,7 @@ import { tv } from "tailwind-variants";
 import type { Me } from "@/features/auth";
 import type { Section } from "@/features/brand";
 import { t } from "@/strings";
-import { navFor, PHONE_TABS } from "./nav";
+import { navFor, PHONE_TABS, platformOf } from "./nav";
 
 const tab = tv({
 	slots: {
@@ -16,13 +16,13 @@ const tab = tv({
 });
 
 // The phone's main menu, at the bottom within thumb reach and clear of the home indicator.
-export function PhoneTabBar({ role, isShown }: { role: Me["role"]; isShown: (section: Section) => boolean }) {
+export function PhoneTabBar({ me, isShown }: { me: Me; isShown: (section: Section) => boolean }) {
 	const bar = useBottomBar<HTMLElement>();
 	const slots = tab();
 	return (
 		<nav ref={bar} aria-label={t.nav.label} className={slots.bar()}>
 			<ul className={slots.list()}>
-				{navFor(role, isShown).slice(0, PHONE_TABS).map(({ to, label, Icon }) => (
+				{navFor(me.role, isShown, false, platformOf(me)).filter((item) => !item.menuOnly).slice(0, PHONE_TABS).map(({ to, label, Icon }) => (
 					<li key={to} className="flex flex-1">
 						<Link to={to} activeOptions={{ exact: to === "/" }} className={slots.link()} activeProps={{ className: slots.current(), "aria-current": "page" }}>
 							<Icon className="size-6" aria-hidden />

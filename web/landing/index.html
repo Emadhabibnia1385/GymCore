@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#b2f828" />
+    <title>GymCore | پنل مدیریت باشگاه و مربی بدنسازی</title>
+    <meta name="description" content="حضور و غیاب، برنامهٔ تمرین و تغذیه، پول و پیام ورزشکارها در یک پنل فارسی، با ربات تلگرام و بلهٔ خودت. ۱۴ روز رایگان." />
+    <link rel="canonical" href="https://gymcore.nyxon.tech/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:site_name" content="GymCore" />
+    <meta property="og:url" content="https://gymcore.nyxon.tech/" />
+    <meta property="og:title" content="GymCore، پنل باشگاه تو" />
+    <meta property="og:description" content="حضور و غیاب، برنامه، پول و پیام ورزشکارها در یک پنل، با ربات خودت." />
+    <meta property="og:image" content="https://gymcore.nyxon.tech/landing-card.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+    <link rel="preload" href="/fonts/webfonts/Vazirmatn[wght].woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./landing.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">رفتن به متن</a>
+
+    <header class="top">
+      <a class="mark" href="/" aria-label="GymCore">
+        <svg viewBox="96 160 320 192" aria-hidden="true"><rect x="96" y="176" width="48" height="160" rx="14" /><rect x="368" y="176" width="48" height="160" rx="14" /><rect x="152" y="208" width="36" height="96" rx="12" /><rect x="324" y="208" width="36" height="96" rx="12" /><rect x="188" y="244" width="136" height="24" rx="12" /></svg>
+        <span dir="ltr">GymCore</span>
+      </a>
+      <nav aria-label="بخش‌های صفحه">
+        <a href="#day">یک روز کاری</a>
+        <a href="#all">امکانات</a>
+        <a href="#price">قیمت</a>
+        <a href="#faq">سؤال‌ها</a>
+      </nav>
+      <a class="enter" href="/login">ورود</a>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="hero-words">
+          <h1>دفتر باشگاه را ببند، پنلش را باز کن.</h1>
+          <p>حضور و غیاب، برنامهٔ تمرین و تغذیه، پول و پیام ورزشکارها یک جا جمع می‌شود. ورزشکارت هم با ربات تلگرام و بلهٔ خودت همه‌اش را می‌بیند.</p>
+          <div class="actions">
+            <a class="button" data-start href="/start">سفارش پنل</a>
+            <a class="button quiet" href="/start?ask=true">اول با ما صحبت کن</a>
+          </div>
+          <p class="small"><span data-trial>۱۴</span> روز اول رایگان است و کارت بانکی نمی‌خواهد.</p>
+        </div>
+
+        <div class="book" role="group" aria-label="نمونهٔ دفتر حضور و غیاب؛ امتحانش کن">
+          <div class="book-head">
+            <div>
+              <strong>نگین حسینی</strong>
+              <span>فیتنس، دورهٔ ۱۲ جلسه‌ای</span>
+            </div>
+            <div class="left"><b data-left>۱۲</b><span>جلسه مانده</span></div>
+          </div>
+          <div class="pages" data-sessions></div>
+          <div class="stamps" role="group" aria-label="ثبت برای جلسهٔ انتخاب‌شده">
+            <button type="button" data-stamp="present">حاضر</button>
+            <button type="button" data-stamp="excused">غیبت مجاز</button>
+            <button type="button" data-stamp="absent">غیبت غیرمجاز</button>
+            <button type="button" data-stamp="cancelled">لغو مربی</button>
+          </div>
+          <div class="answer">
+            <p data-said aria-live="polite">یک جلسه را انتخاب کن و نتیجه‌اش را بزن.</p>
+            <button type="button" data-again>از اول</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="day" id="day">
+        <h2>یک روز کاری با GymCore</h2>
+        <ol>
+          <li>
+            <div class="when"><time datetime="08:00">۸ صبح</time></div>
+            <div class="what">
+              <h3>قبل از قهوه می‌دانی امروز چه خبر است</h3>
+              <p>رسیدهای منتظر تأیید، دوره‌هایی که رو به پایان است، پیگیری‌های امروز و کلاس‌های روز به ترتیب ساعت. لازم نیست چیزی را به خاطر بسپاری.</p>
+            </div>
+            <picture><source media="(max-width: 36rem)" srcset="./img/dashboard-small.webp" width="900" height="900" /><img src="./img/dashboard.webp" width="1400" height="1049" alt="داشبورد مربی: کارهای نیازمند اقدام، کلاس‌های امروز و درآمد و هزینهٔ ماه" /></picture>
+          </li>
+          <li>
+            <div class="when"><time datetime="17:00">۵ عصر</time></div>
+            <div class="what">
+              <h3>حضور و غیاب با یک لمس</h3>
+              <p>جلسهٔ مانده همیشه خودش حساب می‌شود. غیبت مجاز به ته دوره می‌رود، غیبت غیرمجاز می‌سوزد، و ورزشکار همان لحظه در ربات خبردار می‌شود. اگر بخواهی، خودشان جلوی در با QR حاضری می‌زنند.</p>
+            </div>
+            <picture><source media="(max-width: 36rem)" srcset="./img/attendance-small.webp" width="900" height="900" /><img src="./img/attendance.webp" width="1400" height="759" loading="lazy" alt="صفحهٔ حضور و غیاب: روزهای هفته و دکمه‌های نتیجهٔ هر جلسه" /></picture>
+          </li>
+          <li>
+            <div class="when"><time datetime="19:00">۷ شب</time></div>
+            <div class="what">
+              <h3>برنامه را می‌نویسی، PDF مرتب تحویل می‌دهی</h3>
+              <p>تمرین با ست، تکرار، تمپو و وزنهٔ پیشنهادی از روی رکورد خودش. تغذیه با کالری و درشت‌مغذی هر روز و بانکی از نزدیک ۲۰۰۰ غذا. یک بار قالب بساز و برای نفر بعدی فقط اندازه‌ها را تنظیم کن.</p>
+            </div>
+            <picture><source media="(max-width: 36rem)" srcset="./img/nutrition-small.webp" width="900" height="900" /><img src="./img/nutrition.webp" width="1400" height="1259" loading="lazy" alt="برنامهٔ غذایی: کالری و درشت‌مغذی هر روز هفته در برابر هدف" /></picture>
+          </li>
+          <li>
+            <div class="when"><time datetime="22:00">۱۰ شب</time></div>
+            <div class="what">
+              <h3>حساب ماه بسته است</h3>
+              <p>چه کسی بدهکار است، این ماه چقدر ماند، چند نفر تمدید می‌کنند و قیمت کدام کلاس را باید عوض کنی. عددها از پرداخت‌ها و هزینه‌هایی می‌آید که خودت ثبت کرده‌ای.</p>
+            </div>
+            <picture><source media="(max-width: 36rem)" srcset="./img/money-small.webp" width="900" height="900" /><img src="./img/money.webp" width="1400" height="1259" loading="lazy" alt="تحلیل مالی: نرخ تمدید، درآمد هر ورزشکار و فهرست کارهای پیشنهادی" /></picture>
+          </li>
+        </ol>
+      </section>
+
+      <section class="athlete">
+        <div class="athlete-words">
+          <h2>ورزشکارت چیزی نصب نمی‌کند</h2>
+          <p>همه‌چیز از ربات تلگرام، ربات بله یا مرورگر در دسترس است؛ با اسم، لوگو و رنگ باشگاه تو. هر سه یک حساب‌اند.</p>
+          <ul>
+            <li>جلسه‌های مانده و جلسهٔ بعدی</li>
+            <li>تمرین زنده، ست به ست با زمان استراحت</li>
+            <li>گفت‌وگو با تو، با عکس و فیلم</li>
+            <li>پرداخت، رسید و دورهٔ بعد</li>
+          </ul>
+        </div>
+        <div class="phones">
+          <img src="./img/phone-live.webp" width="600" height="1298" loading="lazy" alt="تمرین زنده در پنل ورزشکار" />
+          <img src="./img/phone-course.webp" width="600" height="1298" loading="lazy" alt="دورهٔ ورزشکار: جلسه‌های باقی‌مانده و جدول جلسات" />
+          <img src="./img/phone-chat.webp" width="600" height="1298" loading="lazy" alt="گفت‌وگوی ورزشکار با مربی" />
+        </div>
+      </section>
+
+      <section class="ask">
+        <h2>به دستیارت بگو، خودش در پنل انجام می‌دهد</h2>
+        <ul>
+          <li>حاضری امروز را بزن</li>
+          <li>کی به من بدهکار است؟</li>
+          <li>برای نگین یک برنامهٔ سه‌روزه پیشنهاد بده</li>
+          <li>این ماه نسبت به ماه قبل چطور بود؟</li>
+        </ul>
+        <p>پاک کردن، پیام گروهی و تصمیم‌های مالی را بدون تأیید تو انجام نمی‌دهد. دستیار با کلید هوش مصنوعی خودت کار می‌کند و هزینه‌اش جداست.</p>
+      </section>
+
+      <section class="all" id="all">
+        <h2>همهٔ چیزهایی که با اشتراک می‌گیری</h2>
+        <div class="lists">
+          <div><h3>کلاس و دوره</h3><ul><li>حضور و غیاب روزانه و جدول ماه</li><li>برنامهٔ هفتگی کلاس‌ها</li><li>کلاس گروهی با ظرفیت و فهرست انتظار</li><li>دورهٔ حضوری و غیرحضوری</li><li>ورود با QR</li></ul></div>
+          <div><h3>برنامه</h3><ul><li>برنامهٔ تمرین با PDF و فیلم حرکت</li><li>برنامهٔ غذایی با کالری و درشت‌مغذی</li><li>قالب و بستهٔ آماده</li><li>اندازه‌های بدن و عکس پیشرفت</li><li>عادت روزانه و چالش</li></ul></div>
+          <div><h3>پول</h3><ul><li>شهریه، بدهی و هزینه</li><li>تأیید رسید کارت‌به‌کارت</li><li>پرداخت آنلاین با درگاه خودت</li><li>تحلیل درآمد و پیشنهاد قیمت</li><li>خروجی اکسل</li></ul></div>
+          <div><h3>فروش و ارتباط</h3><ul><li>ربات تلگرام و بلهٔ اختصاصی</li><li>صفحهٔ معرفی مربی و فرم سفارش دوره</li><li>پیگیری مشتری و یادآوری تمدید</li><li>کد تخفیف و پیام هدفمند</li><li>پرسش‌نامهٔ سلامت و قرارداد</li></ul></div>
+        </div>
+      </section>
+
+      <section class="price" id="price">
+        <div>
+          <h2>یک اشتراک، همهٔ امکانات</h2>
+          <p class="amount"><b data-price>۹۹۹٬۰۰۰</b> <span>تومان، <span data-days>هر ماه</span></span></p>
+          <p data-limit>تعداد ورزشکار سقف ندارد.</p>
+        </div>
+        <ol class="steps">
+          <li><strong>فرم سفارش را پر کن.</strong> نام، موبایل و نشانی‌ای که برای پنلت می‌خواهی.</li>
+          <li><strong>گذرواژه‌ات را بساز و وارد شو.</strong> پنل همان لحظه آماده است و <span data-trial>۱۴</span> روز رایگان کار می‌کند.</li>
+          <li><strong>اگر راضی بودی، ادامه بده.</strong> از داخل پنل پرداخت می‌کنی. اگر نه، کاری لازم نیست.</li>
+        </ol>
+        <div class="actions">
+          <a class="button dark" data-start href="/start">سفارش پنل</a>
+          <a class="button quiet" href="/start?ask=true">اول با ما صحبت کن</a>
+        </div>
+      </section>
+
+      <section class="faq" id="faq">
+        <h2>سؤال‌هایی که مربی‌ها می‌پرسند</h2>
+        <details><summary>اطلاعات ورزشکارهایم را کسی می‌بیند؟</summary><p>پایگاه دادهٔ هر مربی جداست. مدیر GymCore در پنلش فقط تعداد ورزشکارهای فعالت را می‌بیند؛ نام، برنامه و پولشان را نه.</p></details>
+        <details><summary>اگر اشتراکم تمام شود چه می‌شود؟</summary><p>چند روز مهلت داری و همه‌چیز مثل قبل کار می‌کند. بعد پنل فقط‌خواندنی می‌شود و در آخر بسته می‌شود. داده‌ای پاک نمی‌شود و با تمدید همه‌چیز برمی‌گردد.</p></details>
+        <details><summary>ربات تلگرام و بله را چطور وصل کنم؟</summary><p>در BotFather یک ربات می‌سازی و توکنش را در پنل می‌گذاری. مرحله‌هایش داخل پنل نوشته شده و ربات تا چند ثانیه بعد جواب می‌دهد.</p></details>
+        <details><summary>می‌توانم از دامنهٔ خودم استفاده کنم؟</summary><p>بله. پنل با نشانی اختصاصی روی GymCore ساخته می‌شود و اگر دامنه داشته باشی، آن را هم در تنظیمات وصل می‌کنی.</p></details>
+        <details><summary>هزینهٔ دیگری هم دارد؟</summary><p>اشتراک همهٔ امکانات را باز می‌کند. درگاه پرداخت، پنل پیامک و هوش مصنوعی اختیاری‌اند و اگر بخواهی، حساب خودت را وصل می‌کنی و هزینه‌شان را به همان سرویس می‌دهی.</p></details>
+        <details><summary>روی گوشی هم کار می‌کند؟</summary><p>بله. پنل برای گوشی طراحی شده و مثل یک برنامه روی صفحهٔ اصلی گوشی نصب می‌شود.</p></details>
+      </section>
+    </main>
+
+    <footer>
+      <p class="last">کلاس بعدی را با پنل خودت شروع کن.</p>
+      <div class="actions">
+        <a class="button" data-start href="/start">سفارش پنل</a>
+        <a class="button line" href="/login">ورود به پنل</a>
+      </div>
+      <p class="small" data-support hidden></p>
+      <p class="small">تصویرها از یک باشگاه نمونه با نام‌ها و عددهای ساختگی است. ساختهٔ تیم <span dir="ltr">nyxon</span></p>
+    </footer>
+    <script type="module" src="./landing.ts"></script>
+  </body>
+</html>

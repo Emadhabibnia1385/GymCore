@@ -25,6 +25,12 @@
 	}
 }
 
+/* The page fills the screen even when it says little, so the credit line stays at its foot. */
+#main {
+	display: flex;
+	flex-direction: column;
+}
+
 /* The menu is the panel's main tool: its words are a step larger than the page's text. */
 aside nav a {
 	font-size: 1.125rem;

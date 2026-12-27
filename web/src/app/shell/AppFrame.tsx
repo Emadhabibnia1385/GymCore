@@ -9,24 +9,28 @@ import { studentStateQuery } from "@/features/assistant";
 import { logout, type Me } from "@/features/auth";
 import { BrandMark, NyxonCredit, useSections } from "@/features/brand";
 import { depositsQuery } from "@/features/payments";
-import { SubscriptionBanner } from "@/features/platform";
+import { platformWaitingQuery, SubscriptionBanner } from "@/features/platform";
 import { coachWaitingQuery, myWaitingQuery } from "@/features/waiting";
 import { useInstall } from "@/features/pwa";
 import { Appear } from "@/shared/Appear";
 import { t } from "@/strings";
-import { navFor } from "./nav";
+import { navFor, platformOf } from "./nav";
 import { PhoneTabBar } from "./PhoneTabBar";
 
 export function AppFrame({ me }: { me: Me }) {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	// The page on screen, not the address: that one changes while the next page is still loading.
 	const shown = useRouterState({ select: (state) => state.matches.at(-1)?.pathname ?? "" });
-	const waiting = useQuery({ ...depositsQuery, enabled: me.role === "admin", refetchInterval: 60_000 }).data?.length;
+	const isCoach = me.role === "admin" && platformOf(me) !== "only";
+	const waiting = useQuery({ ...depositsQuery, enabled: isCoach, refetchInterval: 60_000 }).data?.length;
 	const hasAssistant = useQuery({ ...studentStateQuery, enabled: me.role === "student" }).data?.open ?? false;
-	const coach = useQuery({ ...coachWaitingQuery, enabled: me.role === "admin" }).data;
+	const coach = useQuery({ ...coachWaitingQuery, enabled: isCoach }).data;
 	const mine = useQuery({ ...myWaitingQuery, enabled: me.role === "student" }).data;
+	const selling = useQuery({ ...platformWaitingQuery, enabled: me.runs_platform, refetchInterval: 60_000 }).data;
 	const badges: Record<string, number | undefined> = {
 		"/finance": waiting,
+		"/customers": selling?.leads,
+		"/coaches": selling?.payments,
 		"/chat": coach ? coach.unread + coach.forms : mine?.unread,
 		"/papers": coach?.health,
 		"/health": mine && Number(mine.health) + mine.contracts.length,
@@ -62,7 +66,7 @@ export function AppFrame({ me }: { me: Me }) {
 				// On a phone the logo sits in the middle of the top bar; from lg up it lives atop the sidebar.
 				header={<div className="flex w-full justify-center lg:hidden"><BrandMark /></div>}
 				navLabel={t.nav.label}
-				nav={navFor(me.role, isShown, hasAssistant, me.runs_platform, mine).map(({ to, label, Icon }) => ({
+				nav={navFor(me.role, isShown, hasAssistant, platformOf(me), mine).map(({ to, label, Icon }) => ({
 					href: to,
 					label,
 					icon: <Icon className="size-6" />,
@@ -78,7 +82,7 @@ export function AppFrame({ me }: { me: Me }) {
 					<AccountMenu
 						name={me.name}
 						avatarSrc={me.avatar ? `/api/me/avatar?v=${me.avatar}` : (me.character ?? undefined)}
-						description={me.role === "admin" ? t.role.coach : t.role.student}
+						description={platformOf(me) === "only" ? t.platform.ownerRole : me.role === "admin" ? t.role.coach : t.role.student}
 						items={items}
 						onAction={(id) => (id === "logout" ? void signOut() : void install?.())}
 					/>
@@ -92,9 +96,9 @@ export function AppFrame({ me }: { me: Me }) {
 				<Appear id={shown}>
 					<Outlet />
 				</Appear>
-				<NyxonCredit className="pt-8 pb-(--nasim-bottom-bar,0px) lg:pb-0" />
+				<NyxonCredit className="pt-8" />
 			</AppShell>
-			<PhoneTabBar role={me.role} isShown={isShown} />
+			<PhoneTabBar me={me} isShown={isShown} />
 		</>
 	);
 }

@@ -9,7 +9,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.web import Me, _open_session
@@ -26,10 +26,23 @@ from app.core.jalali import (
 )
 from app.db.session import get_db
 from app.models import Person, Platform, WebSession
-from app.platform import billing, channels, coaches, online, periods, provision, registry, signup
+from app.platform import (
+    billing,
+    channels,
+    coaches,
+    income,
+    leads,
+    online,
+    periods,
+    provision,
+    registry,
+    signup,
+)
+from app.platform import owner as platform_owner
 from app.platform.db import platform_scope
 from app.platform.models import (
     Event,
+    Lead,
     OnlineState,
     Payment,
     PaymentState,
@@ -165,6 +178,7 @@ class CoachBody(BaseModel):
 
 class NewCoach(CoachBody):
     trial_days: int | None = None
+    lead_id: int | None = None  # who ordered it
 
 
 class Reason(BaseModel):
@@ -299,7 +313,9 @@ def overview() -> Overview:
 
 @owner.post("/coaches", response_model=Made, status_code=201, operation_id="platform_coach_add")
 def add_coach(body: NewCoach, by: str = Depends(_name)) -> Made:
-    made = coaches.add(body.name, body.slug, body.phone, body.note, body.trial_days, by)
+    made = coaches.add(
+        body.name, body.slug, body.phone, body.note, body.trial_days, by, lead_id=body.lead_id
+    )
     with platform_scope() as db:
         ready = coaches.get(db, made).state == WorkspaceState.READY
     return Made(id=made, invite=coaches.invite(made, by) if ready else None)
@@ -506,6 +522,213 @@ def disconnect_gateway() -> GatewayView:
     return read_gateway()
 
 
+# --- the owner: who it is sold to, and what it earns ---
+
+
+class Choice(BaseModel):
+    id: str
+    label: str
+
+
+class LeadNoteView(BaseModel):
+    date: str
+    actor: str
+    text: str
+
+
+class LeadView(BaseModel):
+    id: int
+    coach_id: int | None  # their panel
+    name: str
+    phone: str | None
+    business: str | None
+    city: str | None
+    kind: str | None
+    size: str | None
+    source: str
+    wants: str | None
+    stage: str  # NEW | TALKING | LOST, or with a panel TRIAL | CUSTOMER | ENDED
+    lost_reason: str | None
+    follow_up_on: date | None
+    follow_up: str | None  # the same day, to be read
+    is_due: bool
+    date: str
+    paid: int
+    notes: list[LeadNoteView]
+
+
+class Leads(BaseModel):
+    rows: list[LeadView]
+    kinds: list[Choice]
+    sizes: list[Choice]
+    sources: list[Choice]
+
+
+class AboutBody(BaseModel):
+    business: str = Field(default="", max_length=300)
+    city: str = Field(default="", max_length=200)
+    kind: str | None = Field(default=None, max_length=20)
+    size: str | None = Field(default=None, max_length=20)
+    source: str = Field(default="OTHER", max_length=20)
+    wants: str = Field(default="", max_length=4000)
+
+    def about(self) -> leads.About:
+        return leads.About(self.business, self.city, self.kind, self.size, self.source, self.wants)
+
+
+class LeadBody(AboutBody):
+    name: str = Field(max_length=200)
+    phone: str | None = Field(default=None, max_length=30)
+    stage: str = Field(default="NEW", max_length=20)
+    lost_reason: str | None = Field(default=None, max_length=1000)
+    follow_up_on: date | None = None
+
+
+class LeadMade(BaseModel):
+    id: int
+
+
+class NoteBody(BaseModel):
+    text: str = Field(max_length=4000)
+
+
+class IncomeMonth(BaseModel):
+    key: str
+    label: str
+    year: int
+    income: int
+    payments: int
+
+
+class RenewalView(BaseModel):
+    coach_id: int
+    name: str
+    phone: str | None
+    ends: str
+    days_left: int
+    amount: int
+
+
+class Income(BaseModel):
+    months: list[IncomeMonth]
+    total: int
+    monthly: int
+    paying: int
+    expected: int
+    tried: int
+    converted: int
+    before: int
+    lost: int
+    renewals: list[RenewalView]
+
+
+class Waiting(BaseModel):
+    """The numbers on the menu."""
+
+    leads: int
+    payments: int
+
+
+def _choices(of: dict[str, str]) -> list[Choice]:
+    return [Choice(id=key, label=label) for key, label in of.items()]
+
+
+def _lead(row: Lead, today: date, paid: dict[int, int]) -> LeadView:
+    who = row.account or row
+    return LeadView(
+        id=row.id, name=who.name, phone=who.phone, business=row.business, city=row.city,
+        coach_id=row.account.workspaces[0].id if row.account else None,
+        kind=row.kind, size=row.size, source=row.source, wants=row.wants,
+        stage=leads.stage(row, today), lost_reason=row.lost_reason,
+        follow_up_on=row.follow_up_on,
+        follow_up=format_jalali(row.follow_up_on) if row.follow_up_on else None,
+        is_due=row.follow_up_on is not None and row.follow_up_on <= today,
+        date=format_jalali(clock.local_date(row.created_at)),
+        paid=paid.get(row.account_id or 0, 0),
+        notes=[
+            LeadNoteView(date=format_jalali(clock.local_date(n.created_at)), actor=n.actor,
+                         text=n.text)
+            for n in row.notes
+        ],
+    )
+
+
+@owner.get("/leads", response_model=Leads, operation_id="platform_leads")
+def list_leads() -> Leads:
+    with platform_scope() as db:
+        paid: dict[int, int] = dict(db.execute(
+            select(Payment.account_id, func.sum(Payment.amount))
+            .where(Payment.state == PaymentState.APPROVED).group_by(Payment.account_id)
+        ).all())
+        rows = [_lead(row, clock.today(), paid) for row in leads.everyone(db)]
+    return Leads(
+        rows=rows, kinds=_choices(T.LEAD_KINDS), sizes=_choices(T.LEAD_SIZES),
+        sources=_choices(T.LEAD_SOURCES),
+    )
+
+
+def _save_lead(lead_id: int | None, body: LeadBody) -> LeadMade:
+    with platform_scope() as db:
+        return LeadMade(id=leads.save(
+            db, lead_id, body.name, body.phone, body.about(), body.stage, body.lost_reason,
+            body.follow_up_on,
+        ).id)
+
+
+@owner.post("/leads", response_model=LeadMade, status_code=201, operation_id="platform_lead_add")
+def add_lead(body: LeadBody) -> LeadMade:
+    return _save_lead(None, body)
+
+
+@owner.put("/leads/{lead_id}", response_model=LeadMade, operation_id="platform_lead_edit")
+def edit_lead(lead_id: int, body: LeadBody) -> LeadMade:
+    return _save_lead(lead_id, body)
+
+
+@owner.post(
+    "/leads/{lead_id}/notes", response_model=Done, status_code=201,
+    operation_id="platform_lead_note",
+)
+def note_lead(lead_id: int, body: NoteBody, by: str = Depends(_name)) -> Done:
+    with platform_scope() as db:
+        leads.note(db, lead_id, body.text, by)
+    return Done()
+
+
+@owner.delete("/leads/{lead_id}", response_model=Done, operation_id="platform_lead_remove")
+def remove_lead(lead_id: int) -> Done:
+    with platform_scope() as db:
+        leads.remove(db, lead_id)
+    return Done()
+
+
+@owner.get("/income", response_model=Income, operation_id="platform_income")
+def read_income() -> Income:
+    today = clock.today()
+    with platform_scope() as db:
+        seen = income.overview(db)
+    return Income(
+        months=[IncomeMonth.model_validate(m, from_attributes=True) for m in seen.months],
+        total=seen.total, monthly=seen.monthly, paying=seen.paying, expected=seen.expected,
+        tried=seen.tried, converted=seen.converted, before=seen.before, lost=seen.lost,
+        renewals=[
+            RenewalView(coach_id=r.workspace_id, name=r.name, phone=r.phone, amount=r.amount,
+                        ends=format_jalali(r.ends_on), days_left=(r.ends_on - today).days)
+            for r in seen.renewals
+        ],
+    )
+
+
+@owner.get("/waiting", response_model=Waiting, operation_id="platform_waiting")
+def read_waiting() -> Waiting:
+    with platform_scope() as db:
+        return Waiting(
+            leads=leads.waiting(db, clock.today()),
+            payments=db.scalar(select(func.count(Payment.id)).where(
+                Payment.state == PaymentState.WAITING)),
+        )
+
+
 # --- a coach about their own panel ---
 
 
@@ -676,24 +899,34 @@ def _own_address() -> None:
         raise HTTPException(status_code=404, detail=T.NOT_HERE)
 
 
+def _invited_here() -> None:
+    """A coach's panel, or the platform's own where that has no gym in it."""
+    if not (tenancy.is_multi() and base_settings().platform_only):
+        coach_panel()
+
+
 @public.post(
     "/welcome/check", response_model=Invited, operation_id="welcome_check",
-    dependencies=[Depends(_slowly), Depends(coach_panel)],
+    dependencies=[Depends(_slowly), Depends(_invited_here)],
 )
-def check_invite(body: InviteCheck) -> Invited:
+def check_invite(body: InviteCheck, db: Session = Depends(get_db)) -> Invited:
+    if tenancy.current().is_main:
+        return Invited(name=platform_owner.invited_name(db, body.token))
     return Invited(name=coaches.invited_name(body.token))
 
 
 @public.post(
     "/welcome", response_model=Me, operation_id="welcome_accept",
-    dependencies=[Depends(_slowly), Depends(coach_panel)],
+    dependencies=[Depends(_slowly), Depends(_invited_here)],
 )
 def accept_invite(
     body: Accept, request: Request, response: Response, db: Session = Depends(get_db)
 ) -> Me:
-    """The coach's username and password, and the first session with them."""
+    """The username and password of a coach or, in the platform's own panel, its owner; and the
+    first session with them."""
+    way = platform_owner if tenancy.current().is_main else coaches
     try:
-        person = coaches.accept(db, body.token, body.username, body.password)
+        person = way.accept(db, body.token, body.username, body.password)
     except AuthError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     return _open_session(db, person, None, request, response)
@@ -726,14 +959,20 @@ class Offer(BaseModel):
     needs_code: bool
     support: str
     plans: list[PlanView]
+    kinds: list[Choice]
+    sizes: list[Choice]
+    sources: list[Choice]
 
 
 class CodeBody(BaseModel):
     phone: str = Field(max_length=30)
 
 
-class SignUp(CodeBody):
+class Order(CodeBody, AboutBody):
     name: str = Field(max_length=200)
+
+
+class SignUp(Order):
     slug: str = Field(max_length=60)
     code: str = Field(default="", max_length=20)
 
@@ -750,10 +989,12 @@ def offer() -> Offer:
     is_open = signup.is_open()
     with platform_scope() as db:
         said = billing.settings(db)
-        plans = [_plan(p) for p in billing.plans(db, only_active=True)] if is_open else []
+        plans = [_plan(p) for p in billing.plans(db, only_active=True)]
     return Offer(
         open=is_open, trial_days=int(said["trial_days"]), support=said["support"], plans=plans,
         domain=base_settings().platform_domain, needs_code=is_open and signup.needs_code(),
+        kinds=_choices(T.LEAD_KINDS), sizes=_choices(T.LEAD_SIZES),
+        sources=[c for c in _choices(T.LEAD_SOURCES) if c.id != "OWNER"],
     )
 
 
@@ -773,7 +1014,20 @@ def send_code(body: CodeBody, request: Request) -> Done:
 )
 def sign_up(body: SignUp, request: Request) -> SignedUp:
     _limit(request, signup_tries)
-    return SignedUp(url=signup.register(body.name, body.slug, body.phone, body.code))
+    return SignedUp(
+        url=signup.register(body.name, body.slug, body.phone, body.code, body.about())
+    )
+
+
+@public.post(
+    "/start/order", response_model=Done, status_code=201, operation_id="start_order",
+    dependencies=[Depends(_own_address)],
+)
+def order_panel(body: Order, request: Request) -> Done:
+    """Not a panel yet: a request the owner answers, also while signing up is closed."""
+    _limit(request, signup_tries)
+    signup.order(body.name, body.phone, body.about())
+    return Done()
 
 
 @public.get("/edge/host", operation_id="edge_host", include_in_schema=False)

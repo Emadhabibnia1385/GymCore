@@ -8,17 +8,17 @@ import { addCoach, type CoachView, editCoach, PLATFORM } from "./api";
 const p = t.platform;
 
 /** A new coach, ending with the link to send them; or the details of one there is. */
-export function CoachForm({ row, domain, onClose }: { row?: CoachView; domain: string; onClose: () => void }) {
+export function CoachForm({ row, lead, domain, onClose }: { row?: CoachView; lead?: { id: number; name: string; phone: string | null }; domain: string; onClose: () => void }) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
-	const [name, setName] = useState(row?.name ?? "");
-	const [phone, setPhone] = useState(row?.phone ?? "");
+	const [name, setName] = useState(row?.name ?? lead?.name ?? "");
+	const [phone, setPhone] = useState(row?.phone ?? lead?.phone ?? "");
 	const [slug, setSlug] = useState(row?.slug ?? "");
 	const [note, setNote] = useState(row?.note ?? "");
 	const [trial, setTrial] = useState<number | undefined>();
 	const body = { name: name.trim(), slug: slug.trim(), phone: phone.trim() || null, note: note.trim() || null };
 	const refresh = () => queryClient.invalidateQueries({ queryKey: PLATFORM });
-	const add = useMutation({ mutationFn: () => addCoach({ ...body, trial_days: trial ?? null }), gcTime: 0, onSuccess: refresh });
+	const add = useMutation({ mutationFn: () => addCoach({ ...body, trial_days: trial ?? null, lead_id: lead?.id ?? null }), gcTime: 0, onSuccess: refresh });
 	const edit = useMutation({ mutationFn: () => editCoach(row?.id ?? 0, body), onSuccess: async () => { await refresh(); onClose(); } });
 	const save = row ? edit : add;
 

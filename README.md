@@ -334,9 +334,19 @@ One installation can serve many coaches. Its owner adds a coach with a name and 
 plans of their own price, length and size after a trial. Each coach gets a panel at their own address, connects **their own Telegram and Bale bots**
 by pasting a token, may bring **their own domain**, and has a **database of their own**: no coach sees another's students, and the owner sees only how many there are.
 A coach pays online, to the owner's Zarinpal or Zibal gateway, or by card transfer with a receipt the owner approves. The owner may also let coaches **sign up by themselves**: a name, a mobile number
-and an address, and the panel is there. When the time runs out there are days of grace, then the panel is read-only, then closed;
+and an address, and the panel is there, or only leave a number to be called. When the time runs out there are days of grace, then the panel is read-only, then closed;
 nothing is deleted, and a payment opens it all again. It is off until `PLATFORM_DOMAIN` is set. See [docs/platform.md](docs/platform.md).
 
+The owner also gets an **income page** (this month, 12 months, the monthly income of running subscriptions, renewals ahead, how many buy after the trial and how many stay)
+and a **customers page**: everyone who ordered or asked, with notes and a day to follow up.
+`PLATFORM_ONLY=true` makes an installation that is nothing but this: a **landing page** at its address, ordering, and the owner's panel.
+`deploy/platform.sh` sets it up beside a panel that is already on the server, apart from it.
+
+<p align="center">
+  <img src="./assets/screenshots/landing.png" width="100%" alt="The landing page: a lime hero with the order button, and a working attendance register to try.">
+  <img src="./assets/screenshots/platform-income.png" width="100%" alt="The owner's income: received this month, monthly income, subscribers, renewals ahead and the last 12 months.">
+  <img src="./assets/screenshots/platform-customers.png" width="100%" alt="The owner's customers: who ordered, who is on trial, who pays, and who is to be called today.">
+</p>
 <p align="center">
   <img src="./assets/screenshots/platform-coaches.png" width="100%" alt="The coaches page of the owner: income this month, how many pay, are on trial or stopped, and every coach with the days left.">
 </p>
@@ -677,6 +687,7 @@ hardcoded or logged.
 | `APP_DOMAIN` / `APP_BASE_URL` | Webhook mode, and the web panel's public address |
 | `DATABASE_URL` | `postgresql+psycopg://…` (prod) or `sqlite:///./gymcore.db` (dev) |
 | `PLATFORM_DOMAIN` | Optional: many coaches, each at `<name>.PLATFORM_DOMAIN` ([docs/platform.md](docs/platform.md)). Empty: one coach |
+| `PLATFORM_ONLY` | Optional, with `PLATFORM_DOMAIN`: the first panel is only the owner's, with no gym of its own. Default `false` |
 | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_OWNER_IDS` | Telegram bot + **comma-separated** numeric admin IDs |
 | `TELEGRAM_BOT_USERNAME`, `BALE_BOT_USERNAME` | Optional: the bots' names for sign-in and links. Empty: each bot is asked for its own |
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
@@ -765,7 +776,7 @@ gives those Telegram and Bale accounts coach access.
 ### The platform's own tables
 
 With many coaches, `python -m app.platform.provision` (run by `install.sh`, each update and Docker) brings every coach's database to the newest
-revision. The accounts and subscriptions have a small Alembic tree of their own, `migrations_platform/` (latest `p002`).
+revision. The accounts and subscriptions have a small Alembic tree of their own, `migrations_platform/` (latest `p003`).
 
 ## Backups
 

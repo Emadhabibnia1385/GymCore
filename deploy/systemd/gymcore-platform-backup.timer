@@ -1,0 +1,12 @@
+[Unit]
+Description=GymCore platform: nightly backup timer
+
+[Timer]
+# 01:00 UTC is 04:30 in Tehran, after the main installation's own.
+OnCalendar=*-*-* 01:00:00 UTC
+RandomizedDelaySec=10min
+Persistent=true
+Unit=gymcore-platform-backup.service
+
+[Install]
+WantedBy=timers.target

@@ -9,7 +9,7 @@ import { chat, groupClasses, habits, papers, training } from "./athlete";
 import { insights } from "./insights";
 import { nutrition } from "./nutrition";
 import { pay } from "./payments";
-import { channels, platform, start, subscription, welcome } from "./platform";
+import { channels, customers, finder, income as platformIncome, platform, start, subscription, welcome } from "./platform";
 import { progress } from "./progress";
 import { connections } from "./connections";
 import { coachPage, gateway, sequences, sms, templates } from "./selling";
@@ -27,6 +27,9 @@ export const t = {
 	groupClasses,
 	channels,
 	platform,
+	platformIncome,
+	customers,
+	finder,
 	start,
 	subscription,
 	welcome,

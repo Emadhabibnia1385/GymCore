@@ -18,6 +18,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core import admin_auth
+from app.core.config import base_settings
 from app.core.exceptions import AuthError
 from app.models import ChannelIdentity, Person, Platform, Role, WebSession
 from app.services import auth as auth_service
@@ -166,7 +167,12 @@ def is_admin(db: Session, person_id: int, telegram_user_id: str | None) -> bool:
 
 
 def is_platform_owner(db: Session, person_id: int, telegram_user_id: str | None) -> bool:
-    """One of the owner accounts in `.env`, by this sign-in or linked to the same person."""
+    """One of the owner accounts in `.env`, by this sign-in or linked to the same person. Where the
+    installation's own panel is only the platform's, whoever runs that panel (`db`)."""
+    if base_settings().platform_only:
+        person = db.get(Person, person_id)
+        if person is not None and person.role in (Role.COACH, Role.ADMIN):
+            return True
     if telegram_user_id and admin_auth.is_owner(Platform.TELEGRAM, telegram_user_id):
         return True
     return any(
