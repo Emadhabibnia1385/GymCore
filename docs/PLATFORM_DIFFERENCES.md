@@ -37,6 +37,11 @@ sends the same file (same kind — video for video) from the other bot via
 «📲 افزودن نسخهٔ …» on the item's screen. A student on a platform without a copy
 gets the item's text and a line saying the file is on the other messenger.
 
+## The assistant
+
+One code serves both. Bale sends «typing…» or not as it likes: a refusal is ignored. Long answers are cut at 4096 characters on both, and
+the buttons stand under the last piece. The chat's own messages and the answers are not deleted, unlike a menu's.
+
 ## Identity
 
 A `Person` is the shared human identity and owns all data (courses, programs,

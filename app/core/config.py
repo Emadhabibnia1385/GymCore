@@ -90,6 +90,8 @@ class Settings(BaseSettings):
     bale_api_base: str = "https://tapi.bale.ai"
 
     # --- Services a coach connects in the panel; their keys are in the database ---
+    # A relay's address here serves a server in a country Google does not.
+    gemini_base: str = "https://generativelanguage.googleapis.com"
     zarinpal_base: str = "https://payment.zarinpal.com"
     zibal_base: str = "https://gateway.zibal.ir"
     kavenegar_base: str = "https://api.kavenegar.com"

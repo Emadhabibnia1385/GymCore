@@ -1,0 +1,1 @@
+import{r as e}from"./papers-DKOMi-qG.js";var t=e;export{t as component};

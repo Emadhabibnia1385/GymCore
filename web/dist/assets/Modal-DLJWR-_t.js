@@ -1,0 +1,1 @@
+import{D as e,ga as t}from"./api-6EtY1Oxv.js";import{n}from"./TextField-BVINvSCG.js";var r=t();function i({presentation:t=`responsive`,closeLabel:i=e.common.closeDialog,...a}){return(0,r.jsx)(n,{...a,closeLabel:i,placement:t===`dialog`?`center`:`responsive`})}export{i as t};

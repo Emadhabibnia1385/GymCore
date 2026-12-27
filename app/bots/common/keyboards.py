@@ -9,7 +9,7 @@ back/home navigation button. Bale does not support the field, so BotContext stri
 from __future__ import annotations
 
 from app.bots.common import callbacks as cb
-from app.copy import texts
+from app.copy import assistant_texts, texts
 from app.models import ContactLink
 
 # Telegram button styles (Bot API, Feb 2026): coloured button backgrounds.
@@ -65,7 +65,7 @@ def _order_button(signup_url: str) -> dict:
     return button(texts.BTN_ORDER_PLAN, cb.ORDER, STYLE_PRIMARY)
 
 
-def main_menu(is_admin: bool = False, signup_url: str = "") -> dict:
+def main_menu(is_admin: bool = False, signup_url: str = "", assistant: bool = False) -> dict:
     """Main client menu: blue register/order, green my-classes/programs, red contact."""
     rows = [
         [button(texts.BTN_REGISTER_CLASS, cb.REGISTER, STYLE_PRIMARY),
@@ -74,6 +74,8 @@ def main_menu(is_admin: bool = False, signup_url: str = "") -> dict:
          button(texts.BTN_MY_PLANS, cb.PROGRAMS, STYLE_SUCCESS)],
         [button(texts.BTN_CONTACT, cb.CONTACT, STYLE_DANGER)],
     ]
+    if assistant:
+        rows.append([button(assistant_texts.BTN_ASSISTANT, cb.assistant("hello"))])
     if is_admin:
         rows.append([button(texts.BTN_ADMIN_PANEL, cb.ADMIN)])
     return _inline(rows)

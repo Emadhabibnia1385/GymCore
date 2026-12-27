@@ -22,7 +22,7 @@ from app.copy import packages_texts as P
 from app.copy import texts
 from app.core.admin_auth import is_owner
 from app.core.phone import is_valid_phone, normalize_phone
-from app.models import Course, CourseStatus, ExitKind, ExitReason, Person, Platform
+from app.models import AssistantSide, Course, CourseStatus, ExitKind, ExitReason, Person, Platform
 from app.models.setting import (
     KEY_CONTACT_INTRO,
     KEY_MAIN_INTRO,
@@ -39,6 +39,7 @@ from app.services import plans as plans_service
 from app.services import schedule as schedule_service
 from app.services import settings as settings_service
 from app.services import workouts as workouts_service
+from app.services.assistant import engine
 
 logger = logging.getLogger(__name__)
 
@@ -124,7 +125,8 @@ def show_menu(
     intro = settings_service.get_value(db, KEY_MAIN_INTRO)
     body = f"{intro}\n\n{texts.MENU_PROMPT}"
     signup_url = settings_service.signup_link(db)
-    keyboard = keyboards.main_menu(is_admin, signup_url)
+    side = AssistantSide.COACH if is_admin else AssistantSide.STUDENT
+    keyboard = keyboards.main_menu(is_admin, signup_url, engine.is_open(db, side))
     poster_id = settings_service.get_value(db, settings_service.start_poster_key(ctx.platform))
     if poster_id:
         ctx.send_photo(chat_id, poster_id, caption=body, keyboard=keyboard,
@@ -411,7 +413,7 @@ _FILE_ID_SENDERS = {
 }
 
 
-def _chunks(text: str, limit: int = _MESSAGE_LIMIT) -> list[str]:
+def chunks(text: str, limit: int = _MESSAGE_LIMIT) -> list[str]:
     """Split text into sendable pieces, at line breaks where possible."""
     pieces: list[str] = []
     while len(text) > limit:
@@ -496,9 +498,9 @@ def _deliver_program(ctx: BotContext, assignment, chat_id: object, caption: str)
         return False
 
     if _sent_file():
-        texts_after = _chunks(follow_up) if follow_up else []
+        texts_after = chunks(follow_up) if follow_up else []
     else:
-        texts_after = _chunks(caption)  # 3. A text-only program (or no file reached).
+        texts_after = chunks(caption)  # 3. A text-only program (or no file reached).
     _send_content(ctx, chat_id, texts_after)
 
 
@@ -550,7 +552,7 @@ def _deliver_item(ctx: BotContext, item, chat_id: object) -> None:
             except BotApiError:
                 logger.warning("package item %s: file_id delivery failed", item.id)
                 after = "\n\n".join(part for part in (words, P.FILE_FAILED) if part)
-    _send_content(ctx, chat_id, _chunks(after) if after else [])
+    _send_content(ctx, chat_id, chunks(after) if after else [])
 
 
 # --- callback routing ---

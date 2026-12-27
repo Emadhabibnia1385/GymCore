@@ -14,6 +14,7 @@ import io
 import logging
 import re
 import threading
+import time
 from collections.abc import Callable
 from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
@@ -105,7 +106,11 @@ def get(db: Session, person_id: int, side: AssistantSide, chat_id: int) -> Assis
 
 
 def delete(db: Session, person_id: int, side: AssistantSide, chat_id: int) -> None:
-    db.delete(get(db, person_id, side, chat_id))
+    chat = get(db, person_id, side, chat_id)
+    with _lock:
+        for row in chat.messages:
+            _pictures.pop(tenancy.key(row.id), None)
+    db.delete(chat)
     db.commit()
 
 
@@ -166,6 +171,29 @@ def photo(content: bytes) -> dict:
     }
 
 
+# A question often follows its picture. Only in memory, for the last few messages, never on disk.
+_PHOTO_SECONDS = 600
+_MOST_KEPT = 30  # messages with pictures, in this process
+_MOST_AGAIN = 12  # pictures sent again with one question
+_pictures: dict[tuple, tuple[float, list[dict]]] = {}
+
+
+def _keep_photos(message_id: int, images: list[dict]) -> None:
+    now = time.monotonic()
+    with _lock:
+        _pictures[tenancy.key(message_id)] = (now, images)
+        for old in list(_pictures)[:-_MOST_KEPT]:
+            del _pictures[old]
+        for old in [k for k, (at, _) in _pictures.items() if now - at > _PHOTO_SECONDS]:
+            del _pictures[old]
+
+
+def _photos_of(message_id: int) -> list[dict]:
+    with _lock:
+        at, images = _pictures.get(tenancy.key(message_id), (0.0, []))
+    return images if images and time.monotonic() - at <= _PHOTO_SECONDS else []
+
+
 # --- what the model is told ---
 
 
@@ -204,7 +232,8 @@ def _system(
 
 
 def _history(chat: AssistantChat) -> list[dict]:
-    """The turns that fit, from a question on; a photo that is gone leaves a word.
+    """The turns that fit, from a question on; a photo that is gone leaves a word. The rules about
+    pictures stand beside them, so what is shared by every request stays the same bytes.
 
     What is too much goes half a window at a time: dropping a little on every turn would change
     how each request begins, and the provider could reuse nothing."""
@@ -215,13 +244,28 @@ def _history(chat: AssistantChat) -> list[dict]:
     questions = [i for i, row in enumerate(chat.messages) if row.asked]
     if drop:
         start = next((i for i in questions if sum(sizes[:i]) >= drop), questions[-1])
+    shown = chat.messages[start:]
+    seen: dict[int, list[dict]] = {}  # by place in `shown`
+    room = _MOST_AGAIN
+    for i, row in reversed(list(enumerate(shown))):
+        images = _photos_of(row.id) if row.shown.get("photos") else []
+        if images and len(images) <= room:
+            seen[i] = images
+            room -= len(images)
     turns = []
-    for row in chat.messages[start:]:
+    for i, row in enumerate(shown):
         content = list(row.content)
-        if row.shown.get("photos"):
+        if i in seen:
+            content = [*seen[i], *content, {"type": "text", "text": T.PHOTO_RULES}]
+        elif row.shown.get("photos"):
             content.append({"type": "text", "text": T.PHOTO_GONE.format(n=row.shown["photos"])})
         turns.append({"role": row.role, "content": content})
     return turns
+
+
+def _has_outside(chat: AssistantChat) -> bool:
+    """A picture or a forwarded message: others may have written what is in it."""
+    return any(row.shown.get("photos") or row.shown.get("outside") for row in chat.messages)
 
 
 def _operations(chat: AssistantChat) -> list[str]:
@@ -254,6 +298,10 @@ def _kept_key(db: Session, person: Person, model: str, system: list[str], text: 
 # --- talking ---
 
 
+def is_open(db: Session, side: AssistantSide) -> bool:
+    return ai.is_ready(db) and (side == AssistantSide.COACH or config.for_students(db))
+
+
 def _connect(db: Session, side: AssistantSide) -> ai.Connection:
     to = ai.connection(db, student=side == AssistantSide.STUDENT)
     if to is None:
@@ -261,7 +309,7 @@ def _connect(db: Session, side: AssistantSide) -> ai.Connection:
     return to
 
 
-def _allow(db: Session, person: Person, side: AssistantSide) -> None:
+def allow(db: Session, person: Person, side: AssistantSide) -> None:
     if side == AssistantSide.COACH:
         return
     if not config.for_students(db):
@@ -274,9 +322,13 @@ def _allow(db: Session, person: Person, side: AssistantSide) -> None:
 
 def ask(
     db: Session, person: Person, side: AssistantSide, chat_id: int | None, text: str,
-    photos: list[bytes], send: Send, panel: coach_tools.Panel | None = None,
+    photos: list[bytes], send: Send, panel: coach_tools.Panel | None = None, *,
+    heard: bool = False, outside: bool = False,
 ) -> None:
-    """Answer a new message. What cannot be answered raises before anything is written."""
+    """Answer a new message. What cannot be answered raises before anything is written.
+
+    `heard`: a machine wrote the text down from a voice nobody read again. `outside`: the person
+    passed on what someone else wrote."""
     text = text.strip()
     if not text and not photos:
         raise ValidationError(T.SAY_SOMETHING)
@@ -284,7 +336,7 @@ def ask(
         raise ValidationError(T.TOO_LONG_ASK.format(n=MAX_ASK))
     if len(photos) > MAX_PHOTOS:
         raise ValidationError(T.TOO_MANY_PHOTOS.format(n=MAX_PHOTOS))
-    _allow(db, person, side)
+    allow(db, person, side)
     to = _connect(db, side)
     images = [photo(content) for content in photos]
     if chat_id is None:
@@ -298,15 +350,25 @@ def ask(
     words = text or T.PHOTO_TITLE
     if side == AssistantSide.STUDENT:
         words = f"{_QUOTE}\n{words.replace(_QUOTE, '')}\n{_QUOTE}"
+    if heard:
+        words = T.HEARD.format(text=words)
+    if outside:
+        words = T.FORWARDED.format(text=words)
     if chat.pending:  # going on without pressing is a no
         words = f"{T.DECLINED.format(titles=_titles(chat))}\n\n{words}"
         chat.pending = []
-    chat.messages.append(AssistantMessage(
+    asked = AssistantMessage(
         role="user", asked=True, content=[{"type": "text", "text": words}],
-        shown={"text": text, "photos": len(images)},
-    ))
+        shown={
+            "text": T.SPOKEN.format(text=text) if heard else text, "photos": len(images),
+            **({"outside": True} if outside else {}),
+        },
+    )
+    chat.messages.append(asked)
     chat.updated_at = datetime.now(UTC)
     db.commit()
+    if images:
+        _keep_photos(asked.id, images)
     send({"type": "chat", "id": chat.id})
 
     system = _system(db, person, side, panel)
@@ -323,7 +385,7 @@ def ask(
             db.commit()
             send({"type": "text", "text": finish(db, kept.text)})
             return
-    _run(db, person, chat, to, system, images, send, panel, key)
+    _run(db, person, chat, to, system, send, panel, key)
 
 
 def _titles(chat: AssistantChat) -> str:
@@ -361,7 +423,7 @@ def decide(
     ))
     chat.updated_at = datetime.now(UTC)
     db.commit()
-    _run(db, person, chat, to, _system(db, person, side, panel), [], send, panel, None)
+    _run(db, person, chat, to, _system(db, person, side, panel), send, panel, None)
 
 
 def _tools(
@@ -369,19 +431,17 @@ def _tools(
 ) -> list[Tool]:
     if chat.side == AssistantSide.STUDENT:
         return student_tools.build(db, person)
-    return coach_tools.build(db, panel, _operations(chat))
+    return coach_tools.build(db, panel, _operations(chat), _has_outside(chat))
 
 
 def _run(
     db: Session, person: Person, chat: AssistantChat, to: ai.Connection, system: list[str],
-    images: list[dict], send: Send, panel: coach_tools.Panel | None, key: str | None,
+    send: Send, panel: coach_tools.Panel | None, key: str | None,
 ) -> None:
     side = chat.side
     tools = {tool.name: tool for tool in _tools(db, person, chat, panel)}
     offered = [tool.for_model() for tool in tools.values()]
     messages = _history(chat)
-    if images:  # only now, and never saved
-        messages[-1] = {"role": "user", "content": [*images, messages[-1]["content"][0]]}
     spent = AssistantUsage(
         person_id=person.id, side=side, day=clock.today(), tokens_in=0, tokens_cached=0,
         tokens_out=0,

@@ -14,6 +14,7 @@ import { MOST_PHOTOS, toPhotos } from "./media";
 import { PendingCards } from "./PendingCards";
 import { RateAnswer } from "./RateAnswer";
 import { useDictation } from "./useDictation";
+import { useRecorder } from "./useRecorder";
 import { useTalk } from "./useTalk";
 
 const a = t.assistant;
@@ -29,7 +30,7 @@ const said = (message: Message): ConversationMessage => ({
 
 type Picked = { blob: Blob; url: string };
 
-export function Talk({ side, name, note, chatId, onStart, onRemoved }: { side: Side; name: string; note?: string; chatId: number | null; onStart: (id: number) => void; onRemoved: () => void }) {
+export function Talk({ side, hears, name, note, chatId, onStart, onRemoved }: { side: Side; hears: boolean; name: string; note?: string; chatId: number | null; onStart: (id: number) => void; onRemoved: () => void }) {
 	const queryClient = useQueryClient();
 	const talk = useTalk(side, chatId, onStart);
 	const [text, setText] = useState("");
@@ -41,10 +42,14 @@ export function Talk({ side, name, note, chatId, onStart, onRemoved }: { side: S
 	const urls = useRef<string[]>([]);
 	useEffect(() => () => { for (const url of urls.current) URL.revokeObjectURL(url); }, []);
 	const before = useRef("");
-	const voice = useDictation({
-		onText: (heard) => setText([before.current, heard].filter(Boolean).join(" ").slice(0, MOST_TEXT)),
-		onError: (reason) => talk.setError(reason === "blocked" ? a.micBlocked : a.micFailed),
-	});
+	const onHeard = {
+		onText: (heard: string) => setText([before.current, heard].filter(Boolean).join(" ").slice(0, MOST_TEXT)),
+		onError: (reason: "blocked" | "failed", message?: string) => talk.setError(reason === "blocked" ? a.micBlocked : (message ?? a.micFailed)),
+	};
+	const dictation = useDictation(onHeard);
+	const recorder = useRecorder({ side, ...onHeard });
+	const voice = hears && recorder.isSupported ? recorder : dictation;
+	const isHearing = recorder.isHearing;
 	const remove = useMutation({
 		mutationFn: () => removeChat(side, talk.id ?? 0),
 		onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: ["assistant", side], exact: true }); onRemoved(); },
@@ -80,7 +85,7 @@ export function Talk({ side, name, note, chatId, onStart, onRemoved }: { side: S
 	}
 
 	async function send(typed = text) {
-		if (isBusy || isReading || (!typed.trim() && !photos.length)) return;
+		if (isBusy || isReading || isHearing || (!typed.trim() && !photos.length)) return;
 		const sent = photos;
 		voice.drop();
 		setText("");
@@ -129,21 +134,21 @@ export function Talk({ side, name, note, chatId, onStart, onRemoved }: { side: S
 							value={text}
 							onValueChange={setText}
 							onSubmit={() => void send()}
-							canSend={!isReading && (text.trim() !== "" || photos.length > 0)}
+							canSend={!isReading && !isHearing && (text.trim() !== "" || photos.length > 0)}
 							isSending={isBusy}
 							maxLength={MOST_TEXT}
 							leading={
 								<div className="flex items-center">
 									<Button isIconOnly variant="ghost" className="size-11" aria-label={a.photo} isDisabled={isBusy || isReading || photos.length >= MOST_PHOTOS} onPress={() => openPicker()}><GalleryIcon /></Button>
 									{voice.isSupported ? (
-										<Button isIconOnly variant={voice.isListening ? "danger-soft" : "ghost"} className="size-11" aria-label={voice.isListening ? a.stopSpeaking : a.speak} isDisabled={isBusy} onPress={() => { if (voice.isListening) voice.stop(); else { before.current = text.trim(); voice.start(); } }}>
+										<Button isIconOnly variant={voice.isListening ? "danger-soft" : "ghost"} className="size-11" aria-label={voice.isListening ? a.stopSpeaking : a.speak} isDisabled={isBusy || isHearing} onPress={() => { if (voice.isListening) voice.stop(); else { before.current = text.trim(); voice.start(); } }}>
 											{voice.isListening ? <StopIcon /> : <MicIcon />}
 										</Button>
 									) : null}
 								</div>
 							}
 							attachment={isReading ? <span className="flex items-center gap-2 text-sm text-muted"><Spinner size="sm" />{a.reading}</span> : photos.length ? <Thumbs photos={photos} onClear={() => setPhotos([])} /> : null}
-							notice={talk.error ? <Notice tone="danger" role="alert">{talk.error}</Notice> : voice.isListening ? <span role="status" className="text-sm text-muted">{a.listening}</span> : null}
+							notice={talk.error ? <Notice tone="danger" role="alert">{talk.error}</Notice> : voice.isListening ? <span role="status" className="text-sm text-muted">{a.listening}</span> : isHearing ? <span role="status" className="flex items-center gap-2 text-sm text-muted"><Spinner size="sm" />{a.hearing}</span> : null}
 						/>
 						<input ref={picker} type="file" accept="image/*,video/*" multiple className="sr-only" tabIndex={-1} aria-hidden onChange={(event) => { const files = [...(event.target.files ?? [])]; event.target.value = ""; void pick(files, words.current); }} />
 					</div>

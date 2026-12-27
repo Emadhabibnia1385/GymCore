@@ -32,7 +32,7 @@ from app.models import (
     Role,
     WebSession,
 )
-from app.services import ai
+from app.services import ai, hearing
 from app.services import persons as persons_service
 from app.services.assistant import config, engine, meals, notes
 
@@ -96,6 +96,10 @@ class ChatView(ChatRow):
     pending: list[CardView]
 
 
+class Heard(BaseModel):
+    text: str
+
+
 class RateIn(BaseModel):
     rating: Literal["good", "wrong", "incomplete", "misunderstood", "not_done"]
     text: str = Field(default="", max_length=300)
@@ -126,6 +130,8 @@ class ConfigView(BaseModel):
     ready: bool
     has_key: bool
     key_hint: str
+    has_voice_key: bool
+    voice_key_hint: str
     provider: str
     model: str
     student_model: str
@@ -147,6 +153,7 @@ class ConfigIn(BaseModel):
     student_model: str = Field(default="", max_length=100)
     base_url: str = Field(default="", max_length=300)
     key: str | None = Field(default=None, max_length=500)  # None: as it is; empty: remove
+    voice_key: str | None = Field(default=None, max_length=500)  # the same, for Gemini
     name: str = Field(default="", max_length=60)
     rules: str = Field(default="", max_length=3000)
     students: bool = False
@@ -156,6 +163,7 @@ class ConfigIn(BaseModel):
 
 class CoachState(BaseModel):
     ready: bool
+    hears: bool  # a recording can be sent to be written down
     name: str
     chats: list[ChatRow]
 
@@ -186,6 +194,7 @@ class DayView(BaseModel):
 
 class StudentState(BaseModel):
     open: bool
+    hears: bool
     name: str
     left: int
     chats: list[ChatRow]
@@ -294,6 +303,10 @@ def _photos(files: list[UploadFile]) -> list[bytes]:
     return [file.file.read(engine.MAX_PHOTO_BYTES + 1) for file in files]
 
 
+def _hear(db: Session, sound: UploadFile) -> Heard:
+    return Heard(text=hearing.hear(db, sound.file.read(hearing.MAX_BYTES + 1)))
+
+
 # --- the coach: talking ---
 
 
@@ -302,7 +315,7 @@ def coach_state(
     session: WebSession = Depends(require_admin), db: Session = Depends(get_db)
 ) -> CoachState:
     return CoachState(
-        ready=ai.is_ready(db), name=config.name(db),
+        ready=ai.is_ready(db), hears=hearing.is_ready(db), name=config.name(db),
         chats=[_row(chat) for chat in engine.chats(db, session.person_id, COACH)],
     )
 
@@ -315,6 +328,11 @@ def coach_ask(
     content, panel = _photos(photos), ApiPanel(session)
     return _stream(session.person_id, lambda db, person, send: engine.ask(
         db, person, COACH, chat_id, text, content, send, panel))
+
+
+@admin.post("/voice", response_model=Heard, operation_id="assistant_voice")
+def coach_voice(sound: UploadFile = File(), db: Session = Depends(get_db)) -> Heard:
+    return _hear(db, sound)
 
 
 @admin.get("/chats/{chat_id}", response_model=ChatView, operation_id="assistant_chat")
@@ -360,9 +378,10 @@ def _usage(db: Session, side: AssistantSide) -> UsageView:
 
 @admin.get("/config", response_model=ConfigView, operation_id="assistant_config")
 def get_config(db: Session = Depends(get_db)) -> ConfigView:
-    key = ai.key(db)
+    key, voice_key = ai.key(db), hearing.key(db)
     return ConfigView(
         ready=ai.is_ready(db), has_key=bool(key), key_hint=key[-4:],
+        has_voice_key=bool(voice_key), voice_key_hint=voice_key[-4:],
         provider=ai.provider_of(db), **ai.models_typed(db), default_model=ai.DEFAULT_MODEL,
         default_student_model=ai.DEFAULT_STUDENT_MODEL, base_url=ai.base_url_of(db),
         name=config.name(db), rules=config.rules(db), students=config.for_students(db),
@@ -376,6 +395,8 @@ def save_config(body: ConfigIn, db: Session = Depends(get_db)) -> ConfigView:
     ai.set_service(db, body.provider, body.model, body.student_model, body.base_url)
     if body.key is not None:
         ai.set_key(db, body.key)
+    if body.voice_key is not None:
+        hearing.set_key(db, body.voice_key)
     config.save(
         db, name=body.name, rules=body.rules, students=body.students, daily=body.daily,
         monthly=body.monthly,
@@ -389,7 +410,10 @@ def test_config(db: Session = Depends(get_db)) -> Done:
     ai.complete(db, T.TEST_SYSTEM, T.TEST_ASK)
     if ai.model_of(db, student=True) != ai.model_of(db):
         ai.complete(db, T.TEST_SYSTEM, T.TEST_ASK, student=True)
-    return Done(message=T.TEST_OK)
+    if not hearing.is_ready(db):
+        return Done(message=T.TEST_OK)
+    hearing.check(db)
+    return Done(message=T.TEST_BOTH_OK)
 
 
 @admin.get("/notes", response_model=list[NoteView], operation_id="assistant_notes")
@@ -442,7 +466,7 @@ def student_state(
     person: Person = Depends(current_person), db: Session = Depends(get_db)
 ) -> StudentState:
     return StudentState(
-        open=config.for_students(db) and ai.is_ready(db), name=config.name(db),
+        open=engine.is_open(db, STUDENT), hears=hearing.is_ready(db), name=config.name(db),
         left=config.left_today(db, person.id),
         chats=[_row(chat) for chat in engine.chats(db, person.id, STUDENT, 10)],
         day=_day(db, person.id),
@@ -457,6 +481,17 @@ def student_ask(
     content = _photos(photos)
     return _stream(person.id, lambda db, me, send: engine.ask(
         db, me, STUDENT, chat_id, text, content, send))
+
+
+@student.post("/voice", response_model=Heard, operation_id="me_assistant_voice")
+def student_voice(
+    sound: UploadFile = File(), person: Person = Depends(current_person),
+    db: Session = Depends(get_db),
+) -> Heard:
+    engine.allow(db, person, STUDENT)
+    if hearing.is_ready(db):
+        hearing.count(person.id, config.daily(db))
+    return _hear(db, sound)
 
 
 @student.get("/chats/{chat_id}", response_model=ChatView, operation_id="me_assistant_chat")

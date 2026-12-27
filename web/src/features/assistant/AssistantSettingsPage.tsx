@@ -61,6 +61,12 @@ function Form({ config }: { config: Config }) {
 					<TextField label={s.address} description={s.addressHint} value={form.base_url} onChange={(base_url) => set({ base_url })} dir="ltr" inputMode="url" maxLength={300} />
 				</div>
 			</SectionCard>
+			<SectionCard title={s.voice} description={s.voiceHint} actions={<StatusChip tone={config.has_voice_key ? "success" : "neutral"} label={config.has_voice_key ? s.voiceReady : s.off} />}>
+				<div className="flex flex-col gap-4">
+					<SecretField key={secret} label={s.voiceKey} description={s.voiceKeyFrom} isSet={config.has_voice_key} maskedHint={`••••${config.voice_key_hint}`} value={form.voice_key} onChange={(voice_key) => set({ voice_key })} />
+					<Notice tone="info">{s.voicePaid}</Notice>
+				</div>
+			</SectionCard>
 			<SectionCard title={s.manner}>
 				<div className="flex flex-col gap-4">
 					<TextField label={s.name} description={s.nameHint} value={form.name} onChange={(name) => set({ name })} maxLength={60} />
