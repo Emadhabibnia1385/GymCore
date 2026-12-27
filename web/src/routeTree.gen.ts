@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as CRouteImport } from './routes/c'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as StartRouteImport } from './routes/start'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAccountRouteImport } from './routes/_app/account'
@@ -90,6 +91,11 @@ const CRoute = CRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StartRoute = StartRouteImport.update({
+  id: '/start',
+  path: '/start',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -422,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/c': typeof CRoute
   '/login': typeof LoginRoute
+  '/start': typeof StartRoute
   '/welcome': typeof WelcomeRoute
   '/account': typeof AppAccountRoute
   '/appearance': typeof AppAppearanceRoute
@@ -490,6 +497,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/c': typeof CRoute
   '/login': typeof LoginRoute
+  '/start': typeof StartRoute
   '/welcome': typeof WelcomeRoute
   '/account': typeof AppAccountRoute
   '/appearance': typeof AppAppearanceRoute
@@ -561,6 +569,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/c': typeof CRoute
   '/login': typeof LoginRoute
+  '/start': typeof StartRoute
   '/welcome': typeof WelcomeRoute
   '/_app/account': typeof AppAccountRoute
   '/_app/appearance': typeof AppAppearanceRoute
@@ -633,6 +642,7 @@ export interface FileRouteTypes {
     | '/'
     | '/c'
     | '/login'
+    | '/start'
     | '/welcome'
     | '/account'
     | '/appearance'
@@ -701,6 +711,7 @@ export interface FileRouteTypes {
   to:
     | '/c'
     | '/login'
+    | '/start'
     | '/welcome'
     | '/account'
     | '/appearance'
@@ -771,6 +782,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/c'
     | '/login'
+    | '/start'
     | '/welcome'
     | '/_app/account'
     | '/_app/appearance'
@@ -842,6 +854,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   CRoute: typeof CRoute
   LoginRoute: typeof LoginRoute
+  StartRoute: typeof StartRoute
   WelcomeRoute: typeof WelcomeRoute
   PCodeRoute: typeof PCodeRoute
   PayTokenRoute: typeof PayTokenRoute
@@ -868,6 +881,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/start': {
+      id: '/start'
+      path: '/start'
+      fullPath: '/start'
+      preLoaderRoute: typeof StartRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -1464,6 +1484,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   CRoute: CRoute,
   LoginRoute: LoginRoute,
+  StartRoute: StartRoute,
   WelcomeRoute: WelcomeRoute,
   PCodeRoute: PCodeRoute,
   PayTokenRoute: PayTokenRoute,

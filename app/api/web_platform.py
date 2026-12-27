@@ -4,9 +4,10 @@ address, and the page behind a coach's invitation. See docs/platform.md."""
 from __future__ import annotations
 
 from datetime import date
+from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, RedirectResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -25,10 +26,11 @@ from app.core.jalali import (
 )
 from app.db.session import get_db
 from app.models import Person, Platform, WebSession
-from app.platform import billing, channels, coaches, periods, provision, registry
+from app.platform import billing, channels, coaches, online, periods, provision, registry, signup
 from app.platform.db import platform_scope
 from app.platform.models import (
     Event,
+    OnlineState,
     Payment,
     PaymentState,
     PeriodKind,
@@ -49,6 +51,7 @@ public = APIRouter(prefix="/api", tags=["platform"])
 
 _MAX_RECEIPT = 15 * 1024 * 1024
 invite_tries = web_accounts.Window(limit=20, seconds=60 * 60)
+signup_tries = web_accounts.Window(limit=20, seconds=60 * 60)
 
 
 class Done(BaseModel):
@@ -150,7 +153,7 @@ class Overview(BaseModel):
     waiting: list[PaymentView]
     rows: list[CoachRow]
     domain: str
-    ready_to_sell: bool  # there is a plan and a card to pay to
+    ready_to_sell: bool  # there is a plan, and a card or a gateway to pay to
 
 
 class CoachBody(BaseModel):
@@ -195,6 +198,8 @@ class Settings(BaseModel):
     card_name: str
     support: str
     sales_open: str
+    signup_open: str
+    signup_daily: str
 
 
 # --- shapes ---
@@ -288,7 +293,7 @@ def overview() -> Overview:
             waiting=[_payment(p) for p in waiting], rows=rows,
             domain=base_settings().platform_domain,
             ready_to_sell=bool(billing.plans(db, only_active=True))
-            and bool(periods.setting(db, "card_number")),
+            and (bool(periods.setting(db, "card_number")) or online.is_on(db)),
         )
 
 
@@ -461,6 +466,46 @@ def save_settings(body: Settings) -> Settings:
     return saved
 
 
+class GatewayView(BaseModel):
+    provider: str
+    code_end: str  # the last letters of the saved code; the code itself never comes back
+    on: bool
+    has_address: bool
+
+
+class GatewayBody(BaseModel):
+    provider: Literal["zarinpal", "zibal"]
+    code: str = Field(default="", max_length=100)  # empty keeps the saved one
+
+
+class Switch(BaseModel):
+    on: bool
+
+
+@owner.get("/gateway", response_model=GatewayView, operation_id="platform_gateway")
+def read_gateway() -> GatewayView:
+    with platform_scope() as db:
+        return GatewayView(**online.view(db))
+
+
+@owner.put("/gateway", response_model=GatewayView, operation_id="platform_gateway_connect")
+def connect_gateway(body: GatewayBody) -> GatewayView:
+    online.connect(body.provider, body.code)
+    return read_gateway()
+
+
+@owner.put("/gateway/on", response_model=GatewayView, operation_id="platform_gateway_switch")
+def switch_gateway(body: Switch) -> GatewayView:
+    online.switch(body.on)
+    return read_gateway()
+
+
+@owner.delete("/gateway", response_model=GatewayView, operation_id="platform_gateway_disconnect")
+def disconnect_gateway() -> GatewayView:
+    online.disconnect()
+    return read_gateway()
+
+
 # --- a coach about their own panel ---
 
 
@@ -481,6 +526,7 @@ class Subscription(BaseModel):
     sales_open: bool
     card_number: str
     card_name: str
+    online: bool  # can be paid at the bank
     support: str
     payments: list[MyPayment]
     waiting: bool
@@ -495,12 +541,13 @@ def subscription(db: Session = Depends(get_db)) -> Subscription:
         paid = list(books.scalars(
             select(Payment).where(Payment.account_id == row.account_id)
             .order_by(Payment.id.desc()).limit(30)))
-        said = billing.settings(books)
+        said, by_bank = billing.settings(books), online.is_on(books)
         return Subscription(
             standing=_standing(row, rules, today), athletes=athletes,
             read_only_on=format_jalali(periods.read_only_from(ends, rules)) if ends else None,
             plans=[_plan(p) for p in billing.plans(books, only_active=True)],
-            sales_open=said["sales_open"] == "1" and bool(said["card_number"]),
+            sales_open=said["sales_open"] == "1" and (by_bank or bool(said["card_number"])),
+            online=by_bank,
             card_number=said["card_number"], card_name=said["card_name"], support=said["support"],
             payments=[
                 MyPayment(id=p.id, title=p.title, amount=p.amount, state=p.state.value,
@@ -517,6 +564,17 @@ def subscription(db: Session = Depends(get_db)) -> Subscription:
 def pay(plan_id: int = Form(), file: UploadFile = File()) -> Done:
     billing.send_receipt(plan_id, file.file.read(_MAX_RECEIPT + 1))
     return Done()
+
+
+class OnlineBody(BaseModel):
+    plan_id: int
+
+
+@coach.post(
+    "/subscription/online", response_model=Link, operation_id="subscription_pay_online"
+)
+def pay_online(body: OnlineBody) -> Link:
+    return Link(url=online.begin(body.plan_id))
 
 
 class Channels(BaseModel):
@@ -601,11 +659,21 @@ class Accept(InviteCheck):
     password: str = Field(max_length=200)
 
 
-def _slowly(request: Request) -> None:
+def _limit(request: Request, tries: web_accounts.Window) -> None:
     client = request.client.host if request.client else "unknown"
-    if invite_tries.blocked(client):
+    if tries.blocked(client):
         raise HTTPException(status_code=429, detail=web_accounts.THROTTLED)
-    invite_tries.hit(client)
+    tries.hit(client)
+
+
+def _slowly(request: Request) -> None:
+    _limit(request, invite_tries)
+
+
+def _own_address() -> None:
+    """Only at the installation's own address, never in a coach's panel."""
+    if not tenancy.is_multi() or not tenancy.current().is_main:
+        raise HTTPException(status_code=404, detail=T.NOT_HERE)
 
 
 @public.post(
@@ -629,6 +697,83 @@ def accept_invite(
     except AuthError as exc:
         raise HTTPException(status_code=403, detail=str(exc)) from exc
     return _open_session(db, person, None, request, response)
+
+
+@public.api_route(
+    "/subscription-pay/{token}/return", methods=["GET", "POST"], include_in_schema=False,
+    dependencies=[Depends(_own_address)],
+)
+def back_from_bank(token: str) -> RedirectResponse:
+    """What the address says is not believed: the gateway is asked. Then on to the coach's own
+    panel, which shows where the subscription stands."""
+    row = online.by_token(token)
+    state = online.settle(row.id, back=True)
+    said = {OnlineState.PAID: "paid", OnlineState.FAILED: "failed"}.get(state, "waiting")
+    panel = registry.get(row.workspace_id)
+    base = panel.settings.app_base_url if panel else base_settings().app_base_url
+    return RedirectResponse(
+        f"{base}/subscription?payment={said}", status_code=303,
+        headers={"Referrer-Policy": "no-referrer"},
+    )
+
+
+class Offer(BaseModel):
+    """What a coach reads before making a panel."""
+
+    open: bool
+    trial_days: int
+    domain: str
+    needs_code: bool
+    support: str
+    plans: list[PlanView]
+
+
+class CodeBody(BaseModel):
+    phone: str = Field(max_length=30)
+
+
+class SignUp(CodeBody):
+    name: str = Field(max_length=200)
+    slug: str = Field(max_length=60)
+    code: str = Field(default="", max_length=20)
+
+
+class SignedUp(BaseModel):
+    url: str | None  # where they pick a username; None when the panel needs the owner's hand
+
+
+@public.get(
+    "/start", response_model=Offer, operation_id="start_offer",
+    dependencies=[Depends(_own_address)],
+)
+def offer() -> Offer:
+    is_open = signup.is_open()
+    with platform_scope() as db:
+        said = billing.settings(db)
+        plans = [_plan(p) for p in billing.plans(db, only_active=True)] if is_open else []
+    return Offer(
+        open=is_open, trial_days=int(said["trial_days"]), support=said["support"], plans=plans,
+        domain=base_settings().platform_domain, needs_code=is_open and signup.needs_code(),
+    )
+
+
+@public.post(
+    "/start/code", response_model=Done, operation_id="start_code",
+    dependencies=[Depends(_own_address)],
+)
+def send_code(body: CodeBody, request: Request) -> Done:
+    _limit(request, signup_tries)
+    signup.send_code(body.phone)
+    return Done()
+
+
+@public.post(
+    "/start", response_model=SignedUp, status_code=201, operation_id="start",
+    dependencies=[Depends(_own_address)],
+)
+def sign_up(body: SignUp, request: Request) -> SignedUp:
+    _limit(request, signup_tries)
+    return SignedUp(url=signup.register(body.name, body.slug, body.phone, body.code))
 
 
 @public.get("/edge/host", operation_id="edge_host", include_in_schema=False)

@@ -1,0 +1,1 @@
+import{t as e}from"./courses-Dgz184pw.js";var t=e;export{t as component};

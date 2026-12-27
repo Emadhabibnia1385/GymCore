@@ -50,6 +50,7 @@ SETTING_NAMES = {
     "trial_days": "روزهای آزمایشی", "grace_days": "مهلت بعد از پایان",
     "close_days": "روزهای فقط‌خواندنی", "card_number": "شمارهٔ کارت",
     "card_name": "نام صاحب کارت", "support": "راه تماس پشتیبانی", "sales_open": "فروش",
+    "signup_open": "ثبت‌نام مربی‌ها", "signup_daily": "سقف ثبت‌نام در روز",
 }
 
 TRIAL_TITLE = "دورهٔ آزمایشی"
@@ -73,8 +74,38 @@ E_DOMAIN = "دامنهٔ {host} ثبت شد"
 E_DOMAIN_OK = "دامنهٔ {host} تأیید شد"
 E_DOMAIN_OFF = "دامنهٔ {host} برداشته شد"
 
+# Paying online, and signing up alone.
+ONLINE_OFF = "پرداخت آنلاین فعلاً فعال نیست"
+ONLINE_JUST_PAID = "پرداخت قبلی‌ات همین حالا رسید و ثبت شد؛ دوباره پرداخت نکن و صفحه را تازه کن"
+ONLINE_ABOUT = "اشتراک GymCore: {title}"
+ONLINE_NOT_FOUND = "این پرداخت پیدا نشد"
+ONLINE_ACTOR = "درگاه {gateway} · پیگیری {ref}"
+SIGNUP_CLOSED = "ثبت‌نام خودکار فعلاً بسته است؛ با پشتیبانی تماس بگیر"
+SIGNUP_FULL = "ظرفیت ثبت‌نام امروز پر شده؛ فردا دوباره بیا یا با پشتیبانی تماس بگیر"
+SIGNUP_PHONE = "شمارهٔ موبایل را کامل بنویس؛ مثل ۰۹۱۲۳۴۵۶۷۸۹"
+SIGNUP_USED = "با این شماره قبلاً پنل ساخته شده. اگر راه ورود را گم کرده‌ای با پشتیبانی تماس بگیر"
+SIGNUP_SOON = "کد همین حالا فرستاده شد؛ یک دقیقه صبر کن"
+SIGNUP_MANY = "برای این شماره زیاد کد فرستاده شده؛ یک ساعت دیگر دوباره امتحان کن"
+SIGNUP_NOT_SENT = "پیامک فرستاده نشد؛ چند دقیقهٔ دیگر دوباره امتحان کن یا با پشتیبانی تماس بگیر"
+SIGNUP_CODE = "کد درست نیست یا زمانش گذشته؛ کد تازه بگیر"
+SIGNUP_SMS = "کد ثبت‌نام GymCore: {code}"
+SIGNUP_ACTOR = "ثبت‌نام خودکار"
+
 # To the owner's bot, and to the coach's.
 OWNER_NEW_PAYMENT = "💳 {name} رسید «{title}» را فرستاد ({amount:,} تومان). در «مربی‌ها» بررسی‌اش کن."
+OWNER_ONLINE = (
+    "💳 {name} اشتراک «{title}» را آنلاین خرید.\nمبلغ: {amount:,} تومان\nشمارهٔ پیگیری: {ref}"
+)
+OWNER_ONLINE_UNKNOWN = (
+    "⚠️ درگاه تا یک روز جواب روشنی دربارهٔ پرداخت {name} نداد.\n{title} · {amount:,} تومان\n"
+    "در پنل {gateway} با شمارهٔ {authority} بررسی‌اش کن. "
+    "اگر پول رسیده، در صفحهٔ مربی «ثبت پرداخت» را بزن."
+)
+OWNER_SIGNUP = "🎉 مربی تازه: {name}\nموبایل: {phone}\nپنل: {host}"
+OWNER_SIGNUP_FAILED = (
+    "⚠️ {name} ({phone}) ثبت‌نام کرد ولی ساخت پنلش کامل نشد. در «مربی‌ها» «ساخت دوباره» را بزن و لینک "
+    "ورود را برایش بفرست."
+)
 COACH_APPROVED = "✅ پرداختت تأیید شد. اشتراک «{title}» تا {until} فعال است."
 COACH_REJECTED = "پرداخت «{title}» تأیید نشد.\nدلیل: {reason}\nاز «اشتراک من» دوباره بفرست."
 WARN_BEFORE = (

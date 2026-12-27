@@ -1,1 +1,0 @@
-import{i as e}from"./platform-Bdc_-Nj8.js";var t=e;export{t as component};

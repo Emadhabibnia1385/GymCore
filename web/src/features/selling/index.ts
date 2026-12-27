@@ -8,3 +8,5 @@ export { PublicPage } from "./PublicPage";
 export { SequencesTab } from "./SequencesTab";
 export { SmsChoice } from "./SmsChoice";
 export { SmsPage } from "./SmsPage";
+export { GatewayConnection } from "./GatewayConnection";
+export type { Gateway, GatewayName } from "./api";

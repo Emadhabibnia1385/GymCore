@@ -8,6 +8,7 @@ of several gyms an account with several workspaces sharing one subscription.
 from __future__ import annotations
 
 import enum
+import secrets
 from datetime import UTC, date, datetime
 
 from sqlalchemy import (
@@ -20,6 +21,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -65,6 +67,13 @@ class PaymentState(enum.StrEnum):
     REJECTED = "REJECTED"
 
 
+class OnlineState(enum.StrEnum):
+    STARTED = "STARTED"  # sent to the bank
+    PAID = "PAID"  # the gateway said so, and the days were added in the same transaction
+    FAILED = "FAILED"
+    UNKNOWN = "UNKNOWN"  # no clear answer for a day; the owner was told
+
+
 class Account(PlatformBase):
     __tablename__ = "accounts"
 
@@ -73,6 +82,8 @@ class Account(PlatformBase):
     phone: Mapped[str | None] = mapped_column(String(20))
     note: Mapped[str | None] = mapped_column(Text)
     warned: Mapped[str | None] = mapped_column(String(40))  # the last expiry notice sent
+    # Signed up alone, not added by the owner.
+    self_made: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
     workspaces: Mapped[list[WorkspaceRow]] = relationship(
@@ -168,6 +179,47 @@ class Payment(PlatformBase):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime)
 
     account: Mapped[Account] = relationship()
+
+
+class OnlinePayment(PlatformBase):
+    """One trip to the bank for a plan. It becomes a `Payment` only when the gateway confirms it."""
+
+    __tablename__ = "online_payments"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    token: Mapped[str] = mapped_column(
+        String(64), unique=True, default=lambda: secrets.token_urlsafe(32)
+    )
+    account_id: Mapped[int] = mapped_column(ForeignKey(f"{SCHEMA}.accounts.id"), index=True)
+    workspace_id: Mapped[int] = mapped_column(ForeignKey(f"{SCHEMA}.workspaces.id"))
+    plan_id: Mapped[int] = mapped_column(ForeignKey(f"{SCHEMA}.plans.id"))
+    # The plan as it was when the coach left for the bank.
+    title: Mapped[str] = mapped_column(String(80))
+    amount: Mapped[int] = mapped_column(BigInteger)
+    days: Mapped[int]
+    athletes: Mapped[int | None]
+    gateway: Mapped[str] = mapped_column(String(20))
+    authority: Mapped[str | None] = mapped_column(String(80))
+    state: Mapped[OnlineState] = mapped_column(
+        _enum(OnlineState), default=OnlineState.STARTED, index=True
+    )
+    payment_id: Mapped[int | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.payments.id"), unique=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
+class PhoneCode(PlatformBase):
+    """A code sent by SMS to somebody signing up. Kept to count them, and never readable."""
+
+    __tablename__ = "phone_codes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    phone: Mapped[str] = mapped_column(String(20), index=True)
+    code_hash: Mapped[str] = mapped_column(String(64))
+    tries: Mapped[int] = mapped_column(default=0)
+    used: Mapped[bool] = mapped_column(default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
 class Period(PlatformBase):

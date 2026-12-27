@@ -11,10 +11,21 @@ students stay where they are. That panel gets one more page, «مربی‌ها»
 1. **Add a coach**: a name and an address (`sara` opens at `sara.<PLATFORM_DOMAIN>`). The database is built at once and an invite
    link appears, to send to the coach. It is shown once, works once and lasts 7 days.
 2. **Sell**: plans (price, days, an optional ceiling of athletes with a running course), and the card number coaches pay to.
+   Coaches can also **pay online**: connect a Zarinpal or Zibal gateway in the same settings. It is the platform's, apart from the gateway the
+   owner's own gym may have, and must be registered with the gateway company for the first panel's address (`APP_BASE_URL`, with https).
 3. **Approve payments**: a coach sends the picture of a card transfer; approving it adds the days at that moment.
+   An online payment needs no approval.
 4. Per coach: record a payment made elsewhere, add free days, close or reopen the panel, make a new invite, confirm a domain.
 
 The owner sees how many athletes a coach has, and nothing else of the coach's data.
+
+## Coaches signing up by themselves
+
+Off until the owner turns on «مربی‌ها خودشان ثبت‌نام کنند». Then `<first panel>/start` takes a name, a mobile number and an address, builds the panel with
+the trial days, and leads to the page where the coach picks a username and password. The owner's bot says who came.
+
+Every panel is a database, so there are limits: one panel for a mobile number, a ceiling of new panels a day (20, in the settings), and a few tries from one
+visitor. When the SMS panel of the owner's own gym is on, the number is proven with a code first; without it the number is only written down.
 
 ## What a coach does
 
@@ -36,6 +47,12 @@ They open the invite, choose a username and password, and are in. In settings:
 The three numbers are in the page's settings. Nothing is ever deleted, and a payment opens everything at once. A renewal starts after
 the days already paid for. At a plan's ceiling only a **new** course is refused; running ones go on.
 
+## An online payment, step by step
+
+`app/platform/online.py`. The bank sends the coach back to the first panel's address, and that proves nothing: the gateway is asked. Its yes writes the payment and adds the
+days in one transaction, once, whoever asks and however often. When the browser was closed or the booking failed, the worker asks again every
+minute; after a day without a clear answer the owner is told, with the number to look for in the gateway's own panel.
+
 ## How the coaches are kept apart
 
 - Each coach is a *workspace* with a database of its own: a PostgreSQL schema `ws_<id>`, or an SQLite file `<main>-ws_<id>.db` beside the
@@ -56,7 +73,7 @@ the days already paid for. At a plan's ceiling only a **new** course is refused;
 3. Run `install.sh` again (or `python -m app.platform.provision`, then restart the services). It is safe to repeat.
 4. The web server: every address needs a certificate, also a domain a coach adds at night. [deploy/caddy/Caddyfile.example](../deploy/caddy/Caddyfile.example)
    does that; it needs ports 80 and 443. With nginx, use a wildcard certificate and add each custom domain by hand. Pass the `Host` header on unchanged.
-5. In the panel: «مربی‌ها» → plans, and the card number in its settings.
+5. In the panel: «مربی‌ها» → plans, and in its settings the card number, the gateway, and whether coaches may sign up alone.
 
 Updates migrate every coach's database (`app.platform.provision`); one that fails is named and the others go on. Bots of coaches always use long polling.
 
@@ -67,4 +84,4 @@ Updates migrate every coach's database (`app.platform.provision`); one that fail
 
 ## Not there yet
 
-Coaches signing up by themselves, online payment of a subscription, and gyms with several coaches.
+Gyms with several coaches.

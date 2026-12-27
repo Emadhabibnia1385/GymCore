@@ -4,6 +4,7 @@
 """
 
 from alembic import context
+from sqlalchemy import BLANK_SCHEMA, MetaData
 
 from app.core.config import base_settings
 from app.platform.db import platform_engine
@@ -16,9 +17,20 @@ def _name(name, type_, _parents) -> bool:
     return type_ != "schema" or name == ours
 
 
+def _tables() -> MetaData:
+    """The models as this database has them: SQLite knows no schema, and a revision written by
+    comparing would otherwise make every table again and drop the real ones."""
+    if ours is not None:
+        return PlatformBase.metadata
+    flat = MetaData(naming_convention=PlatformBase.metadata.naming_convention)
+    for table in PlatformBase.metadata.sorted_tables:
+        table.to_metadata(flat, schema=None, referred_schema_fn=lambda *_: BLANK_SCHEMA)
+    return flat
+
+
 def _run(connection) -> None:
     context.configure(
-        connection=connection, target_metadata=PlatformBase.metadata, compare_type=True,
+        connection=connection, target_metadata=_tables(), compare_type=True,
         version_table="platform_version", version_table_schema=ours,
         include_schemas=ours is not None, include_name=_name, render_as_batch=ours is None,
     )

@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Button, ConfirmDialog, EmptyState, ErrorState, LtrText, Notice, PageHeader, PageSkeleton, SectionCard, SelectField, StatusChip, SwitchField, TextField } from "@nyxon/nasim";
-import { useState } from "react";
+import { Button, EmptyState, ErrorState, Notice, PageHeader, PageSkeleton, SectionCard, StatusChip } from "@nyxon/nasim";
 import { formatToman } from "@/shared/format";
 import { fill, t } from "@/strings";
-import { askGateway, connectGateway, disconnectGateway, type Gateway, type GatewayName, gatewayQuery, type OnlineRow, onlinePaymentsQuery, switchGateway } from "./api";
+import { askGateway, connectGateway, disconnectGateway, type Gateway, gatewayQuery, type OnlineRow, onlinePaymentsQuery, switchGateway } from "./api";
+import { GatewayConnection } from "./GatewayConnection";
 import { ONLINE_TONE } from "./tone";
 
 const g = t.gateway;
+const CALLS = { connect: connectGateway, turn: switchGateway, disconnect: disconnectGateway };
 
 /** The coach's own bank gateway: connect it, switch it on, and see what came through it. */
 export function GatewayPage() {
@@ -27,45 +28,7 @@ export function GatewayPage() {
 
 function Connection({ data }: { data: Gateway }) {
 	const queryClient = useQueryClient();
-	const put = (saved: Gateway) => queryClient.setQueryData(gatewayQuery.queryKey, saved);
-	const [provider, setProvider] = useState<GatewayName>(data.provider || "zarinpal");
-	const [code, setCode] = useState("");
-	const [isChanging, setChanging] = useState(false);
-	const [isRemoving, setRemoving] = useState(false);
-	const save = useMutation({ mutationFn: connectGateway, onSuccess: (saved) => { put(saved); setCode(""); setChanging(false); } });
-	const turn = useMutation({ mutationFn: switchGateway, onSuccess: put });
-	const remove = useMutation({ mutationFn: disconnectGateway, onSuccess: put, onSettled: () => setRemoving(false) });
-	const error = save.error ?? turn.error ?? remove.error;
-	const isConnected = data.code_end !== "";
-	return (
-		<SectionCard title={g.connection} actions={<StatusChip size="sm" tone={data.on ? "success" : "neutral"} label={data.on ? g.on : g.off} />}>
-			<div className="flex flex-col gap-4">
-				{error ? <Notice tone="danger" role="alert">{error.message}</Notice> : null}
-				{data.has_address ? null : <Notice tone="warning">{g.noAddress}</Notice>}
-				{isConnected && !isChanging ? (
-					<>
-						<p>{g.names[data.provider as GatewayName]} · <LtrText>{`…${data.code_end}`}</LtrText></p>
-						<SwitchField label={g.turnOn} description={g.turnOnHint} value={turn.isPending ? turn.variables : data.on} onChange={(on) => turn.mutate(on)} />
-						<div className="flex flex-wrap gap-2">
-							<Button size="sm" variant="secondary" onPress={() => setChanging(true)}>{g.change}</Button>
-							<Button size="sm" variant="danger-soft" onPress={() => setRemoving(true)}>{g.remove}</Button>
-						</div>
-					</>
-				) : (
-					<>
-						<SelectField label={g.provider} value={provider} onChange={(value) => setProvider(value as GatewayName)} options={(["zarinpal", "zibal"] as const).map((value) => ({ value, label: g.names[value] }))} />
-						<ol className="flex list-decimal flex-col gap-2 ps-5 text-sm text-muted">{g.steps[provider].map((step) => <li key={step}>{step}</li>)}</ol>
-						<TextField label={g.code} value={code} onChange={setCode} type="password" dir="ltr" autoComplete="off" maxLength={100} />
-						<div className="flex flex-wrap gap-2">
-							<Button isDisabled={code.trim().length < 10} isPending={save.isPending} onPress={() => save.mutate({ provider, code: code.trim() })}>{g.connect}</Button>
-							{isChanging ? <Button variant="secondary" onPress={() => { setChanging(false); setCode(""); }}>{t.common.cancel}</Button> : null}
-						</div>
-					</>
-				)}
-			</div>
-			<ConfirmDialog isOpen={isRemoving} onOpenChange={setRemoving} tone="danger" title={g.removeTitle} description={g.removeBody} confirmLabel={g.remove} isPending={remove.isPending} onConfirm={() => remove.mutate()} />
-		</SectionCard>
-	);
+	return <GatewayConnection data={data} calls={CALLS} onSaved={(saved) => queryClient.setQueryData(gatewayQuery.queryKey, saved)} turnOn={g.turnOn} turnOnHint={g.turnOnHint} removeBody={g.removeBody} />;
 }
 
 function Recent() {

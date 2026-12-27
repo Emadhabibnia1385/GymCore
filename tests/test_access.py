@@ -36,6 +36,8 @@ PUBLIC = {
     "/api/auth/telegram", "/api/auth/bot-login", "/api/auth/bot-login/status",
     "/api/auth/password", "/api/auth/register",
     "/api/welcome", "/api/welcome/check",
+    # A coach signing up alone; 404 unless many coaches share the installation (test_platform.py).
+    "/api/start", "/api/start/code",
     # A shared program's own secret address.
     "/api/shared/workouts/{code}", "/api/shared/workouts/{code}/exercises/{exercise_id}/image",
     # The result of one payment, by its own secret address: amount and reference only.

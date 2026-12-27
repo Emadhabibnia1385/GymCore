@@ -1,1 +1,0 @@
-import{_a as e,ga as t}from"./api-wJL6SKT7.js";import{r as n}from"./groupclasses-Bbi_rQzr.js";import{y as r}from"./index-yt--Jlz8.js";var i=e(),a=t();function o(){let e=(0,i.c)(2),t=r.useSearch(),o;return e[0]===t.code?o=e[1]:(o=(0,a.jsx)(n,{scanned:t.code}),e[0]=t.code,e[1]=o),o}export{o as component};
