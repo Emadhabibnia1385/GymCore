@@ -1,8 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { apiFetch } from "@/shared/api";
 
-export type Me = { name: string; role: "admin" | "student"; username: string | null; avatar: number | null; character: string | null; runs_platform: boolean; panel: { access: string; days_left: number | null } | null };
-export type LoginConfig = { bot_username: string; dev_login: boolean; registration_open: boolean; orders_open: boolean; coach_signup: boolean };
+export type Me = { name: string; role: "admin" | "student"; username: string | null; avatar: number | null; character: string | null; runs_platform: boolean; only_platform: boolean; panel: { access: string; days_left: number | null } | null };
+export type LoginConfig = { bot_username: string; dev_login: boolean; registration_open: boolean; orders_open: boolean; coach_signup: boolean; only_platform: boolean };
 export type Done = { ok: boolean; message: string };
 
 /** What Telegram's widget hands over; the server verifies the signature. */

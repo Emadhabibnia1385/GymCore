@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     # Many coaches on one installation: each at <name>.<this domain>, or at a domain of their
     # own. Empty: one coach, as ever. See docs/platform.md.
     platform_domain: str = ""
+    # The installation's own panel is only the platform's: no gym in it, and its coaches and admins
+    # run the platform. Needs PLATFORM_DOMAIN.
+    platform_only: bool = False
     debug: bool = False
     log_level: str = "INFO"
     timezone: str = "Asia/Tehran"
@@ -108,6 +111,8 @@ class Settings(BaseSettings):
         self.platform_domain = self.platform_domain.strip().lower().strip(".")
         if self.platform_domain and self.secret_key in ("", DEFAULT_SECRET):
             raise ValueError("PLATFORM_DOMAIN needs a SECRET_KEY of your own in .env")
+        if self.platform_only and not self.platform_domain:
+            raise ValueError("PLATFORM_ONLY needs PLATFORM_DOMAIN in .env")
         return self
 
     @property

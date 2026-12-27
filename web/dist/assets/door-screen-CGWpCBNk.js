@@ -1,1 +1,0 @@
-import{i as e}from"./groupclasses-BYmuaV0x.js";var t=e;export{t as component};

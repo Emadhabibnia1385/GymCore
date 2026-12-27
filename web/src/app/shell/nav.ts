@@ -10,6 +10,8 @@ import BagIcon from "~icons/solar/bag-check-linear";
 import FormIcon from "~icons/solar/clipboard-list-linear";
 import GiftIcon from "~icons/solar/gift-linear";
 import GrowthIcon from "~icons/solar/megaphone-linear";
+import IncomeIcon from "~icons/solar/money-bag-linear";
+import CustomersIcon from "~icons/solar/user-id-linear";
 import CoachesIcon from "~icons/solar/shop-2-linear";
 import CheckInIcon from "~icons/solar/chat-round-check-linear";
 import HomeIcon from "~icons/solar/home-2-linear";
@@ -26,7 +28,7 @@ import type { Me } from "@/features/auth";
 import type { Section } from "@/features/brand";
 import { t } from "@/strings";
 
-export type NavItem = { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>> };
+export type NavItem = { to: string; label: string; Icon: ComponentType<SVGProps<SVGSVGElement>>; /** Left out of the phone's bottom bar. */ menuOnly?: boolean };
 
 // A phone's bottom bar holds four; the full menu is in the drawer.
 export const PHONE_TABS = 4;
@@ -37,9 +39,16 @@ const home: NavItem = { to: "/", label: t.nav.home, Icon: HomeIcon };
 export type Extras = { chat: boolean; habits: boolean; classes: boolean };
 const NO_EXTRAS: Extras = { chat: false, habits: false, classes: false };
 
+export const platformOf = (me: Me) => (!me.runs_platform ? "none" : me.only_platform ? "only" : "beside");
+
 // The menu tree, per role, in one place. A page is added here when it exists; the coach may take a
 // student's page out (all but the first), and the assistant is there for students once he opens it.
-export function navFor(role: Me["role"], isShown: (section: Section) => boolean, hasAssistant = false, runsPlatform = false, extras = NO_EXTRAS): NavItem[] {
+export function navFor(role: Me["role"], isShown: (section: Section) => boolean, hasAssistant = false, platform: "none" | "beside" | "only" = "none", extras = NO_EXTRAS): NavItem[] {
+	// A panel with no gym in it has four pages, which are the phone's bottom bar too.
+	const income: NavItem = { to: platform === "only" ? "/" : "/income", label: t.platformIncome.nav, Icon: IncomeIcon };
+	const selling: NavItem[] = [income, { to: "/customers", label: t.customers.nav, Icon: CustomersIcon }, { to: "/coaches", label: t.platform.nav, Icon: CoachesIcon }];
+	const settings: NavItem = { to: "/settings", label: t.nav.settings, Icon: SettingsIcon };
+	if (role === "admin" && platform === "only") return [...selling, settings];
 	const assistant: NavItem = { to: "/assistant", label: t.nav.assistant, Icon: AssistantIcon };
 	if (role === "admin") {
 		return [
@@ -48,6 +57,7 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean,
 			// live inside settings, which keeps the menu short.
 			{ to: "/attendance", label: t.nav.attendance, Icon: CheckIcon },
 			{ to: "/students", label: t.nav.students, Icon: UsersIcon },
+			{ to: "/plans", label: t.nav.plans, Icon: GiftIcon, menuOnly: true },
 			{ to: "/timetable", label: t.nav.timetable, Icon: CalendarMarkIcon },
 			{ to: "/finance", label: t.nav.finance, Icon: WalletIcon },
 			{ to: "/chat", label: t.chat.nav, Icon: TalkIcon },
@@ -61,9 +71,8 @@ export function navFor(role: Me["role"], isShown: (section: Section) => boolean,
 			{ to: "/challenges", label: t.habits.nav, Icon: CupIcon },
 			{ to: "/papers", label: t.papers.nav, Icon: PapersIcon },
 			{ to: "/registrations", label: t.nav.registrations, Icon: FormIcon },
-			{ to: "/plans", label: t.nav.plans, Icon: GiftIcon },
-			...(runsPlatform ? [{ to: "/coaches", label: t.platform.nav, Icon: CoachesIcon }] : []),
-			{ to: "/settings", label: t.nav.settings, Icon: SettingsIcon },
+			...(platform === "beside" ? selling : []),
+			settings,
 		];
 	}
 	const pages: [Section, NavItem["Icon"]][] = [

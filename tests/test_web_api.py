@@ -42,7 +42,7 @@ def _signed(user_id, first_name="کاربر", auth_date=None, token=BOT_TOKEN, *
 def test_the_login_button_knows_the_bot(client):
     assert client.get("/api/auth/config").json() == {
         "bot_username": "gymcore_test_bot", "dev_login": False, "registration_open": True,
-        "orders_open": False, "coach_signup": False,
+        "orders_open": False, "coach_signup": False, "only_platform": False,
     }
 
 
@@ -62,7 +62,8 @@ def test_the_coach_signs_in_and_stays_signed_in(db, client):
     assert res.status_code == 200
     assert res.json() == {
         "name": "کاوه", "role": "admin", "username": None,
-        "avatar": None, "character": None, "runs_platform": False, "panel": None,
+        "avatar": None, "character": None, "runs_platform": False, "only_platform": False,
+        "panel": None,
     }
     cookie = res.headers["set-cookie"]
     assert "HttpOnly" in cookie and "SameSite=lax" in cookie
@@ -79,7 +80,8 @@ def test_a_known_student_is_a_student_and_not_an_admin(db, client):
     res = client.post("/api/auth/telegram", json=_signed(5001, "سارا"))
     assert res.json() == {
         "name": "سارا", "role": "student", "username": None,
-        "avatar": None, "character": None, "runs_platform": False, "panel": None,
+        "avatar": None, "character": None, "runs_platform": False, "only_platform": False,
+        "panel": None,
     }
     assert client.get("/api/admin/dashboard").status_code == 403
 
@@ -157,5 +159,6 @@ def test_the_dev_login_can_enter_as_a_student_too(db, client, monkeypatch):
     res = client.post("/api/auth/dev?student=true")
     assert res.json() == {
         "name": "سارا", "role": "student", "username": None,
-        "avatar": None, "character": None, "runs_platform": False, "panel": None,
+        "avatar": None, "character": None, "runs_platform": False, "only_platform": False,
+        "panel": None,
     }

@@ -1,0 +1,1 @@
+import{t as e}from"./programs-Dsf3FMg8.js";var t=e;export{t as component};

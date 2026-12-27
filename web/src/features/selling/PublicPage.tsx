@@ -15,9 +15,9 @@ const BUY = "inline-flex min-h-11 items-center justify-center rounded-full bg-ac
 export function PublicPage() {
 	const { data, isPending, isError, error, refetch } = useQuery(coachPageQuery);
 	return (
-		<div className="min-h-dvh">
+		<div className="flex min-h-dvh flex-col">
 			<header className="flex items-center justify-between gap-4 border-b border-border bg-surface px-page py-4"><BrandMark /><Link to="/login" className="text-sm text-accent">{t.login.signIn}</Link></header>
-			<main className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-page py-8">
+			<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-12 px-page pt-8 pb-6">
 				{isPending ? <PageSkeleton /> : isError ? (
 					error instanceof ApiError && error.status === 404 ? <EmptyState as="h1" title={error.message} /> : <ErrorState as="h1" onRetry={() => void refetch()} />
 				) : (

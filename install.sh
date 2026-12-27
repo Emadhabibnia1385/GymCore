@@ -183,6 +183,11 @@ for svc in "${SERVICES[@]}"; do
   systemctl restart "$svc"
 done
 
+# A platform of its own beside this panel (deploy/platform.sh) runs the same code: it follows here.
+if [[ -f /etc/systemd/system/gymcore-platform-api.service ]]; then
+  bash "$APP_DIR/deploy/platform.sh" update || warn "!! The platform did not restart: journalctl -u gymcore-platform-api"
+fi
+
 # --- management command: `sudo gymcore` opens the menu anytime ---
 if [[ -f "$SRC_DIR/gymcore.sh" ]]; then
   install -m 0755 "$SRC_DIR/gymcore.sh" /usr/local/bin/gymcore

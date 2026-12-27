@@ -1,1 +1,0 @@
-import{c as e}from"./brand-CKw_G2RG.js";var t=e;export{t as component};

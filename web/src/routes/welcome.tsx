@@ -21,8 +21,8 @@ function Welcome() {
 	return (
 		<main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
 			<LoginPoster />
-			<div className="flex flex-col items-center justify-center gap-8 px-page py-8">
-				<div className="w-full max-w-sm"><WelcomeForm token={token} onDone={(me) => void signedIn(me)} /></div>
+			<div className="flex flex-col items-center gap-8 px-page pt-8 pb-6">
+				<div className="my-auto w-full max-w-sm"><WelcomeForm token={token} onDone={(me) => void signedIn(me)} /></div>
 				<NyxonCredit />
 			</div>
 		</main>

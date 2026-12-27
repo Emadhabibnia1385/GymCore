@@ -1,0 +1,1 @@
+import{i as e,t}from"./api-hmIQuXzt.js";async function n(n,r,i={}){let a=new FormData;a.set(`file`,r);for(let[e,t]of Object.entries(i))a.set(e,t);let o=await fetch(n,{method:`POST`,body:a,credentials:`same-origin`});if(!o.ok){let n=await o.json().catch(()=>null);throw new t(o.status,typeof n?.detail==`string`?n.detail:e.errors.generic)}return await o.json()}export{n as t};

@@ -21,7 +21,7 @@ from app.core.logging import setup_logging
 from app.db.init import init_dev_schema
 from app.db.session import session_scope
 from app.notifications import service
-from app.platform import channels, notices, online, registry
+from app.platform import channels, leads, notices, online, registry
 from app.services import (
     bootstrap,
     chat,
@@ -72,6 +72,7 @@ def follow_food_library() -> None:
 def look_after_subscription() -> None:
     """Where the coach's own messages go, and telling them their time is running out."""
     if tenancy.current().is_main:
+        remind_of_calls()
         return
     with session_scope() as db:
         channels.sync_owners(db)
@@ -79,6 +80,15 @@ def look_after_subscription() -> None:
     if fresh is not None:
         with tenancy.use(fresh):
             notices.remind()
+
+
+def remind_of_calls() -> None:
+    """The platform's owner, in the morning, about who to call today."""
+    if not tenancy.is_multi() or clock.local_now().hour < 9:
+        return
+    text = leads.remind()
+    if text:
+        online.tell_owner(text)
 
 
 def for_every_coach(work: Callable[[], None]) -> None:

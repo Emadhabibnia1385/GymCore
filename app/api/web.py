@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.api.web_deps import COOKIE, current_session, require_admin
 from app.core import clock, tenancy
-from app.core.config import get_settings
+from app.core.config import base_settings, get_settings
 from app.core.exceptions import AuthError, ConflictError, UnavailableError, ValidationError
 from app.core.jalali import JALALI_MONTHS, format_jalali
 from app.db.session import get_db
@@ -45,6 +45,7 @@ class LoginConfig(BaseModel):
     registration_open: bool = True
     orders_open: bool = False  # the coach has something for sale
     coach_signup: bool = False  # a coach can make a panel of their own here (/start)
+    only_platform: bool = False  # nobody trains here: no athlete signs up
 
 
 class PanelState(BaseModel):
@@ -59,6 +60,7 @@ class Me(BaseModel):
     avatar: int | None = None  # the photo's version, None without one
     character: str | None = None  # the drawing shown instead
     runs_platform: bool = False  # the owner, who adds coaches
+    only_platform: bool = False  # and there is no gym in this panel
     panel: PanelState | None = None  # only for the coach of a panel with a subscription
 
 
@@ -163,8 +165,9 @@ def login_config(db: Session = Depends(get_db)) -> LoginConfig:
     return LoginConfig(
         bot_username=bot_names.of(Platform.TELEGRAM),
         dev_login=settings.web_dev_login,
-        registration_open=settings_service.get_bool(db, KEY_WEB_REGISTRATION, True),
-        orders_open=bool(catalog.products(db, only_active=True)),
+        registration_open=_registration_open(db),
+        orders_open=not _only_platform() and bool(catalog.products(db, only_active=True)),
+        only_platform=_only_platform(),
         coach_signup=tenancy.current().is_main and signup.is_open(),
     )
 
@@ -325,7 +328,7 @@ def login_password(
 def register(
     body: Registration, request: Request, response: Response, db: Session = Depends(get_db)
 ) -> Me:
-    if not settings_service.get_bool(db, KEY_WEB_REGISTRATION, True):
+    if not _registration_open(db):
         raise HTTPException(status_code=403, detail="ثبت‌نام در پنل وب فعلاً بسته است")
     try:
         person = web_accounts.register(
@@ -418,6 +421,16 @@ def logout(request: Request, response: Response, db: Session = Depends(get_db)) 
     return {"ok": True}
 
 
+def _only_platform() -> bool:
+    return (
+        base_settings().platform_only and tenancy.is_multi() and tenancy.current().is_main
+    )
+
+
+def _registration_open(db: Session) -> bool:
+    return not _only_platform() and settings_service.get_bool(db, KEY_WEB_REGISTRATION, True)
+
+
 def _me(db: Session, person: Person, telegram_user_id: str | None) -> Me:
     admin = web_auth.is_admin(db, person.id, telegram_user_id)
     workspace = tenancy.current()
@@ -429,6 +442,7 @@ def _me(db: Session, person: Person, telegram_user_id: str | None) -> Me:
         character=avatars_service.character(person),
         runs_platform=tenancy.is_multi() and workspace.is_main
         and web_auth.is_platform_owner(db, person.id, telegram_user_id),
+        only_platform=_only_platform(),
         panel=PanelState(
             access=workspace.access,
             days_left=(workspace.ends_on - clock.today()).days if workspace.ends_on else None,

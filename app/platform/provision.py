@@ -2,6 +2,8 @@
 
 `python -m app.platform.provision` brings the platform's tables and every coach's to the newest
 migration; install.sh runs it right after the first coach's own `alembic upgrade head`.
+With `--main` it brings the first panel's database there too, from any working directory: that is
+how an installation without a checkout of its own starts (deploy/platform.sh).
 """
 
 from __future__ import annotations
@@ -43,6 +45,11 @@ def _upgrade(folder: str, connection) -> None:
     config.attributes["connection"] = connection
     with _one_at_a_time:
         command.upgrade(config, "head")
+
+
+def migrate_main() -> None:
+    with engine.connect() as connection:
+        _upgrade("migrations", connection)
 
 
 def migrate_platform() -> None:
@@ -123,6 +130,8 @@ def migrate_all() -> int:
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if "--main" in sys.argv[1:]:
+        migrate_main()
     if tenancy.is_multi():
         sys.exit(1 if migrate_all() else 0)
     print("PLATFORM_DOMAIN is empty: one coach, nothing more to migrate")

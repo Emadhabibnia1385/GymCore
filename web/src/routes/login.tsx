@@ -12,6 +12,7 @@ import {
 	type Me,
 } from "@/features/auth";
 import { Contacts, LoginPoster, NyxonCredit } from "@/features/brand";
+import { PanelFinder } from "@/features/platform";
 import { ApiError } from "@/shared/api";
 import { type OrderSearch, orderSearch } from "@/shared/orderSearch";
 import { t } from "@/strings";
@@ -47,12 +48,28 @@ function Login() {
 	// No panel at this address, or its owner closed it: say so, with no form that could never work.
 	const refused = config.error instanceof ApiError && config.error.status < 500 ? config.error.message : null;
 
+	if (config.data?.only_platform) {
+		return (
+			<main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
+				<LoginPoster />
+				<div className="flex flex-col items-center gap-8 px-page pt-8 pb-6">
+					<div className="my-auto flex w-full max-w-sm flex-col gap-6">
+						<PanelFinder />
+						<Collapsible title={t.finder.owner}><PasswordLoginForm onDone={signedIn} /></Collapsible>
+					</div>
+					<Contacts className="text-muted lg:hidden" />
+					<NyxonCredit />
+				</div>
+			</main>
+		);
+	}
+
 	return (
 		<main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
 			<LoginPoster />
-			<div className="flex flex-col items-center justify-center gap-8 px-page py-8">
-				{refused ? <Notice tone="warning" role="alert">{refused}</Notice> : (
-				<div className="flex w-full max-w-sm flex-col gap-6">
+			<div className="flex flex-col items-center gap-8 px-page pt-8 pb-6">
+				{refused ? <div className="my-auto"><Notice tone="warning" role="alert">{refused}</Notice></div> : (
+				<div className="my-auto flex w-full max-w-sm flex-col gap-6">
 					<div className="flex flex-col gap-1">
 						<h1 className="text-3xl font-bold">{order ? t.order.loginTitle : signingUp ? t.login.welcomeUp : t.login.welcome}</h1>
 						<p className="text-muted">{order ? t.order.loginHint : t.login.hint}</p>

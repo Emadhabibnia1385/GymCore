@@ -31,6 +31,7 @@ import { Route as AppCheckInsRouteImport } from './routes/_app/check-ins'
 import { Route as AppClassesRouteImport } from './routes/_app/classes'
 import { Route as AppCoachPageRouteImport } from './routes/_app/coach-page'
 import { Route as AppConnectionsRouteImport } from './routes/_app/connections'
+import { Route as AppCustomersRouteImport } from './routes/_app/customers'
 import { Route as AppDoorRouteImport } from './routes/_app/door'
 import { Route as AppDoorScreenRouteImport } from './routes/_app/door-screen'
 import { Route as AppFollowupsRouteImport } from './routes/_app/followups'
@@ -39,6 +40,7 @@ import { Route as AppGroupClassesRouteImport } from './routes/_app/group-classes
 import { Route as AppGrowthRouteImport } from './routes/_app/growth'
 import { Route as AppHabitsRouteImport } from './routes/_app/habits'
 import { Route as AppHealthRouteImport } from './routes/_app/health'
+import { Route as AppIncomeRouteImport } from './routes/_app/income'
 import { Route as AppMessagesRouteImport } from './routes/_app/messages'
 import { Route as AppMonitorRouteImport } from './routes/_app/monitor'
 import { Route as AppNutritionRulesRouteImport } from './routes/_app/nutrition-rules'
@@ -188,6 +190,11 @@ const AppConnectionsRoute = AppConnectionsRouteImport.update({
   path: '/connections',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCustomersRoute = AppCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppDoorRoute = AppDoorRouteImport.update({
   id: '/door',
   path: '/door',
@@ -226,6 +233,11 @@ const AppHabitsRoute = AppHabitsRouteImport.update({
 const AppHealthRoute = AppHealthRouteImport.update({
   id: '/health',
   path: '/health',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppIncomeRoute = AppIncomeRouteImport.update({
+  id: '/income',
+  path: '/income',
   getParentRoute: () => AppRoute,
 } as any)
 const AppMessagesRoute = AppMessagesRouteImport.update({
@@ -446,6 +458,7 @@ export interface FileRoutesByFullPath {
   '/classes': typeof AppClassesRoute
   '/coach-page': typeof AppCoachPageRoute
   '/connections': typeof AppConnectionsRoute
+  '/customers': typeof AppCustomersRoute
   '/door': typeof AppDoorRoute
   '/door-screen': typeof AppDoorScreenRoute
   '/followups': typeof AppFollowupsRoute
@@ -454,6 +467,7 @@ export interface FileRoutesByFullPath {
   '/growth': typeof AppGrowthRoute
   '/habits': typeof AppHabitsRoute
   '/health': typeof AppHealthRoute
+  '/income': typeof AppIncomeRoute
   '/messages': typeof AppMessagesRoute
   '/monitor': typeof AppMonitorRoute
   '/nutrition-rules': typeof AppNutritionRulesRoute
@@ -515,6 +529,7 @@ export interface FileRoutesByTo {
   '/classes': typeof AppClassesRoute
   '/coach-page': typeof AppCoachPageRoute
   '/connections': typeof AppConnectionsRoute
+  '/customers': typeof AppCustomersRoute
   '/door': typeof AppDoorRoute
   '/door-screen': typeof AppDoorScreenRoute
   '/followups': typeof AppFollowupsRoute
@@ -523,6 +538,7 @@ export interface FileRoutesByTo {
   '/growth': typeof AppGrowthRoute
   '/habits': typeof AppHabitsRoute
   '/health': typeof AppHealthRoute
+  '/income': typeof AppIncomeRoute
   '/messages': typeof AppMessagesRoute
   '/monitor': typeof AppMonitorRoute
   '/nutrition-rules': typeof AppNutritionRulesRoute
@@ -587,6 +603,7 @@ export interface FileRoutesById {
   '/_app/classes': typeof AppClassesRoute
   '/_app/coach-page': typeof AppCoachPageRoute
   '/_app/connections': typeof AppConnectionsRoute
+  '/_app/customers': typeof AppCustomersRoute
   '/_app/door': typeof AppDoorRoute
   '/_app/door-screen': typeof AppDoorScreenRoute
   '/_app/followups': typeof AppFollowupsRoute
@@ -595,6 +612,7 @@ export interface FileRoutesById {
   '/_app/growth': typeof AppGrowthRoute
   '/_app/habits': typeof AppHabitsRoute
   '/_app/health': typeof AppHealthRoute
+  '/_app/income': typeof AppIncomeRoute
   '/_app/messages': typeof AppMessagesRoute
   '/_app/monitor': typeof AppMonitorRoute
   '/_app/nutrition-rules': typeof AppNutritionRulesRoute
@@ -660,6 +678,7 @@ export interface FileRouteTypes {
     | '/classes'
     | '/coach-page'
     | '/connections'
+    | '/customers'
     | '/door'
     | '/door-screen'
     | '/followups'
@@ -668,6 +687,7 @@ export interface FileRouteTypes {
     | '/growth'
     | '/habits'
     | '/health'
+    | '/income'
     | '/messages'
     | '/monitor'
     | '/nutrition-rules'
@@ -729,6 +749,7 @@ export interface FileRouteTypes {
     | '/classes'
     | '/coach-page'
     | '/connections'
+    | '/customers'
     | '/door'
     | '/door-screen'
     | '/followups'
@@ -737,6 +758,7 @@ export interface FileRouteTypes {
     | '/growth'
     | '/habits'
     | '/health'
+    | '/income'
     | '/messages'
     | '/monitor'
     | '/nutrition-rules'
@@ -800,6 +822,7 @@ export interface FileRouteTypes {
     | '/_app/classes'
     | '/_app/coach-page'
     | '/_app/connections'
+    | '/_app/customers'
     | '/_app/door'
     | '/_app/door-screen'
     | '/_app/followups'
@@ -808,6 +831,7 @@ export interface FileRouteTypes {
     | '/_app/growth'
     | '/_app/habits'
     | '/_app/health'
+    | '/_app/income'
     | '/_app/messages'
     | '/_app/monitor'
     | '/_app/nutrition-rules'
@@ -1016,6 +1040,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppConnectionsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/customers': {
+      id: '/_app/customers'
+      path: '/customers'
+      fullPath: '/customers'
+      preLoaderRoute: typeof AppCustomersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/door': {
       id: '/_app/door'
       path: '/door'
@@ -1070,6 +1101,13 @@ declare module '@tanstack/react-router' {
       path: '/health'
       fullPath: '/health'
       preLoaderRoute: typeof AppHealthRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/income': {
+      id: '/_app/income'
+      path: '/income'
+      fullPath: '/income'
+      preLoaderRoute: typeof AppIncomeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/messages': {
@@ -1365,6 +1403,7 @@ interface AppRouteChildren {
   AppClassesRoute: typeof AppClassesRoute
   AppCoachPageRoute: typeof AppCoachPageRoute
   AppConnectionsRoute: typeof AppConnectionsRoute
+  AppCustomersRoute: typeof AppCustomersRoute
   AppDoorRoute: typeof AppDoorRoute
   AppDoorScreenRoute: typeof AppDoorScreenRoute
   AppFollowupsRoute: typeof AppFollowupsRoute
@@ -1373,6 +1412,7 @@ interface AppRouteChildren {
   AppGrowthRoute: typeof AppGrowthRoute
   AppHabitsRoute: typeof AppHabitsRoute
   AppHealthRoute: typeof AppHealthRoute
+  AppIncomeRoute: typeof AppIncomeRoute
   AppMessagesRoute: typeof AppMessagesRoute
   AppMonitorRoute: typeof AppMonitorRoute
   AppNutritionRulesRoute: typeof AppNutritionRulesRoute
@@ -1430,6 +1470,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppClassesRoute: AppClassesRoute,
   AppCoachPageRoute: AppCoachPageRoute,
   AppConnectionsRoute: AppConnectionsRoute,
+  AppCustomersRoute: AppCustomersRoute,
   AppDoorRoute: AppDoorRoute,
   AppDoorScreenRoute: AppDoorScreenRoute,
   AppFollowupsRoute: AppFollowupsRoute,
@@ -1438,6 +1479,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppGrowthRoute: AppGrowthRoute,
   AppHabitsRoute: AppHabitsRoute,
   AppHealthRoute: AppHealthRoute,
+  AppIncomeRoute: AppIncomeRoute,
   AppMessagesRoute: AppMessagesRoute,
   AppMonitorRoute: AppMonitorRoute,
   AppNutritionRulesRoute: AppNutritionRulesRoute,

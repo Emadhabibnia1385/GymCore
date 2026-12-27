@@ -17,9 +17,9 @@ export function SharedWorkoutPage({ code }: { code: string }) {
 	const src = zoomed ? picture(zoomed) : null;
 	const workout = query.data;
 	return (
-		<div className="min-h-dvh">
+		<div className="flex min-h-dvh flex-col">
 			<header className="flex justify-center border-b border-border bg-surface py-4"><BrandMark /></header>
-			<main className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-page py-6">
+			<main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-4 px-page py-6">
 				{query.isPending ? <PageSkeleton /> : query.isError ? (
 					query.error instanceof ApiError && query.error.status === 404 ? <EmptyState as="h1" title={v.gone} description={v.goneHint} /> : <ErrorState as="h1" onRetry={() => void query.refetch()} />
 				) : null}

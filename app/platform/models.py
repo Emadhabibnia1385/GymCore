@@ -243,6 +243,54 @@ class Period(PlatformBase):
     account: Mapped[Account] = relationship(back_populates="periods")
 
 
+class LeadStage(enum.StrEnum):
+    """How far the owner is with somebody who has no panel yet. Once there is one, the
+    subscription itself says where they stand."""
+
+    NEW = "NEW"
+    TALKING = "TALKING"
+    LOST = "LOST"
+
+
+class Lead(PlatformBase):
+    """Everybody the platform is sold to: who ordered a panel, who only asked, who was added by
+    the owner. What they wrote about their gym is kept here, apart from their panel."""
+
+    __tablename__ = "leads"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    account_id: Mapped[int | None] = mapped_column(
+        ForeignKey(f"{SCHEMA}.accounts.id"), unique=True
+    )
+    name: Mapped[str] = mapped_column(String(120))
+    phone: Mapped[str | None] = mapped_column(String(20), index=True)
+    business: Mapped[str | None] = mapped_column(String(120))
+    city: Mapped[str | None] = mapped_column(String(60))
+    kind: Mapped[str | None] = mapped_column(String(20))  # leads.KINDS
+    size: Mapped[str | None] = mapped_column(String(20))  # leads.SIZES
+    source: Mapped[str] = mapped_column(String(20), default="OTHER")  # leads.SOURCES
+    wants: Mapped[str | None] = mapped_column(Text)
+    stage: Mapped[LeadStage] = mapped_column(_enum(LeadStage), default=LeadStage.NEW)
+    lost_reason: Mapped[str | None] = mapped_column(String(300))
+    follow_up_on: Mapped[date | None] = mapped_column(Date, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+    account: Mapped[Account | None] = relationship()
+    notes: Mapped[list[LeadNote]] = relationship(
+        order_by="LeadNote.id.desc()", cascade="all, delete-orphan"
+    )
+
+
+class LeadNote(PlatformBase):
+    __tablename__ = "lead_notes"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    lead_id: Mapped[int] = mapped_column(ForeignKey(f"{SCHEMA}.leads.id"), index=True)
+    actor: Mapped[str] = mapped_column(String(80))
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class Invite(PlatformBase):
     """A one-time link with which a coach picks their username and password."""
 

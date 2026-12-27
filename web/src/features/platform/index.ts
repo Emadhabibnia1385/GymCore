@@ -1,3 +1,7 @@
+export { platformWaitingQuery } from "./api";
+export { IncomePage } from "./IncomePage";
+export { CustomersPage } from "./CustomersPage";
+export { PanelFinder } from "./PanelFinder";
 export { PlatformPage } from "./PlatformPage";
 export { CoachPage } from "./CoachPage";
 export { SubscriptionPage } from "./SubscriptionPage";
