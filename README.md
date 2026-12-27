@@ -136,8 +136,11 @@ Students get their own when the coach opens it. A photo of a meal becomes an est
 against the plan the coach sent; a photo or video of a gym machine becomes the exercises to do with it, from the coach's own bank. It
 reads only that student's file, and introduces the coach's courses with today's price and a button to order.
 
-It needs the coach's own key for Claude, OpenAI or a compatible service, typed in «تنظیمات» → «دستیار هوشمند» (stored encrypted, never
-shown again). There the coach also sets its name, their own rules, the models, and limits on how much students may ask, and sees what was used.
+Both also answer **in the Telegram and Bale bots**: write, send a voice, or send a photo or an album. A card's yes and no come as buttons
+there. With a **Gemini key** voices become text first (in the bots and with the panel's microphone); the photo itself goes to the model.
+
+It needs the coach's own key for Claude, OpenAI or a compatible service, and for voices one from Google AI Studio, typed in «تنظیمات» →
+«دستیار هوشمند» (stored encrypted, never shown again). There the coach also sets its name, their own rules, the models, and limits on how much students may ask, and sees what was used.
 How it works: [docs/assistant.md](docs/assistant.md).
 
 ## Building a program
@@ -465,6 +468,7 @@ ready WordPress plugin and its key; in WordPress each form's fields are picked f
 | 🗓 کلاس‌های من | Courses with **remaining sessions derived from attendance**, Jalali history, financials, the read-only **📋 جدول جلسات**, and asking to stop a course with a reason |
 | 📄 برنامه‌های من | Packages first (📦 bundles the coach built: diet, training videos, text — opened item by item), then single programs (PDF, photo, video or text) |
 | 📞 راه‌های ارتباطی ما | All active contact links |
+| 🤖 دستیار هوشمند | Only while the assistant is open to them: any text, voice or photo sent to the bot is answered |
 
 The **⚙️ ورود به پنل مدیریت** row appears **only** for configured owners.
 
@@ -693,7 +697,8 @@ hardcoded or logged.
 | `BALE_BOT_TOKEN` / `BALE_OWNER_IDS` | Bale bot + admin IDs |
 | `TELEGRAM_BOT_MODE` / `BALE_BOT_MODE` | `polling` (default, safe) or `webhook` |
 | `SIGNUP_URL` | Optional plan-order form opened by «سفارش برنامه»; the setting in the panel comes first. Neither: the panel's own order page |
-| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI key, so a new one means typing that key again. With many coaches it encrypts their bot tokens too: keep a copy |
+| `SECRET_KEY` | Internal signing / webhook secret (`openssl rand -hex 32`); also encrypts the assistant's AI and Gemini keys, so a new one means typing those keys again. With many coaches it encrypts their bot tokens too: keep a copy |
+| `GEMINI_BASE` | Optional: a relay's address for turning voices into text, when the server is in a country Google does not serve |
 | `UPLOAD_DIR` / `MAX_UPLOAD_MB` | Where program files go, and their size limit |
 | `LOG_LEVEL`, `TIMEZONE` | `INFO`, `Asia/Tehran` |
 | `LOW_SESSION_THRESHOLD`, `REMINDER_*` | Reminder worker thresholds/cadence |

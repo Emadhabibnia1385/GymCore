@@ -15,6 +15,7 @@ class FakeBotClient:
         self.sent: list[dict] = []
         self.answered: list[dict] = []
         self.deleted: list[int] = []
+        self.files: dict[str, bytes] = {}  # what people sent, by file_id
         self._mid = 100
 
     def _next_mid(self) -> int:
@@ -75,6 +76,12 @@ class FakeBotClient:
              "caption": caption, "reply_markup": reply_markup, "message_id": self._next_mid()}
         )
         return {"message_id": self._mid}
+
+    def get_file(self, file_id):
+        return {"file_path": file_id}
+
+    def download_file(self, file_path):
+        return self.files[file_path]
 
     def call(self, method, payload=None):
         return {"username": "testbot"}

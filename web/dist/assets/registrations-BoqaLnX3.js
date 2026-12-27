@@ -1,0 +1,1 @@
+import{t as e}from"./site-BB7R4I2C.js";var t=e;export{t as component};

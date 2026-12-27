@@ -77,9 +77,12 @@ def _details(db: Session, arguments: dict) -> list[list[str]]:
     return rows
 
 
-def build(db: Session, panel: Panel, called: Iterable[str]) -> list[Tool]:
-    """`called`: the operations this conversation already ran."""
-    read_others = [any(panel.outside(name) for name in called)]
+def build(
+    db: Session, panel: Panel, called: Iterable[str], has_outside: bool = False
+) -> list[Tool]:
+    """`called`: the operations this conversation already ran. `has_outside`: the coach sent
+    something others may have written, a picture or a forwarded message."""
+    read_others = [has_outside or any(panel.outside(name) for name in called)]
 
     def find(given: dict) -> Outcome:
         found = [

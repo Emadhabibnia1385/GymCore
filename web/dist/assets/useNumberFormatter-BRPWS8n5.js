@@ -1,1 +1,0 @@
-import{xa as e,ya as t,zr as n}from"./api-hmIQuXzt.js";import{t as r}from"./NumberFormatter-nhsGk7J2.js";var i=e(t(),1);function a(e={}){let{locale:t}=n();return(0,i.useMemo)(()=>new r(t,e),[t,e])}export{a as t};

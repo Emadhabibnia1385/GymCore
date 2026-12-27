@@ -1,1 +1,0 @@
-import{c as e}from"./selling-CkysdfVP.js";var t=e;export{t as component};

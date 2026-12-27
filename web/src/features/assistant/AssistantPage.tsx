@@ -20,7 +20,7 @@ export function CoachAssistantPage() {
 			<EmptyState title={a.notReady} description={a.notReadyHint} action={<LinkButton href="/assistant-settings">{a.toSettings}</LinkButton>} />
 		</div>
 	);
-	return <Desk side="coach" name={data.name} chats={data.chats} />;
+	return <Desk side="coach" hears={data.hears} name={data.name} chats={data.chats} />;
 }
 
 export function StudentAssistantPage() {
@@ -28,11 +28,11 @@ export function StudentAssistantPage() {
 	if (isPending) return <PageSkeleton />;
 	if (isError) return <ErrorState as="h1" onRetry={() => void refetch()} />;
 	if (!data.open) return <EmptyState as="h1" title={a.closed} description={a.closedHint} />;
-	return <Desk side="student" name={data.name} chats={data.chats} note={fill(a.left, { n: formatNumber(data.left) })} aside={<DayPane day={data.day} />} />;
+	return <Desk side="student" hears={data.hears} name={data.name} chats={data.chats} note={fill(a.left, { n: formatNumber(data.left) })} aside={<DayPane day={data.day} />} />;
 }
 
 /** The talks beside the open one. A new talk is open at first, so the first word needs no tap. */
-function Desk({ side, name, chats, note, aside }: { side: Side; name: string; chats: ChatRow[]; note?: string; aside?: ReactNode }) {
+function Desk({ side, hears, name, chats, note, aside }: { side: Side; hears: boolean; name: string; chats: ChatRow[]; note?: string; aside?: ReactNode }) {
 	// `turn` makes a chosen talk start clean; a new one keeps its place when it gets its number.
 	const [open, setOpen] = useState<{ turn: number; id: number | null } | null>({ turn: 0, id: null });
 	const go = (id: number | null) => setOpen((now) => ({ turn: (now?.turn ?? 0) + 1 + Math.random(), id }));
@@ -49,7 +49,7 @@ function Desk({ side, name, chats, note, aside }: { side: Side; name: string; ch
 					emptyDescription={a.noChatsHint}
 				/>
 			}
-			detail={open ? <Talk key={open.turn} side={side} name={name} note={note} chatId={open.id} onStart={(id) => setOpen((now) => now && { ...now, id })} onRemoved={() => go(null)} /> : null}
+			detail={open ? <Talk key={open.turn} side={side} hears={hears} name={name} note={note} chatId={open.id} onStart={(id) => setOpen((now) => now && { ...now, id })} onRemoved={() => go(null)} /> : null}
 			aside={aside}
 			asideLabel={a.day}
 			onBack={() => setOpen(null)}

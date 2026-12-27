@@ -1,0 +1,1 @@
+import{_a as e,ga as t}from"./api-6EtY1Oxv.js";import{a as n}from"./platform-Ch0TLr6Q.js";import{_ as r}from"./main-CsvJHFfv.js";var i=e(),a=t();function o(){let e=(0,i.c)(2),t=r.useSearch(),o;return e[0]===t.payment?o=e[1]:(o=(0,a.jsx)(n,{payment:t.payment}),e[0]=t.payment,e[1]=o),o}export{o as component};

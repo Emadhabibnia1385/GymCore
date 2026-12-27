@@ -56,6 +56,7 @@ KEY_AI_KEY = "ai_key"  # encrypted with SECRET_KEY (services/ai.py); never shown
 KEY_AI_MODEL = "ai_model"  # empty: the provider's default here
 KEY_AI_STUDENT_MODEL = "ai_student_model"  # the students' assistant, usually a smaller one
 KEY_AI_BASE_URL = "ai_base_url"  # empty: the provider's own address
+KEY_GEMINI_KEY = "gemini_key"  # sealed (services/hearing.py); turns voices into text
 KEY_ASSISTANT_NAME = "assistant_name"  # empty: «دستیار» and the gym's name
 KEY_ASSISTANT_RULES = "assistant_rules"  # the coach's own words to the assistant
 KEY_ASSISTANT_STUDENTS = "assistant_students"  # may students talk to it

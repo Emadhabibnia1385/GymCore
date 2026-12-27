@@ -11,6 +11,7 @@ import logging
 
 from app.admin import panel as admin_panel
 from app.bots.common import callbacks, client_flow, site_link, web_login
+from app.bots.common.assistant import AssistantTalk, is_open, is_question
 from app.bots.common.context import BotContext
 from app.bots.common.state import ChatState, StateStore
 from app.copy import platform_texts, texts
@@ -25,6 +26,7 @@ class Dispatcher:
     def __init__(self, ctx: BotContext):
         self.ctx = ctx
         self.store = StateStore()
+        self.assistant = AssistantTalk(ctx)
 
     def handle_update(self, update: dict) -> None:
         try:
@@ -44,6 +46,7 @@ class Dispatcher:
         user_id = str(from_user.get("id"))
         text = (message.get("text") or "").strip()
         incoming_id = message.get("message_id")
+        stays = False
         try:
             with session_scope() as db:
                 # Registration gate: collect a phone on first contact (owners bypass).
@@ -82,12 +85,18 @@ class Dispatcher:
                     else:
                         self.store.clear(self.ctx.platform, chat_id)
                     return
+                if is_question(message) and is_open(
+                    db, auth.is_admin(db, self.ctx.platform, user_id)
+                ):
+                    stays = True  # a talk is read again; a menu's inputs are not
+                    self.assistant.take(chat_id, user_id, person, message)
+                    return
                 client_flow.show_menu(
                     self.ctx, db, chat_id, user_id, person, greet=(text == "/start" or not text)
                 )
         finally:
             # Single-message UX: remove the user's own message from the chat.
-            if incoming_id is not None:
+            if incoming_id is not None and not stays:
                 self.ctx.delete(chat_id, incoming_id)
 
     # --- callbacks ---
@@ -122,6 +131,11 @@ class Dispatcher:
                     admin_panel.handle_callback(
                         self.ctx, db, chat_id, message_id, rest, user_id, person, self.store
                     )
+                return
+
+            if action == callbacks.ASSISTANT:
+                self.ctx.answer(callback_id)
+                self.assistant.button(db, chat_id, user_id, person, rest)
                 return
 
             if action == callbacks.WEB_LOGIN:

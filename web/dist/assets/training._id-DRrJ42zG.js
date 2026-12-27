@@ -1,1 +1,0 @@
-import{_a as e,ga as t}from"./api-hmIQuXzt.js";import{r as n}from"./training-CGqVgeWJ.js";import{s as r}from"./main-DWRq_xVi.js";var i=e(),a=t();function o(){let e=(0,i.c)(3),t=Number(r.useParams().id),o=r.useSearch().fresh??!1,s;return e[0]!==t||e[1]!==o?(s=(0,a.jsx)(n,{id:t,fresh:o}),e[0]=t,e[1]=o,e[2]=s):s=e[2],s}export{o as component};

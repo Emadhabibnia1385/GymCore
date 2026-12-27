@@ -26,6 +26,7 @@ SCHEDULE = "sch"
 NOOP = "noop"
 EXIT = "why"  # asking to stop a course, or saying why it was not renewed
 SITE_LINK = "sl"  # joining the account a website form made
+ASSISTANT = "ai"  # the assistant: hello, a new talk, the menu, a card's two answers
 WEB_LOGIN = "wl"  # approving or refusing a web-panel sign-in
 
 
@@ -66,6 +67,11 @@ def package_item(package_id: int, item_id: int) -> str:
 def admin(*parts: object) -> str:
     """Build an admin callback, e.g. admin('students', 'page', 2) -> 'a:students:page:2'."""
     return SEP.join([ADMIN_PREFIX, *(str(p) for p in parts)])
+
+
+def assistant(*parts: object) -> str:
+    """'ai:hello', 'ai:new', 'ai:menu', or a card's 'ai:yes:<conversation>:<last message>'."""
+    return SEP.join([ASSISTANT, *(str(p) for p in parts)])
 
 
 def parse(data: str) -> tuple[str, str | None]:
