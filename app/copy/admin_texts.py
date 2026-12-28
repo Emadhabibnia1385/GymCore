@@ -128,7 +128,6 @@ CONFIRM_RENEW_TERM = (
 )
 BTN_YES_RENEW = "🔄 بله، تمدید کن"
 RENEWED = "🟢 دوره تمدید شد و از نو فعال شد."
-CANCEL_CREDIT_APPLIED = "🎁 اعتبار جلسات لغو‌شدهٔ مربی: {amount} تومان روی این دوره اعمال شد."
 BTN_EDIT_COURSE = "✏️ ویرایش دوره"
 EDIT_COURSE_TITLE = "✏️ کدام مورد ویرایش شود؟"
 BTN_EDIT_TUITION = "💰 شهریه"

@@ -430,7 +430,6 @@ def _pick_class(req: AdminReq, client_id: int) -> None:
 def _renew_same_terms(req: AdminReq, course_id: int) -> None:
     """One-tap تمدید: the same terms at the price agreed for the next period, sessions from zero."""
     old = courses_service.get(req.db, course_id)
-    credit = courses_service.coach_cancel_credit(req.db, old)
     tuition, gym_fee = courses_service.next_fees(old)
     new_course = courses_service.renew(
         req.db,
@@ -442,11 +441,8 @@ def _renew_same_terms(req: AdminReq, course_id: int) -> None:
         carry_credit=False,
     )
     _send_attendance_report(req.db, old)  # DM the finished course's record
-    flash = A.RENEWED
-    if credit > 0:
-        flash = f"{A.RENEWED}\n{A.CANCEL_CREDIT_APPLIED.format(amount=f'{credit:,}')}"
     common.clear(req)
-    _view(req, new_course.id, flash=flash)
+    _view(req, new_course.id, flash=A.RENEWED)
 
 
 def _send_attendance_report(db, course) -> None:
