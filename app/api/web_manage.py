@@ -248,7 +248,6 @@ def set_course_status(course_id: int, body: StatusIn, db: Session = Depends(get_
 def renew_course(course_id: int, db: Session = Depends(get_db)) -> Created:
     """One-tap تمدید: the same terms at the price agreed for the next period, sessions from zero."""
     old = courses_service.get(db, course_id)
-    credit = courses_service.coach_cancel_credit(db, old)
     tuition, gym_fee = courses_service.next_fees(old)
     new = courses_service.renew(
         db, course_id, sessions_total=old.sessions_total, tuition=tuition,
@@ -256,10 +255,7 @@ def renew_course(course_id: int, db: Session = Depends(get_db)) -> Created:
         start_date=clock.today(),
     )
     _report(db, old)
-    message = "دوره تمدید شد."
-    if credit > 0:
-        message += f" اعتبار جلسات لغوشدهٔ مربی ({credit:,} تومان) روی دورهٔ تازه آمد."
-    return Created(id=new.id, message=message)
+    return Created(id=new.id, message="دوره تمدید شد.")
 
 
 @router.delete("/courses/{course_id}", response_model=Saved, operation_id="course_delete")

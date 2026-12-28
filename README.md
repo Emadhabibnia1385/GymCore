@@ -531,6 +531,7 @@ screenshot for a student who isn't on the bot.
   `ABSENT_UNAUTHORIZED` consume a session.
 - **The grid is derived too** — it always holds exactly `sessions_total` consuming slots, so every
   🟡 excused / 🔵 coach-cancelled / ⚪ holiday pushes one extra row onto the end and the client gets that session back.
+  It is given back as time only: a renewal never takes money off for a session the coach cancelled.
 - **Session numbers count consuming slots only**, in date order.
 - **Attendance is append-only** — corrections are appended (latest event per session date wins).
 - **Payments are immutable** — corrections are new rows with negative amounts.
